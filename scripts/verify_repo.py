@@ -36,6 +36,7 @@ REQUIRED_FILES = (
     "world-graph/rtm.jsonl",
     "world-graph/graph.json",
     "docs/enterprise_verification_engineering.html",
+    "docs/dashboard.html",
     "agents.md",
     "README.md",
     ".agents/hooks.json",
@@ -421,6 +422,12 @@ def verify(require_jsonschema: bool = False) -> None:
     for target in copy_targets:
         assert f'id="{target}"' in html, f"Missing copy target id in HTML: {target}"
     print(f"OK HTML explainer checks ({svg_open} SVGs, {len(used_node_ids)} data-nodes, {len(copy_targets)} copy targets)")
+
+    dash_html = (REPO_ROOT / "docs/dashboard.html").read_text(encoding="utf-8")
+    assert dash_html.count("<script") == dash_html.count("</script>") > 0, "Unbalanced <script> tags in docs/dashboard.html"
+    assert not scan_for_secrets(dash_html), "Secret pattern detected in docs/dashboard.html"
+    assert "TryavartaTools" in dash_html and "registerTool" in dash_html, "WebMCP tool registry missing in docs/dashboard.html"
+    print("OK HTML dashboard checks (balanced scripts, secret scan clean, WebMCP registry)")
 
     # 10. Validate agent hooks and markdown relative links.
     _check_hook_configs()

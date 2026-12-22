@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tryāvarta Observatory — DuckDB-WASM, World Graph &amp; Generative UI</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --border: #e2e8f0;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #f0fdfa;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+    }
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), var(--indigo));
+    }
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .pill.ok { background: var(--emerald-soft); color: #065f46; border-color: #a7f3d0; }
+    .pill.warn { background: var(--amber-soft); color: #92400e; border-color: #fde68a; }
+    .pill.info { background: var(--indigo-soft); color: #3730a3; border-color: #c7d2fe; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--teal-dark); }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.85rem;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--subtle);
+    }
+    .kpi-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 0.2rem;
+      color: var(--text);
+    }
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.1rem;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.8rem;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 240px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      border-color: #99f6e4;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.85rem;
+      align-items: center;
+    }
+    .input, .select, .textarea {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.85rem;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .input { min-width: 220px; flex: 1; max-width: 340px; }
+    .textarea {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    th:hover { color: var(--text); }
+    tr.clickable-row { cursor: pointer; }
+    tr.clickable-row:hover { background: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+    .b-promoted, .b-implemented, .b-verified, .b-accepted { background: var(--emerald-soft); color: #065f46; }
+    .b-shadow_trial, .b-partial { background: var(--amber-soft); color: #92400e; }
+    .b-signal_capture, .b-pending { background: var(--rose-soft); color: #991b1b; }
+    .b-info { background: var(--indigo-soft); color: #3730a3; }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 980px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    #cy {
+      width: 100%;
+      height: 440px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fcfcfd;
+    }
+    .inspector-panel {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      background: var(--surface-alt);
+      max-height: 440px;
+      overflow-y: auto;
+      font-size: 0.84rem;
+    }
+    .mono { font-family: var(--font-mono); font-size: 0.8rem; }
+    pre.code {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 0.75rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      margin: 0.5rem 0 0;
+    }
+
+    /* Generative UI Chat Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 60;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .chat-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(540px, 100vw);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+      box-shadow: -8px 0 30px rgba(15, 23, 42, 0.14);
+    }
+    .chat-drawer.open { transform: translateX(0); }
+    .drawer-header {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .drawer-config {
+      padding: 0.65rem 1rem;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+    }
+    .drawer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .drawer-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .msg {
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.86rem;
+      max-width: 100%;
+    }
+    .msg.user {
+      background: var(--teal-soft);
+      border: 1px solid #99f6e4;
+      align-self: flex-end;
+      max-width: 88%;
+    }
+    .msg.assistant {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .a2ui-surface {
+      margin-top: 0.65rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .a2ui-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 0.45rem;
+    }
+    .a2ui-stat {
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 0.45rem 0.6rem;
+    }
+    .a2ui-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .chip-btn {
+      border: 1px solid #c7d2fe;
+      background: var(--indigo-soft);
+      color: #3730a3;
+      border-radius: 999px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn:hover { background: #e0e7ff; }
+    .drawer-footer {
+      padding: 0.75rem 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .agui-log {
+      max-height: 140px;
+      overflow-y: auto;
+      background: #0f172a;
+      color: #93c5fd;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.5rem 0.65rem;
+      border-radius: 8px;
+      display: none;
+    }
+    .agui-log.open { display: block; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="enterprise_verification_engineering.html" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Tryāvarta Observatory</span>
+      </a>
+      <div class="status-pills">
+        <span id="pill-engine" class="pill info">Engine: Initializing...</span>
+        <span id="pill-webmcp" class="pill">WebMCP: Checking...</span>
+        <span id="pill-llm" class="pill">LLM: Local Planner Ready</span>
+      </div>
+      <div class="nav-actions">
+        <a href="enterprise_verification_engineering.html" class="btn">RFD Explainer</a>
+        <button id="btn-open-chat" class="btn btn-primary" type="button">Ask Tryāvarta AI (AG-UI / A2UI)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Repository Telemetry">
+      <div class="kpi-card">
+        <div class="kpi-label">UGT Ledger Gaps</div>
+        <div id="kpi-ugt-total" class="kpi-val">-</div>
+        <div id="kpi-ugt-sub" class="kpi-sub">Loading...</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">CAPA Verified</div>
+        <div id="kpi-capa-verified" class="kpi-val">-</div>
+        <div id="kpi-capa-sub" class="kpi-sub">Loading...</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">ADRs Accepted</div>
+        <div id="kpi-adrs" class="kpi-val">-</div>
+        <div class="kpi-sub">SHA-256 indexed</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">RTM Requirements</div>
+        <div id="kpi-rtm" class="kpi-val">-</div>
+        <div id="kpi-rtm-sub" class="kpi-sub">Loading...</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">App World Graph</div>
+        <div id="kpi-wg" class="kpi-val">-</div>
+        <div id="kpi-wg-sub" class="kpi-sub">Nodes &amp; edges</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Chat Transcripts</div>
+        <div id="kpi-trn" class="kpi-val">-</div>
+        <div class="kpi-sub">Verbatim &amp; secret-scanned</div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="charts-grid" aria-label="Analytics Charts">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">UGT Gaps by Category &amp; Status</h2>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-ugt-cat"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">CAPA Verification of Effectiveness</h2>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-capa-voe"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">World Graph Composition</h2>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-wg-types"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Interactive Explorers & SQL -->
+    <section class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="ugt" type="button">UGT Ledger &amp; CAPA</button>
+        <button class="tab-btn" data-tab="world-graph" type="button">App World Graph</button>
+        <button class="tab-btn" data-tab="adrs" type="button">ADRs</button>
+        <button class="tab-btn" data-tab="rtm" type="button">RTM (REQ-*)</button>
+        <button class="tab-btn" data-tab="transcripts" type="button">Transcripts</button>
+        <button class="tab-btn" data-tab="sql" type="button">DuckDB SQL Console</button>
+      </div>
+
+      <!-- Tab: UGT -->
+      <div id="tab-ugt" class="tab-pane">
+        <div class="filter-bar">
+          <input id="ugt-search" class="input" type="search" placeholder="Search ID, summary, RCA, fix..." />
+          <select id="ugt-cat-filter" class="select">
+            <option value="">All Categories</option>
+          </select>
+          <select id="ugt-status-filter" class="select">
+            <option value="">All Statuses</option>
+            <option value="promoted">promoted</option>
+            <option value="shadow_trial">shadow_trial</option>
+            <option value="proposal_review">proposal_review</option>
+            <option value="signal_capture">signal_capture</option>
+          </select>
+          <select id="ugt-voe-filter" class="select">
+            <option value="">All CAPA VoE</option>
+            <option value="verified">verified</option>
+            <option value="pending">pending</option>
+            <option value="waived">waived</option>
+          </select>
+        </div>
+        <div class="split-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort="id">ID</th>
+                  <th data-sort="category">Category</th>
+                  <th data-sort="status">Status</th>
+                  <th data-sort="voe">CAPA VoE</th>
+                  <th data-sort="summary">Summary</th>
+                </tr>
+              </thead>
+              <tbody id="ugt-tbody"></tbody>
+            </table>
+          </div>
+          <div id="ugt-inspector" class="inspector-panel">
+            <strong>Click any UGT row</strong> to inspect its CAPA (RCA &rarr; CA &rarr; PA &rarr; VoE), attestation SHA-256, and linked ADRs/sessions.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: World Graph -->
+      <div id="tab-world-graph" class="tab-pane hidden">
+        <div class="filter-bar">
+          <input id="wg-search" class="input" type="search" placeholder="Filter node ID or label (e.g. ADR-0007, REQ-010)..." />
+          <select id="wg-type-filter" class="select">
+            <option value="">All Node Types</option>
+            <option value="requirement">requirement</option>
+            <option value="adr">adr</option>
+            <option value="ugt">ugt</option>
+            <option value="transcript">transcript</option>
+            <option value="artifact">artifact</option>
+            <option value="commit">commit</option>
+            <option value="check">check</option>
+          </select>
+          <button id="wg-reset" class="btn" type="button">Reset Graph</button>
+        </div>
+        <div class="split-grid">
+          <div id="cy"></div>
+          <div id="wg-inspector" class="inspector-panel">
+            <strong>Click any node</strong> in the App World Graph to highlight its 1-hop neighborhood and inspect incoming/outgoing edges.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: ADRs -->
+      <div id="tab-adrs" class="tab-pane hidden">
+        <div class="filter-bar">
+          <input id="adr-search" class="input" type="search" placeholder="Filter ADRs by ID, title, or artifact..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Linked UGTs</th>
+                <th>File</th>
+              </tr>
+            </thead>
+            <tbody id="adr-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: RTM -->
+      <div id="tab-rtm" class="tab-pane hidden">
+        <div class="filter-bar">
+          <input id="rtm-search" class="input" type="search" placeholder="Filter requirements by ID, title, or check..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Source Section</th>
+                <th>Status</th>
+                <th>ADRs</th>
+                <th>UGTs</th>
+              </tr>
+            </thead>
+            <tbody id="rtm-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Transcripts -->
+      <div id="tab-transcripts" class="tab-pane hidden">
+        <div class="split-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Session ID</th>
+                  <th>Agent</th>
+                  <th>Capture Mode</th>
+                  <th>Status</th>
+                  <th>Updated</th>
+                </tr>
+              </thead>
+              <tbody id="trn-tbody"></tbody>
+            </table>
+          </div>
+          <div id="trn-inspector" class="inspector-panel">
+            <strong>Click a session</strong> to inspect its verbatim metadata, SHA-256 digest, and sample turns.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: DuckDB SQL Console -->
+      <div id="tab-sql" class="tab-pane hidden">
+        <div class="filter-bar">
+          <button class="chip-btn sql-preset" data-sql="SELECT category, status, COUNT(*) AS n FROM ugt_ledger GROUP BY 1, 2 ORDER BY n DESC;" type="button">UGT by Category</button>
+          <button class="chip-btn sql-preset" data-sql="SELECT id, status, capa.rca.escaped_gate AS escaped_gate, capa.verification_of_effectiveness.status AS voe FROM ugt_ledger ORDER BY id;" type="button">CAPA Status</button>
+          <button class="chip-btn sql-preset" data-sql="SELECT type, COUNT(*) AS nodes FROM wg_nodes GROUP BY 1 ORDER BY nodes DESC;" type="button">World Graph Nodes</button>
+          <button class="chip-btn sql-preset" data-sql="SELECT id, title, status, len(ugt_ids) AS ugt_links FROM adrs_index ORDER BY id;" type="button">ADR Summary</button>
+        </div>
+        <textarea id="sql-input" class="textarea">SELECT id, category, status, capa.verification_of_effectiveness.status AS voe, summary FROM ugt_ledger ORDER BY id;</textarea>
+        <div class="filter-bar" style="margin-top: 0.5rem;">
+          <button id="btn-run-sql" class="btn btn-primary" type="button">Run Read-Only SQL</button>
+          <span class="mono" style="color: var(--subtle);">Tables: ugt_ledger, adrs_index, transcripts_index, rtm, wg_nodes, wg_edges</span>
+        </div>
+        <div id="sql-output" class="table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Generative UI Chat Drawer (AG-UI + A2UI + WebMCP + Browser LLM) -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="chat-drawer" class="chat-drawer" aria-label="Tryāvarta Generative UI Chat">
+    <div class="drawer-header">
+      <div>
+        <strong style="font-size: 0.96rem;">Tryāvarta AI Assistant</strong>
+        <div class="mono" style="font-size: 0.72rem; color: var(--subtle);">AG-UI stream &bull; A2UI surfaces &bull; WebMCP tools</div>
+      </div>
+      <div style="display: flex; gap: 0.4rem;">
+        <button id="btn-toggle-agui" class="btn" type="button" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">AG-UI Log</button>
+        <button id="btn-close-chat" class="btn" type="button" style="padding: 0.3rem 0.6rem;">&times;</button>
+      </div>
+    </div>
+
+    <div class="drawer-config">
+      <div class="drawer-row">
+        <label for="llm-provider"><strong>Runtime:</strong></label>
+        <select id="llm-provider" class="select" style="font-size: 0.78rem; padding: 0.25rem 0.5rem;">
+          <option value="local-planner">Local Deterministic Planner (Instant, 0 MB)</option>
+          <option value="chrome-ai">Chrome Built-in AI (Prompt API)</option>
+          <option value="webllm">WebLLM (WebGPU In-Browser)</option>
+          <option value="openai-compat">Local Ollama / OpenAI-Compatible</option>
+        </select>
+        <button id="btn-load-llm" class="btn hidden" type="button" style="padding: 0.25rem 0.55rem; font-size: 0.75rem;">Load Model</button>
+      </div>
+      <div id="webllm-progress" class="mono hidden" style="color: var(--indigo);"></div>
+      <div id="byok-row" class="drawer-row hidden">
+        <input id="byok-endpoint" class="input" style="min-width: 170px; padding: 0.25rem 0.5rem; font-size: 0.76rem;" value="http://localhost:11434/v1/chat/completions" placeholder="Endpoint URL" />
+        <input id="byok-model" class="input" style="min-width: 100px; max-width: 130px; padding: 0.25rem 0.5rem; font-size: 0.76rem;" value="llama3.2" placeholder="Model" />
+        <input id="byok-key" class="input" type="password" style="min-width: 90px; max-width: 120px; padding: 0.25rem 0.5rem; font-size: 0.76rem;" placeholder="API Key (optional)" />
+      </div>
+      <div id="agui-log" class="agui-log" aria-live="polite"></div>
+    </div>
+
+    <div id="drawer-messages" class="drawer-messages"></div>
+
+    <div class="drawer-footer">
+      <div class="a2ui-chips">
+        <button class="chip-btn chat-prompt" data-prompt="Show summary and CAPA status" type="button">CAPA Summary</button>
+        <button class="chip-btn chat-prompt" data-prompt="Show promoted UGT gaps" type="button">Promoted UGTs</button>
+        <button class="chip-btn chat-prompt" data-prompt="Inspect ADR-0007" type="button">Inspect ADR-0007</button>
+        <button class="chip-btn chat-prompt" data-prompt="SQL: SELECT category, COUNT(*) AS total FROM ugt_ledger GROUP BY 1 ORDER BY total DESC;" type="button">SQL Group By</button>
+      </div>
+      <form id="chat-form" style="display: flex; gap: 0.5rem;">
+        <input id="chat-input" class="input" style="max-width: none;" type="text" placeholder="Ask about UGTs, CAPA, ADRs, World Graph, or run SQL..." required />
+        <button class="btn btn-primary" type="submit">Send</button>
+      </form>
+    </div>
+  </aside>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
+
+  <script type="module">
+    // =========================================================================
+    // 1. DATA LOADING (Works both at _site/ on GitHub Pages and docs/ locally)
+    // =========================================================================
+    async function fetchTextWithFallback(relPath) {
+      for (const prefix of ["./", "../"]) {
+        try {
+          const resp = await fetch(prefix + relPath, { cache: "no-store" });
+          if (resp.ok) return { text: await resp.text(), url: prefix + relPath };
+        } catch (_) {}
+      }
+      throw new Error("Could not load " + relPath);
+    }
+
+    function parseJsonl(text) {
+      return text
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .map((l) => JSON.parse(l));
+    }
+
+    const STATE = {
+      ugt: [],
+      adrs: [],
+      rtm: [],
+      transcripts: [],
+      graph: { nodes: [], edges: [], summary: {} },
+      rawTexts: {},
+      db: null,
+      conn: null,
+      engineMode: "js-fallback",
+      ugtSort: { key: "id", asc: true },
+      cy: null,
+    };
+
+    const [ugtRes, adrRes, rtmRes, trnRes, wgRes] = await Promise.all([
+      fetchTextWithFallback("ugt/ledger.jsonl"),
+      fetchTextWithFallback("adrs/index.jsonl"),
+      fetchTextWithFallback("world-graph/rtm.jsonl"),
+      fetchTextWithFallback("transcripts/index.jsonl"),
+      fetchTextWithFallback("world-graph/graph.json"),
+    ]);
+
+    STATE.rawTexts = {
+      ugt: ugtRes.text,
+      adrs: adrRes.text,
+      rtm: rtmRes.text,
+      transcripts: trnRes.text,
+      graph: wgRes.text,
+    };
+    STATE.ugt = parseJsonl(ugtRes.text);
+    STATE.adrs = parseJsonl(adrRes.text);
+    STATE.rtm = parseJsonl(rtmRes.text);
+    STATE.transcripts = parseJsonl(trnRes.text);
+    STATE.graph = JSON.parse(wgRes.text);
+
+    // =========================================================================
+    // 2. DUCKDB-WASM INITIALIZATION (Single-threaded, GitHub Pages safe)
+    // =========================================================================
+    const pillEngine = document.getElementById("pill-engine");
+    async function initDuckDB() {
+      try {
+        const duckdb = await import("https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm");
+        const bundles = duckdb.getJsDelivrBundles();
+        const bundle = await duckdb.selectBundle(bundles);
+        const workerUrl = URL.createObjectURL(
+          new Blob([`importScripts("${bundle.mainWorker}");`], { type: "text/javascript" })
+        );
+        const worker = new Worker(workerUrl);
+        const logger = new duckdb.ConsoleLogger(duckdb.LogLevel.WARNING);
+        const db = new duckdb.AsyncDuckDB(logger, worker);
+        await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
+        URL.revokeObjectURL(workerUrl);
+
+        await db.registerFileText("ugt_ledger.jsonl", STATE.rawTexts.ugt);
+        await db.registerFileText("adrs_index.jsonl", STATE.rawTexts.adrs);
+        await db.registerFileText("rtm.jsonl", STATE.rawTexts.rtm);
+        await db.registerFileText("transcripts_index.jsonl", STATE.rawTexts.transcripts);
+        await db.registerFileText("wg_nodes.jsonl", STATE.graph.nodes.map((n) => JSON.stringify(n)).join("\n"));
+        await db.registerFileText("wg_edges.jsonl", STATE.graph.edges.map((e) => JSON.stringify(e)).join("\n"));
+
+        const conn = await db.connect();
+        await conn.query("CREATE OR REPLACE VIEW ugt_ledger AS SELECT * FROM read_ndjson_auto('ugt_ledger.jsonl');");
+        await conn.query("CREATE OR REPLACE VIEW adrs_index AS SELECT * FROM read_ndjson_auto('adrs_index.jsonl');");
+        await conn.query("CREATE OR REPLACE VIEW rtm AS SELECT * FROM read_ndjson_auto('rtm.jsonl');");
+        await conn.query("CREATE OR REPLACE VIEW transcripts_index AS SELECT * FROM read_ndjson_auto('transcripts_index.jsonl');");
+        await conn.query("CREATE OR REPLACE VIEW wg_nodes AS SELECT * FROM read_ndjson_auto('wg_nodes.jsonl');");
+        await conn.query("CREATE OR REPLACE VIEW wg_edges AS SELECT * FROM read_ndjson_auto('wg_edges.jsonl');");
+
+        STATE.db = db;
+        STATE.conn = conn;
+        STATE.engineMode = "duckdb-wasm";
+        pillEngine.textContent = "Engine: DuckDB-WASM (Live SQL)";
+        pillEngine.className = "pill ok";
+      } catch (err) {
+        console.warn("DuckDB-WASM unavailable, using JS fallback:", err);
+        STATE.engineMode = "js-fallback";
+        pillEngine.textContent = "Engine: JS Fallback (Offline)";
+        pillEngine.className = "pill warn";
+      }
+    }
+
+    function normalizeRowValues(row) {
+      const out = {};
+      for (const [k, v] of Object.entries(row)) {
+        out[k] = typeof v === "bigint" ? Number(v) : v;
+      }
+      return out;
+    }
+
+    async function runReadOnlySql(sql) {
+      const cleaned = sql.trim().replace(/;+\s*$/, "");
+      if (!/^(select|with|show|describe|explain|pragma)\b/i.test(cleaned)) {
+        throw new Error("Only read-only SELECT/WITH/SHOW/DESCRIBE/EXPLAIN queries are permitted.");
+      }
+      if (/\b(insert|update|delete|drop|alter|create|attach|copy|export|import|call)\b/i.test(cleaned)) {
+        throw new Error("Write or DDL statements are blocked in the read-only Observatory.");
+      }
+      if (!STATE.conn) {
+        throw new Error("DuckDB-WASM is still initializing or unavailable offline.");
+      }
+      const res = await STATE.conn.query(cleaned);
+      const rows = res.toArray().map((r) => normalizeRowValues(r.toJSON()));
+      return rows;
+    }
+
+    // =========================================================================
+    // 3. SAFE DOM HELPERS & RENDERERS
+    // =========================================================================
+    function el(tag, props = {}, children = []) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (k === "className") node.className = v;
+        else if (k === "textContent") node.textContent = v;
+        else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
+        else node.setAttribute(k, String(v));
+      }
+      for (const ch of Array.isArray(children) ? children : [children]) {
+        if (ch === null || ch === undefined) continue;
+        node.appendChild(typeof ch === "string" ? document.createTextNode(ch) : ch);
+      }
+      return node;
+    }
+
+    function makeBadge(text, variant) {
+      return el("span", { className: `badge b-${variant || "info"}`, textContent: text });
+    }
+
+    function renderTableInto(container, rows) {
+      container.innerHTML = "";
+      if (!rows.length) {
+        container.appendChild(el("div", { style: "padding:0.75rem;color:var(--subtle);", textContent: "No rows returned." }));
+        return;
+      }
+      const cols = Object.keys(rows[0]);
+      const table = el("table");
+      const thead = el("thead", {}, el("tr", {}, cols.map((c) => el("th", { textContent: c }))));
+      const tbody = el("tbody", {}, rows.slice(0, 100).map((r) =>
+        el("tr", {}, cols.map((c) => {
+          const val = r[c];
+          const str = typeof val === "object" && val !== null ? JSON.stringify(val) : String(val ?? "");
+          return el("td", { className: str.length < 48 ? "mono" : "", textContent: str });
+        }))
+      ));
+      table.append(thead, tbody);
+      container.appendChild(table);
+    }
+
+    // =========================================================================
+    // 4. KPIs, CHARTS, TABLES & WORLD GRAPH
+    // =========================================================================
+    function renderKPIs() {
+      const promoted = STATE.ugt.filter((r) => r.status === "promoted").length;
+      const open = STATE.ugt.length - promoted;
+      const verified = STATE.ugt.filter((r) => r.capa?.verification_of_effectiveness?.status === "verified").length;
+      const impl = STATE.rtm.filter((r) => r.status === "implemented").length;
+
+      document.getElementById("kpi-ugt-total").textContent = String(STATE.ugt.length);
+      document.getElementById("kpi-ugt-sub").textContent = `${promoted} promoted · ${open} open`;
+      document.getElementById("kpi-capa-verified").textContent = `${verified}/${STATE.ugt.length}`;
+      document.getElementById("kpi-capa-sub").textContent = `${STATE.ugt.length - verified} pending VoE`;
+      document.getElementById("kpi-adrs").textContent = String(STATE.adrs.length);
+      document.getElementById("kpi-rtm").textContent = String(STATE.rtm.length);
+      document.getElementById("kpi-rtm-sub").textContent = `${impl} implemented`;
+      document.getElementById("kpi-wg").textContent = `${STATE.graph.nodes.length}/${STATE.graph.edges.length}`;
+      document.getElementById("kpi-trn").textContent = String(STATE.transcripts.length);
+    }
+
+    function renderCharts() {
+      if (typeof Chart === "undefined") return;
+
+      const cats = [...new Set(STATE.ugt.map((r) => r.category))].sort();
+      const promotedByCat = cats.map((c) => STATE.ugt.filter((r) => r.category === c && r.status === "promoted").length);
+      const openByCat = cats.map((c) => STATE.ugt.filter((r) => r.category === c && r.status !== "promoted").length);
+
+      new Chart(document.getElementById("chart-ugt-cat"), {
+        type: "bar",
+        data: {
+          labels: cats.map((c) => c.replace(/_gap$/, "").replace(/_/g, " ")),
+          datasets: [
+            { label: "Promoted", data: promotedByCat, backgroundColor: "#059669" },
+            { label: "Open / Shadow", data: openByCat, backgroundColor: "#d97706" },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } } },
+        },
+      });
+
+      const voeCounts = { verified: 0, pending: 0, waived: 0 };
+      for (const r of STATE.ugt) {
+        const s = r.capa?.verification_of_effectiveness?.status || "pending";
+        voeCounts[s] = (voeCounts[s] || 0) + 1;
+      }
+      new Chart(document.getElementById("chart-capa-voe"), {
+        type: "doughnut",
+        data: {
+          labels: ["Verified", "Pending", "Waived"],
+          datasets: [{ data: [voeCounts.verified, voeCounts.pending, voeCounts.waived], backgroundColor: ["#059669", "#dc2626", "#d97706"] }],
+        },
+        options: { responsive: true, maintainAspectRatio: false },
+      });
+
+      const typeCounts = STATE.graph.summary?.nodes_by_type || {};
+      new Chart(document.getElementById("chart-wg-types"), {
+        type: "bar",
+        data: {
+          labels: Object.keys(typeCounts),
+          datasets: [{ label: "Nodes", data: Object.values(typeCounts), backgroundColor: "#4f46e5" }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } },
+        },
+      });
+    }
+
+    function filterUgtRecords({ category = "", status = "", voe_status = "", search = "" } = {}) {
+      const q = search.trim().toLowerCase();
+      return STATE.ugt.filter((r) => {
+        if (category && r.category !== category) return false;
+        if (status && r.status !== status) return false;
+        const voe = r.capa?.verification_of_effectiveness?.status || "pending";
+        if (voe_status && voe !== voe_status) return false;
+        if (q) {
+          const hay = JSON.stringify(r).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function inspectUgt(rec) {
+      const box = document.getElementById("ugt-inspector");
+      box.innerHTML = "";
+      box.append(
+        el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;" }, [
+          el("strong", { className: "mono", style: "font-size:0.95rem;", textContent: rec.id }),
+          makeBadge(rec.status, rec.status),
+        ]),
+        el("p", { style: "margin:0.35rem 0;", textContent: rec.summary }),
+        el("div", { className: "mono", style: "color:var(--subtle);margin-bottom:0.5rem;", textContent: `Category: ${rec.category} · Sub-type: ${rec.sub_type} · Loop: ${rec.origin_loop} · Gate: ${rec.detected_at_gate}` })
+      );
+      if (rec.capa) {
+        box.append(
+          el("div", { style: "margin-top:0.5rem;" }, [
+            el("strong", { textContent: "CAPA Workflow:" }),
+            el("ul", { style: "margin:0.35rem 0 0;padding-left:1.1rem;" }, [
+              el("li", {}, [el("strong", { textContent: "RCA Trigger: " }), rec.capa.rca.proximate_trigger]),
+              el("li", {}, [el("strong", { textContent: "Root Cause: " }), rec.capa.rca.systemic_root_cause]),
+              el("li", {}, [el("strong", { textContent: "Escaped Gate: " }), rec.capa.rca.escaped_gate]),
+              el("li", {}, [el("strong", { textContent: "Corrective (CA): " }), rec.capa.corrective_action]),
+              el("li", {}, [el("strong", { textContent: "Preventive (PA): " }), rec.capa.preventive_action]),
+              el("li", {}, [
+                el("strong", { textContent: "VoE: " }),
+                makeBadge(rec.capa.verification_of_effectiveness.status, rec.capa.verification_of_effectiveness.status),
+                " ",
+                rec.capa.verification_of_effectiveness.evidence_ref || "none (honest absence)",
+              ]),
+            ]),
+          ])
+        );
+      }
+      box.append(
+        el("div", { className: "mono", style: "margin-top:0.6rem;word-break:break-all;", textContent: `attestation_ref: ${rec.attestation_ref ?? "null"} (honest_absence=${rec.honest_absence_flag})` }),
+        el("div", { className: "mono", style: "margin-top:0.3rem;", textContent: `ADRs: ${(rec.related_adrs || []).join(", ") || "none"}` })
+      );
+    }
+
+    function renderUgtTable() {
+      const cat = document.getElementById("ugt-cat-filter").value;
+      const status = document.getElementById("ugt-status-filter").value;
+      const voe = document.getElementById("ugt-voe-filter").value;
+      const search = document.getElementById("ugt-search").value;
+      const rows = filterUgtRecords({ category: cat, status, voe_status: voe, search });
+
+      const { key, asc } = STATE.ugtSort;
+      rows.sort((a, b) => {
+        const av = key === "voe" ? (a.capa?.verification_of_effectiveness?.status || "") : String(a[key] || "");
+        const bv = key === "voe" ? (b.capa?.verification_of_effectiveness?.status || "") : String(b[key] || "");
+        return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+      });
+
+      const tbody = document.getElementById("ugt-tbody");
+      tbody.innerHTML = "";
+      for (const rec of rows) {
+        const voeStatus = rec.capa?.verification_of_effectiveness?.status || "pending";
+        const tr = el("tr", { className: "clickable-row", onClick: () => inspectUgt(rec) }, [
+          el("td", { className: "mono", textContent: rec.id }),
+          el("td", { className: "mono", textContent: rec.category }),
+          el("td", {}, makeBadge(rec.status, rec.status)),
+          el("td", {}, makeBadge(voeStatus, voeStatus)),
+          el("td", { textContent: rec.summary }),
+        ]);
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderAdrs() {
+      const q = document.getElementById("adr-search").value.trim().toLowerCase();
+      const tbody = document.getElementById("adr-tbody");
+      tbody.innerHTML = "";
+      for (const a of STATE.adrs) {
+        if (q && !JSON.stringify(a).toLowerCase().includes(q)) continue;
+        tbody.appendChild(el("tr", {}, [
+          el("td", { className: "mono", textContent: a.id }),
+          el("td", { textContent: a.title }),
+          el("td", {}, makeBadge(a.status, a.status)),
+          el("td", { className: "mono", textContent: a.date }),
+          el("td", { className: "mono", textContent: (a.ugt_ids || []).join(", ") || "-" }),
+          el("td", { className: "mono", textContent: a.file }),
+        ]));
+      }
+    }
+
+    function renderRtm() {
+      const q = document.getElementById("rtm-search").value.trim().toLowerCase();
+      const tbody = document.getElementById("rtm-tbody");
+      tbody.innerHTML = "";
+      for (const r of STATE.rtm) {
+        if (q && !JSON.stringify(r).toLowerCase().includes(q)) continue;
+        tbody.appendChild(el("tr", {}, [
+          el("td", { className: "mono", textContent: r.id }),
+          el("td", { textContent: r.title }),
+          el("td", { textContent: r.source_section }),
+          el("td", {}, makeBadge(r.status, r.status)),
+          el("td", { className: "mono", textContent: (r.adr_ids || []).join(", ") }),
+          el("td", { className: "mono", textContent: (r.ugt_ids || []).join(", ") || "-" }),
+        ]));
+      }
+    }
+
+    async function inspectTranscript(trn) {
+      const box = document.getElementById("trn-inspector");
+      box.innerHTML = "";
+      box.append(
+        el("div", { style: "display:flex;justify-content:space-between;align-items:center;" }, [
+          el("strong", { className: "mono", textContent: trn.session_id }),
+          makeBadge(trn.capture_mode, "info"),
+        ]),
+        el("p", { className: "mono", style: "word-break:break-all;", textContent: `sha256: ${trn.transcript_sha256}` }),
+        el("p", { textContent: trn.notes || "" })
+      );
+      try {
+        const res = await fetchTextWithFallback(trn.transcript_path);
+        const events = parseJsonl(res.text);
+        const msgs = events.filter((e) => e.type === "message");
+        box.append(el("strong", { textContent: `Verbatim Turns (${msgs.length} messages):` }));
+        const list = el("ul", { style: "margin:0.4rem 0 0;padding-left:1.1rem;" });
+        for (const m of msgs.slice(-6)) {
+          list.appendChild(el("li", { textContent: `[Turn ${m.turn} · ${m.role}] ${String(m.content).slice(0, 140)}...` }));
+        }
+        box.appendChild(list);
+      } catch (e) {
+        box.appendChild(el("div", { textContent: "Could not load session file: " + e.message }));
+      }
+    }
+
+    function renderTranscripts() {
+      const tbody = document.getElementById("trn-tbody");
+      tbody.innerHTML = "";
+      for (const t of STATE.transcripts) {
+        tbody.appendChild(el("tr", { className: "clickable-row", onClick: () => inspectTranscript(t) }, [
+          el("td", { className: "mono", textContent: t.session_id }),
+          el("td", { className: "mono", textContent: `${t.agent_kind} (${t.runtime_surface})` }),
+          el("td", { className: "mono", textContent: t.capture_mode }),
+          el("td", {}, makeBadge(t.status, "info")),
+          el("td", { className: "mono", textContent: t.updated_at }),
+        ]));
+      }
+    }
+
+    const NODE_COLORS = {
+      requirement: "#0d9488",
+      adr: "#4f46e5",
+      ugt: "#d97706",
+      transcript: "#0284c7",
+      artifact: "#475569",
+      commit: "#059669",
+      check: "#7c3aed",
+    };
+
+    function inspectGraphNode(nodeId) {
+      const node = STATE.graph.nodes.find((n) => n.id === nodeId);
+      const box = document.getElementById("wg-inspector");
+      box.innerHTML = "";
+      if (!node) {
+        box.textContent = "Node not found: " + nodeId;
+        return;
+      }
+      const outEdges = STATE.graph.edges.filter((e) => e.from === nodeId);
+      const inEdges = STATE.graph.edges.filter((e) => e.to === nodeId);
+      box.append(
+        el("div", { style: "display:flex;justify-content:space-between;align-items:center;" }, [
+          el("strong", { className: "mono", style: "word-break:break-all;", textContent: node.id }),
+          makeBadge(node.type, "info"),
+        ]),
+        el("p", { style: "margin:0.4rem 0;", textContent: node.label }),
+        el("div", { className: "mono", textContent: `Outgoing (${outEdges.length}):` }),
+        el("ul", { style: "margin:0.25rem 0 0.5rem;padding-left:1.1rem;" }, outEdges.slice(0, 15).map((e) =>
+          el("li", { className: "mono", textContent: `${e.rel} -> ${e.to}` })
+        )),
+        el("div", { className: "mono", textContent: `Incoming (${inEdges.length}):` }),
+        el("ul", { style: "margin:0.25rem 0 0;padding-left:1.1rem;" }, inEdges.slice(0, 15).map((e) =>
+          el("li", { className: "mono", textContent: `${e.from} --${e.rel}-->` })
+        ))
+      );
+    }
+
+    function renderWorldGraph({ nodeType = "", search = "" } = {}) {
+      const cyContainer = document.getElementById("cy");
+      if (typeof cytoscape === "undefined") {
+        cyContainer.textContent = "Cytoscape.js unavailable offline. Use the inspector or SQL Console (wg_nodes / wg_edges).";
+        return;
+      }
+      const q = search.trim().toLowerCase();
+      const matchedNodes = STATE.graph.nodes.filter((n) => {
+        if (nodeType && n.type !== nodeType) return false;
+        if (q && !n.id.toLowerCase().includes(q) && !n.label.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const keepIds = new Set(matchedNodes.map((n) => n.id));
+      // When filtering, include 1-hop neighbors so context remains connected.
+      if (nodeType || q) {
+        for (const e of STATE.graph.edges) {
+          if (keepIds.has(e.from) || keepIds.has(e.to)) {
+            keepIds.add(e.from);
+            keepIds.add(e.to);
+          }
+        }
+      }
+      const nodes = STATE.graph.nodes.filter((n) => keepIds.has(n.id));
+      const edges = STATE.graph.edges.filter((e) => keepIds.has(e.from) && keepIds.has(e.to));
+
+      if (STATE.cy) STATE.cy.destroy();
+      STATE.cy = cytoscape({
+        container: cyContainer,
+        elements: [
+          ...nodes.map((n) => ({
+            data: { id: n.id, label: n.id.replace(/^(artifact:|git:commit:sha256:)/, "").slice(0, 28), color: NODE_COLORS[n.type] || "#64748b" },
+          })),
+          ...edges.map((e, i) => ({
+            data: { id: `e${i}`, source: e.from, target: e.to, label: e.rel },
+          })),
+        ],
+        style: [
+          {
+            selector: "node",
+            style: {
+              "background-color": "data(color)",
+              label: "data(label)",
+              "font-size": 9,
+              color: "#0f172a",
+              "text-valign": "bottom",
+              "text-margin-y": 4,
+              width: 18,
+              height: 18,
+            },
+          },
+          {
+            selector: "edge",
+            style: {
+              width: 1.2,
+              "line-color": "#cbd5e1",
+              "target-arrow-color": "#94a3b8",
+              "target-arrow-shape": "triangle",
+              "curve-style": "bezier",
+            },
+          },
+          { selector: ".dim", style: { opacity: 0.16 } },
+        ],
+        layout: { name: "cose", animate: false, nodeRepulsion: 5500, idealEdgeLength: 65 },
+      });
+
+      STATE.cy.on("tap", "node", (evt) => {
+        const node = evt.target;
+        STATE.cy.elements().addClass("dim");
+        node.closedNeighborhood().removeClass("dim");
+        inspectGraphNode(node.id());
+      });
+    }
+
+    // =========================================================================
+    // 5. WEBMCP TOOL REGISTRY (Progressive Enhancement + Shared Tool Layer)
+    // =========================================================================
+    const TOOL_DEFS = [
+      {
+        name: "get_repo_summary",
+        description: "Return counts of UGT gaps, CAPA VoE verification, ADRs, RTM requirements, World Graph nodes/edges, and transcripts.",
+        inputSchema: { type: "object", properties: {} },
+        execute: async () => ({
+          ugt_total: STATE.ugt.length,
+          ugt_promoted: STATE.ugt.filter((r) => r.status === "promoted").length,
+          capa_verified: STATE.ugt.filter((r) => r.capa?.verification_of_effectiveness?.status === "verified").length,
+          adrs: STATE.adrs.length,
+          rtm: STATE.rtm.length,
+          world_graph_nodes: STATE.graph.nodes.length,
+          world_graph_edges: STATE.graph.edges.length,
+          transcripts: STATE.transcripts.length,
+          engine_mode: STATE.engineMode,
+        }),
+      },
+      {
+        name: "filter_ugt_ledger",
+        description: "Filter UGT records by category, status, CAPA verification_of_effectiveness status, or search text.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            category: { type: "string" },
+            status: { type: "string" },
+            voe_status: { type: "string" },
+            search: { type: "string" },
+          },
+        },
+        execute: async (args = {}) => {
+          const matches = filterUgtRecords(args);
+          return matches.map((r) => ({
+            id: r.id,
+            category: r.category,
+            status: r.status,
+            voe: r.capa?.verification_of_effectiveness?.status || "pending",
+            summary: r.summary,
+          }));
+        },
+      },
+      {
+        name: "inspect_entity",
+        description: "Inspect a specific UGT-TRV-NNN, ADR-XXXX, REQ-NNN, or TRN-* entity with its linked records.",
+        inputSchema: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string" } },
+        },
+        execute: async ({ id }) => {
+          const key = String(id || "").trim().toUpperCase();
+          if (key.startsWith("UGT-")) return STATE.ugt.find((r) => r.id === key) || { error: "Not found" };
+          if (key.startsWith("ADR-")) return STATE.adrs.find((a) => a.id === key) || { error: "Not found" };
+          if (key.startsWith("REQ-")) return STATE.rtm.find((r) => r.id === key) || { error: "Not found" };
+          if (key.startsWith("TRN-")) return STATE.transcripts.find((t) => t.session_id === key) || { error: "Not found" };
+          return { error: `Unsupported entity prefix: ${key}` };
+        },
+      },
+      {
+        name: "filter_world_graph",
+        description: "Search or filter App World Graph nodes by node_type or search string and update the graph UI.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            node_type: { type: "string" },
+            search: { type: "string" },
+          },
+        },
+        execute: async ({ node_type = "", search = "" } = {}) => {
+          const q = search.trim().toLowerCase();
+          const nodes = STATE.graph.nodes.filter((n) => {
+            if (node_type && n.type !== node_type) return false;
+            if (q && !n.id.toLowerCase().includes(q) && !n.label.toLowerCase().includes(q)) return false;
+            return true;
+          });
+          return { matched_count: nodes.length, sample: nodes.slice(0, 12) };
+        },
+      },
+      {
+        name: "query_sql_readonly",
+        description: "Execute a read-only DuckDB SQL query against ugt_ledger, adrs_index, rtm, transcripts_index, wg_nodes, or wg_edges.",
+        inputSchema: {
+          type: "object",
+          required: ["sql"],
+          properties: { sql: { type: "string" } },
+        },
+        execute: async ({ sql }) => runReadOnlySql(sql),
+      },
+    ];
+
+    window.TryavartaTools = Object.fromEntries(TOOL_DEFS.map((t) => [t.name, t]));
+
+    function registerWebMCP() {
+      const pillWebMCP = document.getElementById("pill-webmcp");
+      const mc = document.modelContext || navigator.modelContext;
+      if (mc && typeof mc.registerTool === "function") {
+        let count = 0;
+        for (const t of TOOL_DEFS) {
+          try {
+            mc.registerTool({
+              name: t.name,
+              description: t.description,
+              inputSchema: t.inputSchema,
+              execute: t.execute,
+            });
+            count += 1;
+          } catch (e) {
+            console.warn("WebMCP registerTool failed:", t.name, e);
+          }
+        }
+        pillWebMCP.textContent = `WebMCP: ${count} Tools Registered`;
+        pillWebMCP.className = "pill ok";
+      } else {
+        pillWebMCP.textContent = "WebMCP: Polyfill Active (In-Page)";
+        pillWebMCP.className = "pill info";
+      }
+    }
+
+    // =========================================================================
+    // 6. AG-UI EVENT STREAM + A2UI DECLARATIVE RENDERER + BROWSER LLM RUNTIME
+    // =========================================================================
+    const aguiLogEl = document.getElementById("agui-log");
+    const messagesEl = document.getElementById("drawer-messages");
+    let webllmEngine = null;
+
+    function emitAguiEvent(evt) {
+      const line = `[${new Date().toISOString().slice(11, 19)}] ${evt.type}${evt.toolCallName ? ` (${evt.toolCallName})` : ""}${evt.name ? ` (${evt.name})` : ""}`;
+      aguiLogEl.appendChild(el("div", { textContent: line }));
+      aguiLogEl.scrollTop = aguiLogEl.scrollHeight;
+    }
+
+    function renderA2uiSurface(surface) {
+      const card = el("div", { className: "a2ui-surface" });
+      if (surface.title) {
+        card.appendChild(el("div", { style: "font-weight:700;font-size:0.84rem;", textContent: surface.title }));
+      }
+      for (const comp of surface.components || []) {
+        if (comp.type === "StatRow") {
+          card.appendChild(el("div", { className: "a2ui-stats" }, (comp.items || []).map((it) =>
+            el("div", { className: "a2ui-stat" }, [
+              el("div", { style: "font-size:0.7rem;color:var(--subtle);text-transform:uppercase;", textContent: it.label }),
+              el("div", { style: "font-weight:800;font-size:1rem;", textContent: String(it.value) }),
+            ])
+          )));
+        } else if (comp.type === "DataTable") {
+          const wrap = el("div", { className: "table-wrap" });
+          renderTableInto(wrap, comp.rows || []);
+          card.appendChild(wrap);
+        } else if (comp.type === "CAPACard") {
+          const r = comp.record || {};
+          const c = r.capa || {};
+          card.appendChild(el("div", { style: "border:1px solid var(--border);border-radius:8px;padding:0.6rem;font-size:0.8rem;" }, [
+            el("div", { style: "display:flex;justify-content:space-between;align-items:center;" }, [
+              el("strong", { className: "mono", textContent: r.id || "" }),
+              makeBadge(r.status || "info", r.status || "info"),
+            ]),
+            el("div", { style: "margin:0.35rem 0;", textContent: r.summary || "" }),
+            c.rca ? el("div", { className: "mono", style: "color:var(--muted);", textContent: `RCA: ${c.rca.systemic_root_cause}` }) : null,
+            c.preventive_action ? el("div", { className: "mono", style: "color:var(--teal-dark);margin-top:0.2rem;", textContent: `PA: ${c.preventive_action}` }) : null,
+          ]));
+        } else if (comp.type === "SQLBlock") {
+          card.appendChild(el("pre", { className: "code", textContent: comp.sql || "" }));
+        } else if (comp.type === "ActionChips") {
+          card.appendChild(el("div", { className: "a2ui-chips" }, (comp.actions || []).map((a) =>
+            el("button", {
+              className: "chip-btn",
+              type: "button",
+              textContent: a.label,
+              onClick: () => submitChatPrompt(a.prompt),
+            })
+          )));
+        }
+      }
+      return card;
+    }
+
+    async function callToolWithAgui(runId, toolName, args) {
+      const toolCallId = `${runId}-${toolName}-${Math.random().toString(36).slice(2, 6)}`;
+      emitAguiEvent({ type: "TOOL_CALL_START", toolCallId, toolCallName: toolName });
+      emitAguiEvent({ type: "TOOL_CALL_ARGS", toolCallId, delta: JSON.stringify(args) });
+      const tool = window.TryavartaTools[toolName];
+      if (!tool) throw new Error("Unknown tool: " + toolName);
+      const result = await tool.execute(args);
+      emitAguiEvent({ type: "TOOL_CALL_END", toolCallId });
+      emitAguiEvent({ type: "TOOL_CALL_RESULT", toolCallId, content: JSON.stringify(result).slice(0, 200) });
+      return result;
+    }
+
+    async function runLocalPlanner(runId, prompt) {
+      const p = prompt.trim();
+      const lower = p.toLowerCase();
+
+      if (lower.startsWith("sql:") || /^(select|with|show|describe)\b/i.test(p)) {
+        const sql = lower.startsWith("sql:") ? p.slice(4).trim() : p;
+        const rows = await callToolWithAgui(runId, "query_sql_readonly", { sql });
+        return {
+          text: `Executed read-only DuckDB-WASM query (${rows.length} row(s)).`,
+          surface: {
+            title: "A2UI · DuckDB-WASM SQL Result",
+            components: [
+              { type: "SQLBlock", sql },
+              { type: "DataTable", rows },
+            ],
+          },
+        };
+      }
+
+      const idMatch = p.match(/\b(UGT-TRV-[0-9]{3}|ADR-[0-9]{4}|REQ-[0-9]{3}|TRN-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3})\b/i);
+      if (idMatch) {
+        const id = idMatch[1].toUpperCase();
+        const entity = await callToolWithAgui(runId, "inspect_entity", { id });
+        const components = id.startsWith("UGT-")
+          ? [{ type: "CAPACard", record: entity }]
+          : [{ type: "DataTable", rows: [entity] }];
+        return {
+          text: `Inspected ${id} via WebMCP tool registry.`,
+          surface: { title: `A2UI · Entity Inspector (${id})`, components },
+        };
+      }
+
+      if (lower.includes("promoted") || lower.includes("open") || lower.includes("ugt") || lower.includes("gap")) {
+        const status = lower.includes("promoted") ? "promoted" : (lower.includes("shadow") ? "shadow_trial" : "");
+        const voe_status = lower.includes("open") || lower.includes("pending") ? "pending" : "";
+        const rows = await callToolWithAgui(runId, "filter_ugt_ledger", { status, voe_status });
+        return {
+          text: `Found ${rows.length} matching UGT record(s).`,
+          surface: {
+            title: "A2UI · Filtered UGT Ledger",
+            components: [
+              { type: "DataTable", rows },
+              { type: "ActionChips", actions: [{ label: "Inspect UGT-TRV-005", prompt: "Inspect UGT-TRV-005" }, { label: "CAPA Summary", prompt: "Show summary and CAPA status" }] },
+            ],
+          },
+        };
+      }
+
+      if (lower.includes("graph") || lower.includes("world")) {
+        const wg = await callToolWithAgui(runId, "filter_world_graph", {});
+        return {
+          text: `App World Graph currently contains ${STATE.graph.nodes.length} nodes and ${STATE.graph.edges.length} edges.`,
+          surface: {
+            title: "A2UI · World Graph Sample",
+            components: [{ type: "DataTable", rows: wg.sample }],
+          },
+        };
+      }
+
+      const summary = await callToolWithAgui(runId, "get_repo_summary", {});
+      return {
+        text: `Tryāvarta Observatory summary (${summary.engine_mode}): ${summary.ugt_promoted}/${summary.ugt_total} UGT gaps promoted, ${summary.capa_verified} CAPA verified, ${summary.adrs} ADRs, ${summary.rtm} RTM requirements.`,
+        surface: {
+          title: "A2UI · Observatory Summary",
+          components: [
+            {
+              type: "StatRow",
+              items: [
+                { label: "UGT Gaps", value: summary.ugt_total },
+                { label: "Promoted", value: summary.ugt_promoted },
+                { label: "CAPA Verified", value: summary.capa_verified },
+                { label: "ADRs", value: summary.adrs },
+                { label: "WG Nodes", value: summary.world_graph_nodes },
+              ],
+            },
+            {
+              type: "ActionChips",
+              actions: [
+                { label: "Open / Pending CAPAs", prompt: "Show open gaps" },
+                { label: "Promoted UGTs", prompt: "Show promoted UGT gaps" },
+                { label: "Inspect ADR-0009", prompt: "Inspect ADR-0009" },
+              ],
+            },
+          ],
+        },
+      };
+    }
+
+    async function callBrowserLlmJsonPlan(prompt) {
+      const provider = document.getElementById("llm-provider").value;
+      const systemPrompt =
+        "You are Tryāvarta's read-only Observatory assistant. Reply ONLY with a JSON object: " +
+        '{"tool":"get_repo_summary|filter_ugt_ledger|inspect_entity|filter_world_graph|query_sql_readonly","args":{},"answer":"short explanation"}. ' +
+        "SQL tables: ugt_ledger, adrs_index, rtm, transcripts_index, wg_nodes, wg_edges.";
+
+      let rawText = "";
+      if (provider === "chrome-ai") {
+        const api = globalThis.LanguageModel || globalThis.ai?.languageModel;
+        if (!api) throw new Error("Chrome Built-in AI (LanguageModel) is not available in this browser.");
+        const session = await api.create({ systemPrompt });
+        rawText = await session.prompt(prompt);
+      } else if (provider === "webllm") {
+        if (!webllmEngine) throw new Error("Click 'Load Model' first to initialize WebLLM (WebGPU).");
+        const reply = await webllmEngine.chat.completions.create({
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: prompt },
+          ],
+          temperature: 0.1,
+        });
+        rawText = reply.choices?.[0]?.message?.content || "";
+      } else if (provider === "openai-compat") {
+        const endpoint = document.getElementById("byok-endpoint").value.trim();
+        const model = document.getElementById("byok-model").value.trim();
+        const key = document.getElementById("byok-key").value.trim();
+        const headers = { "Content-Type": "application/json" };
+        if (key) headers["Authorization"] = `Bearer ${key}`;
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: prompt },
+            ],
+            temperature: 0.1,
+          }),
+        });
+        if (!resp.ok) throw new Error(`LLM endpoint HTTP ${resp.status}`);
+        const data = await resp.json();
+        rawText = data.choices?.[0]?.message?.content || "";
+      }
+      const match = rawText.match(/\{[\s\S]*\}/);
+      if (!match) return { tool: "get_repo_summary", args: {}, answer: rawText || "Completed." };
+      return JSON.parse(match[0]);
+    }
+
+    async function submitChatPrompt(promptText) {
+      const prompt = promptText.trim();
+      if (!prompt) return;
+
+      messagesEl.appendChild(el("div", { className: "msg user", textContent: prompt }));
+      const assistantMsg = el("div", { className: "msg assistant" });
+      const textNode = el("div", { textContent: "Thinking..." });
+      assistantMsg.appendChild(textNode);
+      messagesEl.appendChild(assistantMsg);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+
+      const runId = "run-" + Math.random().toString(36).slice(2, 8);
+      emitAguiEvent({ type: "RUN_STARTED", runId });
+
+      try {
+        const provider = document.getElementById("llm-provider").value;
+        let out;
+        if (provider === "local-planner") {
+          out = await runLocalPlanner(runId, prompt);
+        } else {
+          const plan = await callBrowserLlmJsonPlan(prompt);
+          const rows = await callToolWithAgui(runId, plan.tool || "get_repo_summary", plan.args || {});
+          const rowList = Array.isArray(rows) ? rows : [rows];
+          out = {
+            text: plan.answer || `Executed ${plan.tool}`,
+            surface: {
+              title: `A2UI · ${plan.tool}`,
+              components: [{ type: "DataTable", rows: rowList }],
+            },
+          };
+        }
+
+        emitAguiEvent({ type: "TEXT_MESSAGE_START", messageId: runId });
+        textNode.textContent = out.text;
+        emitAguiEvent({ type: "TEXT_MESSAGE_CONTENT", delta: out.text });
+        emitAguiEvent({ type: "TEXT_MESSAGE_END", messageId: runId });
+
+        if (out.surface) {
+          emitAguiEvent({ type: "CUSTOM", name: "a2ui_surface", value: out.surface });
+          assistantMsg.appendChild(renderA2uiSurface(out.surface));
+        }
+        emitAguiEvent({ type: "RUN_FINISHED", runId });
+      } catch (err) {
+        textNode.textContent = `Error: ${err.message}`;
+        emitAguiEvent({ type: "RUN_ERROR", message: err.message });
+      }
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    // =========================================================================
+    // 7. EVENT WIRING
+    // =========================================================================
+    for (const cat of [...new Set(STATE.ugt.map((r) => r.category))].sort()) {
+      document.getElementById("ugt-cat-filter").appendChild(el("option", { value: cat, textContent: cat }));
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.add("hidden"));
+        document.getElementById(`tab-${target}`).classList.remove("hidden");
+        if (target === "world-graph" && !STATE.cy) renderWorldGraph();
+      });
+    });
+
+    ["ugt-search", "ugt-cat-filter", "ugt-status-filter", "ugt-voe-filter"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderUgtTable);
+    });
+    document.querySelectorAll("th[data-sort]").forEach((th) => {
+      th.addEventListener("click", () => {
+        const k = th.dataset.sort;
+        STATE.ugtSort = { key: k, asc: STATE.ugtSort.key === k ? !STATE.ugtSort.asc : true };
+        renderUgtTable();
+      });
+    });
+
+    document.getElementById("adr-search").addEventListener("input", renderAdrs);
+    document.getElementById("rtm-search").addEventListener("input", renderRtm);
+    document.getElementById("wg-search").addEventListener("input", () =>
+      renderWorldGraph({ nodeType: document.getElementById("wg-type-filter").value, search: document.getElementById("wg-search").value })
+    );
+    document.getElementById("wg-type-filter").addEventListener("change", () =>
+      renderWorldGraph({ nodeType: document.getElementById("wg-type-filter").value, search: document.getElementById("wg-search").value })
+    );
+    document.getElementById("wg-reset").addEventListener("click", () => {
+      document.getElementById("wg-search").value = "";
+      document.getElementById("wg-type-filter").value = "";
+      renderWorldGraph();
+    });
+
+    document.querySelectorAll(".sql-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("sql-input").value = btn.dataset.sql;
+        document.getElementById("btn-run-sql").click();
+      });
+    });
+    document.getElementById("btn-run-sql").addEventListener("click", async () => {
+      const out = document.getElementById("sql-output");
+      try {
+        const rows = await runReadOnlySql(document.getElementById("sql-input").value);
+        renderTableInto(out, rows);
+      } catch (e) {
+        out.innerHTML = "";
+        out.appendChild(el("div", { style: "padding:0.75rem;color:var(--rose);", textContent: e.message }));
+      }
+    });
+
+    // Chat Drawer controls
+    const drawer = document.getElementById("chat-drawer");
+    const backdrop = document.getElementById("drawer-backdrop");
+    function setDrawer(open) {
+      drawer.classList.toggle("open", open);
+      backdrop.classList.toggle("open", open);
+    }
+    document.getElementById("btn-open-chat").addEventListener("click", () => setDrawer(true));
+    document.getElementById("btn-close-chat").addEventListener("click", () => setDrawer(false));
+    backdrop.addEventListener("click", () => setDrawer(false));
+    document.getElementById("btn-toggle-agui").addEventListener("click", () => aguiLogEl.classList.toggle("open"));
+
+    document.getElementById("llm-provider").addEventListener("change", (e) => {
+      const v = e.target.value;
+      document.getElementById("btn-load-llm").classList.toggle("hidden", v !== "webllm");
+      document.getElementById("byok-row").classList.toggle("hidden", v !== "openai-compat");
+      const pill = document.getElementById("pill-llm");
+      pill.textContent = `LLM: ${e.target.options[e.target.selectedIndex].text.split(" (")[0]}`;
+    });
+
+    document.getElementById("btn-load-llm").addEventListener("click", async () => {
+      const prog = document.getElementById("webllm-progress");
+      prog.classList.remove("hidden");
+      prog.textContent = "Loading WebLLM runtime...";
+      try {
+        const webllm = await import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm");
+        webllmEngine = await webllm.CreateMLCEngine("Llama-3.2-1B-Instruct-q4f16_1-MLC", {
+          initProgressCallback: (report) => {
+            prog.textContent = report.text || "Downloading...";
+          },
+        });
+        prog.textContent = "WebLLM ready (Llama-3.2-1B-Instruct-q4f16_1-MLC).";
+        document.getElementById("pill-llm").textContent = "LLM: WebLLM Ready";
+        document.getElementById("pill-llm").className = "pill ok";
+      } catch (err) {
+        prog.textContent = `WebLLM load failed: ${err.message}`;
+      }
+    });
+
+    document.querySelectorAll(".chat-prompt").forEach((btn) => {
+      btn.addEventListener("click", () => submitChatPrompt(btn.dataset.prompt));
+    });
+    document.getElementById("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const val = input.value;
+      input.value = "";
+      submitChatPrompt(val);
+    });
+
+    // Boot
+    renderKPIs();
+    renderCharts();
+    renderUgtTable();
+    renderAdrs();
+    renderRtm();
+    renderTranscripts();
+    registerWebMCP();
+    await initDuckDB();
+    submitChatPrompt("Show summary and CAPA status");
+  </script>
+</body>
+</html>

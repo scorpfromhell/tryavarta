@@ -68,6 +68,14 @@
       "sha256": "1290b18a403207d85a15efc265ce9bc0b0ba9ae1efeb99ad4303ce0d9187266c"
     },
     {
+      "id": "adr:ADR-0009",
+      "type": "adr",
+      "label": "ADR-0009: Client-Side DuckDB-WASM Observatory & AG-UI / A2UI / WebMCP Chat Drawer",
+      "path": "adrs/ADR-0009-duckdb-wasm-dashboard-and-agui-a2ui-webmcp.md",
+      "status": "accepted",
+      "sha256": "9a3c7b5976730da425b6ccd60c2df993f72b7283212f149afd0b991d77e78e32"
+    },
+    {
       "id": "artifact:.agents/hooks.json",
       "type": "artifact",
       "label": ".agents/hooks.json",
@@ -114,7 +122,7 @@
       "type": "artifact",
       "label": ".github/workflows/pages.yml",
       "path": ".github/workflows/pages.yml",
-      "sha256": "a398276ed8eeaf30057ff9d9901bb2bfebbe91fdc1eaa3be0d993fa260dfe57f"
+      "sha256": "381e58f675af054955987e523a1995c7618d166834d3c6fdd11bc9ef82fd7786"
     },
     {
       "id": "artifact:.github/workflows/verify.yml",
@@ -142,7 +150,7 @@
       "type": "artifact",
       "label": "README.md",
       "path": "README.md",
-      "sha256": "9c0080fd1b50b494c0e248dc434ec736f1dd77b25a562ab2132a4ae6bb67bf06"
+      "sha256": "c477764526cb86620efce6e5ba7c86937e42d95838f0bc73d890eb1d7389d41f"
     },
     {
       "id": "artifact:adrs/ADR-0001-three-loop-neurosymbolic-rfd-and-topologies.md",
@@ -201,11 +209,18 @@
       "sha256": "1290b18a403207d85a15efc265ce9bc0b0ba9ae1efeb99ad4303ce0d9187266c"
     },
     {
+      "id": "artifact:adrs/ADR-0009-duckdb-wasm-dashboard-and-agui-a2ui-webmcp.md",
+      "type": "artifact",
+      "label": "adrs/ADR-0009-duckdb-wasm-dashboard-and-agui-a2ui-webmcp.md",
+      "path": "adrs/ADR-0009-duckdb-wasm-dashboard-and-agui-a2ui-webmcp.md",
+      "sha256": "9a3c7b5976730da425b6ccd60c2df993f72b7283212f149afd0b991d77e78e32"
+    },
+    {
       "id": "artifact:adrs/index.jsonl",
       "type": "artifact",
       "label": "adrs/index.jsonl",
       "path": "adrs/index.jsonl",
-      "sha256": "5762590859dd1652b4ea7d5d91e1b11d14599c94d62059aa33ea87542f6c1bc9"
+      "sha256": "939d5a13a345336230d46611fc9fe2540118358a5b69c1768f8f3ddd91d64895"
     },
     {
       "id": "artifact:agents.md",
@@ -215,11 +230,18 @@
       "sha256": "0af57afee24a1971fb1b235f9ee331d4b908de342333bce7be56b0d761df740d"
     },
     {
+      "id": "artifact:docs/dashboard.html",
+      "type": "artifact",
+      "label": "docs/dashboard.html",
+      "path": "docs/dashboard.html",
+      "sha256": "b3bcb1465a31a47706a13d553e2b8b594e0665d00eb6e46ed77a1f9607cab977"
+    },
+    {
       "id": "artifact:docs/enterprise_verification_engineering.html",
       "type": "artifact",
       "label": "docs/enterprise_verification_engineering.html",
       "path": "docs/enterprise_verification_engineering.html",
-      "sha256": "d5829cbcc72bd315b05610e6527bfae0b743dcd5348e91bda81bdbe670b775c8"
+      "sha256": "a53f7bbb70011069708120b46dcc977f4921582a78ee7a0db5abdfaf735f5907"
     },
     {
       "id": "artifact:examples/sample_ugt.json",
@@ -310,21 +332,21 @@
       "type": "artifact",
       "label": "scripts/verify_repo.py",
       "path": "scripts/verify_repo.py",
-      "sha256": "4b80cb547bae319364af7f1bc7a7ef9a0bf48011bd4c0fec89008cf3dfd2ef7f"
+      "sha256": "355dc25d58f584930c66d6e16f95a5047b6027b2803fbe7111849e29688636a3"
     },
     {
       "id": "artifact:transcripts/index.jsonl",
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "79f085bed5af6a571643742a9b0a9772e3c17a13a466ca517d13a2e968a3e55f"
+      "sha256": "e53b6206833ff601e2f7a3defbb2801f76d7656ae84bdb1ae3ae5c66100dd58d"
     },
     {
       "id": "artifact:transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
-      "sha256": "bf567870ba91d8ecf96e561c2c09e32ae29c5180162b994204de46cbff3cf065"
+      "sha256": "33010eb11ff13f4bb975c60aeddc2716061fe392d8cc3400dadb57e7306fd07c"
     },
     {
       "id": "artifact:ugt/ledger.jsonl",
@@ -345,7 +367,7 @@
       "type": "artifact",
       "label": "world-graph/rtm.jsonl",
       "path": "world-graph/rtm.jsonl",
-      "sha256": "fac6c3549453653e753326658c8221100e7447b4cdab92f80b25c2c8e7830f20"
+      "sha256": "d6c82b6a9b7bda37fd2057742eb3a969b8095459c73c52be193e151edb723436"
     },
     {
       "id": "check:ci:deploy_pages_workflow",
@@ -391,6 +413,11 @@
       "id": "check:verify_repo:html_copy_targets",
       "type": "check",
       "label": "verify_repo:html_copy_targets"
+    },
+    {
+      "id": "check:verify_repo:html_dashboard_checks",
+      "type": "check",
+      "label": "verify_repo:html_dashboard_checks"
     },
     {
       "id": "check:verify_repo:html_data_node_binding",
@@ -502,6 +529,12 @@
       "sha256": "e31f0b9adf4c7c20ecf10271089d1dfba52390b5659e5d05e8baa64728acc255"
     },
     {
+      "id": "git:commit:sha256:e4c30e161c2f72ee60eeb4a1d5a2644571b9bd06074ac18eca5ad3cc92aa60fe",
+      "type": "commit",
+      "label": "commit e4c30e161c2f",
+      "sha256": "e4c30e161c2f72ee60eeb4a1d5a2644571b9bd06074ac18eca5ad3cc92aa60fe"
+    },
+    {
       "id": "git:commit:sha256:e78930481a3922df391b8232e0c96fc4067f72fc98954b7a5bf6e1950b58e90a",
       "type": "commit",
       "label": "commit e78930481a39",
@@ -580,12 +613,18 @@
       "status": "implemented"
     },
     {
+      "id": "req:REQ-012",
+      "type": "requirement",
+      "label": "REQ-012: Provide static DuckDB-WASM Observatory dashboard with AG-UI/A2UI/WebMCP generative chat on GitHub Pages",
+      "status": "implemented"
+    },
+    {
       "id": "transcript:TRN-2026-12-22-001",
       "type": "transcript",
       "label": "TRN-2026-12-22-001 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "status": "active_precommit",
-      "sha256": "bf567870ba91d8ecf96e561c2c09e32ae29c5180162b994204de46cbff3cf065"
+      "sha256": "33010eb11ff13f4bb975c60aeddc2716061fe392d8cc3400dadb57e7306fd07c"
     },
     {
       "id": "ugt:UGT-TRV-001",
@@ -1181,6 +1220,51 @@
       "to": "req:REQ-011"
     },
     {
+      "from": "adr:ADR-0009",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-004"
+    },
+    {
+      "from": "adr:ADR-0009",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:e4c30e161c2f72ee60eeb4a1d5a2644571b9bd06074ac18eca5ad3cc92aa60fe"
+    },
+    {
+      "from": "adr:ADR-0009",
+      "rel": "documented_in",
+      "to": "artifact:adrs/ADR-0009-duckdb-wasm-dashboard-and-agui-a2ui-webmcp.md"
+    },
+    {
+      "from": "adr:ADR-0009",
+      "rel": "governs",
+      "to": "artifact:.github/workflows/pages.yml"
+    },
+    {
+      "from": "adr:ADR-0009",
+      "rel": "governs",
+      "to": "artifact:README.md"
+    },
+    {
+      "from": "adr:ADR-0009",
+      "rel": "governs",
+      "to": "artifact:docs/dashboard.html"
+    },
+    {
+      "from": "adr:ADR-0009",
+      "rel": "governs",
+      "to": "artifact:docs/enterprise_verification_engineering.html"
+    },
+    {
+      "from": "adr:ADR-0009",
+      "rel": "governs",
+      "to": "artifact:scripts/verify_repo.py"
+    },
+    {
+      "from": "adr:ADR-0009",
+      "rel": "satisfies",
+      "to": "req:REQ-012"
+    },
+    {
       "from": "git:commit:sha256:17c1d8be4afbebca5fd059a90509a1ccdd2121b6c40c0a353601259a938b3169",
       "rel": "produced_in_session",
       "to": "transcript:TRN-2026-12-22-001"
@@ -1222,6 +1306,11 @@
     },
     {
       "from": "git:commit:sha256:e31f0b9adf4c7c20ecf10271089d1dfba52390b5659e5d05e8baa64728acc255",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "git:commit:sha256:e4c30e161c2f72ee60eeb4a1d5a2644571b9bd06074ac18eca5ad3cc92aa60fe",
       "rel": "produced_in_session",
       "to": "transcript:TRN-2026-12-22-001"
     },
@@ -1791,6 +1880,41 @@
       "to": "check:verify_repo:markdown_relative_links"
     },
     {
+      "from": "req:REQ-012",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-004"
+    },
+    {
+      "from": "req:REQ-012",
+      "rel": "implemented_by",
+      "to": "artifact:.github/workflows/pages.yml"
+    },
+    {
+      "from": "req:REQ-012",
+      "rel": "implemented_by",
+      "to": "artifact:README.md"
+    },
+    {
+      "from": "req:REQ-012",
+      "rel": "implemented_by",
+      "to": "artifact:docs/dashboard.html"
+    },
+    {
+      "from": "req:REQ-012",
+      "rel": "implemented_by",
+      "to": "artifact:docs/enterprise_verification_engineering.html"
+    },
+    {
+      "from": "req:REQ-012",
+      "rel": "verified_by",
+      "to": "check:ci:deploy_pages_workflow"
+    },
+    {
+      "from": "req:REQ-012",
+      "rel": "verified_by",
+      "to": "check:verify_repo:html_dashboard_checks"
+    },
+    {
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "adr:ADR-0001"
@@ -1829,6 +1953,11 @@
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "adr:ADR-0008"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "adr:ADR-0009"
     },
     {
       "from": "transcript:TRN-2026-12-22-001",
@@ -1884,6 +2013,11 @@
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "req:REQ-011"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-012"
     },
     {
       "from": "transcript:TRN-2026-12-22-001",
@@ -2172,29 +2306,29 @@
     }
   ],
   "summary": {
-    "node_count": 102,
-    "edge_count": 303,
+    "node_count": 108,
+    "edge_count": 322,
     "nodes_by_type": {
-      "adr": 8,
-      "artifact": 40,
-      "check": 20,
-      "commit": 11,
-      "requirement": 11,
+      "adr": 9,
+      "artifact": 42,
+      "check": 21,
+      "commit": 12,
+      "requirement": 12,
       "transcript": 1,
       "ugt": 11
     },
     "edges_by_rel": {
-      "addresses": 70,
-      "attested_by": 19,
-      "decided": 19,
-      "documented_in": 9,
-      "governs": 40,
+      "addresses": 72,
+      "attested_by": 20,
+      "decided": 21,
+      "documented_in": 10,
+      "governs": 45,
       "hardened_artifact": 36,
-      "implemented_by": 48,
-      "produced_in_session": 11,
+      "implemented_by": 52,
+      "produced_in_session": 12,
       "recorded_gap": 11,
-      "satisfies": 17,
-      "verified_by": 23
+      "satisfies": 18,
+      "verified_by": 25
     }
   }
 }

@@ -125,7 +125,8 @@ tryavarta/
 ├── README.md                                     # Project overview & RFD entry point
 ├── LICENSE                                       # Apache-2.0 License
 ├── docs/
-│   └── enterprise_verification_engineering.html  # Interactive RFD technical explainer
+│   ├── enterprise_verification_engineering.html  # Interactive RFD technical explainer
+│   └── dashboard.html                            # DuckDB-WASM Observatory & AG-UI/A2UI/WebMCP chat
 ├── schemas/
 │   ├── ugt-record.schema.json                    # Draft 2020-12 schema for UGT records
 │   ├── transcript-session.schema.json            # Draft 2020-12 schema for transcript index entries
@@ -134,13 +135,13 @@ tryavarta/
 │   └── world-graph.schema.json                   # Draft 2020-12 schema for App World Graph JSON
 ├── adrs/
 │   ├── index.jsonl                               # Machine-readable ADR ledger with SHA-256 links
-│   └── ADR-0001..0008-*.md                       # Architecture Decision Records
+│   └── ADR-0001..0009-*.md                       # Architecture Decision Records
 ├── transcripts/
 │   ├── index.jsonl                               # Verbatim multi-agent session index
 │   └── sessions/
 │       └── TRN-2026-12-22-001.jsonl              # Verbatim session transcript
 ├── world-graph/
-│   ├── rtm.jsonl                                 # Requirement Traceability Matrix (REQ-001..011)
+│   ├── rtm.jsonl                                 # Requirement Traceability Matrix (REQ-001..012)
 │   └── graph.json                                # Deterministic App World Graph
 ├── examples/
 │   ├── sample_ugt.json                           # Illustrative UGT records (JSON array)
@@ -156,7 +157,7 @@ tryavarta/
     └── session_context.py                        # Shared SessionStart/sessionStart context emitter
 ```
 
-To explore the interactive architecture explainer, open `docs/enterprise_verification_engineering.html` directly in any modern browser.
+To explore the interactive architecture explainer, open `docs/enterprise_verification_engineering.html` directly in any modern browser, or visit the live [RFD Explainer](https://scorpfromhell.github.io/tryavarta/) and [DuckDB-WASM Observatory](https://scorpfromhell.github.io/tryavarta/dashboard.html) on GitHub Pages.
 
 ---
 
@@ -167,15 +168,15 @@ Even at the RFD stage, this repository practices a lightweight version of the ar
 | RFD Concept | How It Is Dogfooded Here |
 | :--- | :--- |
 | **Inner Loop App World Graph & Hooks** | [`agents.md`](agents.md), [`.agents/rules/tryavarta.md`](.agents/rules/tryavarta.md), and [`.github/copilot-instructions.md`](.github/copilot-instructions.md) define the repo contract. Lifecycle hooks in [`.agents/hooks.json`](.agents/hooks.json) (Antigravity) and [`.github/hooks/tryavarta-hooks.json`](.github/hooks/tryavarta-hooks.json) (GitHub Copilot) inject rules at session start, block `--no-verify`, enforce detailed commit messages, archive transcripts on stop, and run [`scripts/verify_repo.py`](scripts/verify_repo.py). Humans can opt in locally via `git config core.hooksPath .githooks`. |
-| **Connected App World Graph & RTM** | [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) and [`world-graph/graph.json`](world-graph/graph.json) (compiled deterministically by [`scripts/build_world_graph.py`](scripts/build_world_graph.py)) connect every repository artifact, requirement (`REQ-001`–`REQ-011`), ADR, UGT gap, verbatim transcript, SHA-256 commit, and verifier check with zero-drift checking. |
+| **Connected App World Graph & RTM** | [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) and [`world-graph/graph.json`](world-graph/graph.json) (compiled deterministically by [`scripts/build_world_graph.py`](scripts/build_world_graph.py)) connect every repository artifact, requirement (`REQ-001`–`REQ-012`), ADR, UGT gap, verbatim transcript, SHA-256 commit, and verifier check with zero-drift checking. |
 | **Verbatim Chat Transcripts** | Every agent session is indexed in [`transcripts/index.jsonl`](transcripts/index.jsonl) pointing to verbatim JSONL under `transcripts/sessions/` with exact `transcript_sha256` verification and fail-closed secret scanning via [`scripts/capture_transcript.py`](scripts/capture_transcript.py). |
-| **Architecture Decision Records** | Significant architectural and governance choices live in `adrs/ADR-0001..0008-*.md` and [`adrs/index.jsonl`](adrs/index.jsonl), tied bidirectionally to sessions, UGT records, commits, and governed files. |
+| **Architecture Decision Records** | Significant architectural and governance choices live in `adrs/ADR-0001..0009-*.md` and [`adrs/index.jsonl`](adrs/index.jsonl), tied bidirectionally to sessions, UGT records, commits, and governed files. |
 | **Middle Loop Independence** | Every push and PR to `main` runs [`.github/workflows/verify.yml`](.github/workflows/verify.yml) (`fetch-depth: 0`) on an isolated GitHub Actions runner invoking `scripts/verify_repo.py --require-jsonschema` rather than trusting local or agent-reported status. |
 | **Gate 2A (Contract & Cross-Ref Reconciliation)** | Validates all 5 schemas (`schemas/*.schema.json`), JSON/JSONL parity, HTML `#ugt-jsonl-block` and 7-category alignment, 1:1 ADR/transcript file parity and SHA-256 digests, full SHA-256 commit existence via `git cat-file`, and cross-reference integrity across all trackers. |
 | **Gate 2B (Structural & Safety Checks)** | Scans all verbatim transcripts for credentials/secrets (fail closed), checks balanced `<svg>` tags, resolves interactive `data-node` -> `NODES` and `data-copy-target` IDs, validates hook JSON configs, enforces zero case-insensitive path collisions, and checks relative markdown links. |
 | **Live UGT Ledger & CAPA Closure** | [`ugt/ledger.jsonl`](ugt/ledger.jsonl) tracks real gaps (`UGT-TRV-001`–`UGT-TRV-011`) with structured `capa` records (`rca`, `corrective_action`, `preventive_action`, `verification_of_effectiveness`). `verify_repo.py` blocks `status: "promoted"` unless `verification_of_effectiveness` is `"verified"` with a non-null `evidence_ref` ([ADR-0007](adrs/ADR-0007-capa-workflow-for-ugt-closure.md)). |
 | **Honest Absence & Exact-Target Binding** | `verify_repo.py` fails closed if any required file (or `jsonschema` in CI) is missing. UGT enforces `honest_absence_flag: true` &rarr; `attestation_ref: null`, and `false` &rarr; full 64-hex SHA-256 URI (`git:commit:sha256:<64-hex>` for real repo fixes, never fabricated SCITT receipts). |
-| **Automated Publishing** | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs only after `Verify Contracts, World Graph & Explainer` succeeds on `main` (`workflow_run`), checking out the exact verified SHA-256 commit and publishing to [`scorpfromhell.github.io/tryavarta`](https://scorpfromhell.github.io/tryavarta/) (tracked in `UGT-TRV-004`). |
+| **Automated Publishing & Observatory** | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs only after `Verify Contracts, World Graph & Explainer` succeeds on `main` (`workflow_run`), publishing the explainer and [`docs/dashboard.html`](docs/dashboard.html) (DuckDB-WASM SQL, Chart.js, Cytoscape World Graph, WebMCP tools, and AG-UI/A2UI browser-LLM chat drawer) to [`scorpfromhell.github.io/tryavarta`](https://scorpfromhell.github.io/tryavarta/) ([ADR-0009](adrs/ADR-0009-duckdb-wasm-dashboard-and-agui-a2ui-webmcp.md)). |
 
 **Honest Scope (Not Yet Dogfooded):** Consistent with the anti-overclaiming principle, this RFD-stage repository does *not* yet emit signed SCITT/COSE receipts, run blind mutation testing or KCL policy checks, parse multi-language ASTs via Tree-sitter `.wasm`, or attach signed `SHA256SUMS`/artifact attestations to releases. Those layers are planned as the RFD matures into RFC specs and reference framework tooling.
 
