@@ -45,6 +45,7 @@ REQUIRED_FILES = (
     ".github/hooks/tryavarta-hooks.json",
     ".githooks/commit-msg",
     ".githooks/pre-commit",
+    "tests/test_pages_e2e.py",
 )
 
 

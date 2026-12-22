@@ -24,8 +24,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install JSON Schema validator
-        run: python -m pip install --upgrade "jsonschema>=4.23,<5"
+      - name: Install JSON Schema validator & Playwright
+        run: |
+          python -m pip install --upgrade "jsonschema>=4.23,<5" "playwright>=1.49,<2"
+          python -m playwright install chromium --with-deps
 
       - name: Run shared repository verifier
         run: python scripts/verify_repo.py --require-jsonschema
+
+      - name: Run headless Chromium E2E test for Pages UI
+        run: python tests/test_pages_e2e.py

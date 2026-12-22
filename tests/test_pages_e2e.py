@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Headless Chromium E2E tests for Tryavarta GitHub Pages static UIs."""
+
+from __future__ import annotations
+
+import functools
+import http.server
+import os
+import socketserver
+import sys
+import threading
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+        pass
+
+
+def start_static_server() -> tuple[socketserver.ThreadingTCPServer, int]:
+    handler = functools.partial(QuietHandler, directory=str(REPO_ROOT))
+    server = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server, port
+
+
+def resolve_chromium_executable() -> str | None:
+    env_path = os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH")
+    if env_path and Path(env_path).exists():
+        return env_path
+    chrome_path = Path("/usr/bin/google-chrome")
+    if chrome_path.exists():
+        return str(chrome_path)
+    return None
+
+
+def main() -> int:
+    server, port = start_static_server()
+    base_url = f"http://127.0.0.1:{port}"
+    executable = resolve_chromium_executable()
+
+    try:
+        with sync_playwright() as p:
+            launch_kwargs: dict[str, object] = {
+                "headless": True,
+                "args": ["--no-sandbox", "--disable-dev-shm-usage"],
+            }
+            if executable:
+                launch_kwargs["executable_path"] = executable
+
+            browser = p.chromium.launch(**launch_kwargs)
+            context = browser.new_context(viewport={"width": 1280, "height": 900})
+            page = context.new_page()
+
+            page_errors: list[str] = []
+            page.on("pageerror", lambda exc: page_errors.append(str(exc)))
+
+            # 1. Verify RFD Explainer page
+            page.goto(f"{base_url}/docs/enterprise_verification_engineering.html", wait_until="domcontentloaded")
+            page.wait_for_selector('a[href="dashboard.html"]')
+            assert page.locator('a[href="dashboard.html"]').first.is_visible(), "Observatory link missing on explainer"
+
+            cp_tabs = page.locator(".cp-tab-btn")
+            for idx in range(min(cp_tabs.count(), 4)):
+                if cp_tabs.nth(idx).is_visible():
+                    cp_tabs.nth(idx).click()
+
+            assert not page_errors, f"Explainer pageerrors: {page_errors}"
+
+            # 2. Verify Observatory Dashboard + Generative UI Drawer
+            page.goto(f"{base_url}/docs/dashboard.html", wait_until="domcontentloaded")
+            page.wait_for_function(
+                "() => {"
+                "  const el = document.querySelector('#kpi-ugt-total');"
+                "  return el && el.textContent && el.textContent.trim() !== '-';"
+                "}",
+                timeout=15000,
+            )
+
+            kpi_text = page.locator("#kpi-ugt-total").inner_text().strip()
+            assert kpi_text.isdigit() and int(kpi_text) > 0, f"Unexpected KPI total: {kpi_text!r}"
+
+            # Open Generative UI drawer
+            page.locator("#btn-open-chat").click()
+            page.wait_for_selector("#chat-drawer", state="visible", timeout=5000)
+
+            chips = page.locator("#chat-drawer .chat-prompt")
+            chip_count = chips.count()
+            assert chip_count >= 4, f"Expected >= 4 chat chips, found {chip_count}"
+
+            for idx in range(chip_count):
+                chips.nth(idx).click()
+                page.wait_for_timeout(150)
+
+            drawer_text = page.locator("#drawer-messages").inner_text()
+            unexpected_errors = [
+                line for line in drawer_text.splitlines()
+                if line.strip().startswith("Error:")
+                and "DuckDB-WASM is still initializing or unavailable offline" not in line
+            ]
+            assert not unexpected_errors, f"Unexpected Error in drawer:\n{unexpected_errors}"
+
+            # Also test custom natural-language prompt starting with "Show"
+            drawer_input = page.locator("#drawer-input")
+            if drawer_input.count() > 0 and drawer_input.is_visible():
+                drawer_input.fill("Show CAPA status for UGT-TRV-012")
+                drawer_input.press("Enter")
+                page.wait_for_timeout(150)
+                drawer_text = page.locator("#drawer-messages").inner_text()
+                unexpected_errors = [
+                    line for line in drawer_text.splitlines()
+                    if line.strip().startswith("Error:")
+                    and "DuckDB-WASM is still initializing or unavailable offline" not in line
+                ]
+                assert not unexpected_errors, f"Custom NL prompt triggered unexpected Error:\n{unexpected_errors}"
+
+            # Close drawer if close button exists before switching tabs
+            close_btn = page.locator("#btn-close-chat")
+            if close_btn.count() > 0 and close_btn.is_visible():
+                close_btn.click()
+
+            # Switch through dashboard tabs
+            tabs = page.locator("[data-tab]")
+            for idx in range(tabs.count()):
+                tab = tabs.nth(idx)
+                if tab.is_visible():
+                    tab.click()
+                    page.wait_for_timeout(100)
+
+            # Test SQL Console if DuckDB-WASM loaded; tolerate offline fallback cleanly
+            sql_tab = page.locator('[data-tab="sql"]')
+            if sql_tab.count() > 0 and sql_tab.is_visible():
+                sql_tab.click()
+                run_btn = page.locator("#btn-run-sql")
+                if run_btn.count() > 0 and run_btn.is_visible():
+                    run_btn.click()
+                    page.wait_for_timeout(200)
+                    sql_out = page.locator("#sql-output").inner_text()
+                    assert "Parser Error" not in sql_out, f"SQL console Parser Error:\n{sql_out}"
+
+            assert not page_errors, f"Dashboard pageerrors: {page_errors}"
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    print("E2E Pages verification passed (explainer + dashboard + generative UI drawer).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
