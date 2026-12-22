@@ -33,6 +33,40 @@ Tryāvarta separates **probabilistic authoring** from **deterministic verificati
 3. **Outer Loop — Compounding Governance *(Weeks / Portfolio)***  
    Mines cross-application patterns from the **Shared UGT** alongside proactive **External Standards & Field Patterns** (vetted via Shadow Mode + mandatory human sign-off) to permanently harden harnesses, gate rules, and stack adapters.
 
+```mermaid
+flowchart LR
+    subgraph INNER["Inner Loop (Seconds / Minutes)"]
+        AW["App World Graph<br/>(agents.md, AST maps)"]
+        AG["Coding Agent<br/>(Untrusted Claimant)"]
+        AW <--> AG
+    end
+
+    AIRLOCK{{"Neurosymbolic<br/>Airlock"}}
+
+    subgraph MIDDLE["Middle Loop (PR / Hours)"]
+        G2A["Gate 2A<br/>Context & Contract<br/>Reconciliation"]
+        G2B["Gate 2B<br/>Deterministic &<br/>Mutation Checks"]
+        SIGN["Signing Point<br/>(Promotion Receipt)"]
+        G2A --> G2B --> SIGN
+    end
+
+    subgraph OUTER["Outer Loop (Weeks / Portfolio)"]
+        EXT["External Standards &<br/>Field Patterns<br/>(Shadow Mode + HITL)"]
+        HARDEN["Hardened Harnesses,<br/>Gate Rules & Adapters"]
+        EXT --> HARDEN
+    end
+
+    UGT[("Shared UGT<br/>(JSONL Ledger)")]
+
+    AG -->|"PR / Diff"| AIRLOCK --> G2A
+    SIGN -->|"Receipt / Gaps"| UGT
+    G2A -.->|"Drift Gaps"| UGT
+    G2B -.->|"Test Gaps"| UGT
+    UGT --> HARDEN
+    HARDEN -.->|"Update Rules"| AW
+    HARDEN -.->|"Update Gates"| G2A
+```
+
 ---
 
 ## The Four Load-Bearing Pillars
