@@ -339,7 +339,7 @@
       "type": "artifact",
       "label": "tests/test_pages_e2e.py",
       "path": "tests/test_pages_e2e.py",
-      "sha256": "e5f75cf5f41a50f820d3ac94c6a648e14a6b9a398ca0099e14b3c9b48d97f8e9"
+      "sha256": "8162b6bb476f8e24cae2ef7d82a72baa4bde1032f587ab8e9ebbe4a06fbdecda"
     },
     {
       "id": "artifact:transcripts/index.jsonl",

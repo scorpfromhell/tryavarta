@@ -142,7 +142,12 @@ def main() -> int:
                     run_btn.click()
                     page.wait_for_timeout(200)
                     sql_out = page.locator("#sql-output").inner_text()
-                    assert "Parser Error" not in sql_out, f"SQL console Parser Error:\n{sql_out}"
+                    sql_errors = [
+                        line for line in sql_out.splitlines()
+                        if line.strip().startswith("Error:")
+                        and "DuckDB-WASM is still initializing or unavailable offline" not in line
+                    ]
+                    assert not sql_errors, f"SQL console error:\n{sql_errors}"
 
             assert not page_errors, f"Dashboard pageerrors: {page_errors}"
             browser.close()
