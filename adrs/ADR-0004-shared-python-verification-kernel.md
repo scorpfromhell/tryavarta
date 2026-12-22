@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-22
 - **Session(s):** `TRN-2026-12-22-001`
-- **Related UGT(s):** `UGT-TRV-002`, `UGT-TRV-003`
+- **Related UGT(s):** `UGT-TRV-002`, `UGT-TRV-003`, `UGT-TRV-008`
 - **Related Commit(s):** `92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80`
 
 ## Context

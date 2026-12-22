@@ -3,8 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-12-22
 - **Session(s):** `TRN-2026-12-22-001`
-- **Related UGT(s):** `UGT-TRV-005`, `UGT-TRV-006`
-- **Related Commit(s):** `[]` *(established in session `TRN-2026-12-22-001`)*
+- **Related UGT(s):** `UGT-TRV-005`, `UGT-TRV-006`, `UGT-TRV-009`, `UGT-TRV-010`, `UGT-TRV-011`
+- **Related Commit(s):** `ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78`
 
 ## Context
 

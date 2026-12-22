@@ -422,6 +422,21 @@ def verify(require_jsonschema: bool = False) -> None:
         n_links = _check_markdown_links(REPO_ROOT / md)
         print(f"OK {md} relative links ({n_links})")
 
+    # 11. Fail closed on case-insensitive path collisions across the repo (macOS/Windows safety).
+    seen_lower: dict[str, str] = {}
+    for p in sorted(REPO_ROOT.rglob("*")):
+        rel = p.relative_to(REPO_ROOT).as_posix()
+        parts = rel.split("/")
+        if any(part in {".git", "__pycache__", "_site"} for part in parts):
+            continue
+        low = rel.lower()
+        if low in seen_lower and seen_lower[low] != rel:
+            raise SystemExit(
+                f"Case-insensitive path collision detected: {seen_lower[low]!r} vs {rel!r} (see ADR-0005 / UGT-TRV-007)"
+            )
+        seen_lower[low] = rel
+    print(f"OK Zero case-insensitive path collisions ({len(seen_lower)} paths)")
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(
