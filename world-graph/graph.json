@@ -60,6 +60,14 @@
       "sha256": "942ec9a77120b6b9c35730918a37fa23e91337f3f7d411285ea345ae80ae8970"
     },
     {
+      "id": "adr:ADR-0008",
+      "type": "adr",
+      "label": "ADR-0008: Semantic Versioning & Stage-Gated Release Lifecycle",
+      "path": "adrs/ADR-0008-semver-release-lifecycle.md",
+      "status": "accepted",
+      "sha256": "1290b18a403207d85a15efc265ce9bc0b0ba9ae1efeb99ad4303ce0d9187266c"
+    },
+    {
       "id": "artifact:.agents/hooks.json",
       "type": "artifact",
       "label": ".agents/hooks.json",
@@ -134,7 +142,7 @@
       "type": "artifact",
       "label": "README.md",
       "path": "README.md",
-      "sha256": "6376941f5ee0aa91900402b1e3ef92217543f1c99c4a8a3b4a0bca8abe905ff3"
+      "sha256": "7c5381c42856a964efcccac95f5f5c29dca9bc0baac58144bd9d7bd815c96355"
     },
     {
       "id": "artifact:adrs/ADR-0001-three-loop-neurosymbolic-rfd-and-topologies.md",
@@ -186,18 +194,25 @@
       "sha256": "942ec9a77120b6b9c35730918a37fa23e91337f3f7d411285ea345ae80ae8970"
     },
     {
+      "id": "artifact:adrs/ADR-0008-semver-release-lifecycle.md",
+      "type": "artifact",
+      "label": "adrs/ADR-0008-semver-release-lifecycle.md",
+      "path": "adrs/ADR-0008-semver-release-lifecycle.md",
+      "sha256": "1290b18a403207d85a15efc265ce9bc0b0ba9ae1efeb99ad4303ce0d9187266c"
+    },
+    {
       "id": "artifact:adrs/index.jsonl",
       "type": "artifact",
       "label": "adrs/index.jsonl",
       "path": "adrs/index.jsonl",
-      "sha256": "b6e0a24a21ddfe63fd552ba6fa34c325f55ddbe32c552853b5f64ce586a2acd5"
+      "sha256": "5762590859dd1652b4ea7d5d91e1b11d14599c94d62059aa33ea87542f6c1bc9"
     },
     {
       "id": "artifact:agents.md",
       "type": "artifact",
       "label": "agents.md",
       "path": "agents.md",
-      "sha256": "903f6e4fbd6b58d6044e358b1d3e163c5504b653d445d259ff3d92dba96561ab"
+      "sha256": "0af57afee24a1971fb1b235f9ee331d4b908de342333bce7be56b0d761df740d"
     },
     {
       "id": "artifact:docs/enterprise_verification_engineering.html",
@@ -302,14 +317,14 @@
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "e600f0e436da9daacd8bd6c7107b6029c56d9882e813b6284ce0bd11e9c31df3"
+      "sha256": "ccea3facdc6ee3c3d47a5fa3af412f392f7fa1beb706f8913a05d38266d4c67f"
     },
     {
       "id": "artifact:transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
-      "sha256": "7106b89e3468fb4e8097f7b8ed097556b41e952aa10d021918729e106127062f"
+      "sha256": "8f4edffacba1112a0b90b0d98ede093caeb852e7497d00587d9f1b9be1aa868a"
     },
     {
       "id": "artifact:ugt/ledger.jsonl",
@@ -330,7 +345,7 @@
       "type": "artifact",
       "label": "world-graph/rtm.jsonl",
       "path": "world-graph/rtm.jsonl",
-      "sha256": "161fb34977affdeb5bc0b16b0a460d25d0ef21a03c9e9c29bedd824f87a7559a"
+      "sha256": "e1c67ab8925491deac03a54f7e0822a0d171a64e9fc6a20bfe0c4c1c063aacb9"
     },
     {
       "id": "check:ci:deploy_pages_workflow",
@@ -431,6 +446,12 @@
       "id": "check:verify_repo:world_graph_zero_drift",
       "type": "check",
       "label": "verify_repo:world_graph_zero_drift"
+    },
+    {
+      "id": "git:commit:sha256:17c1d8be4afbebca5fd059a90509a1ccdd2121b6c40c0a353601259a938b3169",
+      "type": "commit",
+      "label": "commit 17c1d8be4afb",
+      "sha256": "17c1d8be4afbebca5fd059a90509a1ccdd2121b6c40c0a353601259a938b3169"
     },
     {
       "id": "git:commit:sha256:3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743",
@@ -541,12 +562,18 @@
       "status": "implemented"
     },
     {
+      "id": "req:REQ-011",
+      "type": "requirement",
+      "label": "REQ-011: Follow stage-gated SemVer release lifecycle (0.0.x RFD, 0.1.0 RFC, 1.0.0 Formalized)",
+      "status": "implemented"
+    },
+    {
       "id": "transcript:TRN-2026-12-22-001",
       "type": "transcript",
       "label": "TRN-2026-12-22-001 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "status": "active_precommit",
-      "sha256": "7106b89e3468fb4e8097f7b8ed097556b41e952aa10d021918729e106127062f"
+      "sha256": "8f4edffacba1112a0b90b0d98ede093caeb852e7497d00587d9f1b9be1aa868a"
     },
     {
       "id": "ugt:UGT-TRV-001",
@@ -1110,6 +1137,41 @@
       "from": "adr:ADR-0007",
       "rel": "satisfies",
       "to": "req:REQ-010"
+    },
+    {
+      "from": "adr:ADR-0008",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:17c1d8be4afbebca5fd059a90509a1ccdd2121b6c40c0a353601259a938b3169"
+    },
+    {
+      "from": "adr:ADR-0008",
+      "rel": "documented_in",
+      "to": "artifact:adrs/ADR-0008-semver-release-lifecycle.md"
+    },
+    {
+      "from": "adr:ADR-0008",
+      "rel": "governs",
+      "to": "artifact:README.md"
+    },
+    {
+      "from": "adr:ADR-0008",
+      "rel": "governs",
+      "to": "artifact:adrs/ADR-0008-semver-release-lifecycle.md"
+    },
+    {
+      "from": "adr:ADR-0008",
+      "rel": "governs",
+      "to": "artifact:agents.md"
+    },
+    {
+      "from": "adr:ADR-0008",
+      "rel": "satisfies",
+      "to": "req:REQ-011"
+    },
+    {
+      "from": "git:commit:sha256:17c1d8be4afbebca5fd059a90509a1ccdd2121b6c40c0a353601259a938b3169",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
     },
     {
       "from": "git:commit:sha256:3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743",
@@ -1682,6 +1744,31 @@
       "to": "check:verify_repo:capa_voe_gate"
     },
     {
+      "from": "req:REQ-011",
+      "rel": "implemented_by",
+      "to": "artifact:README.md"
+    },
+    {
+      "from": "req:REQ-011",
+      "rel": "implemented_by",
+      "to": "artifact:adrs/ADR-0008-semver-release-lifecycle.md"
+    },
+    {
+      "from": "req:REQ-011",
+      "rel": "implemented_by",
+      "to": "artifact:agents.md"
+    },
+    {
+      "from": "req:REQ-011",
+      "rel": "verified_by",
+      "to": "check:verify_repo:adr_schema_sha256_parity"
+    },
+    {
+      "from": "req:REQ-011",
+      "rel": "verified_by",
+      "to": "check:verify_repo:markdown_relative_links"
+    },
+    {
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "adr:ADR-0001"
@@ -1715,6 +1802,11 @@
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "adr:ADR-0007"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "adr:ADR-0008"
     },
     {
       "from": "transcript:TRN-2026-12-22-001",
@@ -1765,6 +1857,11 @@
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "req:REQ-010"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-011"
     },
     {
       "from": "transcript:TRN-2026-12-22-001",
@@ -2048,29 +2145,29 @@
     }
   ],
   "summary": {
-    "node_count": 96,
-    "edge_count": 286,
+    "node_count": 100,
+    "edge_count": 300,
     "nodes_by_type": {
-      "adr": 7,
-      "artifact": 39,
+      "adr": 8,
+      "artifact": 40,
       "check": 20,
-      "commit": 8,
-      "requirement": 10,
+      "commit": 9,
+      "requirement": 11,
       "transcript": 1,
       "ugt": 11
     },
     "edges_by_rel": {
       "addresses": 70,
-      "attested_by": 17,
-      "decided": 17,
-      "documented_in": 8,
-      "governs": 37,
+      "attested_by": 18,
+      "decided": 19,
+      "documented_in": 9,
+      "governs": 40,
       "hardened_artifact": 36,
-      "implemented_by": 45,
-      "produced_in_session": 8,
+      "implemented_by": 48,
+      "produced_in_session": 9,
       "recorded_gap": 11,
-      "satisfies": 16,
-      "verified_by": 21
+      "satisfies": 17,
+      "verified_by": 23
     }
   }
 }
