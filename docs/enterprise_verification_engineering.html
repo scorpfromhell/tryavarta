@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tryāvarta (त्र्यावर्तः) — Enterprise Verification Engineering (RFD)</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS — CALM, HIGH-CONTRAST LIGHT-SLATE EXECUTIVE SYSTEM
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-code: #0f172a;
+      --border-light: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --navy: #0f172a;
+      --teal: #0d9488;
+      --teal-bg: #f0fdfa;
+      --teal-border: #99f6e4;
+
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+
+      --indigo: #4f46e5;
+      --indigo-bg: #eef2ff;
+      --indigo-border: #c7d2fe;
+
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --crimson: #dc2626;
+      --crimson-bg: #fef2f2;
+      --crimson-border: #fecaca;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-light);
+    }
+
+    /* ==========================================================================
+       STICKY TOP NAVIGATION
+       ========================================================================== */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--navy);
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--teal);
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.15rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.36rem 0.62rem;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .nav-links a.active {
+      background: var(--teal-bg);
+      color: var(--teal);
+    }
+
+    /* ==========================================================================
+       LAYOUT & TYPOGRAPHY
+       ========================================================================== */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 1.25rem 4rem;
+    }
+
+    section {
+      padding-top: 3.6rem;
+      scroll-margin-top: 68px;
+    }
+
+    .eyebrow {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--teal);
+      margin-bottom: 0.35rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.45rem, 2.3vw, 1.92rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-subtitle {
+      color: var(--text-secondary);
+      max-width: 920px;
+      font-size: 0.96rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .sub-heading {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 2.1rem 0 0.8rem;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.3rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .diagram-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.5rem;
+    }
+
+    .responsive-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       BADGES & PILLS
+       ========================================================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-slate   { background: var(--bg-subtle);   color: var(--text-secondary); border-color: var(--border-strong); }
+    .badge-teal    { background: var(--teal-bg);     color: var(--teal);           border-color: var(--teal-border); }
+    .badge-blue    { background: var(--blue-bg);     color: var(--blue);           border-color: var(--blue-border); }
+    .badge-indigo  { background: var(--indigo-bg);   color: var(--indigo);         border-color: var(--indigo-border); }
+    .badge-emerald { background: var(--emerald-bg);  color: var(--emerald);        border-color: var(--emerald-border); }
+    .badge-amber   { background: var(--amber-bg);    color: var(--amber);          border-color: var(--amber-border); }
+    .badge-crimson { background: var(--crimson-bg);  color: var(--crimson);        border-color: var(--crimson-border); }
+
+    /* ==========================================================================
+       HERO SECTION
+       ========================================================================== */
+    .hero {
+      padding: 2.8rem 0 1.2rem;
+      scroll-margin-top: 68px;
+    }
+
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+
+    .hero-sanskrit {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--teal);
+      letter-spacing: 0.01em;
+    }
+
+    .hero-etymology {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 3.8vw, 2.85rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: var(--navy);
+      max-width: 960px;
+      margin-bottom: 0.7rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 880px;
+      margin-bottom: 1.15rem;
+    }
+
+    .hero-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.65rem;
+    }
+
+    /* ==========================================================================
+       GRIDS & CALLOUTS
+       ========================================================================== */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .three-col-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.05rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .four-col-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .callout {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--blue);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.3rem;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.4rem;
+    }
+
+    .callout.teal    { border-left-color: var(--teal); background: var(--teal-bg); border-color: var(--teal-border); color: #115e59; }
+    .callout.amber   { border-left-color: var(--amber); background: var(--amber-bg); border-color: var(--amber-border); color: #78350f; }
+    .callout.indigo  { border-left-color: var(--indigo); background: var(--indigo-bg); border-color: var(--indigo-border); color: #312e81; }
+    .callout.crimson { border-left-color: var(--crimson); background: var(--crimson-bg); border-color: var(--crimson-border); color: #7f1d1d; }
+    .callout.slate   { border-left-color: var(--text-secondary); background: var(--bg-surface); }
+
+    .callout h3, .callout h4 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.45rem;
+    }
+
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+    }
+
+    .clean-list li {
+      padding-left: 1.1rem;
+      position: relative;
+      font-size: 0.87rem;
+    }
+
+    .clean-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--teal);
+      font-weight: 800;
+    }
+
+    .clean-list.cross li::before {
+      content: "×";
+      color: var(--crimson);
+    }
+
+    /* ==========================================================================
+       CONTROLS, TOGGLES & FILTER PILLS
+       ========================================================================== */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .segmented-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0.24rem;
+      gap: 0.24rem;
+      flex-wrap: wrap;
+    }
+
+    .toggle-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.46rem 0.9rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn:hover { color: var(--text-primary); }
+
+    .toggle-btn.active {
+      background: var(--bg-surface);
+      color: var(--navy);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .pill-btn {
+      appearance: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.38rem 0.84rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .pill-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .pill-btn[data-tll="defensive"].active {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       SVG INTERACTIVITY & INSPECTOR
+       ========================================================================== */
+    .topology-view { display: none; }
+    .topology-view.is-active { display: block; }
+
+    .svg-clickable {
+      cursor: pointer;
+      transition: opacity 0.18s ease, filter 0.18s ease;
+      outline: none;
+    }
+
+    .svg-clickable:hover .node-shape,
+    .svg-clickable:focus-visible .node-shape {
+      filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.35));
+      stroke-width: 2.8px;
+    }
+
+    .svg-clickable.is-selected .node-shape {
+      stroke-width: 3.2px;
+      filter: drop-shadow(0 0 8px rgba(15, 23, 42, 0.28));
+    }
+
+    .inspector-box {
+      margin-top: 1.1rem;
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem 1.25rem;
+    }
+
+    .inspector-head {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 0.55rem;
+    }
+
+    .inspector-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .inspector-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.22rem;
+    }
+
+    .inspector-text {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .tll-dim { opacity: 0.2; }
+    .tll-active { opacity: 1; }
+
+    /* ==========================================================================
+       STEPPER (TAXONOMY EVOLUTION)
+       ========================================================================== */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+      margin: 1rem 0 1.4rem;
+    }
+
+    .step-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-top: 3px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+      margin-bottom: 0.2rem;
+    }
+
+    .step-card h4 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .step-card p {
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       TABLES & RACI CHIPS
+       ========================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.45rem;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 720px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 0.78rem 0.92rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+
+    .data-table th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover { background: #f8fafc; }
+    .data-table tr.is-hidden { display: none; }
+
+    .raci-chip {
+      display: inline-block;
+      min-width: 28px;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.16rem 0.42rem;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+    }
+
+    .raci-A { background: var(--crimson-bg); color: var(--crimson); border: 1px solid var(--crimson-border); }
+    .raci-R { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .raci-C { background: var(--amber-bg);   color: var(--amber);   border: 1px solid var(--amber-border); }
+    .raci-I { background: var(--bg-subtle);  color: var(--text-muted); border: 1px solid var(--border-light); }
+
+    .col-dim { opacity: 0.25; }
+
+    /* ==========================================================================
+       CONTROL PLANE KPI STRIP & CODE BLOCKS
+       ========================================================================== */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.22rem;
+    }
+
+    .kpi-value {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .cp-tab-panel { display: none; }
+    .cp-tab-panel.is-active { display: block; }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .copy-btn {
+      appearance: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.34rem 0.78rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-bg);
+    }
+
+    .copy-btn.copied {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .code-block {
+      background: var(--bg-code);
+      border: 1px solid #1e293b;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* ==========================================================================
+       OPEN QUESTIONS GRID
+       ========================================================================== */
+    .oq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+
+    .oq-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-top: 3px solid var(--indigo);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .oq-card.is-hidden { display: none; }
+
+    .oq-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .oq-card h4 {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .oq-card p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .mono-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       FOOTER & PRINT
+       ========================================================================== */
+    footer {
+      border-top: 1px solid var(--border-light);
+      margin-top: 3.2rem;
+      padding: 1.65rem 1.25rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+    }
+
+    @media print {
+      .top-nav, .copy-btn { display: none !important; }
+      body { background: #ffffff; }
+      .card, .diagram-card, .table-wrap, .oq-card, .kpi-card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      section { padding-top: 2rem; }
+    }
+    /* Pure CSS @keyframes SVG Animations */
+    @keyframes flowDash {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: -28; }
+    }
+    @keyframes flowDashReverse {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 28; }
+    }
+    @keyframes ugtPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.022); }
+    }
+    .flow-line {
+      stroke-dasharray: 8 6;
+      animation: flowDash 1.3s linear infinite;
+    }
+    .flow-line-slow {
+      stroke-dasharray: 10 8;
+      animation: flowDash 2.5s linear infinite;
+    }
+    .flow-line-rev {
+      stroke-dasharray: 8 6;
+      animation: flowDashReverse 1.6s linear infinite;
+    }
+    .ugt-pulse-box {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ugtPulse 2.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       STICKY TOP NAVIGATION
+       ======================================================================== -->
+  <nav class="top-nav" aria-label="Primary Navigation">
+    <div class="nav-inner">
+      <a href="#overview" class="brand" style="text-decoration: none;">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Tryāvarta</span>
+      </a>
+      <div class="nav-links" id="nav-links">
+        <a href="#overview" class="active">Overview</a>
+        <a href="#topologies">Topologies</a>
+        <a href="#ugt">UGT &amp; Receipts</a>
+        <a href="#governance">Governance</a>
+        <a href="#raci">RACI</a>
+        <a href="#control-plane">Control Plane</a>
+        <a href="#open-questions">Open Questions</a>
+        <a href="#appendix-a">Appendix A</a>
+        <a href="#appendix-b">Appendix B</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- ======================================================================
+         HERO & EXECUTIVE OVERVIEW (#overview)
+         ====================================================================== -->
+    <header id="overview" class="hero">
+      <div class="hero-eyebrow">
+        <span class="hero-sanskrit">Tryāvarta (त्र्यावर्तः)</span>
+        <span class="hero-etymology">Sanskrit: tri (three) + āvarta (cycle, returning turn, vortex)</span>
+      </div>
+
+      <h1>Enterprise Verification Engineering</h1>
+      <p class="hero-subtitle">
+        A vendor-agnostic, neurosymbolic three-loop architecture for independent, deterministic verification of AI coding agents across heterogeneous enterprise estates.
+      </p>
+
+      <!-- Exactly Two Hero Pills -->
+      <div class="hero-pills">
+        <span class="badge badge-indigo">RFD &middot; Open for Discussion</span>
+        <span class="badge badge-emerald">Greenfield + Legacy Brownfield Patterns</span>
+      </div>
+
+      <!-- PowerPoint-Ready Hero Inline SVG (4 Pillars & Platform Foundation) -->
+      <div class="diagram-card">
+        <svg class="responsive-svg" viewBox="0 0 1000 390" role="img" aria-label="Tryāvarta — Four Load-Bearing Pillars and Platform Foundation">
+          <!-- Capstone Roof Bar -->
+          <rect x="20" y="14" width="960" height="68" rx="12" fill="#0f172a" />
+          <text x="500" y="44" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800" letter-spacing="0.04em">TRYĀVARTA &middot; ENTERPRISE VERIFICATION ENGINEERING</text>
+          <text x="500" y="66" text-anchor="middle" fill="#cbd5e1" font-size="12.5" font-weight="500">Auditable, High-Velocity AI Software Delivery</text>
+
+          <!-- Pillar 1: Verification Independence (Teal) -->
+          <g>
+            <rect x="20" y="98" width="225" height="176" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" />
+            <path d="M 20 110 A 12 12 0 0 1 32 98 L 233 98 A 12 12 0 0 1 245 110 L 245 114 L 20 114 Z" fill="#0d9488" />
+            <g transform="translate(110.5, 130)" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="18" width="36" height="26" rx="5" />
+              <path d="M 12 18 V 12 A 10 10 0 0 1 32 12 V 18" />
+              <circle cx="22" cy="29" r="2.4" fill="#0d9488" />
+              <line x1="22" y1="32" x2="22" y2="37" />
+            </g>
+            <text x="132.5" y="200" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Verification</text>
+            <text x="132.5" y="218" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Independence</text>
+            <text x="132.5" y="242" text-anchor="middle" fill="#475569" font-size="11.5">Agents never sign their</text>
+            <text x="132.5" y="257" text-anchor="middle" fill="#475569" font-size="11.5">own receipts</text>
+          </g>
+
+          <!-- Pillar 2: Two-Layer Context Authority (Blue) -->
+          <g>
+            <rect x="265" y="98" width="225" height="176" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" />
+            <path d="M 265 110 A 12 12 0 0 1 277 98 L 478 98 A 12 12 0 0 1 490 110 L 490 114 L 265 114 Z" fill="#2563eb" />
+            <g transform="translate(355.5, 130)" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="8" r="5" />
+              <circle cx="36" cy="8" r="5" />
+              <circle cx="8" cy="36" r="5" />
+              <circle cx="36" cy="36" r="5" />
+              <line x1="13" y1="8" x2="31" y2="8" />
+              <line x1="13" y1="36" x2="31" y2="36" />
+              <line x1="8" y1="13" x2="8" y2="31" />
+              <line x1="36" y1="13" x2="36" y2="31" />
+              <path d="M 17 19 A 7 7 0 0 1 27 19" />
+              <path d="M 27 25 A 7 7 0 0 1 17 25" />
+            </g>
+            <text x="377.5" y="200" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Two-Layer</text>
+            <text x="377.5" y="218" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Context Authority</text>
+            <text x="377.5" y="242" text-anchor="middle" fill="#475569" font-size="11.5">Local World Graph vs.</text>
+            <text x="377.5" y="257" text-anchor="middle" fill="#475569" font-size="11.5">Enterprise Registries</text>
+          </g>
+
+          <!-- Pillar 3: Compounding Defect Memory (Amber) -->
+          <g>
+            <rect x="510" y="98" width="225" height="176" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" />
+            <path d="M 510 110 A 12 12 0 0 1 522 98 L 723 98 A 12 12 0 0 1 735 110 L 735 114 L 510 114 Z" fill="#d97706" />
+            <g transform="translate(600.5, 130)" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="5,35 17,23 23,29 38,13" />
+              <polyline points="29,13 38,13 38,22" />
+              <circle cx="31" cy="35" r="7" />
+              <circle cx="31" cy="35" r="2.2" fill="#d97706" />
+            </g>
+            <text x="622.5" y="200" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Compounding</text>
+            <text x="622.5" y="218" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Defect Memory</text>
+            <text x="622.5" y="242" text-anchor="middle" fill="#475569" font-size="11.5">Shared UGT hardens</text>
+            <text x="622.5" y="257" text-anchor="middle" fill="#475569" font-size="11.5">every app</text>
+          </g>
+
+          <!-- Pillar 4: Calibrated Human Oversight (Indigo) -->
+          <g>
+            <rect x="755" y="98" width="225" height="176" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" />
+            <path d="M 755 110 A 12 12 0 0 1 767 98 L 968 98 A 12 12 0 0 1 980 110 L 980 114 L 755 114 Z" fill="#4f46e5" />
+            <g transform="translate(845.5, 130)" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 4 36 A 18 18 0 1 1 40 36" />
+              <line x1="22" y1="34" x2="31" y2="21" />
+              <circle cx="22" cy="34" r="3" fill="#4f46e5" />
+              <line x1="10" y1="22" x2="13" y2="24" />
+              <line x1="22" y1="15" x2="22" y2="18" />
+              <line x1="34" y1="22" x2="31" y2="24" />
+            </g>
+            <text x="867.5" y="200" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Calibrated</text>
+            <text x="867.5" y="218" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Human Oversight</text>
+            <text x="867.5" y="242" text-anchor="middle" fill="#475569" font-size="11.5">Mandatory HITL &amp;</text>
+            <text x="867.5" y="257" text-anchor="middle" fill="#475569" font-size="11.5">Risk-Weighted HOTL</text>
+          </g>
+
+          <!-- Upper Foundation Bar -->
+          <rect x="20" y="294" width="960" height="36" rx="8" fill="#e6f4f1" stroke="#99f6e4" stroke-width="1.2" />
+          <text x="500" y="316.5" text-anchor="middle" fill="#0f172a" font-size="11.8" font-weight="600">
+            <tspan font-weight="800">THREE-LOOP CONTROL PLANE:</tspan>&nbsp;&nbsp;Inner Loop (Authoring)&nbsp;&nbsp;|&nbsp;&nbsp;Middle Loop (Blind Gates)&nbsp;&nbsp;|&nbsp;&nbsp;Outer Loop (Compounding)
+          </text>
+
+          <!-- Lower Foundation Bar -->
+          <rect x="20" y="340" width="960" height="36" rx="8" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1.2" />
+          <text x="500" y="362.5" text-anchor="middle" fill="#0f172a" font-size="11.8" font-weight="600">
+            <tspan font-weight="800">HETEROGENEOUS ENTERPRISE ESTATE:</tspan>&nbsp;&nbsp;Public Cloud (AWS / Azure / GCP)&nbsp;&nbsp;&middot;&nbsp;&nbsp;Legacy Brownfield&nbsp;&nbsp;&middot;&nbsp;&nbsp;On-Prem&nbsp;&nbsp;&middot;&nbsp;&nbsp;Enterprise SaaS
+          </text>
+        </svg>
+      </div>
+
+      <!-- 3-Column Executive Thesis Cards -->
+      <div class="three-col-grid">
+        <div class="card" style="border-top: 3px solid var(--teal);">
+          <h3 class="card-title">The Verification Bottleneck</h3>
+          <p>
+            AI coding agents make authoring cheap and move the engineering bottleneck to proof. Unchecked agents overclaim completion, drift from enterprise data and DR registries, and bloat CI with brittle full-stack tests.
+          </p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--blue);">
+          <h3 class="card-title">Neurosymbolic Trust Separation</h3>
+          <p>
+            Probabilistic coding agents (Inner Loop) never hold promotion signing keys. Deterministic symbolic gates (Middle Loop) independently verify artifacts across an Airlock and issue cryptographic receipts.
+          </p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--indigo);">
+          <h3 class="card-title">Additive to Existing Pipelines</h3>
+          <p>
+            Tryāvarta layers cleanly onto existing platforms&mdash;GitHub Actions, GitLab CI, Azure Pipelines, Jenkins, and identity providers like Microsoft Entra ID, Okta, or Google Cloud IAP&mdash;without rip-and-replace.
+          </p>
+        </div>
+      </div>
+
+      <!-- Compact Public RFD Scope & Non-Goals Callout -->
+      <div class="callout slate" style="margin-bottom: 0;">
+        <strong>Public RFD Scope &amp; Non-Goals:</strong> This architecture is vendor-agnostic, open for community discussion under Apache-2.0, and explicitly framed around generalizable engineering lessons rather than any single organization&rsquo;s proprietary deployment. It does not replace CI/CD platforms, mandate a single LLM/agent, or create a manual approval committee.
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         SECTION 1: THREE-LOOP ARCHITECTURE TOPOLOGIES (#topologies)
+         ====================================================================== -->
+    <section id="topologies">
+      <div class="eyebrow">Section 1 &bull; Architecture Topologies</div>
+      <h2 class="section-title">Three-Loop Architecture Topologies</h2>
+      <p class="section-subtitle">
+        <strong>Model 1 (Concentric Loops &mdash; Pinned at Shared UGT)</strong> shows cadence nesting (Seconds/Minutes &rarr; PR/Hours &rarr; Weeks/Portfolio) with all three loops anchored at a common UGT tangent. Switch to <strong>Model 2 (Adjacent Loops &mdash; Separation of Duties)</strong> to inspect the adversarial trust-boundary handoff across the Neurosymbolic Airlock. Click any node (or focus and press Enter) to inspect its role.
+      </p>
+
+      <div class="controls-bar">
+        <div class="segmented-toggle" role="tablist" aria-label="Topology Switcher">
+          <button id="btn-hub" class="toggle-btn active" type="button" role="tab" aria-selected="true">Model 1: Concentric Loops (Shared UGT)</button>
+          <button id="btn-adjacent" class="toggle-btn" type="button" role="tab" aria-selected="false">Model 2: Adjacent Loops (Separation of Duties)</button>
+        </div>
+        <span class="mono-tag">Click any of the 8 nodes to inspect &darr;</span>
+      </div>
+
+      <div class="diagram-card">
+        <!-- MODEL 1: CONCENTRIC LOOPS — PINNED AT SHARED TANGENT (UGT) (viewBox="0 0 960 520") -->
+        <div id="view-hub" class="topology-view is-active">
+          <svg class="responsive-svg" viewBox="0 0 960 520" role="img" aria-label="Model 1: Concentric Loops Pinned at Shared UGT">
+            <defs>
+              <marker id="hTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+              </marker>
+              <marker id="hBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+              </marker>
+              <marker id="hAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+              </marker>
+              <marker id="hIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+              </marker>
+            </defs>
+
+            <!-- Concentric Rings Pinned at Bottom-Center Tangent (480, 405) -->
+            <g class="svg-clickable" data-node="outer-loop-ext" tabindex="0" role="button" aria-label="Outer Loop: Compounding Governance">
+              <ellipse class="node-shape flow-line-slow" cx="480" cy="222" rx="410" ry="183" fill="#fffbeb" fill-opacity="0.45" stroke="#d97706" stroke-width="2" />
+              <text x="480" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309" letter-spacing="0.06em">OUTER LOOP &middot; COMPOUNDING GOVERNANCE (WEEKS / PORTFOLIO)</text>
+              <text x="480" y="82" text-anchor="middle" font-size="11" fill="#475569">Mines Shared UGT &rarr; Hardens Gate Rules, Stack Adapters &amp; Harness Regressions</text>
+            </g>
+
+            <g class="svg-clickable" data-node="gate-2a" tabindex="0" role="button" aria-label="Middle Loop: Independent Verification">
+              <ellipse class="node-shape flow-line" cx="480" cy="262" rx="310" ry="143" fill="#eff6ff" fill-opacity="0.65" stroke="#2563eb" stroke-width="2" />
+              <text x="480" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8" letter-spacing="0.06em">MIDDLE LOOP &middot; INDEPENDENT VERIFICATION (PR / HOURS)</text>
+              <text x="480" y="162" text-anchor="middle" font-size="11" fill="#475569">Gate 2A (Registry Reconciliation) &bull; Gate 2B (Blind Mutation, PBT, Parity) &bull; Signed Receipts</text>
+            </g>
+
+            <g class="svg-clickable" data-node="inner-agents" tabindex="0" role="button" aria-label="Inner Loop: Agentic Authoring">
+              <ellipse class="node-shape flow-line" cx="480" cy="307" rx="195" ry="98" fill="#f0fdfa" fill-opacity="0.88" stroke="#0d9488" stroke-width="2.2" />
+              <text x="480" y="248" text-anchor="middle" font-size="11" font-weight="800" fill="#0f766e" letter-spacing="0.06em">INNER LOOP &middot; AGENTIC AUTHORING</text>
+              <text x="480" y="266" text-anchor="middle" font-size="11" fill="#334155">Cadence: Seconds / Minutes</text>
+              <text x="480" y="284" text-anchor="middle" font-size="10.5" fill="#475569">App World Graph &bull; Fast Local Backpressure</text>
+              <text x="480" y="300" text-anchor="middle" font-size="10.5" fill="#475569">Zero Signing Keys (Untrusted Claimant)</text>
+            </g>
+
+            <!-- External Standards & Field Patterns -->
+            <g class="svg-clickable" data-node="outer-loop-ext" tabindex="0" role="button" aria-label="External Standards and Field Patterns">
+              <rect class="node-shape" x="705" y="18" width="235" height="58" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="822" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">External Standards &amp; Field Patterns</text>
+              <text x="822" y="57" text-anchor="middle" font-size="10" fill="#4f46e5">(Shadow Mode + Mandatory HITL)</text>
+            </g>
+            <path d="M 705 56 L 645 78" fill="none" stroke="#4f46e5" stroke-width="1.8" class="flow-line" marker-end="url(#hIndigo)" />
+
+            <!-- Shared Tangent Anchor: SHARED ENTERPRISE UGT -->
+            <g class="svg-clickable is-selected ugt-pulse-box" data-node="shared-ugt" tabindex="0" role="button" aria-label="Shared Enterprise UGT">
+              <rect class="node-shape" x="290" y="395" width="380" height="82" rx="12" fill="#0f172a" stroke="#4f46e5" stroke-width="2.5" />
+              <text x="480" y="421" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff" letter-spacing="0.06em">SHARED ENTERPRISE UGT (COMMON TANGENT)</text>
+              <text x="480" y="441" text-anchor="middle" font-size="10.5" fill="#cbd5e1">Append-Friendly JSONL &bull; 7-Category Taxonomy &bull; 4-Stage Evolution</text>
+              <text x="480" y="460" text-anchor="middle" font-size="10" fill="#94a3b8">All 3 loops read from &amp; write to this single institutional memory</text>
+            </g>
+
+            <circle cx="480" cy="405" r="5" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5" />
+            <text x="480" y="502" text-anchor="middle" font-size="10.5" font-weight="600" fill="#64748b">
+              Concentric rings share a single tangent at the UGT &mdash; fast inner iteration compounds into org-wide outer governance
+            </text>
+          </svg>
+        </div>
+
+        <!-- MODEL 2: ADJACENT PIPELINE FLOW (viewBox="0 0 960 400") -->
+        <div id="view-adjacent" class="topology-view">
+          <svg class="responsive-svg" viewBox="0 0 960 400" role="img" aria-label="Model 2: Adjacent Pipeline Flow">
+            <defs>
+              <marker id="pSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+              </marker>
+              <marker id="pAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+              </marker>
+              <marker id="pIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+              </marker>
+            </defs>
+
+            <!-- Inner Loop Container -->
+            <rect x="24" y="34" width="320" height="206" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2" />
+            <text x="184" y="58" text-anchor="middle" fill="#115e59" font-size="11" font-weight="800">INNER LOOP &middot; AUTHOR (CLAIMANT)</text>
+
+            <g class="svg-clickable" data-node="inner-agents" tabindex="0" role="button">
+              <rect class="node-shape" x="44" y="76" width="280" height="64" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.8" />
+              <text x="184" y="102" text-anchor="middle" fill="#115e59" font-size="10.2" font-weight="800">Coding Agents &amp; Local Backpressure</text>
+              <text x="184" y="120" text-anchor="middle" fill="#64748b" font-size="8.6">Zero signing keys &bull; Local checks</text>
+            </g>
+
+            <g class="svg-clickable" data-node="world-graph" tabindex="0" role="button">
+              <rect class="node-shape" x="44" y="156" width="280" height="64" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.8" />
+              <text x="184" y="182" text-anchor="middle" fill="#115e59" font-size="10.2" font-weight="800">App World Graph &amp; Contracts</text>
+              <text x="184" y="200" text-anchor="middle" fill="#64748b" font-size="8.6">agents.md / .ael/*.k &bull; AST &bull; RTM</text>
+            </g>
+
+            <!-- Vertical Airlock Divider -->
+            <line x1="418" y1="20" x2="418" y2="256" stroke="#0d9488" stroke-width="2.6" stroke-dasharray="6 5" />
+            <g class="svg-clickable" data-node="airlock-boundary" tabindex="0" role="button">
+              <rect class="node-shape" x="356" y="110" width="124" height="52" rx="10" fill="#0f172a" stroke="#0d9488" stroke-width="2" />
+              <text x="418" y="132" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800">AIRLOCK</text>
+              <text x="418" y="147" text-anchor="middle" fill="#99f6e4" font-size="8">Trust Boundary</text>
+            </g>
+
+            <!-- Flow arrow -->
+            <line x1="344" y1="136" x2="354" y2="136" stroke="#475569" stroke-width="2" />
+            <line x1="480" y1="136" x2="504" y2="136" stroke="#475569" stroke-width="2.2" marker-end="url(#pSlate)" class="flow-line" />
+
+            <!-- Middle Loop Container -->
+            <rect x="506" y="34" width="330" height="206" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+            <text x="671" y="58" text-anchor="middle" fill="#1e40af" font-size="11" font-weight="800">MIDDLE LOOP &middot; INDEPENDENT VERIFIER</text>
+
+            <g class="svg-clickable" data-node="gate-2a" tabindex="0" role="button">
+              <rect class="node-shape" x="526" y="72" width="290" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
+              <text x="671" y="98" text-anchor="middle" fill="#1e40af" font-size="9.6" font-weight="800">Gate 2A: Context &amp; Registry Cross-Check</text>
+            </g>
+
+            <g class="svg-clickable" data-node="gate-2b" tabindex="0" role="button">
+              <rect class="node-shape" x="526" y="126" width="290" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
+              <text x="671" y="152" text-anchor="middle" fill="#1e40af" font-size="9.6" font-weight="800">Gate 2B: Blind Mutation / PBT / Parity</text>
+            </g>
+
+            <g class="svg-clickable" data-node="signed-receipts" tabindex="0" role="button">
+              <rect class="node-shape" x="526" y="180" width="290" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
+              <text x="671" y="206" text-anchor="middle" fill="#1e40af" font-size="9.6" font-weight="800">Signed Receipts &amp; Permits (SCITT/COSE)</text>
+            </g>
+
+            <!-- Promoted Release Output -->
+            <line x1="836" y1="136" x2="866" y2="136" stroke="#059669" stroke-width="2.4" marker-end="url(#pSlate)" class="flow-line" />
+            <rect x="868" y="106" width="76" height="60" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" />
+            <text x="906" y="132" text-anchor="middle" fill="#065f46" font-size="8.6" font-weight="800">PROMOTED</text>
+            <text x="906" y="146" text-anchor="middle" fill="#065f46" font-size="8.6" font-weight="800">RELEASE</text>
+
+            <!-- Horizontal UGT & Outer Loop Return Bus -->
+            <g class="svg-clickable is-selected ugt-pulse-box" data-node="shared-ugt" tabindex="0" role="button">
+              <rect class="node-shape" x="280" y="286" width="286" height="68" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2.4" />
+              <text x="423" y="314" text-anchor="middle" fill="#92400e" font-size="10.4" font-weight="800">Shared Enterprise UGT (JSONL)</text>
+              <text x="423" y="333" text-anchor="middle" fill="#b45309" font-size="8.6">Central Nexus &bull; Blameless Defect Memory</text>
+            </g>
+
+            <g class="svg-clickable" data-node="outer-loop-ext" tabindex="0" role="button">
+              <rect class="node-shape" x="606" y="286" width="230" height="68" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
+              <text x="721" y="314" text-anchor="middle" fill="#92400e" font-size="9.8" font-weight="800">Outer Loop Governance</text>
+              <text x="721" y="333" text-anchor="middle" fill="#64748b" font-size="8.4">Taxonomy, Gates &amp; Adapters</text>
+            </g>
+
+            <line x1="606" y1="320" x2="572" y2="320" stroke="#d97706" stroke-width="2.2" marker-end="url(#pAmber)" class="flow-line" />
+            <path d="M 906 166 L 906 320 L 842 320" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#pAmber)" class="flow-line" />
+            <path d="M 280 320 L 184 320 L 184 246" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#pAmber)" class="flow-line" />
+            <line x1="184" y1="240" x2="184" y2="286" stroke="#d97706" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.55" />
+
+            <!-- Dashed External Standards Intake -->
+            <rect x="614" y="366" width="214" height="24" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.2" stroke-dasharray="4 3" />
+            <text x="721" y="381.5" text-anchor="middle" fill="#3730a3" font-size="8" font-weight="700">External Standards (Shadow + HITL)</text>
+            <line x1="721" y1="366" x2="721" y2="356" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#pIndigo)" class="flow-line" />
+          </svg>
+        </div>
+
+        <!-- Synchronized 8-Node Inspector Card -->
+        <div id="node-inspector" class="inspector-box" aria-live="polite">
+          <div class="inspector-head">
+            <span id="ni-title" class="inspector-title"></span>
+            <span id="ni-zone" class="badge badge-amber"></span>
+          </div>
+          <div>
+            <div class="inspector-label">Cadence</div>
+            <div id="ni-cadence" class="inspector-text"></div>
+          </div>
+          <div>
+            <div class="inspector-label">Representative Industry Tooling</div>
+            <div id="ni-tooling" class="inspector-text"></div>
+          </div>
+          <div>
+            <div class="inspector-label">Inputs &amp; Outputs</div>
+            <div id="ni-io" class="inspector-text"></div>
+          </div>
+          <div>
+            <div class="inspector-label">Primary Failure Mode Prevented</div>
+            <div id="ni-prevents" class="inspector-text"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2: SHARED ENTERPRISE UGT & DETERMINISTIC RECEIPTS (#ugt)
+         ====================================================================== -->
+    <section id="ugt">
+      <div class="eyebrow">Section 2 &bull; Compounding Memory</div>
+      <h2 class="section-title">Shared Enterprise UGT &amp; Deterministic Receipts</h2>
+      <p class="section-subtitle">
+        Every upstream specification gap, Gate 2A/2B failure, context drift event, or production escape is logged into a single append-friendly <strong>JSONL ledger</strong> (Shared Enterprise Unified Gap Tracker) and paired with scripted, enforcement-point signed receipts.
+      </p>
+
+      <div class="callout teal">
+        <h3>Practitioner Lesson: Why Deterministic Receipts Replace LLM-as-a-Judge</h3>
+        <p style="font-size: 0.88rem; margin: 0;">
+          Probabilistic models exhibit <strong>completion bias</strong>&mdash;declaring work green even when assertions were skipped, files were missing, or mocks masked real failures. An LLM judging another LLM&rsquo;s output cannot establish trust. Logging repeated agent-overclaiming gaps in a unified tracker drove the shift to <strong>deterministic receipt scripts</strong>: exit codes, AST/schema hashes, digest comparisons, and isolated test-runner attestations signed outside the agent&rsquo;s control.
+        </p>
+      </div>
+
+      <h3 class="sub-heading">Expanded 7-Category UGT Taxonomy</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 20%;">Category</th>
+              <th style="width: 19%;">Sub-Types</th>
+              <th style="width: 20%;">Typical Root Cause</th>
+              <th style="width: 22%;">Industry Category Example</th>
+              <th style="width: 19%;">Outer Loop Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>architecture_design_gap</code></td>
+              <td>Missing IAM, encryption, or DR spec</td>
+              <td>Unchecked HLD/ADR before coding starts</td>
+              <td>Backstage / Confluence checklists missing KMS or failover controls</td>
+              <td>Add pre-coding Gate 2A checklist rule</td>
+            </tr>
+            <tr>
+              <td><code>ui_design_fidelity_gap</code></td>
+              <td>Component, token, or state delta</td>
+              <td>Rapid agentic JSX diverges from design system</td>
+              <td>Figma component/state deltas vs. generated React/HTML prototypes</td>
+              <td>Add screenshot/token contract check</td>
+            </tr>
+            <tr>
+              <td><code>data_contract_gap</code></td>
+              <td>Type mismatch, nullability, lineage drift</td>
+              <td>Ambiguous warehouse or federated schema docs</td>
+              <td>Snowflake, Databricks Unity Catalog, BigQuery, PostgreSQL FDW views</td>
+              <td>Require read-only DDL snapshot before coding</td>
+            </tr>
+            <tr>
+              <td><code>harness_verification_gap</code></td>
+              <td>Agent overclaiming, shallow assertions</td>
+              <td>LLM-as-a-Judge or skipped local checks</td>
+              <td>Agent claims green tests when test runner exited non-zero or skipped files</td>
+              <td>Replace with runner-signed receipt script</td>
+            </tr>
+            <tr>
+              <td><code>pipeline_infra_gap</code></td>
+              <td>Runner permission, image drift, flake</td>
+              <td>Inconsistent CI substrate configuration</td>
+              <td>GitHub Actions, GitLab CI, Azure Pipelines, Jenkins runner drift</td>
+              <td>Isolate infra buckets from squad KPIs</td>
+            </tr>
+            <tr>
+              <td><code>security_compliance_gap</code></td>
+              <td>IdP policy drift, hardcoded secrets</td>
+              <td>Repo config out of sync with IAM / secret policy</td>
+              <td>Microsoft Entra ID, Okta, or Google Cloud IAP drift; bypassing KMS/Vault</td>
+              <td>Enforce Gate 2A IdP/KMS policy check</td>
+            </tr>
+            <tr>
+              <td><code>brownfield_undocumented_behavior</code></td>
+              <td>Hidden side effects, implicit rules</td>
+              <td>Legacy business logic absent from docs</td>
+              <td>Undocumented ERP/monolith rules caught by differential parity</td>
+              <td>Pin behavior &amp; extract seam into World Graph</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub-heading">4-Stage Taxonomy Evolution Lifecycle</h3>
+      <div class="stepper">
+        <div class="step-card">
+          <div class="step-num">Stage 1</div>
+          <h4>Signal Capture</h4>
+          <p>Log raw friction, gate failure, or escape into JSONL without blocking delivery.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Stage 2</div>
+          <h4>Proposal &amp; Review</h4>
+          <p>Cluster recurring patterns across repos and propose a typed category or sub-type.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Stage 3</div>
+          <h4>Shadow-Mode Trial</h4>
+          <p>Run the candidate classifier/rule in observe-only mode to measure noise and signal.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Stage 4</div>
+          <h4>Promoted Category</h4>
+          <p>Approve via mandatory HITL review and publish into Gate 2A/2B policy schemas.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="code-header">
+          <h3 class="card-title" style="margin-bottom: 0;">Illustrative UGT Record (JSONL)</h3>
+          <button class="copy-btn" type="button" data-copy-target="ugt-jsonl-block">Copy JSON</button>
+        </div>
+        <pre id="ugt-jsonl-block" class="code-block">{
+  "id": "UGT-EX-014",
+  "app_id": "APP-BILLING-01",
+  "category": "data_contract_gap",
+  "sub_type": "federated_view_type_drift",
+  "origin_loop": "inner",
+  "detected_at_gate": "gate_2a",
+  "status": "shadow_trial",
+  "summary": "Generated query assumed non-null currency_code against PostgreSQL FDW / Snowflake view where upstream allows NULL.",
+  "outer_loop_fix": "Require read-only schema snapshot in App World Graph before data-access code generation.",
+  "attestation_ref": "scitt:receipt:sha256:9f3c2b1e...d804",
+  "honest_absence_flag": false
+}</pre>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: LOOP GOVERNANCE, TRUST BOUNDARIES & GUARDRAILS (#governance)
+         ====================================================================== -->
+    <section id="governance">
+      <div class="eyebrow">Section 3 &bull; Trust Boundaries &amp; Hardening</div>
+      <h2 class="section-title">Loop Governance, Trust Boundaries &amp; Guardrails</h2>
+      <p class="section-subtitle">
+        A single neurosymbolic operating model spanning fast prototypes, regulated cloud services, legacy brownfield estates, and enterprise SaaS.
+      </p>
+
+      <!-- Neurosymbolic Airlock Inline SVG (viewBox="0 0 1000 340") -->
+      <div class="diagram-card">
+        <svg class="responsive-svg" viewBox="0 0 1000 340" role="img" aria-label="The Neurosymbolic Airlock — Probabilistic vs. Deterministic Trust Boundary">
+          <defs>
+            <marker id="aSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+            </marker>
+            <marker id="aEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+            </marker>
+            <marker id="aAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+            </marker>
+          </defs>
+
+          <!-- Vertical Dashed Trust Boundary -->
+          <rect x="444" y="28" width="12" height="202" rx="6" fill="#ccfbf1" opacity="0.8" />
+          <line x1="450" y1="28" x2="450" y2="230" stroke="#0d9488" stroke-width="2.6" stroke-dasharray="6 5" />
+          <text x="450" y="18" text-anchor="middle" fill="#0f172a" font-size="10.2" font-weight="800" letter-spacing="0.04em">INDEPENDENT TRUST BOUNDARY (AIRLOCK)</text>
+
+          <rect x="380" y="42" width="140" height="26" rx="13" fill="#0f172a" />
+          <text x="450" y="58.5" text-anchor="middle" fill="#99f6e4" font-size="8.4" font-weight="700">Agent cannot sign its own receipt</text>
+
+          <!-- Left Panel: Probabilistic Zone -->
+          <rect x="30" y="44" width="320" height="174" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" />
+          <path d="M 30 56 A 12 12 0 0 1 42 44 L 338 44 A 12 12 0 0 1 350 56 L 350 74 L 30 74 Z" fill="#0d9488" />
+          <text x="190" y="63" text-anchor="middle" fill="#ffffff" font-size="10.4" font-weight="800">PROBABILISTIC ZONE &middot; INNER LOOP</text>
+          <text x="190" y="96" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">Coding Agents &amp; Local App World Graph</text>
+          <text x="58" y="122" fill="#0d9488" font-size="11" font-weight="800">&#10003;</text>
+          <text x="74" y="122" fill="#1e293b" font-size="10">Fast local linting &amp; focused unit checks</text>
+          <text x="58" y="144" fill="#0d9488" font-size="11" font-weight="800">&#10003;</text>
+          <text x="74" y="144" fill="#1e293b" font-size="10">Optional OS-sandboxed runtimes (claimant)</text>
+          <text x="58" y="166" fill="#0d9488" font-size="11" font-weight="800">&#10003;</text>
+          <text x="74" y="166" fill="#1e293b" font-size="10">Zero promotion signing keys or prod creds</text>
+          <text x="58" y="196" fill="#64748b" font-size="8.6">Output: Proposed code + local claim bundle</text>
+
+          <!-- Arrow across Airlock -->
+          <line x1="350" y1="132" x2="544" y2="132" stroke="#475569" stroke-width="2.2" marker-end="url(#aSlate)" />
+          <rect x="372" y="106" width="66" height="18" rx="4" fill="#ffffff" />
+          <text x="405" y="118.5" text-anchor="middle" fill="#334155" font-size="8.2" font-weight="700">Code + Claims</text>
+
+          <!-- Right Panel: Deterministic Zone -->
+          <rect x="550" y="44" width="320" height="174" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+          <path d="M 550 56 A 12 12 0 0 1 562 44 L 858 44 A 12 12 0 0 1 870 56 L 870 74 L 550 74 Z" fill="#2563eb" />
+          <text x="710" y="63" text-anchor="middle" fill="#ffffff" font-size="10.4" font-weight="800">DETERMINISTIC ZONE &middot; MIDDLE LOOP</text>
+
+          <rect x="566" y="84" width="288" height="36" rx="7" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2" />
+          <text x="710" y="106" text-anchor="middle" fill="#1e40af" font-size="9.2" font-weight="800">Gate 2A: World Graph vs. Registries + IdP/Policy</text>
+
+          <rect x="566" y="127" width="288" height="36" rx="7" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2" />
+          <text x="710" y="149" text-anchor="middle" fill="#1e40af" font-size="9.2" font-weight="800">Gate 2B: Blind Mutation / PBT / Diff Parity</text>
+
+          <rect x="566" y="170" width="288" height="36" rx="7" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2" />
+          <text x="710" y="192" text-anchor="middle" fill="#065f46" font-size="9" font-weight="800">Signed Receipt (KMS/HSM/Sigstore, RFC 9943 SCITT)</text>
+
+          <!-- Promoted Release -->
+          <line x1="870" y1="132" x2="900" y2="132" stroke="#059669" stroke-width="2.6" marker-end="url(#aEmerald)" />
+          <rect x="902" y="102" width="84" height="60" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" />
+          <text x="944" y="128" text-anchor="middle" fill="#065f46" font-size="8.6" font-weight="800">PROMOTED</text>
+          <text x="944" y="142" text-anchor="middle" fill="#065f46" font-size="8.6" font-weight="800">RELEASE / ITSM</text>
+
+          <!-- Bottom Amber Return Bus -->
+          <rect x="250" y="254" width="500" height="62" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" />
+          <path d="M 250 264 A 10 10 0 0 1 260 254 L 740 254 A 10 10 0 0 1 750 264 L 750 278 L 250 278 Z" fill="#d97706" />
+          <text x="500" y="270" text-anchor="middle" fill="#ffffff" font-size="9.8" font-weight="800">OUTER LOOP &middot; COMPOUNDING MEMORY</text>
+          <text x="500" y="298" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="700">Shared Enterprise UGT + External Standards (Shadow + HITL)</text>
+
+          <path d="M 944 162 L 944 286 L 756 286" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#aAmber)" />
+          <path d="M 250 286 L 14 286 L 14 132 L 26 132" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#aAmber)" />
+          <text x="132" y="274" text-anchor="middle" fill="#92400e" font-size="8.5" font-weight="700">Hardened Gates, Rules &amp; Adapters</text>
+        </svg>
+      </div>
+
+      <!-- 3A. Bimodal Delivery Cadence -->
+      <h3 class="sub-heading">3A. Bimodal Delivery Cadence</h3>
+      <div class="two-col-grid">
+        <div class="card" style="border-top: 3px solid var(--teal);">
+          <span class="badge badge-teal" style="margin-bottom: 0.45rem;">Fast Discovery / Prototype Lane</span>
+          <h4 class="card-title">Speed-First Exploration (C4 / Sandboxes)</h4>
+          <ul class="clean-list">
+            <li><strong>Gate Strictness:</strong> Shadow-mode checks, fast local backpressure, zero blocking bureaucracy.</li>
+            <li><strong>Human Review:</strong> Lightweight peer review; no production data or customer traffic permitted.</li>
+            <li><strong>IdP &amp; Waivers:</strong> Standard SSO via Entra ID / Okta / Google Cloud IAP; automatic promotion to production blocked until graduated.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--blue);">
+          <span class="badge badge-blue" style="margin-bottom: 0.45rem;">Regulated Production Lane</span>
+          <h4 class="card-title">Proof-Gated Delivery (C1&ndash;C3 Estates)</h4>
+          <ul class="clean-list">
+            <li><strong>Gate Strictness:</strong> Hard-blocking Gate 2A &amp; 2B with enforcement-point signed receipts.</li>
+            <li><strong>Human Review:</strong> Mandatory HITL for intent, schema breaks, and waivers; risk-weighted HOTL audits on green PRs.</li>
+            <li><strong>IdP &amp; Waivers:</strong> Step-up MFA / context-aware approvals; auto-expiring waiver TTLs (max 24h&ndash;14d by tier).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3B. Pluggable Stack Adapters -->
+      <h3 class="sub-heading">3B. Pluggable Stack Adapters</h3>
+      <div class="four-col-grid">
+        <div class="card" style="border-top: 3px solid var(--blue);">
+          <h4 class="card-title">Cloud-Native</h4>
+          <p><strong>AWS / Azure / GCP / K8s.</strong> OIDC workload runners, container digests, IaC policy checks (OPA/Kyverno), blind mutation/PBT, and Sigstore/KMS receipts.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--teal);">
+          <h4 class="card-title">Legacy Brownfield</h4>
+          <p><strong>Monoliths / ERP / Mainframe.</strong> Incremental World Graph recovery and temporary Differential Parity harnesses pinning undocumented behavior.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--amber);">
+          <h4 class="card-title">On-Premises &amp; Sovereign</h4>
+          <p><strong>Self-Hosted Runners / VMs.</strong> Isolated internal runners with PKCS#11 HSM or Vault custody and offline-verifiable COSE receipts.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--indigo);">
+          <h4 class="card-title">Enterprise SaaS</h4>
+          <p><strong>Salesforce, SAP, Workday.</strong> Metadata export diffs, role/ACL checks, sandbox parity runs, and change-ticket receipt binding.</p>
+        </div>
+      </div>
+
+      <!-- 3C. Two-Layer Context Authority -->
+      <h3 class="sub-heading">3C. Two-Layer Context Authority</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 24%;">Context Layer</th>
+              <th style="width: 38%;">What Lives Here</th>
+              <th style="width: 38%;">Authority &amp; Gate 2A Reconciliation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Layer 1: Repo-Local App World Graph</strong></td>
+              <td>Living alongside code: specs, AST maps, RTMs, <code>agents.md</code> / <code>.ael/*.k</code>, component invariants, local DR/classification tags.</td>
+              <td>Fast, high-signal authoring context for coding agents; treated as <strong>declared intent / claim</strong>, never sole source of truth.</td>
+            </tr>
+            <tr>
+              <td><strong>Layer 2: Authoritative Enterprise Systems of Record</strong></td>
+              <td>ServiceNow CMDB, Backstage, Microsoft Purview / Collibra C1&ndash;C4 classification, DR tiers, <strong>Microsoft Entra ID / Okta / Google Cloud IAP</strong> access policies &amp; role bindings.</td>
+              <td><strong>Gate 2A fails closed on drift</strong> whenever Layer 1 under-declares data criticality, DR tier, or IAM scope relative to Layer 2.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 3D. Responsible AI: Calibrated HITL & HOTL Oversight -->
+      <h3 class="sub-heading">3D. Responsible AI: Calibrated HITL &amp; HOTL Oversight</h3>
+      <div class="two-col-grid">
+        <div class="card" style="border-top: 3px solid var(--indigo);">
+          <h4 class="card-title">Mandatory HITL Boundaries</h4>
+          <p>100% human sign-off for business intent, breaking schema changes, C1/C2 risk waivers, security boundary edits, and production break-glass&mdash;enforced with <strong>step-up MFA</strong> via Microsoft Entra ID, Okta, or Google Cloud IAP.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--blue);">
+          <h4 class="card-title">Risk-Weighted HOTL Audits</h4>
+          <p>Statistical random sampling of <em>green-receipt</em> PRs scaled inversely by historical trust and directly by escape rate (e.g., 15% for C1 stepping up on escape)&mdash;preventing reviewer fatigue while catching silent oracle rot.</p>
+        </div>
+      </div>
+
+      <!-- 3E. Defensive Loops & Anti-Defensive Controls -->
+      <h3 class="sub-heading">3E. Defensive Loops &amp; Anti-Defensive Controls</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 20%;">Loop Type</th>
+              <th style="width: 40%;">Typical Defensive Failure Mode</th>
+              <th style="width: 40%;">Enforced Countermeasure</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-crimson">Algorithmic</span></td>
+              <td>LLM overclaiming, reward hacking / weakened assertions, World Graph tampering, mock overfitting.</td>
+              <td>Isolated blind test repos, runner-signed deterministic receipts, AST/<code>ael.lock</code> drift checks, mutation floors.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-amber">Organizational</span></td>
+              <td>Permanent Audit-Mode waivers, UGT blame-shifting, quiet side-channel hotfixes, HITL rubber-stamping.</td>
+              <td>Auto-expiring TTL waivers, signer-vs-approver separation, blameless UGT metrics, risk-weighted HOTL audits.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 3F. How the Outer Loop Actually Evolves -->
+      <h3 class="sub-heading">3F. How the Outer Loop Actually Evolves</h3>
+      <div class="four-col-grid">
+        <div class="card" style="border-top: 3px solid var(--indigo);">
+          <h4 class="card-title">1. Convergent Naming</h4>
+          <p>Adopting shared industry vocabulary (e.g., <em>World Graph</em>) to unify internal AST maps, RTMs, and spec-to-code indexes.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--teal);">
+          <h4 class="card-title">2. Friction-Pulled Research</h4>
+          <p>Replacing brittle tooling when delivery hurts&mdash;like moving from monolithic CSVs to append-friendly <strong>JSONL</strong> to stop merge conflicts.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--blue);">
+          <h4 class="card-title">3. Horizon / Future-Proofing</h4>
+          <p>Designing early for long-lived compliance milestones like <strong>NIST IR 8547 PQC</strong> agility and <strong>RFC 9943 SCITT</strong> envelopes.</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--emerald);">
+          <h4 class="card-title">4. Defect-Driven Hardening</h4>
+          <p>Compiling UGT escapes and overclaiming incidents directly into deterministic Gate 2A/2B checks.</p>
+        </div>
+      </div>
+      <div class="callout indigo">
+        <strong>Shadow-Mode + HITL Intake Guardrail:</strong> External tools, papers, and standards never jump straight into blocking pipelines. Every candidate enters in opt-in <strong>Shadow Mode</strong> and requires empirical signal plus human approval&mdash;preventing shiny-object harness bloat and OSS supply-chain risk.
+      </div>
+
+      <!-- 3G. Anti-Integrated-Test Bloat -->
+      <h3 class="sub-heading">3G. Outer Loop Hardening Guardrail: Anti-Integrated-Test Bloat</h3>
+      <div class="callout amber" style="margin-bottom: 0;">
+        <ul class="clean-list">
+          <li><strong>Default to Focused Unit/PBT &amp; Contract Checks:</strong> Outer Loop hardening scales <em>additively</em> via isolated unit/property-based tests and explicit boundary contracts&mdash;avoiding combinatorial full-stack test explosion and ambiguous multi-frame failures that trigger agent reward-hacking.</li>
+          <li><strong>Thin Boundary Wiring Smoke Checks Only:</strong> Reserve integrated tests for true external seams (SaaS APIs, DB drivers, IdP handshakes) to prove the plumbing is wired.</li>
+          <li><strong>Brownfield Scaffolding Rule:</strong> Differential parity pins undocumented legacy behavior temporarily while seams are extracted into the World Graph so focused contract checks can take over.</li>
+        </ul>
+        <p class="mono-tag" style="margin-top: 0.65rem;">
+          Design precedent: J.B. Rainsberger, <a href="https://blog.thecodewhisperer.com/permalink/integrated-tests-are-a-scam" target="_blank" rel="noopener noreferrer" style="color: #92400e; text-decoration: underline;">Beware the Integrated Tests Scam</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4: ILLUSTRATIVE ENTERPRISE RACI MATRIX (#raci)
+         ====================================================================== -->
+    <section id="raci">
+      <div class="eyebrow">Section 4 &bull; Operating Model</div>
+      <h2 class="section-title">Illustrative Enterprise RACI Matrix</h2>
+      <p class="section-subtitle">
+        Filter by team to highlight responsibility across key Tryāvarta governance and verification activities.
+      </p>
+
+      <div class="filter-pills" role="group" aria-label="RACI Team Filter">
+        <button class="pill-btn active" data-raci-team="all" type="button">All Teams</button>
+        <button class="pill-btn" data-raci-team="platform" type="button">Platform Eng</button>
+        <button class="pill-btn" data-raci-team="appsec" type="button">AppSec / IAM</button>
+        <button class="pill-btn" data-raci-team="arch" type="button">Enterprise Arch</button>
+        <button class="pill-btn" data-raci-team="dev" type="button">Product / Dev</button>
+        <button class="pill-btn" data-raci-team="datagov" type="button">Data Gov</button>
+        <button class="pill-btn" data-raci-team="release" type="button">Release / ITSM</button>
+        <button class="pill-btn" data-raci-team="audit" type="button">Internal Audit</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="raci-table">
+          <thead>
+            <tr>
+              <th style="width: 30%;">Activity</th>
+              <th data-col="platform">Platform Eng</th>
+              <th data-col="appsec">AppSec / IAM</th>
+              <th data-col="arch">Enterprise Arch</th>
+              <th data-col="dev">Product / Dev</th>
+              <th data-col="datagov">Data Gov</th>
+              <th data-col="release">Release / ITSM</th>
+              <th data-col="audit">Internal Audit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Inner Loop Authoring &amp; Local World Graph Maintenance</strong></td>
+              <td data-col="platform"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="appsec"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="arch"><span class="raci-chip raci-A">A</span></td>
+              <td data-col="dev"><span class="raci-chip raci-R">R</span></td>
+              <td data-col="datagov"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="release"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="audit"><span class="raci-chip raci-I">I</span></td>
+            </tr>
+            <tr>
+              <td><strong>2. IdP Workload Federation &amp; Key Custody (Entra ID / Okta / IAP + KMS/HSM)</strong></td>
+              <td data-col="platform"><span class="raci-chip raci-R">R</span></td>
+              <td data-col="appsec"><span class="raci-chip raci-A">A</span></td>
+              <td data-col="arch"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="dev"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="datagov"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="release"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="audit"><span class="raci-chip raci-C">C</span></td>
+            </tr>
+            <tr>
+              <td><strong>3. Gate 2A Context Reconciliation &amp; Registry Cross-Check</strong></td>
+              <td data-col="platform"><span class="raci-chip raci-R">R</span></td>
+              <td data-col="appsec"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="arch"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="dev"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="datagov"><span class="raci-chip raci-A">A</span></td>
+              <td data-col="release"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="audit"><span class="raci-chip raci-I">I</span></td>
+            </tr>
+            <tr>
+              <td><strong>4. Gate 2B Blind Test / Mutation / Parity Suite Stewardship</strong></td>
+              <td data-col="platform"><span class="raci-chip raci-R">R</span></td>
+              <td data-col="appsec"><span class="raci-chip raci-A">A</span></td>
+              <td data-col="arch"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="dev"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="datagov"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="release"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="audit"><span class="raci-chip raci-I">I</span></td>
+            </tr>
+            <tr>
+              <td><strong>5. Receipt Signing, SCITT Transparency Log &amp; Retention</strong></td>
+              <td data-col="platform"><span class="raci-chip raci-R">R</span></td>
+              <td data-col="appsec"><span class="raci-chip raci-A">A</span></td>
+              <td data-col="arch"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="dev"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="datagov"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="release"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="audit"><span class="raci-chip raci-I">I</span></td>
+            </tr>
+            <tr>
+              <td><strong>6. Anti-Defensive Waiver Issuance &amp; Auto-Expiry Governance</strong></td>
+              <td data-col="platform"><span class="raci-chip raci-R">R</span></td>
+              <td data-col="appsec"><span class="raci-chip raci-A">A</span></td>
+              <td data-col="arch"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="dev"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="datagov"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="release"><span class="raci-chip raci-R">R</span></td>
+              <td data-col="audit"><span class="raci-chip raci-I">I</span></td>
+            </tr>
+            <tr>
+              <td><strong>7. Blameless UGT Taxonomy Evolution</strong></td>
+              <td data-col="platform"><span class="raci-chip raci-R">R</span></td>
+              <td data-col="appsec"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="arch"><span class="raci-chip raci-A">A</span></td>
+              <td data-col="dev"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="datagov"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="release"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="audit"><span class="raci-chip raci-I">I</span></td>
+            </tr>
+            <tr>
+              <td><strong>8. Horizon Scanning (External Research, Papers &amp; IETF Standards)</strong></td>
+              <td data-col="platform"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="appsec"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="arch"><span class="raci-chip raci-A">A</span></td>
+              <td data-col="dev"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="datagov"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="release"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="audit"><span class="raci-chip raci-I">I</span></td>
+            </tr>
+            <tr>
+              <td><strong>9. Shadow-Mode Tooling Trials (e.g., AEL, agent-trace)</strong></td>
+              <td data-col="platform"><span class="raci-chip raci-R">R</span></td>
+              <td data-col="appsec"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="arch"><span class="raci-chip raci-A">A</span></td>
+              <td data-col="dev"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="datagov"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="release"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="audit"><span class="raci-chip raci-I">I</span></td>
+            </tr>
+            <tr>
+              <td><strong>10. Risk-Weighted HOTL Random-Sample Audits &amp; Compliance Evidence</strong></td>
+              <td data-col="platform"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="appsec"><span class="raci-chip raci-R">R</span></td>
+              <td data-col="arch"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="dev"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="datagov"><span class="raci-chip raci-C">C</span></td>
+              <td data-col="release"><span class="raci-chip raci-I">I</span></td>
+              <td data-col="audit"><span class="raci-chip raci-A">A</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 5: INTERACTIVE VERIFICATION CONTROL PLANE (#control-plane)
+         ====================================================================== -->
+    <section id="control-plane">
+      <div class="eyebrow">Section 5 &bull; Policy Contracts</div>
+      <h2 class="section-title">Interactive Verification Control Plane</h2>
+      <p class="section-subtitle">
+        Select a risk tier profile to update the KPI strip, policy JSON, CI gate YAML, IdP binding reference, and KCL schema sketch.
+      </p>
+
+      <div class="filter-pills" role="tablist" aria-label="Risk Tier Profile Selector">
+        <button class="pill-btn" data-cp-profile="p0" type="button">P0 &middot; Discovery / Prototype</button>
+        <button class="pill-btn" data-cp-profile="p1" type="button">P1 &middot; Internal Low-Risk (C4)</button>
+        <button class="pill-btn" data-cp-profile="p2" type="button">P2 &middot; Standard Production (C3)</button>
+        <button class="pill-btn active" data-cp-profile="p3" type="button">P3 &middot; Regulated / External (C2)</button>
+        <button class="pill-btn" data-cp-profile="p4" type="button">P4 &middot; Mission-Critical (C1)</button>
+      </div>
+
+      <!-- Dynamic KPI Strip -->
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-label">Gate Mode</div>
+          <div id="kpi-gate" class="kpi-value"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Attestation Level</div>
+          <div id="kpi-attest" class="kpi-value"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Waiver Max TTL</div>
+          <div id="kpi-waiver" class="kpi-value"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">HOTL Audit Sample</div>
+          <div id="kpi-hotl" class="kpi-value"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">IdP Assurance</div>
+          <div id="kpi-idp" class="kpi-value"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="controls-bar" style="margin-bottom: 1rem;">
+          <div class="segmented-toggle" role="tablist" aria-label="Control Plane Spec Tabs">
+            <button class="toggle-btn active" data-cp-tab="json" type="button">Policy Profile (JSON)</button>
+            <button class="toggle-btn" data-cp-tab="yaml" type="button">CI Gate Contract (YAML)</button>
+            <button class="toggle-btn" data-cp-tab="idp" type="button">IdP &amp; Enforcement Binding</button>
+            <button class="toggle-btn" data-cp-tab="kcl" type="button">KCL Policy Sketch</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: JSON -->
+        <div id="cp-panel-json" class="cp-tab-panel is-active">
+          <div class="code-header">
+            <span class="mono-tag">Vendor-agnostic Control Plane policy contract</span>
+            <button class="copy-btn" type="button" data-copy-target="cp-json-block">Copy JSON</button>
+          </div>
+          <pre id="cp-json-block" class="code-block"></pre>
+        </div>
+
+        <!-- Tab 2: YAML -->
+        <div id="cp-panel-yaml" class="cp-tab-panel">
+          <div class="code-header">
+            <div class="segmented-toggle">
+              <button class="toggle-btn active" data-ci-vendor="gha" type="button">GitHub Actions</button>
+              <button class="toggle-btn" data-ci-vendor="ado" type="button">Azure Pipelines</button>
+              <button class="toggle-btn" data-ci-vendor="gitlab" type="button">GitLab CI</button>
+            </div>
+            <button class="copy-btn" type="button" data-copy-target="cp-yaml-block">Copy YAML</button>
+          </div>
+          <pre id="cp-yaml-block" class="code-block"></pre>
+        </div>
+
+        <!-- Tab 3: IdP & Enforcement Binding -->
+        <div id="cp-panel-idp" class="cp-tab-panel">
+          <div class="table-wrap" style="margin-bottom: 0.75rem;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 22%;">Dimension</th>
+                  <th style="width: 26%;">Microsoft Entra ID</th>
+                  <th style="width: 26%;">Okta</th>
+                  <th style="width: 26%;">Google Cloud IAP</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Workload / CI Identity</strong></td>
+                  <td>Entra Workload Identity Federation (OIDC federated credentials, zero long-lived secrets)</td>
+                  <td>Okta OAuth 2.0 Workload / Service App with short-lived JWT assertions</td>
+                  <td>GCP Workforce Identity Federation + ephemeral Service Account impersonation</td>
+                </tr>
+                <tr>
+                  <td><strong>Human HITL Approval</strong></td>
+                  <td>Conditional Access + phishing-resistant step-up MFA (FIDO2 / Authenticator)</td>
+                  <td>Okta FastPass / Adaptive MFA with device-assurance policy check</td>
+                  <td>Context-Aware Access + IAP signed identity headers + MFA step-up</td>
+                </tr>
+                <tr>
+                  <td><strong>Enforcement-Point Signing</strong></td>
+                  <td>Isolated runner fetches signing assertion from Azure Key Vault HSM / KMS</td>
+                  <td>Short-lived DPoP/PKCE-bound grant authorizes KMS / Vault signing call</td>
+                  <td>Isolated runner invokes Google Cloud KMS / Sigstore outside agent scope</td>
+                </tr>
+                <tr>
+                  <td><strong>Token / Header Pattern</strong></td>
+                  <td><code>Authorization: Bearer &lt;oidc-jwt&gt;</code> scoped to Gate 2A/2B audience</td>
+                  <td><code>Authorization: DPoP &lt;oauth-token&gt;</code> bound to proof key</td>
+                  <td><code>X-Goog-IAP-JWT-Assertion</code> verified against Google public keys</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mono-tag">All three are category-equivalent patterns; Tryāvarta never hard-codes a single IdP vendor.</p>
+        </div>
+
+        <!-- Tab 4: KCL Policy Sketch -->
+        <div id="cp-panel-kcl" class="cp-tab-panel">
+          <div class="code-header">
+            <span class="mono-tag">Compile-time fail-closed KCL schema (CNCF Sandbox)</span>
+            <button class="copy-btn" type="button" data-copy-target="cp-kcl-block">Copy KCL</button>
+          </div>
+          <pre id="cp-kcl-block" class="code-block">schema VerificationProfile:
+    profile_id: str
+    data_classification: "C1" | "C2" | "C3" | "C4"
+    key_custody: "enforcement_point_kms_or_hsm_only" | "local_unsigned"
+    auto_expiry_waivers: bool = True
+    max_waiver_ttl_hours: int
+    allow_agent_self_signed_receipt: bool = False
+    hotl_sampling_rate: float
+
+    check:
+        # C1 and C2 tiers cannot disable enforcement-point signing
+        not (data_classification in ["C1", "C2"] and key_custody != "enforcement_point_kms_or_hsm_only"), "C1/C2 requires KMS/HSM enforcement-point signing"
+        # Coding agents may never self-sign promotion receipts
+        not allow_agent_self_signed_receipt, "Agents cannot sign their own promotion receipts"
+        # Waivers must always expire automatically and stay bounded
+        auto_expiry_waivers and max_waiver_ttl_hours <= 336, "Waiver TTL must auto-expire within 14 days"
+        data_classification != "C1" or max_waiver_ttl_hours <= 24, "C1 waivers cannot exceed 24 hours"
+        hotl_sampling_rate >= 0.0 and hotl_sampling_rate <= 1.0, "HOTL sampling rate must be between 0.0 and 1.0"</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 6: OPEN QUESTIONS & UNSOLVED TRADE-OFFS (#open-questions)
+         ====================================================================== -->
+    <section id="open-questions">
+      <div class="eyebrow">Section 6 &bull; Co-Design &amp; Critique</div>
+      <h2 class="section-title">Open Questions &amp; Unsolved Trade-offs</h2>
+      <p class="section-subtitle">
+        Tryāvarta is open for practitioner discussion. Filter by stakeholder perspective to review the unsolved trade-offs where community feedback is most needed.
+      </p>
+
+      <div class="filter-pills" role="group" aria-label="Open Questions Filter">
+        <button class="pill-btn active" data-oq-filter="all" type="button">All (8)</button>
+        <button class="pill-btn" data-oq-filter="ciso" type="button">CISO &amp; IAM</button>
+        <button class="pill-btn" data-oq-filter="arch" type="button">Principal Architects</button>
+        <button class="pill-btn" data-oq-filter="platform" type="button">Platform Eng</button>
+        <button class="pill-btn" data-oq-filter="dev" type="button">Dev Squads</button>
+        <button class="pill-btn" data-oq-filter="audit" type="button">Audit &amp; Legal</button>
+      </div>
+
+      <div class="oq-grid">
+        <div class="oq-card" data-oq-cat="arch" style="border-top-color: var(--teal);">
+          <div class="oq-meta"><span class="badge badge-teal">Principal Architects</span></div>
+          <h4>1. Oracle Rot &amp; Spec Drift Over Time</h4>
+          <p>How do we detect when Gate 2B blind tests and World Graph invariants remain green only because they no longer reflect evolving business reality?</p>
+        </div>
+        <div class="oq-card" data-oq-cat="dev" style="border-top-color: var(--blue);">
+          <div class="oq-meta"><span class="badge badge-blue">Dev Squads</span></div>
+          <h4>2. Brownfield Seam Extraction Economics</h4>
+          <p>In legacy estates, when does extracting clean seams for focused contract tests stop paying back relative to keeping thin differential parity scaffolding?</p>
+        </div>
+        <div class="oq-card" data-oq-cat="ciso" style="border-top-color: var(--crimson);">
+          <div class="oq-meta"><span class="badge badge-crimson">CISO &amp; IAM</span></div>
+          <h4>3. Multi-Agent Delegation &amp; Least-Privilege Scoping</h4>
+          <p>How should delegated OAuth/OIDC scopes attenuate cleanly when an orchestrator agent spawns specialized sub-agents across repos and APIs?</p>
+        </div>
+        <div class="oq-card" data-oq-cat="arch" style="border-top-color: var(--indigo);">
+          <div class="oq-meta"><span class="badge badge-indigo">Principal Architects</span></div>
+          <h4>4. IETF SCITT Agent-Profile Convergence</h4>
+          <p>Multiple individual SCITT agent drafts remain active. How long should platforms keep internal payload schemas decoupled before standardizing wire formats?</p>
+        </div>
+        <div class="oq-card" data-oq-cat="audit" style="border-top-color: var(--amber);">
+          <div class="oq-meta"><span class="badge badge-amber">Audit &amp; Legal</span></div>
+          <h4>5. HITL Reviewer Fatigue vs. Meaningful Oversight</h4>
+          <p>How do we measure whether human approvers genuinely inspect evidence packets rather than rubber-stamping high-volume PR queues?</p>
+        </div>
+        <div class="oq-card" data-oq-cat="platform" style="border-top-color: var(--teal);">
+          <div class="oq-meta"><span class="badge badge-teal">Platform Eng</span></div>
+          <h4>6. Non-Git Enterprise SaaS Verification Adapters</h4>
+          <p>What is the lightest deterministic receipt pattern for Salesforce, SAP, and Workday metadata APIs without turning admin changes into heavy CI ceremonies?</p>
+        </div>
+        <div class="oq-card" data-oq-cat="platform" style="border-top-color: var(--blue);">
+          <div class="oq-meta"><span class="badge badge-blue">Platform Eng</span></div>
+          <h4>7. Post-Release Escape Invalidation</h4>
+          <p>When an ITSM incident exposes a defect in production, how should append-only transparency logs link the escape back to the original green receipt?</p>
+        </div>
+        <div class="oq-card" data-oq-cat="ciso" style="border-top-color: var(--indigo);">
+          <div class="oq-meta"><span class="badge badge-indigo">CISO &amp; IAM</span></div>
+          <h4>8. Post-Quantum Dual-Signature Transition Cost</h4>
+          <p>Under final NIST IR 8547 (Oct 2026) timelines, what is the practical storage, latency, and HSM upgrade cost of dual-signing long-lived audit receipts?</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         APPENDIX A: INDUSTRY CATEGORY MAPPING (#appendix-a)
+         ====================================================================== -->
+    <section id="appendix-a">
+      <div class="eyebrow">Appendix A &bull; Reference Stack</div>
+      <h2 class="section-title">Reference Enterprise Stack Mapping (Vendor-Agnostic Categories)</h2>
+      <p class="section-subtitle">
+        Tryāvarta defines interfaces and trust boundaries rather than prescribing specific commercial vendors.
+      </p>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 22%;">Control Plane Capability</th>
+              <th style="width: 24%;">Role in Tryāvarta</th>
+              <th style="width: 30%;">Representative Industry Category Examples</th>
+              <th style="width: 24%;">Key Architectural Requirement</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Identity Provider (IdP) &amp; Zero-Trust Proxy</strong></td>
+              <td>Workload &amp; human approver auth, step-up MFA, context-aware access</td>
+              <td>Microsoft Entra ID, Okta, Google Cloud IAP (with Workforce Identity Federation)</td>
+              <td>Separate human approver identity from automated gate signer</td>
+            </tr>
+            <tr>
+              <td><strong>Key Custody &amp; Cryptographic Signing</strong></td>
+              <td>Enforcement-point signing of receipts &amp; permits</td>
+              <td>AWS KMS, Azure Key Vault, Google Cloud KMS, HashiCorp Vault, Sigstore, PKCS#11 HSM</td>
+              <td>Coding agents must never possess signing credentials</td>
+            </tr>
+            <tr>
+              <td><strong>Source Control &amp; CI/CD Orchestration</strong></td>
+              <td>Pipeline execution host &amp; protected branch enforcement</td>
+              <td>GitHub Actions, GitLab CI/CD, Azure Pipelines, Jenkins</td>
+              <td>Ephemeral isolated runners for Gate 2A/2B</td>
+            </tr>
+            <tr>
+              <td><strong>Policy-as-Code &amp; Schema Validation</strong></td>
+              <td>Declarative profile enforcement &amp; World Graph checks</td>
+              <td>Open Policy Agent (OPA / Rego), KCL (CNCF), Cedar, Kyverno</td>
+              <td>Compile-time fail-closed defaults for C1/C2 tiers</td>
+            </tr>
+            <tr>
+              <td><strong>Service Catalog, CMDB &amp; Data Classification</strong></td>
+              <td>Layer 2 Authoritative Systems of Record</td>
+              <td>Backstage, ServiceNow CMDB, Microsoft Purview, Collibra, Alation</td>
+              <td>Machine-queryable API read at Gate 2A</td>
+            </tr>
+            <tr>
+              <td><strong>Data &amp; Federated Schema Platforms</strong></td>
+              <td>Introspected DDL/lineage snapshots for <code>data_contract_gap</code></td>
+              <td>PostgreSQL (FDW), Snowflake, Databricks Unity Catalog, Google BigQuery, Apache Iceberg</td>
+              <td>Read-only catalog dump before data-access coding</td>
+            </tr>
+            <tr>
+              <td><strong>ITSM &amp; Change Management</strong></td>
+              <td>Change records, time-boxed waivers, incident back-links</td>
+              <td>ServiceNow, Jira Service Management, Freshservice</td>
+              <td>Immutable link between waiver TTL &amp; receipt digest</td>
+            </tr>
+            <tr>
+              <td><strong>Observability &amp; Escape Telemetry</strong></td>
+              <td>Runtime verification signals &amp; HOTL feedback</td>
+              <td>OpenTelemetry (OTel), Datadog, Grafana Tempo/Loki, Splunk</td>
+              <td>Links production escapes to prior receipt IDs</td>
+            </tr>
+            <tr>
+              <td><strong>Design &amp; Requirements Handoff</strong></td>
+              <td>Upstream spec / UI fidelity reconciliation</td>
+              <td>Figma, Linear, Jira, Confluence</td>
+              <td>Structured delta check before production UI/code generation</td>
+            </tr>
+            <tr>
+              <td><strong>Cloud, Hybrid &amp; SaaS Substrates</strong></td>
+              <td>Heterogeneous deployment targets via stack adapters</td>
+              <td>AWS, Microsoft Azure, GCP, Kubernetes, On-Prem VMs, Salesforce, SAP, Workday</td>
+              <td>Unified receipt contract regardless of stack</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout slate" style="margin-bottom: 0;">
+        <h4>What Tryāvarta Is Not (Non-Goals)</h4>
+        <ul class="clean-list cross">
+          <li><strong>NOT</strong> a CI/CD replacement &mdash; plugs into existing pipelines.</li>
+          <li><strong>NOT</strong> a coding agent or LLM model wrapper &mdash; remains completely model-agnostic.</li>
+          <li><strong>NOT</strong> a single-vendor compliance product &mdash; built on open standards and category interfaces.</li>
+          <li><strong>NOT</strong> a substitute for sound security architecture &mdash; enforces verification boundaries, not magic correctness.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         APPENDIX B: STANDARDS, PRECEDENTS & TOOLING RADAR (#appendix-b)
+         ====================================================================== -->
+    <section id="appendix-b">
+      <div class="eyebrow">Appendix B &bull; Standards &amp; Research</div>
+      <h2 class="section-title">Standards, Precedents &amp; Tooling Radar</h2>
+      <p class="section-subtitle">
+        Systems-thinking loop theory, convergent research precedents, target attestation standards (B3), and our deduplicated non-binding tooling watchlist (B4).
+      </p>
+
+      <!-- B1. Interactive Triple-Loop Learning + Defensive Loop SVG -->
+      <h3 class="sub-heading">B1. Interactive Triple-Loop Learning &amp; Defensive Loop</h3>
+      <div class="diagram-card">
+        <div class="controls-bar">
+          <span class="mono-tag">Click a filter or SVG arc to inspect &darr;</span>
+          <div class="filter-pills" style="margin-bottom: 0;">
+            <button class="pill-btn active" data-tll="all" type="button">All Loops</button>
+            <button class="pill-btn" data-tll="single" type="button">Single-Loop</button>
+            <button class="pill-btn" data-tll="double" type="button">Double-Loop</button>
+            <button class="pill-btn" data-tll="triple" type="button">Triple-Loop</button>
+            <button class="pill-btn" data-tll="defensive" type="button">Defensive Loop</button>
+          </div>
+        </div>
+
+        <svg class="responsive-svg" viewBox="0 0 980 390" role="img" aria-label="Triple-Loop Learning and Defensive Loop Diagram">
+          <defs>
+            <marker id="tlSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" /></marker>
+            <marker id="tlEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" /></marker>
+            <marker id="tlBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" /></marker>
+            <marker id="tlAmb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" /></marker>
+            <marker id="tlCrim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" /></marker>
+            <marker id="tlInd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" /></marker>
+          </defs>
+
+          <!-- External Standards Dotted Intake -> Stage 1 -->
+          <rect x="26" y="18" width="210" height="42" rx="8" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.3" stroke-dasharray="3 3" />
+          <text x="131" y="36" text-anchor="middle" fill="#3730a3" font-size="8.8" font-weight="800">External Standards &amp; Field Patterns</text>
+          <text x="131" y="50" text-anchor="middle" fill="#4f46e5" font-size="8">(Shadow + HITL)</text>
+          <line x1="131" y1="60" x2="131" y2="112" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="3 4" marker-end="url(#tlInd)" />
+
+          <!-- Dashed Crimson Defensive Loop Above Spine -->
+          <g class="svg-clickable tll-group" data-tll-loop="defensive" tabindex="0" role="button">
+            <path d="M 848 118 C 848 34, 610 34, 610 112" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="7 5" marker-end="url(#tlCrim)" />
+            <rect x="646" y="18" width="168" height="36" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4" />
+            <text x="730" y="33" text-anchor="middle" fill="#991b1b" font-size="9" font-weight="800">DEFENSIVE LOOP</text>
+            <text x="730" y="46" text-anchor="middle" fill="#dc2626" font-size="8.2" font-weight="600">How do we AVOID friction?</text>
+            <!-- Vertical Intercepting Shield Bar -->
+            <rect x="720" y="58" width="20" height="58" rx="4" fill="#0f172a" />
+            <rect x="626" y="64" width="208" height="22" rx="11" fill="#0f172a" />
+            <text x="730" y="78.5" text-anchor="middle" fill="#f8fafc" font-size="7.8" font-weight="700">Anti-Defensive Barrier &bull; Receipts + HOTL + TTL</text>
+          </g>
+
+          <!-- 4-Stage Horizontal Spine -->
+          <line x1="230" y1="162" x2="270" y2="162" stroke="#475569" stroke-width="2.2" marker-end="url(#tlSlate)" />
+          <line x1="470" y1="162" x2="510" y2="162" stroke="#475569" stroke-width="2.2" marker-end="url(#tlSlate)" />
+          <line x1="710" y1="162" x2="750" y2="162" stroke="#475569" stroke-width="2.2" marker-end="url(#tlSlate)" />
+
+          <g class="svg-clickable" data-tll-loop="triple" tabindex="0" role="button">
+            <rect x="30" y="118" width="200" height="88" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
+            <text x="130" y="148" text-anchor="middle" fill="#92400e" font-size="10.2" font-weight="800">Stage 1</text>
+            <text x="130" y="166" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">Enterprise Context</text>
+            <text x="130" y="182" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">&amp; Governance</text>
+          </g>
+
+          <g class="svg-clickable" data-tll-loop="double" tabindex="0" role="button">
+            <rect x="270" y="118" width="200" height="88" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+            <text x="370" y="148" text-anchor="middle" fill="#1e40af" font-size="10.2" font-weight="800">Stage 2</text>
+            <text x="370" y="166" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">Specs, Oracles</text>
+            <text x="370" y="182" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">&amp; Standards</text>
+          </g>
+
+          <g class="svg-clickable" data-tll-loop="single" tabindex="0" role="button">
+            <rect x="510" y="118" width="200" height="88" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+            <text x="610" y="148" text-anchor="middle" fill="#065f46" font-size="10.2" font-weight="800">Stage 3</text>
+            <text x="610" y="166" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">Agentic</text>
+            <text x="610" y="182" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">Execution</text>
+          </g>
+
+          <g class="svg-clickable" data-tll-loop="all" tabindex="0" role="button">
+            <rect x="750" y="118" width="200" height="88" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2" />
+            <text x="850" y="148" text-anchor="middle" fill="#334155" font-size="10.2" font-weight="800">Stage 4</text>
+            <text x="850" y="166" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">Evidence &amp;</text>
+            <text x="850" y="182" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">Outcomes</text>
+          </g>
+
+          <!-- Three Bundled Underside Feedback Arcs -->
+          <g class="svg-clickable tll-group" data-tll-loop="single" tabindex="0" role="button">
+            <path d="M 832 206 C 832 276, 610 276, 610 212" fill="none" stroke="#059669" stroke-width="2.6" marker-end="url(#tlEm)" />
+            <rect x="618" y="246" width="212" height="28" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.2" />
+            <text x="724" y="264" text-anchor="middle" fill="#065f46" font-size="8.6" font-weight="700">Single-Loop: Are we <tspan font-weight="800" text-decoration="underline">DOING</tspan> things right?</text>
+          </g>
+
+          <g class="svg-clickable tll-group" data-tll-loop="double" tabindex="0" role="button">
+            <path d="M 850 206 C 850 326, 370 326, 370 212" fill="none" stroke="#2563eb" stroke-width="2.6" marker-end="url(#tlBlue)" />
+            <rect x="494" y="294" width="232" height="28" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2" />
+            <text x="610" y="312" text-anchor="middle" fill="#1e40af" font-size="8.6" font-weight="700">Double-Loop: Are we doing the <tspan font-weight="800" text-decoration="underline">RIGHT</tspan> things?</text>
+          </g>
+
+          <g class="svg-clickable tll-group" data-tll-loop="triple" tabindex="0" role="button">
+            <path d="M 868 206 C 868 378, 130 378, 130 212" fill="none" stroke="#d97706" stroke-width="2.6" marker-end="url(#tlAmb)" />
+            <rect x="372" y="346" width="238" height="28" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.2" />
+            <text x="491" y="364" text-anchor="middle" fill="#92400e" font-size="8.6" font-weight="700">Triple-Loop: How do we <tspan font-weight="800" text-decoration="underline">KNOW</tspan> what is right?</text>
+          </g>
+        </svg>
+
+        <div id="tll-inspector" class="inspector-box" aria-live="polite" style="border-left-color: var(--teal);">
+          <div class="inspector-head">
+            <span id="tll-title" class="inspector-title"></span>
+            <span id="tll-q" class="mono-tag" style="color: var(--blue); font-weight: 700;"></span>
+          </div>
+          <div>
+            <div class="inspector-label">Focus</div>
+            <div id="tll-focus" class="inspector-text"></div>
+          </div>
+          <div>
+            <div class="inspector-label">Tryāvarta Realization</div>
+            <div id="tll-real" class="inspector-text"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B2. Industry Landscape & Research Precedents -->
+      <h3 class="sub-heading">B2. Industry Landscape &amp; Research Precedents</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 24%;">Paradigm / Work</th>
+              <th style="width: 18%;">Primary Layer</th>
+              <th style="width: 28%;">Key Concept</th>
+              <th style="width: 30%;">Tryāvarta Integration / Boundary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Software Engineering 3.0</strong></td>
+              <td>Outer / Culture</td>
+              <td>Natural-language specs &amp; verification-centric engineering</td>
+              <td>Frames the shift from code generation to proof engineering</td>
+            </tr>
+            <tr>
+              <td><strong>AI-DLC (AI-Driven Development Lifecycle)</strong></td>
+              <td>Inner / Middle</td>
+              <td>Rapid, human-steered AI iteration cycles</td>
+              <td>Adds deterministic airlocks and signed promotion receipts</td>
+            </tr>
+            <tr>
+              <td><strong>Spec-Driven Development (SDD)</strong></td>
+              <td>Inner &rarr; Gate 2A</td>
+              <td>Executable specs preceding code generation</td>
+              <td>Anchored in the Local App World Graph</td>
+            </tr>
+            <tr>
+              <td><strong>Harness &amp; Compounding Engineering</strong></td>
+              <td>Outer Loop</td>
+              <td>Every defect hardens the surrounding agent harness</td>
+              <td>Implemented via the Shared Enterprise UGT nexus</td>
+            </tr>
+            <tr>
+              <td><strong>cognition (WorldGraph &amp; KADP)</strong></td>
+              <td>Neurosymbolic Control</td>
+              <td>Symbolic[Neural] state machines &amp; typed World Graphs</td>
+              <td>Keeps non-deterministic LLM text out of control flow</td>
+            </tr>
+            <tr>
+              <td><strong>HumanLean</strong></td>
+              <td>Inner &rarr; Middle</td>
+              <td>Structured JSON contracts, isolated workspaces, faithfulness review</td>
+              <td>Separates deterministic checks from human faithfulness review</td>
+            </tr>
+            <tr>
+              <td><strong>NVIDIA NOCA + OpenShell</strong></td>
+              <td>Trust Boundary</td>
+              <td>Authority outside the model, observation-bound actions, evidence-gated completion</td>
+              <td>Direct precedent for Airlock separation &amp; exact-target approvals</td>
+            </tr>
+            <tr>
+              <td><strong>Proof-or-Stop / SIP-RC / LEDGER</strong></td>
+              <td>Middle Loop</td>
+              <td>Evidence-gated lifecycles &amp; relational conformance</td>
+              <td>Informed Gate 2A/2B non-compensating promotion rules</td>
+            </tr>
+            <tr>
+              <td><strong>Knight &amp; Leveson (1986)</strong></td>
+              <td>Reliability Theory</td>
+              <td>Multiversion correlated failure risk</td>
+              <td>Warns against assuming multiple LLMs fail independently</td>
+            </tr>
+            <tr>
+              <td><strong>J.B. Rainsberger (2009 / 2023)</strong></td>
+              <td>Testing Strategy</td>
+              <td>Additive contract testing vs. combinatorial bloat (<a href="https://blog.thecodewhisperer.com/permalink/integrated-tests-are-a-scam" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">Beware the Integrated Tests Scam</a>)</td>
+              <td>Grounds the <strong>Anti-Integrated-Test Bloat</strong> guardrail (Section 3G)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- B3. Target Attestation Standards -->
+      <h3 class="sub-heading">B3. Target Attestation Standards: IETF SCITT, PAC-2026 &amp; PQC Readiness</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 28%;">Standard / Specification</th>
+              <th style="width: 18%;">Status</th>
+              <th style="width: 54%;">Summary &amp; Architectural Boundary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>RFC 9943 (IETF SCITT Architecture)</strong></td>
+              <td><span class="badge badge-emerald">Proposed Standard (Jun 2026)</span></td>
+              <td>Enveloped COSE Signed Statements, append-only Transparency Service ledger, Transparent Statements. <em>Content-agnostic:</em> proves integrity &amp; transparency, not semantic truth.</td>
+            </tr>
+            <tr>
+              <td><strong>RFC 9942 (COSE Receipts)</strong></td>
+              <td><span class="badge badge-emerald">Proposed Standard (Jun 2026)</span></td>
+              <td>Portable cryptographic receipts (e.g., <code>RFC9162_SHA256</code> Merkle tree VDS) verifiable offline without trusting a live origin.</td>
+            </tr>
+            <tr>
+              <td><strong><code>draft-ietf-scitt-scrapi-11</code></strong></td>
+              <td><span class="badge badge-blue">RFC Editor Queue (Dec 2026)</span></td>
+              <td>HTTP REST registration/receipt retrieval and <code>/.well-known/scitt-keys</code> discovery.</td>
+            </tr>
+            <tr>
+              <td><strong>Active Individual AI-Agent SCITT Drafts</strong></td>
+              <td><span class="badge badge-slate">WIP (<code>scitt@ietf.org</code>)</span></td>
+              <td>Active convergence across execution evidence, decision receipts, dual-receipts, context manifests, and measurement capsules&mdash;do not lock wire formats to one draft yet.</td>
+            </tr>
+            <tr>
+              <td><strong>PAC-2026 (<code>arXiv:2609.17631v2</code>)</strong></td>
+              <td><span class="badge badge-indigo">Preprint (Oct 2026)</span></td>
+              <td>5 Design Laws, 6 non-compensating coordinates (<code>E1, R1, M1, A1, S1, L1</code>), disjoint outcomes (<code>PASS</code>/<code>FAIL</code>/<code>CANNOT_VERIFY</code>) &amp; gates (<code>GATE_PASS</code>/<code>GATE_BLOCKED</code>/<code>GATE_UNVERIFIABLE</code>), honest absence, temporal separation (<code>h_e</code> vs. <code>t_v</code>), single-use affine <code>PublicationPermit</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>NIST IR 8547 (PQC Transition)</strong></td>
+              <td><span class="badge badge-amber">Final (Oct 2026)</span></td>
+              <td>Supports EO 14412 / OMB M-26-15; dual-signature readiness pattern for long-lived cryptographic audit receipts.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout teal">
+        <h4>Open Standards Contribution Opportunities</h4>
+        <ul class="clean-list">
+          <li><strong>Composite SDLC Verification Receipts:</strong> Encoding mutation, PBT, and differential parity summaries inside standard SCITT payloads.</li>
+          <li><strong>Two-Layer Context Authority:</strong> Standardizing drift-check claims between repo-local World Graphs and external CMDB/IdP registries.</li>
+          <li><strong>HITL Waivers &amp; HOTL Audit Bindings:</strong> Expressing auto-expiring waiver TTLs and random-sample audit pointers cryptographically.</li>
+          <li><strong>Post-Release Escape Invalidation:</strong> Appending ITSM incident links to historical green receipts without mutating prior records.</li>
+        </ul>
+      </div>
+
+      <!-- B4. Roadmap Watchlist & Emerging Tooling Radar (Deduplicated from B3) -->
+      <h3 class="sub-heading">B4. Roadmap Watchlist &amp; Emerging Tooling Radar</h3>
+      <p class="section-subtitle" style="margin-bottom: 1rem;">
+        For target attestation standards and publication-authority semantics, see <strong>Appendix B3</strong> above. The watchlist below tracks non-binding, early-stage developer tooling evaluated strictly via Shadow Mode.
+      </p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 22%;">Tool / Project</th>
+              <th style="width: 17%;">Primary Layer</th>
+              <th style="width: 43%;">Role, Capabilities &amp; Strict Airlock Limits</th>
+              <th style="width: 18%;">Posture &amp; License</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>AEL (<code>ael.sh</code> / <code>0xff-ai/ael</code>) + KCL (CNCF Sandbox)</strong></td>
+              <td>Inner &rarr; Gate 2A Boundary</td>
+              <td>Typed KCL-backed App World Graph (<code>.ael/*.k</code>), <code>ael.lock</code> drift hashes, offline zero-LLM <code>ael check --yes --strict</code> + <code>CODEOWNERS</code> protection, <code>ael contract</code> per-file rules. <em>Limit:</em> locks static imports &amp; signatures, not function bodies or prose.</td>
+              <td><span class="badge badge-amber">Shadow-Mode Pilot</span><br><span class="mono-tag">Apache-2.0</span></td>
+            </tr>
+            <tr>
+              <td><strong><code>agent-trace</code> (<code>agent-strace</code>)</strong><br><span class="mono-tag">Siddhant-K-code/agent-trace</span></td>
+              <td>Inner Loop &rarr; PR Review Handoff</td>
+              <td>Zero-LLM local session observer across Claude Code, Codex, Copilot CLI, Cursor/Grok Build, Gemini CLI, OpenCode; deterministic <code>review</code>, privacy-minimized <code>share</code> packets, <code>cognitive-debt</code> (<code>reviewed</code> / <code>unreviewed</code> / <code>unknown</code>). <strong>Strict Airlock Rule:</strong> experimental claimant-side observer only, NOT a production security boundary.</td>
+              <td><span class="badge badge-teal">Shadow-Mode Observer</span><br><span class="mono-tag">MIT</span></td>
+            </tr>
+            <tr>
+              <td><strong>Apache Maka (Incubating)</strong><br><span class="mono-tag">maka.apache.org</span></td>
+              <td>Inner Loop Runtime Host</td>
+              <td>Zero-Electron local-first Rust Runtime Host; OS sandboxes (macOS Seatbelt, Linux <code>bubblewrap</code> + seccomp, Windows low-privilege accounts), zero-token JS/Python triggers, MCP/ACP. <strong>Strict Airlock Rule:</strong> local SQLite logs stay left of the Airlock; never substitute for Middle Loop signing keys.</td>
+              <td><span class="badge badge-slate">Monitor / Reference</span><br><span class="mono-tag">Apache-2.0</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout slate" style="margin-bottom: 0;">
+        <h4>Roadmap Guardrail: Four Uniquely Enterprise Differentiators</h4>
+        <p style="font-size: 0.87rem; margin: 0;">
+          Even if all three watchlist tools mature and are adopted, enterprises still uniquely own: <strong>(1) Two-Layer Context Authority</strong>, <strong>(2) Heterogeneous Stack Adapters</strong>, <strong>(3) Shared Enterprise UGT</strong>, and <strong>(4) Risk-Weighted HOTL Sampling</strong>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Tryāvarta (त्र्यावर्तः) &middot; Enterprise Verification Engineering RFD &middot; Status: Open for Discussion &middot; Licensed under Apache-2.0 &middot; Links to IETF / arXiv / OSS sources included for practitioner reference.
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. STICKY NAV ACTIVE LINK ON SCROLL
+         ---------------------------------------------------------------------- */
+      var navLinks = document.querySelectorAll("#nav-links a");
+      var sections = Array.from(navLinks).map(function (a) {
+        return document.querySelector(a.getAttribute("href"));
+      }).filter(Boolean);
+
+      function updateActiveNav() {
+        var scrollPos = window.scrollY + 120;
+        var current = sections[0];
+        sections.forEach(function (sec) {
+          if (sec.offsetTop <= scrollPos) current = sec;
+        });
+        navLinks.forEach(function (a) {
+          a.classList.toggle("active", current && a.getAttribute("href") === "#" + current.id);
+        });
+      }
+      window.addEventListener("scroll", updateActiveNav, { passive: true });
+      updateActiveNav();
+
+      /* ----------------------------------------------------------------------
+         2. SECTION 1: TOPOLOGY SWITCHER & 8-NODE INSPECTOR
+         ---------------------------------------------------------------------- */
+      var NODES = {
+        "shared-ugt": {
+          title: "Shared Enterprise UGT (Central Nexus)",
+          zone: "Outer / Shared Hub",
+          badgeClass: "badge-amber",
+          cadence: "Continuous append-only JSONL updates",
+          tooling: "Git JSONL ledger, OpenTelemetry (OTel), ServiceNow / Jira Service Management, Datadog / Splunk",
+          io: "In: Gaps, escapes & drift from all 3 loops | Out: Hardened rules, taxonomy & adapter upgrades",
+          prevents: "Isolated learning, recurring defect classes, and CSV merge conflicts"
+        },
+        "inner-agents": {
+          title: "Coding Agents & Local Backpressure",
+          zone: "Inner Loop · Probabilistic",
+          badgeClass: "badge-teal",
+          cadence: "Seconds to Minutes",
+          tooling: "Any coding agent (Claude Code, Codex, Copilot, Cursor), local linters, optional OS sandboxes (Maka / OpenShell)",
+          io: "In: Task spec + App World Graph | Out: Proposed code + local test claims (zero signing keys)",
+          prevents: "Model lock-in and uncontained local execution"
+        },
+        "world-graph": {
+          title: "App World Graph & Contracts",
+          zone: "Inner Loop · Repo-Local",
+          badgeClass: "badge-teal",
+          cadence: "Updated per PR / module touch",
+          tooling: "agents.md, .ael/*.k (KCL), Tree-sitter AST maps, RTM, Figma tokens, read-only DDL snapshots",
+          io: "In: Specs, AST, contracts | Out: Typed context for agents & Gate 2A cross-checks",
+          prevents: "Fragile prompt-window context loss and undocumented brownfield blind spots"
+        },
+        "airlock-boundary": {
+          title: "Neurosymbolic Airlock (Trust Boundary)",
+          zone: "Boundary · Separation of Authority",
+          badgeClass: "badge-slate",
+          cadence: "Enforced on every PR / promotion",
+          tooling: "Isolated ephemeral CI runners (GitHub Actions / GitLab CI / Azure Pipelines / Jenkins) + IdP OIDC",
+          io: "In: Untrusted code + claim bundle | Out: Admits code to isolated verification environment",
+          prevents: "Self-certification, reward hacking, and credential leakage to coding agents"
+        },
+        "gate-2a": {
+          title: "Gate 2A: Context & Registry Cross-Check",
+          zone: "Middle Loop · Deterministic",
+          badgeClass: "badge-blue",
+          cadence: "Minutes / PR Pre-Merge",
+          tooling: "OPA/Rego, KCL, Backstage, ServiceNow CMDB, Purview / Collibra, Microsoft Entra ID / Okta / Google Cloud IAP",
+          io: "In: Layer 1 World Graph + Layer 2 Registries | Out: Drift pass/fail report & CBOM check",
+          prevents: "Silent context drift and under-declared C1–C4 / DR / IAM posture"
+        },
+        "gate-2b": {
+          title: "Gate 2B: Blind Mutation / PBT / Parity",
+          zone: "Middle Loop · Deterministic",
+          badgeClass: "badge-blue",
+          cadence: "Hours / Pre-Release",
+          tooling: "Isolated blind test repos, mutation runners, property-based testing, legacy differential parity",
+          io: "In: Candidate artifact | Out: Non-compensating verification outcomes (PASS / FAIL / CANNOT_VERIFY)",
+          prevents: "Weak/tautological assertions and legacy brownfield regressions"
+        },
+        "signed-receipts": {
+          title: "Signed Receipts & Permits",
+          zone: "Middle Loop · Enforcement Point",
+          badgeClass: "badge-blue",
+          cadence: "Per promotion event",
+          tooling: "AWS KMS, Azure Key Vault, Google Cloud KMS, HashiCorp Vault, Sigstore, PKCS#11 HSM, RFC 9943 SCITT",
+          io: "In: Gate 2A/2B evidence digests | Out: Portable COSE_Sign1 receipt + single-use permit",
+          prevents: "LLM overclaiming, replay attacks, and unverified releases"
+        },
+        "outer-loop-ext": {
+          title: "Taxonomy, Gate Rules & Stack Adapters",
+          zone: "Outer Loop · Governance",
+          badgeClass: "badge-amber",
+          cadence: "Weeks / Portfolio",
+          tooling: "Central policy repos, Shadow-Mode pipelines, mandatory HITL approval gates",
+          io: "In: Shared UGT patterns + External Standards | Out: Hardened checks & pluggable adapters",
+          prevents: "Static harness stagnation and shiny-object supply-chain risk"
+        }
+      };
+
+      var activeNode = "shared-ugt";
+      var viewHub = document.getElementById("view-hub");
+      var viewAdj = document.getElementById("view-adjacent");
+      var btnHub = document.getElementById("btn-hub");
+      var btnAdj = document.getElementById("btn-adjacent");
+
+      function renderNode(id) {
+        var d = NODES[id] || NODES["shared-ugt"];
+        activeNode = id;
+        document.querySelectorAll("[data-node]").forEach(function (el) {
+          el.classList.toggle("is-selected", el.getAttribute("data-node") === id);
+        });
+        document.getElementById("ni-title").textContent = d.title;
+        var z = document.getElementById("ni-zone");
+        z.textContent = d.zone;
+        z.className = "badge " + d.badgeClass;
+        document.getElementById("ni-cadence").textContent = d.cadence;
+        document.getElementById("ni-tooling").textContent = d.tooling;
+        document.getElementById("ni-io").textContent = d.io;
+        document.getElementById("ni-prevents").textContent = d.prevents;
+      }
+
+      function setTopology(mode) {
+        var isHub = mode === "hub";
+        viewHub.classList.toggle("is-active", isHub);
+        viewAdj.classList.toggle("is-active", !isHub);
+        btnHub.classList.toggle("active", isHub);
+        btnHub.setAttribute("aria-selected", String(isHub));
+        btnAdj.classList.toggle("active", !isHub);
+        btnAdj.setAttribute("aria-selected", String(!isHub));
+        renderNode(activeNode);
+      }
+
+      btnHub.addEventListener("click", function () { setTopology("hub"); });
+      btnAdj.addEventListener("click", function () { setTopology("adjacent"); });
+
+      document.querySelectorAll("[data-node]").forEach(function (el) {
+        el.addEventListener("click", function () { renderNode(el.getAttribute("data-node")); });
+        el.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            renderNode(el.getAttribute("data-node"));
+          }
+        });
+      });
+      renderNode("shared-ugt");
+
+      /* ----------------------------------------------------------------------
+         3. SECTION 4: RACI TEAM HIGHLIGHT FILTER
+         ---------------------------------------------------------------------- */
+      var raciBtns = document.querySelectorAll("[data-raci-team]");
+      var raciCells = document.querySelectorAll("#raci-table [data-col]");
+      raciBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var team = btn.getAttribute("data-raci-team");
+          raciBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+          raciCells.forEach(function (cell) {
+            cell.classList.toggle("col-dim", team !== "all" && cell.getAttribute("data-col") !== team);
+          });
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         4. SECTION 5: INTERACTIVE CONTROL PLANE
+         ---------------------------------------------------------------------- */
+      var PROFILES = {
+        p0: {
+          id: "P0-discovery", cls: "C4", dr: "DR-4", gate: "Shadow / Advisory", attest: "Local Unsigned",
+          waiver: "Unrestricted (Sandbox)", hotl: "0% (No Prod)", idp: "Standard SSO",
+          gate2a: "shadow_mode", checks: ["lint", "unit_tests"], mfa: false, ttl: 720, dual: false, sample: 0.0
+        },
+        p1: {
+          id: "P1-internal-low", cls: "C4", dr: "DR-3", gate: "Warn on Drift", attest: "CI Check Digest",
+          waiver: "14 Days Auto-Expire", hotl: "2% Random Sample", idp: "SSO + OIDC Runner",
+          gate2a: "warn_and_log", checks: ["contract_checks", "unit_tests"], mfa: false, ttl: 336, dual: false, sample: 0.02
+        },
+        p2: {
+          id: "P2-standard-prod", cls: "C3", dr: "DR-2", gate: "Block Critical Drift", attest: "SCITT COSE Receipt",
+          waiver: "7 Days Auto-Expire", hotl: "5% Random Sample", idp: "OIDC + Conditional MFA",
+          gate2a: "hard_block_critical", checks: ["contract_checks", "mutation_baseline", "sast"], mfa: true, ttl: 168, dual: false, sample: 0.05
+        },
+        p3: {
+          id: "P3-regulated-c2", cls: "C2", dr: "DR-1", gate: "Hard-Block (2A + 2B)", attest: "SCITT + KMS/HSM",
+          waiver: "72 Hours Auto-Expire", hotl: "10% Random Sample", idp: "Step-Up MFA (Entra/Okta/IAP)",
+          gate2a: "hard_block", checks: ["blind_mutation", "pbt", "diff_parity", "cbom_pqc"], mfa: true, ttl: 72, dual: true, sample: 0.10
+        },
+        p4: {
+          id: "P4-mission-critical-c1", cls: "C1", dr: "DR-0", gate: "Hard-Block + Dual Gate", attest: "SCITT + HSM + PQC",
+          waiver: "24 Hours Auto-Expire", hotl: "15% (Step-Up on Escape)", idp: "Phishing-Resistant MFA",
+          gate2a: "hard_block", checks: ["blind_mutation", "pbt", "diff_parity", "formal_check", "cbom_pqc"], mfa: true, ttl: 24, dual: true, sample: 0.15
+        }
+      };
+
+      var currentProfile = "p3";
+      var currentCi = "gha";
+
+      function renderYaml() {
+        var p = PROFILES[currentProfile];
+        var block = document.getElementById("cp-yaml-block");
+        if (currentCi === "gha") {
+          block.textContent =
+            "name: tryavarta-verification-gate\n" +
+            "on: [pull_request]\n" +
+            "permissions:\n" +
+            "  id-token: write\n" +
+            "  contents: read\n" +
+            "jobs:\n" +
+            "  gate-2a-2b:\n" +
+            "    runs-on: isolated-verification-runner\n" +
+            "    steps:\n" +
+            "      - uses: actions/checkout@v4\n" +
+            "      - name: Authenticate via IdP OIDC & Run Deterministic Gates\n" +
+            "        run: |\n" +
+            "          tryavarta-gate verify \\\n" +
+            "            --profile " + p.id + " \\\n" +
+            "            --mode " + p.gate2a + " \\\n" +
+            "            --receipt-format rfc9943-cose \\\n" +
+            "            --out receipt.cose\n" +
+            "      - uses: actions/upload-artifact@v4\n" +
+            "        with:\n" +
+            "          name: scitt-verification-receipt\n" +
+            "          path: receipt.cose";
+        } else if (currentCi === "ado") {
+          block.textContent =
+            "trigger: none\n" +
+            "pool:\n" +
+            "  name: isolated-verification-pool\n" +
+            "steps:\n" +
+            "  - task: TryavartaVerifyGate@1\n" +
+            "    displayName: 'Gate 2A & 2B Deterministic Verification'\n" +
+            "    inputs:\n" +
+            "      profileId: '" + p.id + "'\n" +
+            "      gateMode: '" + p.gate2a + "'\n" +
+            "      idpFederation: 'entra-okta-or-iap-oidc'\n" +
+            "      receiptStandard: 'RFC 9943 SCITT'\n" +
+            "  - publish: $(Pipeline.Workspace)/receipt.cose\n" +
+            "    artifact: scitt-verification-receipt";
+        } else {
+          block.textContent =
+            "tryavarta_verify:\n" +
+            "  stage: verify\n" +
+            "  tags: [isolated-verification-runner]\n" +
+            "  id_tokens:\n" +
+            "    GATE_OIDC_TOKEN:\n" +
+            "      aud: tryavarta-verification-gate\n" +
+            "  script:\n" +
+            "    - tryavarta-gate verify --profile " + p.id + " --mode " + p.gate2a + " --out receipt.cose\n" +
+            "  artifacts:\n" +
+            "    paths: [receipt.cose]";
+        }
+      }
+
+      function renderProfile(key) {
+        currentProfile = key;
+        var p = PROFILES[key];
+        document.getElementById("kpi-gate").textContent = p.gate;
+        document.getElementById("kpi-attest").textContent = p.attest;
+        document.getElementById("kpi-waiver").textContent = p.waiver;
+        document.getElementById("kpi-hotl").textContent = p.hotl;
+        document.getElementById("kpi-idp").textContent = p.idp;
+
+        var obj = {
+          profile_id: p.id,
+          data_classification: p.cls,
+          dr_tier: p.dr,
+          gate_2a_mode: p.gate2a,
+          gate_2b_checks: p.checks,
+          identity_provider_binding: {
+            supported_providers: ["microsoft_entra_id", "okta", "google_cloud_iap"],
+            workload_federation_oidc: true,
+            step_up_mfa_for_hitl: p.mfa
+          },
+          attestation_standard: "RFC 9943 SCITT + RFC 9942 COSE Receipts",
+          key_custody: "enforcement_point_kms_or_hsm_only",
+          honest_absence_policy: "pac2026_non_compensating",
+          anti_defensive_waiver_policy: {
+            auto_expiry: true,
+            max_ttl_hours: p.ttl,
+            dual_approval_required: p.dual,
+            signer_ne_approver: true
+          },
+          hotl_sampling_rate: p.sample,
+          itsm_sink: "ServiceNow / Jira Service Management"
+        };
+        document.getElementById("cp-json-block").textContent = JSON.stringify(obj, null, 2);
+        renderYaml();
+
+        document.querySelectorAll("[data-cp-profile]").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-cp-profile") === key);
+        });
+      }
+
+      document.querySelectorAll("[data-cp-profile]").forEach(function (b) {
+        b.addEventListener("click", function () { renderProfile(b.getAttribute("data-cp-profile")); });
+      });
+
+      document.querySelectorAll("[data-cp-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var tab = btn.getAttribute("data-cp-tab");
+          document.querySelectorAll("[data-cp-tab]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          document.querySelectorAll(".cp-tab-panel").forEach(function (panel) {
+            panel.classList.toggle("is-active", panel.id === "cp-panel-" + tab);
+          });
+        });
+      });
+
+      document.querySelectorAll("[data-ci-vendor]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          currentCi = btn.getAttribute("data-ci-vendor");
+          document.querySelectorAll("[data-ci-vendor]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          renderYaml();
+        });
+      });
+
+      renderProfile("p3");
+
+      /* ----------------------------------------------------------------------
+         5. SECTION 6: OPEN QUESTIONS FILTER
+         ---------------------------------------------------------------------- */
+      var oqBtns = document.querySelectorAll("[data-oq-filter]");
+      var oqCards = document.querySelectorAll("[data-oq-cat]");
+      oqBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var val = btn.getAttribute("data-oq-filter");
+          oqBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+          oqCards.forEach(function (card) {
+            card.classList.toggle("is-hidden", val !== "all" && card.getAttribute("data-oq-cat") !== val);
+          });
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         6. APPENDIX B1: TRIPLE-LOOP LEARNING INSPECTOR
+         ---------------------------------------------------------------------- */
+      var TLL = {
+        all: {
+          title: "Complete Triple-Loop System + Anti-Defensive Barrier",
+          q: "Three nested learning loops operating together",
+          focus: "Balancing immediate execution correction, spec/oracle refinement, and governance evolution.",
+          real: "Inner, Middle, and Outer loops all converge on the Shared Enterprise UGT while blocking defensive short-circuits.",
+          color: "#0d9488"
+        },
+        single: {
+          title: "Single-Loop Learning (Inner Loop)",
+          q: "Are we DOING things right?",
+          focus: "Correcting execution errors within fixed specs and local checks.",
+          real: "Coding agents iterate against lint, type-check, and focused unit backpressure before crossing the Airlock.",
+          color: "#059669"
+        },
+        double: {
+          title: "Double-Loop Learning (Middle Loop)",
+          q: "Are we doing the RIGHT things?",
+          focus: "Challenging specs, contracts, and assumptions when execution diverges from intent.",
+          real: "Independent Gate 2A/2B runs registry cross-checks, blind mutation/PBT, and differential parity.",
+          color: "#2563eb"
+        },
+        triple: {
+          title: "Triple-Loop Learning (Outer Loop)",
+          q: "How do we KNOW what is right?",
+          focus: "Upgrading the verification system, taxonomy, and governance itself.",
+          real: "Shared Enterprise UGT pattern mining + Shadow-Mode external standards harden gates and stack adapters.",
+          color: "#d97706"
+        },
+        defensive: {
+          title: "Defensive Loop (Intercepted Failure Mode)",
+          q: "How do we AVOID friction?",
+          focus: "Short-circuiting error signals via overclaiming, permanent waivers, or blame-shifting.",
+          real: "Intercepted by the Anti-Defensive Barrier: deterministic receipts, HOTL random sampling, and auto-expiring waiver TTLs.",
+          color: "#dc2626"
+        }
+      };
+
+      var tllBtns = document.querySelectorAll("[data-tll]");
+      var tllGroups = document.querySelectorAll(".tll-group");
+      var tllBox = document.getElementById("tll-inspector");
+
+      function setTll(key) {
+        var d = TLL[key] || TLL.all;
+        tllBtns.forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tll") === key); });
+        tllGroups.forEach(function (g) {
+          var match = key === "all" || g.getAttribute("data-tll-loop") === key;
+          g.classList.toggle("tll-dim", !match);
+          g.classList.toggle("tll-active", match && key !== "all");
+        });
+        tllBox.style.borderLeftColor = d.color;
+        document.getElementById("tll-title").textContent = d.title;
+        document.getElementById("tll-q").textContent = d.q;
+        document.getElementById("tll-focus").textContent = d.focus;
+        document.getElementById("tll-real").textContent = d.real;
+      }
+
+      tllBtns.forEach(function (b) { b.addEventListener("click", function () { setTll(b.getAttribute("data-tll")); }); });
+      tllGroups.forEach(function (g) { g.addEventListener("click", function () { setTll(g.getAttribute("data-tll-loop")); }); });
+      setTll("all");
+
+      /* ----------------------------------------------------------------------
+         7. IFRAME-SAFE CLIPBOARD COPY
+         ---------------------------------------------------------------------- */
+      document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = document.getElementById(btn.getAttribute("data-copy-target"));
+          if (!target) return;
+          var original = btn.textContent;
+          var text = target.textContent || "";
+
+          function done() {
+            btn.textContent = "Copied!";
+            btn.classList.add("copied");
+            setTimeout(function () {
+              btn.textContent = original;
+              btn.classList.remove("copied");
+            }, 1500);
+          }
+
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand("copy");
+              done();
+            } catch (e) {
+              btn.textContent = "Copy failed";
+            }
+            document.body.removeChild(ta);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, fallback);
+          } else {
+            fallback();
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
