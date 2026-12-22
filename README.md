@@ -76,7 +76,8 @@ tryavarta/
 ├── docs/
 │   └── enterprise_verification_engineering.html  # Interactive RFD technical explainer
 ├── schemas/                                      # (Planned) UGT JSONL schema & Control Plane profile contracts
-└── examples/                                     # (Planned) Reference CI gate templates & stack adapters
+└── examples/
+    └── sample_ugt.json                           # Illustrative UGT records across all 7 taxonomy categories
 ```
 
 To explore the interactive architecture explainer, open `docs/enterprise_verification_engineering.html` directly in any modern browser.
