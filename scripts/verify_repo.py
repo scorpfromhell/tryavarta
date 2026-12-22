@@ -537,7 +537,26 @@ def verify(require_jsonschema: bool = False) -> None:
         n_links = _check_markdown_links(REPO_ROOT / md)
         print(f"OK {md} relative links ({n_links})")
 
-    # 11. Fail closed on case-insensitive path collisions across the repo (macOS/Windows safety).
+    # 13. Enforce latest SemVer git tag parity with README.md & agents.md (UGT-TRV-014 PA).
+    tag_res = subprocess.run(
+        ["git", "tag", "-l", "v*", "--sort=-v:refname"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if tag_res.returncode == 0 and tag_res.stdout.strip():
+        latest_tag = tag_res.stdout.splitlines()[0].strip()
+        readme_text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        agents_text = (REPO_ROOT / "agents.md").read_text(encoding="utf-8")
+        assert f"> **Version:** `{latest_tag}`" in readme_text, (
+            f"README.md Version banner is stale; expected {latest_tag!r} (UGT-TRV-014)"
+        )
+        assert latest_tag in agents_text, (
+            f"agents.md is missing latest release tag {latest_tag!r} (UGT-TRV-014)"
+        )
+        print(f"OK SemVer tag parity ({latest_tag} matches README.md & agents.md)")
+
+    # 14. Fail closed on case-insensitive path collisions across the repo (macOS/Windows safety).
     seen_lower: dict[str, str] = {}
     for p in sorted(REPO_ROOT.rglob("*")):
         rel = p.relative_to(REPO_ROOT).as_posix()
