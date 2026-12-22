@@ -1,0 +1,74 @@
+# Tryāvarta Implementation Guide for Coding Agents
+
+> **Lifecycle Status:** `RFD (0.0.2)` — Reference Adoption Blueprint *(Non-Normative until RFC `0.1.0`)*.  
+> Coding agents can follow this guide **today** to bootstrap the Three-Loop Verification Architecture in any repository without waiting for the `0.1.0` RFC or `1.0.0` Formalized stage.
+
+---
+
+## 1. Architecture Overview (Three Loops + Airlock)
+
+1. **Inner Loop (Local Authoring):** Coding agents work inside `agents.md` + local hooks (`.agents/hooks.json`, `.github/hooks/`, `.githooks/`), never bypassing verification or weakening assertions.
+2. **Middle Loop (Independent CI):** An isolated CI runner (e.g., GitHub Actions with `fetch-depth: 0`) runs the **same** deterministic verifier (`scripts/verify_repo.py --require-jsonschema`) plus headless browser E2E (`Playwright`) on every push and PR.
+3. **Outer Loop (Compounding Memory & ROI):** Escaped defects, drift, and friction are logged in append-only JSONL (`ugt/ledger.jsonl`), closed via **CAPA** (`RCA -> CA -> PA -> VoE`), linked in the **App World Graph** (`world-graph/graph.json`), and surfaced via **DRE / Counterfactual ROI / Kellogg Logic Model** telemetry.
+
+---
+
+## 2. Target Repository Layout (Minimum Viable Adoption)
+
+```text
+<your-repo>/
+├── agents.md                     # Lowercase agent contract (no parallel AGENTS.md)
+├── .githooks/                    # Optional local pre-commit & commit-msg seatbelts
+├── .github/workflows/verify.yml  # Independent Middle Loop CI (fetch-depth: 0)
+├── schemas/                      # Draft 2020-12 JSON Schemas for ledgers
+├── specs/
+│   ├── srs/                      # EARS + INCOSE GtWR requirements (requirements.ears.jsonl)
+│   ├── hld/                      # ISO/IEC/IEEE 42010 architecture description
+│   ├── lld/                      # ISO/IEC/IEEE 1016 low-level design
+│   ├── tp/                       # ISO/IEC/IEEE 29119-3 test cases (test-cases.jsonl)
+│   └── ui/                       # design.md (M3 tokens/accessibility) & ia.md (sitemap/flows)
+├── adrs/
+│   ├── adr-template.md           # MADR 4.0 Minimal (Considered Options + Confirmation)
+│   └── index.jsonl               # 1:1 SHA-256 ADR index (accepted ADRs are immutable)
+├── ugt/ledger.jsonl              # Append-only Unified Gap Tracker + CAPA records
+├── transcripts/                  # Verbatim session logs + secret-scan index
+├── world-graph/
+│   ├── rtm.jsonl                 # Traceability + BABOK v3 RLM (lifecycle_state, priority)
+│   └── graph.json                # Deterministic graph built by scripts/build_world_graph.py
+├── metrics/                      # Deterministic change-events.jsonl & agent-runs.jsonl
+└── tests/                        # Unit/PBT + headless Playwright browser E2E tests
+```
+
+---
+
+## 3. Step-by-Step Implementation Checklist for Coding Agents
+
+### Step 1: Bootstrap Governance & Honest Absence
+1. Create lowercase `agents.md` defining:
+   - Never use `git commit --no-verify`.
+   - Never fabricate receipts (`honest_absence_flag: true` and `attestation_ref: null` whenever deterministic evidence is absent).
+   - Keep filenames case-collision-safe across Linux, macOS, and Windows.
+2. Add Draft 2020-12 schemas (`schemas/*.schema.json`) for UGT, ADRs, RTM, Transcripts, World Graph, and Metrics.
+
+### Step 2: Add Formal Specs & Traceability
+1. Write requirements in `specs/srs/requirements.ears.jsonl` using **EARS** patterns (`When...`, `While...`, `If... then...`, `Where...`, or ubiquitous `... shall ...`) with zero **INCOSE GtWR** ambiguity words (`TBD`, `etc.`, `and/or`, `fast`, `adequate`, `user-friendly`).
+2. Add **BABOK v3 RLM** fields (`lifecycle_state`, `priority`, `release_target`, `version`, `approved_by`, `change_impact`) to `world-graph/rtm.jsonl`.
+3. Map every `REQ-*` 1:1 to an executable `TC-*` in `specs/tp/test-cases.jsonl`.
+4. For UI surfaces, add `specs/ui/design.md` (color/typography tokens, WCAG AA contrast, responsive rules) and `specs/ui/ia.md` (navigation & progressive disclosure).
+
+### Step 3: Enforce MADR 4.0 Minimal ADRs & CAPA Closure
+1. Record significant architectural decisions using `adrs/adr-template.md` (**MADR 4.0 Minimal**: `Decision Drivers`, `Considered Options`, `Decision Outcome`, `Consequences`, `Confirmation`). Treat accepted ADRs as immutable.
+2. Log every real defect, CI failure, or escaped bug in `ugt/ledger.jsonl` under one of the 7 UGT categories (`architecture_design_gap`, `ui_design_fidelity_gap`, `data_contract_gap`, `harness_verification_gap`, `pipeline_infra_gap`, `security_compliance_gap`, `brownfield_undocumented_behavior`).
+3. Close every UGT via **CAPA**: `rca` (`proximate_trigger`, `systemic_root_cause`, `escaped_gate`) → `corrective_action` (`shadow_trial`) → `preventive_action` (deterministic check) → `verification_of_effectiveness` (`status: "verified"` + CI `evidence_ref` before `status: "promoted"`).
+
+### Step 4: Build Deterministic Middle Loop & Browser Oracles
+1. Implement a single shared verifier (`scripts/verify_repo.py`) run by both local hooks and CI (`--require-jsonschema`).
+2. For any static or client-side web UI (HTML/JS/WASM), **never rely on regex checks alone**: add a headless Chromium **Playwright E2E** test (`tests/test_pages_e2e.py`) asserting zero `pageerror`s and zero `Error:` bubbles across interactive controls.
+3. Build `world-graph/graph.json` and `metrics/change-events.jsonl` deterministically and fail CI on any drift.
+
+---
+
+## 4. Reference Links in This Repository
+* Interactive RFD Explainer: [`enterprise_verification_engineering.html`](enterprise_verification_engineering.html)
+* Live Telemetry & Kellogg ROI Observatory: [`dashboard.html`](dashboard.html)
+* Dogfooding Contract: [`../agents.md`](../agents.md) · Contribution Loop: [`../CONTRIBUTING.md`](../CONTRIBUTING.md)

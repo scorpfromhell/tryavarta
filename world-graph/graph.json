@@ -92,6 +92,14 @@
       "sha256": "2253cf1e34bee7daa29c2af37e9df3b3179eb6290af3b70c4096ec2c8373aaa4"
     },
     {
+      "id": "adr:ADR-0012",
+      "type": "adr",
+      "label": "ADR-0012: RFD v0.0.2 Refresh & Agent-Consumable Markdown Implementation Blueprint",
+      "path": "adrs/ADR-0012-rfd-v002-refresh-and-agent-implementation-guide.md",
+      "status": "accepted",
+      "sha256": "bb3ce93a0724bec196d56d104c20adf91896c0b5eccf1664a6b082c13338414f"
+    },
+    {
       "id": "artifact:.agents/hooks.json",
       "type": "artifact",
       "label": ".agents/hooks.json",
@@ -166,7 +174,7 @@
       "type": "artifact",
       "label": ".github/workflows/pages.yml",
       "path": ".github/workflows/pages.yml",
-      "sha256": "0864abca9d5cb066975ef7b17358006c3e666c59d69db4d504aa2d7afd38e323"
+      "sha256": "8a294db2f5c7acc288980ea4c641737662a5ce414f18f1167227180c22abd7ab"
     },
     {
       "id": "artifact:.github/workflows/verify.yml",
@@ -201,7 +209,7 @@
       "type": "artifact",
       "label": "README.md",
       "path": "README.md",
-      "sha256": "7d3c972d9a17331ebe85d86204ce7067412aa7a28e969f5da729e76c03534c99"
+      "sha256": "435d32fa81053299ab3d92ba613c062c1705ff447d57c2011c802b6abde968b8"
     },
     {
       "id": "artifact:adrs/ADR-0001-three-loop-neurosymbolic-rfd-and-topologies.md",
@@ -281,6 +289,13 @@
       "sha256": "2253cf1e34bee7daa29c2af37e9df3b3179eb6290af3b70c4096ec2c8373aaa4"
     },
     {
+      "id": "artifact:adrs/ADR-0012-rfd-v002-refresh-and-agent-implementation-guide.md",
+      "type": "artifact",
+      "label": "adrs/ADR-0012-rfd-v002-refresh-and-agent-implementation-guide.md",
+      "path": "adrs/ADR-0012-rfd-v002-refresh-and-agent-implementation-guide.md",
+      "sha256": "bb3ce93a0724bec196d56d104c20adf91896c0b5eccf1664a6b082c13338414f"
+    },
+    {
       "id": "artifact:adrs/adr-template.md",
       "type": "artifact",
       "label": "adrs/adr-template.md",
@@ -292,7 +307,7 @@
       "type": "artifact",
       "label": "adrs/index.jsonl",
       "path": "adrs/index.jsonl",
-      "sha256": "d7297d686a7e5f5f94ce7bba345d47bd5a1ef888a7afad9c89390a49cf60aaa1"
+      "sha256": "6d4b719861267cbcc695ba27f2c9cb69cb4cd4d2d94fd235db8f30beabaca3f9"
     },
     {
       "id": "artifact:agents.md",
@@ -300,6 +315,13 @@
       "label": "agents.md",
       "path": "agents.md",
       "sha256": "ec4d2081cefebd91e5281512631fea2928268d35af1c762789b711cea9ef2299"
+    },
+    {
+      "id": "artifact:docs/agent-implementation-guide.md",
+      "type": "artifact",
+      "label": "docs/agent-implementation-guide.md",
+      "path": "docs/agent-implementation-guide.md",
+      "sha256": "846fb70d236d6718080f268cf39407d697384e6511669ea1804fb5cd8f46c9dc"
     },
     {
       "id": "artifact:docs/dashboard.html",
@@ -313,7 +335,7 @@
       "type": "artifact",
       "label": "docs/enterprise_verification_engineering.html",
       "path": "docs/enterprise_verification_engineering.html",
-      "sha256": "a53f7bbb70011069708120b46dcc977f4921582a78ee7a0db5abdfaf735f5907"
+      "sha256": "80c1230eb97d7e6c2b291b45e4c17838ddaffc9f035de36a5a5d04214f26a67d"
     },
     {
       "id": "artifact:examples/sample_ugt.json",
@@ -334,14 +356,14 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "ba0080705d96f0a94d9e2d8c59bc10290c8f4ad0aa36a2d409c9c871442ecdc5"
+      "sha256": "07ad6c967403913bb607476a91e89f1be1ee93c5c75010318407bdb72b915688"
     },
     {
       "id": "artifact:metrics/change-events.jsonl",
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "40dd1da9e9ee17f1593d6ad0184af26dc3a43de42831a4ad1a2964635a7457a6"
+      "sha256": "9353253de9fd9358278e9b50646a2b98ffa5e40edf66539fe771bf557e54c47f"
     },
     {
       "id": "artifact:schemas/adr-record.schema.json",
@@ -446,7 +468,7 @@
       "type": "artifact",
       "label": "scripts/verify_repo.py",
       "path": "scripts/verify_repo.py",
-      "sha256": "72c2ec9eb5f06493ab283515469319c7ee1c29d7de7dd096f5ee16738871badc"
+      "sha256": "5bfdb97faa223fd899147e3013d169a492a542780290272e24f303e5470f8c33"
     },
     {
       "id": "artifact:specs/hld/HLD-tryavarta.md",
@@ -474,7 +496,7 @@
       "type": "artifact",
       "label": "specs/srs/requirements.ears.jsonl",
       "path": "specs/srs/requirements.ears.jsonl",
-      "sha256": "38ae4049411e027cba2c38dc249db170c0202f737283a058742d69cb8a299277"
+      "sha256": "c9fc1133ae633eb4bb8704cb8bcc2e8ff70dec29ad25651b6ef3ae07378eaae7"
     },
     {
       "id": "artifact:specs/tp/TP-tryavarta.md",
@@ -488,7 +510,7 @@
       "type": "artifact",
       "label": "specs/tp/test-cases.jsonl",
       "path": "specs/tp/test-cases.jsonl",
-      "sha256": "9dead1e68ed8347c1cd181165308736af612edc57812d51459c12655b8f334e5"
+      "sha256": "d52d580c82c6d78d74e31bf7f04c8f8924bae3814967854a669495783a56d4e5"
     },
     {
       "id": "artifact:specs/ui/design.md",
@@ -516,14 +538,14 @@
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "7bfbdbd97b4e4b530f148a4c4295d5cb37fd5af45ef9a83766dd3a7c15a65621"
+      "sha256": "33dd40cda31813d16121de3a69d34ae07911b96e83b98a7e50e9cf251a7f9b75"
     },
     {
       "id": "artifact:transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
-      "sha256": "e24eec474c68273530edcae48e7a21bc5cfeca62ba288b435542c9d76b140a86"
+      "sha256": "75d21dc1f32010ea215540be29dd14df4eae8e6b72f69f32416fbc86ebbc770d"
     },
     {
       "id": "artifact:ugt/ledger.jsonl",
@@ -544,7 +566,7 @@
       "type": "artifact",
       "label": "world-graph/rtm.jsonl",
       "path": "world-graph/rtm.jsonl",
-      "sha256": "5779ccf97d62f70b1efad24778660121b1dbd578e58112777815d40cb8ef3449"
+      "sha256": "fd9031bca528cf680a9fcbd0e33299995ad9ca6c305fbac92bda5e2bad7c8cd5"
     },
     {
       "id": "check:ci:deploy_pages_workflow",
@@ -750,6 +772,12 @@
       "sha256": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1"
     },
     {
+      "id": "git:commit:sha256:cff14634d04dbbf0cc2306183704df471b12e3c8c8084c2d1e1061c78d67f6fc",
+      "type": "commit",
+      "label": "commit cff14634d04d",
+      "sha256": "cff14634d04dbbf0cc2306183704df471b12e3c8c8084c2d1e1061c78d67f6fc"
+    },
+    {
       "id": "git:commit:sha256:d169f5851c7d230aa8c07754f643cccb16afaffdda2ba324467ce231c37a0532",
       "type": "commit",
       "label": "commit d169f5851c7d",
@@ -876,12 +904,18 @@
       "status": "implemented"
     },
     {
+      "id": "req:REQ-017",
+      "type": "requirement",
+      "label": "REQ-017: Publish agent-consumable Markdown implementation blueprint and sync RFD explainer for v0.0.2",
+      "status": "implemented"
+    },
+    {
       "id": "transcript:TRN-2026-12-22-001",
       "type": "transcript",
       "label": "TRN-2026-12-22-001 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "status": "active_precommit",
-      "sha256": "e24eec474c68273530edcae48e7a21bc5cfeca62ba288b435542c9d76b140a86"
+      "sha256": "75d21dc1f32010ea215540be29dd14df4eae8e6b72f69f32416fbc86ebbc770d"
     },
     {
       "id": "ugt:UGT-TRV-001",
@@ -1744,6 +1778,76 @@
       "to": "req:REQ-016"
     },
     {
+      "from": "adr:ADR-0012",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-005"
+    },
+    {
+      "from": "adr:ADR-0012",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-012"
+    },
+    {
+      "from": "adr:ADR-0012",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-013"
+    },
+    {
+      "from": "adr:ADR-0012",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:cff14634d04dbbf0cc2306183704df471b12e3c8c8084c2d1e1061c78d67f6fc"
+    },
+    {
+      "from": "adr:ADR-0012",
+      "rel": "documented_in",
+      "to": "artifact:adrs/ADR-0012-rfd-v002-refresh-and-agent-implementation-guide.md"
+    },
+    {
+      "from": "adr:ADR-0012",
+      "rel": "governs",
+      "to": "artifact:.github/workflows/pages.yml"
+    },
+    {
+      "from": "adr:ADR-0012",
+      "rel": "governs",
+      "to": "artifact:README.md"
+    },
+    {
+      "from": "adr:ADR-0012",
+      "rel": "governs",
+      "to": "artifact:docs/agent-implementation-guide.md"
+    },
+    {
+      "from": "adr:ADR-0012",
+      "rel": "governs",
+      "to": "artifact:docs/enterprise_verification_engineering.html"
+    },
+    {
+      "from": "adr:ADR-0012",
+      "rel": "governs",
+      "to": "artifact:scripts/verify_repo.py"
+    },
+    {
+      "from": "adr:ADR-0012",
+      "rel": "governs",
+      "to": "artifact:specs/srs/requirements.ears.jsonl"
+    },
+    {
+      "from": "adr:ADR-0012",
+      "rel": "governs",
+      "to": "artifact:specs/tp/test-cases.jsonl"
+    },
+    {
+      "from": "adr:ADR-0012",
+      "rel": "governs",
+      "to": "artifact:world-graph/rtm.jsonl"
+    },
+    {
+      "from": "adr:ADR-0012",
+      "rel": "satisfies",
+      "to": "req:REQ-017"
+    },
+    {
       "from": "git:commit:sha256:17c1d8be4afbebca5fd059a90509a1ccdd2121b6c40c0a353601259a938b3169",
       "rel": "produced_in_session",
       "to": "transcript:TRN-2026-12-22-001"
@@ -1805,6 +1909,11 @@
     },
     {
       "from": "git:commit:sha256:cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "git:commit:sha256:cff14634d04dbbf0cc2306183704df471b12e3c8c8084c2d1e1061c78d67f6fc",
       "rel": "produced_in_session",
       "to": "transcript:TRN-2026-12-22-001"
     },
@@ -2634,6 +2743,51 @@
       "to": "check:verify_repo:agent_runs_parity"
     },
     {
+      "from": "req:REQ-017",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-005"
+    },
+    {
+      "from": "req:REQ-017",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-012"
+    },
+    {
+      "from": "req:REQ-017",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-013"
+    },
+    {
+      "from": "req:REQ-017",
+      "rel": "implemented_by",
+      "to": "artifact:.github/workflows/pages.yml"
+    },
+    {
+      "from": "req:REQ-017",
+      "rel": "implemented_by",
+      "to": "artifact:README.md"
+    },
+    {
+      "from": "req:REQ-017",
+      "rel": "implemented_by",
+      "to": "artifact:docs/agent-implementation-guide.md"
+    },
+    {
+      "from": "req:REQ-017",
+      "rel": "implemented_by",
+      "to": "artifact:docs/enterprise_verification_engineering.html"
+    },
+    {
+      "from": "req:REQ-017",
+      "rel": "verified_by",
+      "to": "check:e2e:playwright_pages_ui"
+    },
+    {
+      "from": "req:REQ-017",
+      "rel": "verified_by",
+      "to": "check:verify_repo:markdown_relative_links"
+    },
+    {
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "adr:ADR-0001"
@@ -2687,6 +2841,11 @@
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "adr:ADR-0011"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "adr:ADR-0012"
     },
     {
       "from": "transcript:TRN-2026-12-22-001",
@@ -2767,6 +2926,11 @@
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "req:REQ-016"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-017"
     },
     {
       "from": "transcript:TRN-2026-12-22-001",
@@ -3110,29 +3274,29 @@
     }
   ],
   "summary": {
-    "node_count": 149,
-    "edge_count": 429,
+    "node_count": 154,
+    "edge_count": 455,
     "nodes_by_type": {
-      "adr": 11,
-      "artifact": 65,
+      "adr": 12,
+      "artifact": 67,
       "check": 25,
-      "commit": 18,
-      "requirement": 16,
+      "commit": 19,
+      "requirement": 17,
       "transcript": 1,
       "ugt": 13
     },
     "edges_by_rel": {
-      "addresses": 82,
-      "attested_by": 24,
-      "decided": 27,
-      "documented_in": 12,
-      "governs": 74,
+      "addresses": 88,
+      "attested_by": 25,
+      "decided": 29,
+      "documented_in": 13,
+      "governs": 82,
       "hardened_artifact": 43,
-      "implemented_by": 82,
-      "produced_in_session": 18,
+      "implemented_by": 86,
+      "produced_in_session": 19,
       "recorded_gap": 13,
-      "satisfies": 22,
-      "verified_by": 32
+      "satisfies": 23,
+      "verified_by": 34
     }
   }
 }

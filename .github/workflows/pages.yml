@@ -33,6 +33,7 @@ jobs:
           cp docs/enterprise_verification_engineering.html _site/enterprise_verification_engineering.html
           cp docs/enterprise_verification_engineering.html _site/index.html
           cp docs/dashboard.html _site/dashboard.html
+          cp docs/agent-implementation-guide.md _site/agent-implementation-guide.md
           cp -r ugt adrs transcripts world-graph schemas examples metrics specs _site/
 
       - name: Setup Pages

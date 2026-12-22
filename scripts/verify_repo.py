@@ -38,6 +38,7 @@ REQUIRED_FILES = (
     "world-graph/graph.json",
     "docs/enterprise_verification_engineering.html",
     "docs/dashboard.html",
+    "docs/agent-implementation-guide.md",
     "agents.md",
     "README.md",
     ".agents/hooks.json",
@@ -521,6 +522,7 @@ def verify(require_jsonschema: bool = False) -> None:
     for md in (
         "README.md",
         "CONTRIBUTING.md",
+        "docs/agent-implementation-guide.md",
         "agents.md",
         "adrs/adr-template.md",
         ".github/copilot-instructions.md",

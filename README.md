@@ -123,40 +123,48 @@ tryavarta/
 │       └── pages.yml                             # GitHub Pages deployment for the explainer
 ├── agents.md                                     # Repo-local App World Graph & dogfooding contract
 ├── README.md                                     # Project overview & RFD entry point
+├── CONTRIBUTING.md                               # Three-channel RFD intake & World Graph triage loop
 ├── LICENSE                                       # Apache-2.0 License
 ├── docs/
+│   ├── agent-implementation-guide.md             # Agent-consumable Markdown implementation blueprint
 │   ├── enterprise_verification_engineering.html  # Interactive RFD technical explainer
 │   └── dashboard.html                            # DuckDB-WASM Observatory & AG-UI/A2UI/WebMCP chat
 ├── schemas/
 │   ├── ugt-record.schema.json                    # Draft 2020-12 schema for UGT records
 │   ├── transcript-session.schema.json            # Draft 2020-12 schema for transcript index entries
 │   ├── adr-record.schema.json                    # Draft 2020-12 schema for ADR index entries
-│   ├── rtm-entry.schema.json                     # Draft 2020-12 schema for RTM entries
-│   └── world-graph.schema.json                   # Draft 2020-12 schema for App World Graph JSON
+│   ├── rtm-entry.schema.json                     # Draft 2020-12 schema for RTM + BABOK v3 RLM entries
+│   ├── world-graph.schema.json                   # Draft 2020-12 schema for App World Graph JSON
+│   ├── change-event.schema.json                  # Draft 2020-12 schema for git surface exposure events
+│   └── agent-run.schema.json                     # Draft 2020-12 schema for OTel-aligned agent runs
 ├── adrs/
 │   ├── index.jsonl                               # Machine-readable ADR ledger with SHA-256 links
-│   └── ADR-0001..0009-*.md                       # Architecture Decision Records
+│   ├── adr-template.md                           # MADR 4.0 Minimal + World Graph template
+│   └── ADR-0001..0012-*.md                       # Architecture Decision Records
 ├── transcripts/
 │   ├── index.jsonl                               # Verbatim multi-agent session index
 │   └── sessions/
 │       └── TRN-2026-12-22-001.jsonl              # Verbatim session transcript
 ├── world-graph/
-│   ├── rtm.jsonl                                 # Requirement Traceability Matrix (REQ-001..012)
+│   ├── rtm.jsonl                                 # Requirement Traceability Matrix + BABOK v3 RLM (REQ-001..017)
 │   └── graph.json                                # Deterministic App World Graph
 ├── examples/
 │   ├── sample_ugt.json                           # Illustrative UGT records (JSON array)
 │   └── sample_ugt.jsonl                          # Same records in append-friendly JSONL format
 ├── ugt/
 │   └── ledger.jsonl                              # Live dogfooding UGT ledger of real repo gaps
-└── scripts/
-    ├── verify_repo.py                            # Shared verifier (local, hooks, and CI)
-    ├── build_world_graph.py                      # Deterministic App World Graph builder/checker
-    ├── capture_transcript.py                     # Verbatim transcript hook/CLI archiver + secret scan
-    ├── check_commit_msg.py                       # Detailed commit-message validator
-    ├── guard_commit.py                           # Shared PreToolUse/preToolUse commit guard
-    └── session_context.py                        # Shared SessionStart/sessionStart context emitter
+├── scripts/
+│   ├── verify_repo.py                            # Shared verifier (local, hooks, and CI)
+│   ├── build_world_graph.py                      # Deterministic App World Graph builder/checker
+│   ├── build_metrics.py                          # Deterministic git-history surface exposure builder
+│   ├── build_agent_runs.py                       # OTel-aligned agent effort & LOC extractor
+│   ├── capture_transcript.py                     # Verbatim transcript hook/CLI archiver + secret scan
+│   ├── check_commit_msg.py                       # Detailed commit-message validator
+│   ├── guard_commit.py                           # Shared PreToolUse/preToolUse commit guard
+│   └── session_context.py                        # Shared SessionStart/sessionStart context emitter
 ├── metrics/
-│   └── change-events.jsonl                       # Deterministic git-history surface & PA exposure log
+│   ├── change-events.jsonl                       # Deterministic git-history surface & PA exposure log
+│   └── agent-runs.jsonl                          # Agent session effort & OTel GenAI honest-absence log
 ├── specs/
 │   ├── srs/                                      # ISO/IEC/IEEE 29148 + EARS + INCOSE GtWR + BABOK v3
 │   ├── hld/                                      # ISO/IEC/IEEE 42010 architecture description
@@ -167,7 +175,7 @@ tryavarta/
     └── test_pages_e2e.py                         # Headless Chromium Playwright E2E for Pages UI
 ```
 
-To explore the interactive architecture explainer, open `docs/enterprise_verification_engineering.html` directly in any modern browser, or visit the live [RFD Explainer](https://scorpfromhell.github.io/tryavarta/) and [DuckDB-WASM Observatory](https://scorpfromhell.github.io/tryavarta/dashboard.html) on GitHub Pages.
+To explore the interactive architecture explainer, open `docs/enterprise_verification_engineering.html` directly in any modern browser, or visit the live [RFD Explainer](https://scorpfromhell.github.io/tryavarta/) and [DuckDB-WASM Observatory](https://scorpfromhell.github.io/tryavarta/dashboard.html) on GitHub Pages. Coding agents adopting Tryāvarta in external projects can follow the self-contained Markdown blueprint in [`docs/agent-implementation-guide.md`](docs/agent-implementation-guide.md).
 
 ---
 
@@ -178,17 +186,19 @@ Even at the RFD stage, this repository practices a lightweight version of the ar
 | RFD Concept | How It Is Dogfooded Here |
 | :--- | :--- |
 | **Inner Loop App World Graph & Hooks** | [`agents.md`](agents.md), [`.agents/rules/tryavarta.md`](.agents/rules/tryavarta.md), and [`.github/copilot-instructions.md`](.github/copilot-instructions.md) define the repo contract. Lifecycle hooks in [`.agents/hooks.json`](.agents/hooks.json) (Antigravity) and [`.github/hooks/tryavarta-hooks.json`](.github/hooks/tryavarta-hooks.json) (GitHub Copilot) inject rules at session start, block `--no-verify`, enforce detailed commit messages, archive transcripts on stop, and run [`scripts/verify_repo.py`](scripts/verify_repo.py). Humans can opt in locally via `git config core.hooksPath .githooks`. |
-| **Connected App World Graph & RTM** | [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) and [`world-graph/graph.json`](world-graph/graph.json) (compiled deterministically by [`scripts/build_world_graph.py`](scripts/build_world_graph.py)) connect every repository artifact, requirement (`REQ-001`–`REQ-012`), ADR, UGT gap, verbatim transcript, SHA-256 commit, and verifier check with zero-drift checking. |
+| **Connected App World Graph & BABOK v3 RLM** | [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) and [`world-graph/graph.json`](world-graph/graph.json) (compiled deterministically by [`scripts/build_world_graph.py`](scripts/build_world_graph.py)) connect every repository artifact, requirement (`REQ-001`–`REQ-017` with BABOK v3 lifecycle metadata), ADR, UGT gap, verbatim transcript, SHA-256 commit, and verifier check with zero-drift checking. |
+| **Formal Specs & UI Design/IA** | [`specs/srs/`](specs/srs/SRS-tryavarta.md), [`specs/hld/`](specs/hld/HLD-tryavarta.md), [`specs/lld/`](specs/lld/LLD-verifier-and-observatory.md), [`specs/tp/`](specs/tp/TP-tryavarta.md), and [`specs/ui/`](specs/ui/design.md) enforce **EARS + INCOSE GtWR** linting and 1:1 `SRS ↔ RTM ↔ TP` traceability in [`scripts/verify_repo.py`](scripts/verify_repo.py). |
 | **Verbatim Chat Transcripts** | Every agent session is indexed in [`transcripts/index.jsonl`](transcripts/index.jsonl) pointing to verbatim JSONL under `transcripts/sessions/` with exact `transcript_sha256` verification and fail-closed secret scanning via [`scripts/capture_transcript.py`](scripts/capture_transcript.py). |
-| **Architecture Decision Records** | Significant architectural and governance choices live in `adrs/ADR-0001..0009-*.md` and [`adrs/index.jsonl`](adrs/index.jsonl), tied bidirectionally to sessions, UGT records, commits, and governed files. |
-| **Middle Loop Independence** | Every push and PR to `main` runs [`.github/workflows/verify.yml`](.github/workflows/verify.yml) (`fetch-depth: 0`) on an isolated GitHub Actions runner invoking `scripts/verify_repo.py --require-jsonschema` rather than trusting local or agent-reported status. |
-| **Gate 2A (Contract & Cross-Ref Reconciliation)** | Validates all 5 schemas (`schemas/*.schema.json`), JSON/JSONL parity, HTML `#ugt-jsonl-block` and 7-category alignment, 1:1 ADR/transcript file parity and SHA-256 digests, full SHA-256 commit existence via `git cat-file`, and cross-reference integrity across all trackers. |
-| **Gate 2B (Structural & Safety Checks)** | Scans all verbatim transcripts for credentials/secrets (fail closed), checks balanced `<svg>` tags, resolves interactive `data-node` -> `NODES` and `data-copy-target` IDs, validates hook JSON configs, enforces zero case-insensitive path collisions, checks relative markdown links, and runs headless Chromium Playwright E2E tests ([`tests/test_pages_e2e.py`](tests/test_pages_e2e.py)) against the explainer, Observatory dashboard, and Generative UI drawer. |
+| **Architecture Decision Records (MADR 4.0)** | Significant architectural and governance choices live in `adrs/ADR-0001..0012-*.md` and [`adrs/index.jsonl`](adrs/index.jsonl), tied bidirectionally to sessions, UGT records, commits, and governed files. New ADRs (`ADR-0012+`) use [`adrs/adr-template.md`](adrs/adr-template.md) (**MADR 4.0 Minimal**: `Considered Options` + `Confirmation`). |
+| **Middle Loop Independence** | Every push and PR to `main` runs [`.github/workflows/verify.yml`](.github/workflows/verify.yml) (`fetch-depth: 0`) on an isolated GitHub Actions runner invoking `scripts/verify_repo.py --require-jsonschema` and `tests/test_pages_e2e.py` rather than trusting local or agent-reported status. |
+| **Gate 2A (Contract & Cross-Ref Reconciliation)** | Validates all 7 schemas (`schemas/*.schema.json`), JSON/JSONL parity, HTML `#ugt-jsonl-block` and 7-category alignment, 1:1 ADR/transcript file parity and SHA-256 digests, full SHA-256 commit existence via `git cat-file`, and cross-reference integrity across all trackers. |
+| **Gate 2B (Structural, Safety & Browser E2E)** | Scans all verbatim transcripts for credentials/secrets (fail closed), checks balanced `<svg>` tags, resolves interactive `data-node` -> `NODES` and `data-copy-target` IDs, validates hook JSON configs, enforces zero case-insensitive path collisions, checks relative markdown links, and runs headless Chromium Playwright E2E tests ([`tests/test_pages_e2e.py`](tests/test_pages_e2e.py)) against the explainer, Observatory dashboard, and Generative UI drawer. |
 | **Live UGT Ledger & CAPA Closure** | [`ugt/ledger.jsonl`](ugt/ledger.jsonl) tracks real gaps (`UGT-TRV-001`–`UGT-TRV-013`) with structured `capa` records (`rca`, `corrective_action`, `preventive_action`, `verification_of_effectiveness`). `verify_repo.py` blocks `status: "promoted"` unless `verification_of_effectiveness` is `"verified"` with a non-null `evidence_ref` ([ADR-0007](adrs/ADR-0007-capa-workflow-for-ugt-closure.md)). |
+| **Counterfactual ROI & Kellogg Logic Model** | [`metrics/change-events.jsonl`](metrics/change-events.jsonl) and [`metrics/agent-runs.jsonl`](metrics/agent-runs.jsonl) drive **DRE %**, **Production Leakage %**, **Repeat-Defect Rate**, **Counterfactual Escapes Avoided**, **Agent-vs-Manual Effort**, and the **Kellogg Logic Model** in [`docs/dashboard.html`](docs/dashboard.html). |
 | **Honest Absence & Exact-Target Binding** | `verify_repo.py` fails closed if any required file (or `jsonschema` in CI) is missing. UGT enforces `honest_absence_flag: true` &rarr; `attestation_ref: null`, and `false` &rarr; full 64-hex SHA-256 URI (`git:commit:sha256:<64-hex>` for real repo fixes, never fabricated SCITT receipts). |
 | **Automated Publishing & Observatory** | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs only after `Verify Contracts, World Graph & Explainer` succeeds on `main` (`workflow_run`), publishing the explainer and [`docs/dashboard.html`](docs/dashboard.html) (DuckDB-WASM SQL, Chart.js, Cytoscape World Graph, WebMCP tools, and AG-UI/A2UI browser-LLM chat drawer) to [`scorpfromhell.github.io/tryavarta`](https://scorpfromhell.github.io/tryavarta/) ([ADR-0009](adrs/ADR-0009-duckdb-wasm-dashboard-and-agui-a2ui-webmcp.md)). |
 
-**Honest Scope (Not Yet Dogfooded):** Consistent with the anti-overclaiming principle, this RFD-stage repository does *not* yet emit signed SCITT/COSE receipts, run blind mutation testing or KCL policy checks, parse multi-language ASTs via Tree-sitter `.wasm`, or attach signed `SHA256SUMS`/artifact attestations to releases. Those layers are planned as the RFD matures into RFC specs and reference framework tooling.
+**Honest Scope (Not Yet Dogfooded):** Consistent with the anti-overclaiming principle, this RFD-stage repository does *not* yet emit signed SCITT/COSE receipts, run blind mutation testing or KCL policy checks, parse multi-language ASTs via Tree-sitter `.wasm`, stand up a runtime Verification OTel Collector, or attach signed `SHA256SUMS`/artifact attestations to releases. Those layers are planned as the RFD matures into RFC specs and reference framework tooling.
 
 ---
 
@@ -198,7 +208,7 @@ Tryāvarta follows a stage-gated Semantic Versioning plan ([ADR-0008](adrs/ADR-0
 
 | Stage | SemVer | Milestone |
 | :--- | :--- | :--- |
-| **RFD** *(current)* | `0.0.x` (starting at `v0.0.1`) | Open discussion, interactive explainer, initial Draft 2020-12 schemas, dogfooding hooks, CAPA |
+| **RFD** *(current)* | `0.0.x` (`v0.0.1` → `v0.0.2`) | Open discussion, interactive explainer, agent implementation guide, Draft 2020-12 schemas, formal specs, Playwright E2E, CAPA & ROI Observatory |
 | **RFC** | `0.1.0` (`0.x.y`) | Normative Markdown RFC specs (`MUST`/`SHOULD` invariants), versioned schemas, CI templates |
 | **Formalized** | `1.0.0`+ | Stable framework, policy packs, conformance fixtures, signed release provenance |
 

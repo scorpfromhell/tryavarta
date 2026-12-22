@@ -1593,6 +1593,30 @@
           <p>Verify in isolated Middle Loop CI, bind the exact SHA-256 <code>evidence_ref</code>, and only then promote the UGT record to <code>promoted</code>.</p>
         </div>
       </div>
+
+      <!-- 3I. Measuring Verification & CAPA ROI + Post-v0.0.1 Lessons -->
+      <h3 class="sub-heading">3I. Measuring Verification &amp; CAPA ROI (Post-v0.0.1 RFD Lessons)</h3>
+      <p style="font-size: 0.94rem; color: var(--text-secondary); margin-bottom: 0.9rem;">
+        Dogfooding Tryāvarta from <code>v0.0.1</code> through <code>v0.0.2</code> surfaced four concrete operational refinements now baked into the reference architecture and visible in the <a href="dashboard.html" style="font-weight: 700; color: #0f766e;">Observatory Dashboard</a>:
+      </p>
+      <div class="card-grid" style="margin-bottom: 0;">
+        <div class="card">
+          <h4 style="margin-top:0;">1. Browser E2E Over Regex-Only UI Linting</h4>
+          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Static HTML/JS regex checks miss runtime client routing and WASM/DOM failures (<code>UGT-TRV-012</code>, <code>UGT-TRV-013</code>). Gate 2B now requires headless Chromium Playwright E2E execution distinguishing real <code>Error:</code> bubbles from table prose.</p>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0;">2. Kellogg Logic Model &amp; Counterfactual ROI</h4>
+          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Telemetry pairs <strong>DRE %</strong>, <strong>Production Leakage %</strong>, and <strong>Repeat-Defect Rate</strong> with <strong>Counterfactual Escapes Avoided</strong> (<code>baseline_rate &times; exposed_commits</code>) and a 5-stage Kellogg Logic Model, always showing exact denominators and <em>Modeled Benchmark</em> labels.</p>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0;">3. Formal Spec &amp; MADR 4.0 Stack</h4>
+          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Two-Layer Context Authority matures into machine-linted <strong>EARS + INCOSE GtWR</strong> requirements (<code>SRS</code>), <strong>BABOK v3</strong> RLM states in <code>rtm.jsonl</code>, <strong>ISO/IEC/IEEE</strong> <code>HLD/LLD/TP</code>, UI <code>design.md/ia.md</code>, and <strong>MADR 4.0 Minimal</strong> (<code>Considered Options</code> + <code>Confirmation</code>).</p>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0;">4. OTel GenAI Readiness &amp; Honest Absence</h4>
+          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Agent effort ledgers align with <strong>OTel GenAI Semantic Conventions</strong> (<code>gen_ai_system</code>, <code>gen_ai_request_model</code>, <code>gen_ai_usage_*_tokens</code>) while enforcing <code>honest_absence_flag: true</code> when remote sandboxes do not expose token telemetry (<code>UGT-TRV-005</code>).</p>
+        </div>
+      </div>
     </section>
 
     <!-- ======================================================================
