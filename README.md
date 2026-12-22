@@ -90,6 +90,23 @@ To explore the interactive architecture explainer, open `docs/enterprise_verific
 
 ---
 
+## Dogfooding Tryāvarta on This Repository
+
+Even at the RFD stage, this repository practices a lightweight version of the architecture it proposes rather than relying on manual review or agent claims:
+
+| RFD Concept | How It Is Dogfooded Here |
+| :--- | :--- |
+| **Middle Loop Independence** | Every push and PR to `main` runs [`.github/workflows/verify.yml`](.github/workflows/verify.yml) on an isolated GitHub Actions runner rather than trusting local or agent-reported status. |
+| **Gate 2A (Context & Contract Reconciliation)** | Validates [`examples/sample_ugt.json`](examples/sample_ugt.json), [`examples/sample_ugt.jsonl`](examples/sample_ugt.jsonl), and the embedded `#ugt-jsonl-block` in [`docs/enterprise_verification_engineering.html`](docs/enterprise_verification_engineering.html) against [`schemas/ugt-record.schema.json`](schemas/ugt-record.schema.json), enforces JSON/JSONL parity, full 7-category / 4-status coverage, and checks that all 7 categories appear in the HTML taxonomy table. |
+| **Gate 2B (Deterministic Structural Checks)** | Verifies balanced `<svg>` tags, resolves every interactive `data-node` attribute against the JS `NODES` map, checks all `data-copy-target` IDs, and validates relative links in `README.md`. |
+| **Honest Absence & Exact-Target Binding** | `verify.yml` fails closed if any required schema, example, or HTML file is missing. The Draft 2020-12 schema enforces `honest_absence_flag: true` &rarr; `attestation_ref: null`, and `false` &rarr; full 64-hex SHA-256 receipt URI. |
+| **Outer Loop Harness Lesson** | This repo uses Git's **SHA-256 object format** (64-character commit hashes). Live CI caught a `pipeline_infra_gap` where `actions/checkout@v4` failed with `couldn't find remote ref`, leading directly to upgrading both workflows to SHA-256-compatible, Node 24 action majors (`checkout@v7`, `setup-python@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`). |
+| **Automated Publishing** | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) stages the explainer as both `index.html` and `enterprise_verification_engineering.html` for GitHub Pages (requires enabling **Settings &rarr; Pages &rarr; Source: GitHub Actions**). |
+
+**Honest Scope (Not Yet Dogfooded):** Consistent with the anti-overclaiming principle, this RFD-stage repository does *not* yet emit signed SCITT/COSE receipts, run blind mutation testing or KCL policy checks, maintain a live `ugt/ledger.jsonl` for repo defects, or attach signed `SHA256SUMS`/artifact attestations to releases. Those layers are planned as the RFD matures into RFC specs and reference framework tooling.
+
+---
+
 ## How to Contribute (RFD Feedback)
 
 This RFD is open for practitioner critique and co-design. Feedback is especially welcome on:
