@@ -427,7 +427,10 @@ def verify(require_jsonschema: bool = False) -> None:
     assert dash_html.count("<script") == dash_html.count("</script>") > 0, "Unbalanced <script> tags in docs/dashboard.html"
     assert not scan_for_secrets(dash_html), "Secret pattern detected in docs/dashboard.html"
     assert "TryavartaTools" in dash_html and "registerTool" in dash_html, "WebMCP tool registry missing in docs/dashboard.html"
-    print("OK HTML dashboard checks (balanced scripts, secret scan clean, WebMCP registry)")
+    assert "isDirectSqlPrompt" in dash_html and "^(select|with|show|describe)" not in dash_html, (
+        "Naive SQL intent regex detected in docs/dashboard.html (UGT-TRV-012)"
+    )
+    print("OK HTML dashboard checks (balanced scripts, secret scan clean, WebMCP registry, SQL routing)")
 
     # 10. Validate agent hooks and markdown relative links.
     _check_hook_configs()

@@ -1437,11 +1437,18 @@
       return result;
     }
 
+    function isDirectSqlPrompt(p) {
+      return (
+        /^sql:/i.test(p) ||
+        /^(select\s+.+\bfrom\b|with\s+[a-z_][a-z0-9_]*\s+as\s*\(|show\s+(all\s+)?(tables|databases|schemas)\s*;?\s*$|describe\s+[a-z_][a-z0-9_]*\s*;?\s*$)/i.test(p)
+      );
+    }
+
     async function runLocalPlanner(runId, prompt) {
       const p = prompt.trim();
       const lower = p.toLowerCase();
 
-      if (lower.startsWith("sql:") || /^(select|with|show|describe)\b/i.test(p)) {
+      if (isDirectSqlPrompt(p)) {
         const sql = lower.startsWith("sql:") ? p.slice(4).trim() : p;
         const rows = await callToolWithAgui(runId, "query_sql_readonly", { sql });
         return {
