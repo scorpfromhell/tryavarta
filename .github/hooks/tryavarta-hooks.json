@@ -16,6 +16,30 @@
         "command": "python3 scripts/guard_commit.py --agent copilot",
         "timeoutSec": 30
       }
+    ],
+    "preCompact": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/capture_transcript.py --agent copilot --event preCompact",
+        "command": "python3 scripts/capture_transcript.py --agent copilot --event preCompact",
+        "timeoutSec": 30
+      }
+    ],
+    "agentStop": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/capture_transcript.py --agent copilot --event agentStop",
+        "command": "python3 scripts/capture_transcript.py --agent copilot --event agentStop",
+        "timeoutSec": 30
+      }
+    ],
+    "sessionEnd": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/capture_transcript.py --agent copilot --event sessionEnd",
+        "command": "python3 scripts/capture_transcript.py --agent copilot --event sessionEnd",
+        "timeoutSec": 30
+      }
     ]
   }
 }

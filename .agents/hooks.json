@@ -18,6 +18,13 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ../scripts/capture_transcript.py --agent antigravity --event Stop",
+        "timeout": 30
+      }
     ]
   }
 }

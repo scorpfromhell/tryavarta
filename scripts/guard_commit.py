@@ -187,7 +187,8 @@ def main() -> int:
         return _emit(
             args.agent,
             f"Tryāvarta verification gate failed before commit: {detail[0]}. "
-            "Run `python3 scripts/verify_repo.py`, fix the issue, and upsert any recurring gap into ugt/ledger.jsonl.",
+            "Run `python3 scripts/build_world_graph.py --write && python3 scripts/verify_repo.py`, "
+            "verify transcripts/ADRs/UGT links, and upsert any recurring gap into ugt/ledger.jsonl.",
         )
 
     return _emit(args.agent, None)

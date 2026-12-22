@@ -1,8 +1,8 @@
 # agents.md — Tryāvarta Dogfooding Contract
 
-This file is the repository-local **App World Graph** and operating contract for AI coding agents (Antigravity, GitHub Copilot, and any other Inner Loop agent) working in `scorpfromhell/tryavarta`.
+This file is the repository-local **App World Graph** contract and operating specification for **every coding agent** (Antigravity, GitHub Copilot, Claude Code, Codex, Gemini CLI, Cursor, and any other Inner Loop agent) working in `scorpfromhell/tryavarta`.
 
-> **Trust boundary:** Everything produced in the Inner Loop (local edits, agent claims, hook outputs) is *untrusted claimant work*. Only the isolated Middle Loop runner ([`.github/workflows/verify.yml`](.github/workflows/verify.yml)) validates promotion readiness.
+> **Trust boundary:** Everything produced in the Inner Loop (local edits, agent claims, hook outputs, verbatim transcripts) is *untrusted claimant work*. Only the isolated Middle Loop runner ([`.github/workflows/verify.yml`](.github/workflows/verify.yml)) validates promotion readiness.
 
 ---
 
@@ -13,78 +13,101 @@ This file is the repository-local **App World Graph** and operating contract for
 | [`README.md`](README.md) | Public RFD entry point, repository structure, and dogfooding summary |
 | [`docs/enterprise_verification_engineering.html`](docs/enterprise_verification_engineering.html) | Interactive RFD technical explainer (vendor-agnostic) |
 | [`schemas/ugt-record.schema.json`](schemas/ugt-record.schema.json) | Normative Draft 2020-12 JSON Schema for UGT records |
+| [`schemas/transcript-session.schema.json`](schemas/transcript-session.schema.json) | Normative Draft 2020-12 JSON Schema for [`transcripts/index.jsonl`](transcripts/index.jsonl) |
+| [`schemas/adr-record.schema.json`](schemas/adr-record.schema.json) | Normative Draft 2020-12 JSON Schema for [`adrs/index.jsonl`](adrs/index.jsonl) |
+| [`schemas/rtm-entry.schema.json`](schemas/rtm-entry.schema.json) | Normative Draft 2020-12 JSON Schema for [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) |
+| [`schemas/world-graph.schema.json`](schemas/world-graph.schema.json) | Normative Draft 2020-12 JSON Schema for [`world-graph/graph.json`](world-graph/graph.json) |
 | [`examples/sample_ugt.json`](examples/sample_ugt.json) | Illustrative 7-category sample records (JSON array) |
 | [`examples/sample_ugt.jsonl`](examples/sample_ugt.jsonl) | Exact JSONL mirror of `sample_ugt.json` |
-| [`ugt/ledger.jsonl`](ugt/ledger.jsonl) | **Live dogfooding UGT ledger** tracking real gaps in this repository |
+| [`ugt/ledger.jsonl`](ugt/ledger.jsonl) | **Live dogfooding UGT ledger** tracking real repository gaps |
+| [`adrs/index.jsonl`](adrs/index.jsonl) | Machine-readable ledger of ADRs (`adrs/ADR-XXXX-*.md`) and links |
+| [`transcripts/index.jsonl`](transcripts/index.jsonl) | Index of **verbatim agent chat sessions** stored in `transcripts/sessions/` |
+| [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) | Requirement Traceability Matrix (RTM) connecting specs to code & checks |
+| [`world-graph/graph.json`](world-graph/graph.json) | Deterministic App World Graph compiled by [`scripts/build_world_graph.py`](scripts/build_world_graph.py) |
 | [`scripts/verify_repo.py`](scripts/verify_repo.py) | Shared deterministic verifier run locally, by hooks, and in CI |
+| [`scripts/build_world_graph.py`](scripts/build_world_graph.py) | App World Graph generator & drift checker (`--write` / `--check`) |
+| [`scripts/capture_transcript.py`](scripts/capture_transcript.py) | Verbatim transcript hook/CLI archiver with fail-closed secret scanner |
 | [`scripts/check_commit_msg.py`](scripts/check_commit_msg.py) | Detailed commit-message validator |
 | [`scripts/guard_commit.py`](scripts/guard_commit.py) | `PreToolUse` / `preToolUse` commit guard (Antigravity & GitHub Copilot) |
 | [`scripts/session_context.py`](scripts/session_context.py) | `SessionStart` / `sessionStart` dogfooding context emitter |
-| [`.agents/hooks.json`](.agents/hooks.json) | Antigravity lifecycle hooks (`SessionStart`, `PreToolUse`) |
-| [`.github/hooks/tryavarta-hooks.json`](.github/hooks/tryavarta-hooks.json) | GitHub Copilot lifecycle hooks (`sessionStart`, `preToolUse`) |
+| [`.agents/hooks.json`](.agents/hooks.json) | Antigravity lifecycle hooks (`SessionStart`, `PreToolUse`, `Stop`) |
+| [`.agents/rules/tryavarta.md`](.agents/rules/tryavarta.md) | Always-active Antigravity rule bridging to this file |
+| [`.github/hooks/tryavarta-hooks.json`](.github/hooks/tryavarta-hooks.json) | GitHub Copilot v1 hooks (`sessionStart`, `preToolUse`, `preCompact`, `agentStop`, `sessionEnd`) |
 | [`.github/copilot-instructions.md`](.github/copilot-instructions.md) | GitHub Copilot repository instruction bridge to this file |
-| [`.githooks/commit-msg`](.githooks/commit-msg) | Optional Git `commit-msg` hook (`git config core.hooksPath .githooks`) |
-| [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | Middle Loop CI gate (`--require-jsonschema`) |
+| [`.githooks/pre-commit`](.githooks/pre-commit) | Optional local Git `pre-commit` hook calling `scripts/verify_repo.py` |
+| [`.githooks/commit-msg`](.githooks/commit-msg) | Optional local Git `commit-msg` hook (`git config core.hooksPath .githooks`) |
+| [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | Middle Loop CI gate (`fetch-depth: 0`, `--require-jsonschema`) |
 | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) | GitHub Pages deployment for the explainer |
 
 ---
 
 ## Mandatory Dogfooding Rules
 
-### 1. Verify Deterministically — Never Overclaim
-- Run `python3 scripts/verify_repo.py` before committing and before reporting checks as passing.
-- Never claim CI, tests, or schema checks passed without actually running them and citing the output.
-- Never bypass checks with `git commit --no-verify` / `-n` (enforced by [`scripts/guard_commit.py`](scripts/guard_commit.py)).
-- Note that CI runs with `--require-jsonschema` (full `Draft202012Validator`); if `jsonschema` is missing locally, say so explicitly instead of claiming full Draft 2020-12 validation ran locally.
+### 1. Verbatim Chat Transcripts (Every Agent Session)
+Every chat session with **any coding agent** (Antigravity, GitHub Copilot, Claude Code, Codex, Gemini CLI, Cursor, etc.) **must** be persisted verbatim in the repository:
+1. **Automated hook capture (preferred when runtime exposes `transcriptPath`):**
+   - Antigravity `Stop` ([`.agents/hooks.json`](.agents/hooks.json)) and GitHub Copilot `preCompact` / `agentStop` / `sessionEnd` ([`.github/hooks/tryavarta-hooks.json`](.github/hooks/tryavarta-hooks.json)) invoke [`scripts/capture_transcript.py`](scripts/capture_transcript.py).
+   - When `transcriptPath` is readable on disk, the raw `.jsonl` is copied verbatim to `transcripts/sessions/TRN-YYYY-MM-DD-NNN.jsonl` with `capture_mode: "native_runtime_jsonl"`, `verbatim_scope: "full_runtime_events"`, and `native_transcript_available: true`.
+2. **CLI / In-session verbatim capture (for other agents or remote sandboxes without `transcriptPath`):**
+   - Any external transcript file can be imported via:
+     `python3 scripts/capture_transcript.py --import-file <path> --agent-kind <kind> --runtime-surface <surface> --conversation-id <id>`
+   - In remote devbox sandboxes where native logs are not mounted (`UGT-TRV-005`), record every user message and assistant response **verbatim** (no paraphrasing) in `transcripts/sessions/TRN-YYYY-MM-DD-NNN.jsonl`, set `capture_mode: "in_session_verbatim"`, `verbatim_scope: "user_and_assistant_messages"`, and `native_transcript_available: false`, and update [`transcripts/index.jsonl`](transcripts/index.jsonl) with exact `transcript_sha256` (`python3 scripts/capture_transcript.py --rehash <SESSION_ID>`).
+3. **Fail-Closed Secret Scanning (Mandatory):**
+   - Never commit credentials, API keys, bearer headers, private keys, or platform tokens inside transcripts. Both `capture_transcript.py` and `verify_repo.py` scan every byte under `transcripts/` and fail closed on matches.
+4. **Honest Commit Coverage:**
+   - Do not fabricate or pre-compute the SHA-256 hash of a commit inside that same commit. Record prior session commits in `related_commits` (or finalize `completed` status / trailing turn summary in a follow-up sync).
 
-### 2. Detailed Commit Messages (Required)
-Every commit must contain:
-- **Subject line:** Clear imperative summary, **>= 15 characters**.
-- **Blank line.**
-- **Body:** **>= 30 characters** explaining *what* changed, *why*, *verification performed* (exact commands/results), and any `UGT-TRV-NNN` records upserted or resolved.
-
-Enforced automatically by:
-- Antigravity & GitHub Copilot `PreToolUse` / `preToolUse` hooks ([`scripts/guard_commit.py`](scripts/guard_commit.py)) for inline `-m` / `-F` commits.
-- Local Git hook (optional one-time opt-in): `git config core.hooksPath .githooks`.
+### 2. Architecture Decision Records (`adrs/`)
+Whenever a chat session introduces or revises an architectural, schema, governance, workflow, or tooling decision:
+1. Create or update an ADR in `adrs/ADR-XXXX-<slug>.md` (Context, Decision, Consequences, Session/UGT/Commit links).
+2. Upsert the corresponding metadata entry in [`adrs/index.jsonl`](adrs/index.jsonl) with exact `file_sha256`, `session_ids`, `ugt_ids`, `artifacts`, and `commits`.
+3. Never leave unindexed `adrs/ADR-*.md` files or broken `file_sha256` digests (`verify_repo.py` enforces 1:1 parity).
 
 ### 3. Upsert Every Discovered Gap into `ugt/ledger.jsonl`
-Whenever you encounter a bug, spec drift, CI/infra failure, broken binding, missing documentation, or recurring friction in this repository:
+Whenever you encounter a bug, spec drift, CI/infra failure, broken binding, missing documentation, or recurring friction:
 1. Check [`ugt/ledger.jsonl`](ugt/ledger.jsonl) for an existing record covering the same root cause.
 2. **Upsert (no duplicate IDs):**
-   - If a matching record exists, **update it in place** (e.g., advance `status` from `signal_capture` -> `proposal_review` -> `shadow_trial` -> `promoted`, refine `outer_loop_fix`, or bind the fixing commit's `attestation_ref`).
-   - Otherwise, **append a new line** with the next sequential ID (`UGT-TRV-005`, `UGT-TRV-006`, ...) and `app_id: "APP-TRYAVARTA-REPO"`.
+   - Update an existing matching `id` in place (advancing `status`: `signal_capture` -> `proposal_review` -> `shadow_trial` -> `promoted`, updating `outer_loop_fix`, `attestation_ref`, `session_ids`, `related_adrs`, `related_artifacts`).
+   - Otherwise append the next sequential ID (`UGT-TRV-007`, ...) with `app_id: "APP-TRYAVARTA-REPO"`.
 3. Use one of the 7 schema categories (`architecture_design_gap`, `ui_design_fidelity_gap`, `data_contract_gap`, `harness_verification_gap`, `pipeline_infra_gap`, `security_compliance_gap`, `brownfield_undocumented_behavior`).
 4. **Honest Absence Rule — Never Fabricate Receipts:**
-   - If a gap is open or lacks verifiable evidence, set `"honest_absence_flag": true` and `"attestation_ref": null`.
-   - When resolved by a real commit in this repo, use `"honest_absence_flag": false` and the real 64-character SHA-256 commit hash: `"git:commit:sha256:<64-hex>"`.
-   - Never fabricate `scitt:receipt:...`, `cose:receipt:...`, or `sigstore:bundle:...` URIs unless a real transparency/signing artifact exists.
-5. Keep `examples/sample_ugt.json` / `examples/sample_ugt.jsonl` strictly for *illustrative* examples; real repo gaps belong in `ugt/ledger.jsonl`.
+   - Unverified/open gaps must set `"honest_absence_flag": true` and `"attestation_ref": null`.
+   - Resolved gaps in this repository bind to real 64-hex commit URIs (`"git:commit:sha256:<64-hex>"`). Never invent `scitt:receipt:...` or `cose:receipt:...` strings.
+5. Keep `examples/sample_ugt.json` / `examples/sample_ugt.jsonl` strictly for *illustrative* examples.
 
-### 4. Keep Contracts, Examples, and Explainer in Sync
-- Any change to [`schemas/ugt-record.schema.json`](schemas/ugt-record.schema.json) must keep `examples/sample_ugt.json`, `examples/sample_ugt.jsonl`, `ugt/ledger.jsonl`, and `#ugt-jsonl-block` in [`docs/enterprise_verification_engineering.html`](docs/enterprise_verification_engineering.html) valid and aligned.
-- Any edit to SVG diagrams in `docs/enterprise_verification_engineering.html` must preserve balanced `<svg>` tags, `svg-clickable` / `node-shape` classes, valid `data-node` keys matching JS `NODES`, and valid `data-copy-target` IDs.
-- Keep public explainer, README, and schema language **vendor-agnostic** (avoid hardcoding single-vendor pipelines or proprietary products as mandatory).
+### 4. Connected App World Graph (`world-graph/`)
+Before committing **any** change:
+1. Update [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) if requirements or verifying checks changed.
+2. Run `python3 scripts/build_world_graph.py --write` to regenerate [`world-graph/graph.json`](world-graph/graph.json) deterministically so every artifact, requirement (`REQ-NNN`), ADR (`ADR-XXXX`), UGT gap (`UGT-TRV-NNN`), chat session (`TRN-...`), commit, and check stays connected.
+3. Run `python3 scripts/verify_repo.py` and confirm zero drift and zero dangling references.
 
-### 5. SHA-256 Git Repository Constraint
-- `scorpfromhell/tryavarta` uses Git's **SHA-256 object format** (`extensions.objectformat = sha256`, 64-character commit hashes).
-- In GitHub Actions workflows, always use Node 24 / SHA-256-capable majors (e.g., `actions/checkout@v7`, `actions/setup-python@v7`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`). Never downgrade to `actions/checkout@v4` or assume 40-char commit SHAs.
+### 5. Verify Deterministically & Detailed Commit Messages
+- Never claim checks passed without running `python3 scripts/verify_repo.py` and citing exact output (note locally when `jsonschema` is absent vs. CI's `--require-jsonschema`).
+- Never bypass hooks with `git commit --no-verify` / `-n`.
+- Every commit requires an **imperative subject >= 15 characters**, a blank line, and a **detailed body >= 30 characters** stating *what* changed, *why*, *verification run*, and any `TRN-*`, `ADR-*`, `UGT-TRV-*`, or `REQ-*` IDs updated.
 
-### 6. Update Documentation Honestly
-- If a change alters repository layout, workflows, or what is actually dogfooded, update [`README.md`](README.md) in the same commit.
-- Keep the **Honest Scope** note accurate: never list unimplemented capabilities (SCITT log servers, blind mutation testing, KCL policy gates, signed release attestations) as live.
+### 6. Keep Explainer, Schemas, and Docs in Sync
+- Keep [`schemas/ugt-record.schema.json`](schemas/ugt-record.schema.json), `examples/sample_ugt.json`, `examples/sample_ugt.jsonl`, and `#ugt-jsonl-block` in [`docs/enterprise_verification_engineering.html`](docs/enterprise_verification_engineering.html) synchronized.
+- Preserve SVG tag balance, `svg-clickable` / `node-shape` classes, `data-node` -> `NODES` bindings, and `data-copy-target` IDs.
+- Keep [`README.md`](README.md) and its **Honest Scope** list accurate and vendor-agnostic.
 
-### 7. Anti-Bloat & Scope Guardrails
-- Keep changes minimal and RFD-appropriate. Do not introduce heavy dependencies, custom signing infrastructure, or multi-language SDKs until the RFC invariants stabilize.
-- Remember: **repo-level hooks are seatbelts, not locks.** Agents can inspect or edit hook files; real enforcement relies on protected CI (`verify.yml`) and human review on PRs.
+### 7. SHA-256 Git Repository Constraint
+- `scorpfromhell/tryavarta` uses Git's **SHA-256 object format** (64-character commit hashes).
+- Pin GitHub Actions to SHA-256-capable Node 24 majors (`actions/checkout@v7` with `fetch-depth: 0` in `verify.yml`, `setup-python@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`).
+
+### 8. Case-Sensitivity & Hook Boundaries
+- Keep `agents.md` strictly lowercase (never add a parallel `AGENTS.md` that collides on macOS/Windows).
+- Remember: **repo-level hooks are seatbelts, not locks.** Protected CI ([`.github/workflows/verify.yml`](.github/workflows/verify.yml)) and human PR review enforce promotion authority across the Neurosymbolic Airlock.
 
 ---
 
 ## Local Opt-In Setup
 
 ```bash
-# Enable shared Git commit-msg hook (optional, recommended for local humans & agents)
+# Enable shared Git pre-commit & commit-msg hooks locally
 git config core.hooksPath .githooks
 
-# Run the exact verification suite (install jsonschema for full Draft 2020-12 parity with CI)
+# Rebuild the App World Graph & verify all contracts, ADRs, UGTs, and transcripts
+python3 scripts/build_world_graph.py --write
 python3 scripts/verify_repo.py
 ```

@@ -9,11 +9,15 @@ import sys
 
 MESSAGE = (
     "Tryāvarta dogfooding rules active (see agents.md): "
-    "(1) Run `python3 scripts/verify_repo.py` before committing and never use `--no-verify`. "
-    "(2) Write detailed commit messages (imperative subject >= 15 chars + explanatory body). "
-    "(3) Upsert every discovered gap into `ugt/ledger.jsonl` (unique UGT-TRV-NNN IDs; "
-    "never fabricate SCITT/COSE receipts — use honest_absence_flag=true + attestation_ref=null when unverified). "
-    "(4) This repo uses Git SHA-256 object format: use Node 24 / SHA-256-capable GitHub Actions (e.g., checkout@v7)."
+    "(1) Store EVERY chat session verbatim in `transcripts/sessions/` + `transcripts/index.jsonl` "
+    "(via `scripts/capture_transcript.py` on hook/CLI or in-session verbatim JSONL when native log is unmounted); "
+    "never commit secrets. "
+    "(2) Record architectural/governance decisions as ADRs in `adrs/ADR-XXXX-*.md` + `adrs/index.jsonl`. "
+    "(3) Upsert every discovered gap into `ugt/ledger.jsonl` (never fabricate SCITT receipts — use "
+    "honest_absence_flag=true + attestation_ref=null when unverified). "
+    "(4) Update `world-graph/rtm.jsonl` and run `python3 scripts/build_world_graph.py --write` + "
+    "`python3 scripts/verify_repo.py` before committing. "
+    "(5) Never use `--no-verify`; write detailed commit messages; use SHA-256-capable Node 24 Actions (checkout@v7)."
 )
 
 
@@ -22,7 +26,6 @@ def main() -> int:
     parser.add_argument("--agent", choices=("antigravity", "copilot"), required=True)
     args = parser.parse_args()
 
-    # Drain stdin cleanly.
     sys.stdin.read()
 
     if args.agent == "antigravity":

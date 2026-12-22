@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""Deterministic builder and drift checker for the Tryāvarta App World Graph.
+
+Synthesizes `world-graph/graph.json` from:
+- `world-graph/rtm.jsonl` (Requirement Traceability Matrix)
+- `adrs/index.jsonl` (Architecture Decision Records)
+- `ugt/ledger.jsonl` (Shared Unified Gap Tracker)
+- `transcripts/index.jsonl` (Verbatim Chat Transcripts)
+- Repository tracked/present files (artifacts)
+
+Run with `--write` to update `world-graph/graph.json` or `--check` (default)
+to verify zero drift between the repository state and `world-graph/graph.json`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+GRAPH_PATH = REPO_ROOT / "world-graph" / "graph.json"
+
+IGNORED_DIRS = {".git", "__pycache__", "_site"}
+IGNORED_FILES = {"world-graph/graph.json"}
+
+
+def _load_jsonl(path: Path) -> list[dict[str, Any]]:
+    if not path.is_file():
+        raise SystemExit(f"MISSING REQUIRED FILE (honest absence): {path.relative_to(REPO_ROOT)}")
+    lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [json.loads(line) for line in lines]
+
+
+def _sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _discover_artifacts() -> list[str]:
+    """List repository artifact paths deterministically (git ls-files when clean, plus filesystem scan)."""
+    artifacts: set[str] = set()
+    # Include all non-ignored files in repo so newly staged/uncommitted files are modeled before commit.
+    for path in REPO_ROOT.rglob("*"):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(REPO_ROOT).as_posix()
+        parts = rel.split("/")
+        if any(p in IGNORED_DIRS for p in parts):
+            continue
+        if rel in IGNORED_FILES:
+            continue
+        if rel.endswith(".pyc"):
+            continue
+        artifacts.add(rel)
+
+    # Also ensure git-tracked files (excluding ignored) are covered.
+    git_res = subprocess.run(
+        ["git", "ls-files"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if git_res.returncode == 0:
+        for line in git_res.stdout.splitlines():
+            rel = line.strip()
+            if rel and rel not in IGNORED_FILES and (REPO_ROOT / rel).is_file():
+                artifacts.add(rel)
+
+    return sorted(artifacts)
+
+
+def build_graph() -> dict[str, Any]:
+    adrs = _load_jsonl(REPO_ROOT / "adrs" / "index.jsonl")
+    ugts = _load_jsonl(REPO_ROOT / "ugt" / "ledger.jsonl")
+    transcripts = _load_jsonl(REPO_ROOT / "transcripts" / "index.jsonl")
+    rtm_entries = _load_jsonl(REPO_ROOT / "world-graph" / "rtm.jsonl")
+    artifacts = _discover_artifacts()
+
+    nodes_map: dict[str, dict[str, Any]] = {}
+    edges_set: set[tuple[str, str, str]] = set()
+
+    def add_node(node_id: str, node_type: str, label: str, **extra: Any) -> None:
+        node: dict[str, Any] = {"id": node_id, "type": node_type, "label": label}
+        for k, v in extra.items():
+            if v is not None:
+                node[k] = v
+        nodes_map[node_id] = node
+
+    def add_edge(src: str, rel: str, dst: str) -> None:
+        edges_set.add((src, rel, dst))
+
+    def ensure_commit(sha: str) -> None:
+        cid = f"git:commit:sha256:{sha}"
+        if cid not in nodes_map:
+            add_node(cid, "commit", f"commit {sha[:12]}", sha256=sha)
+
+    # 1. Artifact nodes
+    for rel in artifacts:
+        add_node(f"artifact:{rel}", "artifact", rel, path=rel, sha256=_sha256_file(REPO_ROOT / rel))
+    # Include the generated graph itself without self-referential sha256.
+    add_node(
+        "artifact:world-graph/graph.json",
+        "artifact",
+        "world-graph/graph.json",
+        path="world-graph/graph.json",
+        status="generated",
+    )
+
+    # 2. Transcript nodes & edges
+    for trn in transcripts:
+        sid = trn["session_id"]
+        tid = f"transcript:{sid}"
+        add_node(
+            tid,
+            "transcript",
+            f"{sid} ({trn['agent_kind']}:{trn['runtime_surface']})",
+            path=trn["transcript_path"],
+            status=trn["status"],
+            sha256=trn["transcript_sha256"],
+        )
+        add_edge(tid, "documented_in", f"artifact:{trn['transcript_path']}")
+        for adr_id in trn.get("related_adrs", []):
+            add_edge(tid, "decided", f"adr:{adr_id}")
+        for ugt_id in trn.get("related_ugt_ids", []):
+            add_edge(tid, "recorded_gap", f"ugt:{ugt_id}")
+        for sha in trn.get("related_commits", []):
+            ensure_commit(sha)
+            add_edge(f"git:commit:sha256:{sha}", "produced_in_session", tid)
+
+    # 3. ADR nodes & edges
+    for adr in adrs:
+        aid = f"adr:{adr['id']}"
+        add_node(
+            aid,
+            "adr",
+            f"{adr['id']}: {adr['title']}",
+            path=adr["file"],
+            status=adr["status"],
+            sha256=adr["file_sha256"],
+        )
+        add_edge(aid, "documented_in", f"artifact:{adr['file']}")
+        if adr.get("supersedes"):
+            add_edge(aid, "supersedes", f"adr:{adr['supersedes']}")
+        for sid in adr.get("session_ids", []):
+            add_edge(f"transcript:{sid}", "decided", aid)
+        for ugt_id in adr.get("ugt_ids", []):
+            add_edge(aid, "addresses", f"ugt:{ugt_id}")
+        for art in adr.get("artifacts", []):
+            add_edge(aid, "governs", f"artifact:{art}")
+        for sha in adr.get("commits", []):
+            ensure_commit(sha)
+            add_edge(aid, "attested_by", f"git:commit:sha256:{sha}")
+
+    # 4. UGT nodes & edges
+    for ugt in ugts:
+        uid = f"ugt:{ugt['id']}"
+        add_node(
+            uid,
+            "ugt",
+            f"{ugt['id']} [{ugt['category']}/{ugt['sub_type']}]",
+            status=ugt["status"],
+        )
+        att = ugt.get("attestation_ref")
+        if isinstance(att, str) and att.startswith("git:commit:sha256:"):
+            sha = att.split(":")[-1]
+            ensure_commit(sha)
+            add_edge(uid, "attested_by", att)
+        for sid in ugt.get("session_ids", []):
+            add_edge(f"transcript:{sid}", "recorded_gap", uid)
+        for adr_id in ugt.get("related_adrs", []):
+            add_edge(f"adr:{adr_id}", "addresses", uid)
+        for art in ugt.get("related_artifacts", []):
+            add_edge(uid, "hardened_artifact", f"artifact:{art}")
+
+    # 5. RTM requirements & verifier check nodes
+    for req in rtm_entries:
+        rid = f"req:{req['id']}"
+        add_node(
+            rid,
+            "requirement",
+            f"{req['id']}: {req['title']}",
+            status=req["status"],
+        )
+        for art in req.get("implementing_artifacts", []):
+            add_edge(rid, "implemented_by", f"artifact:{art}")
+        for adr_id in req.get("adr_ids", []):
+            add_edge(f"adr:{adr_id}", "satisfies", rid)
+        for ugt_id in req.get("ugt_ids", []):
+            add_edge(rid, "addresses", f"ugt:{ugt_id}")
+        for sid in req.get("session_ids", []):
+            add_edge(f"transcript:{sid}", "decided", rid)
+        for chk in req.get("verifying_checks", []):
+            cid = f"check:{chk}"
+            if cid not in nodes_map:
+                add_node(cid, "check", chk)
+            add_edge(rid, "verified_by", cid)
+
+    nodes = [nodes_map[k] for k in sorted(nodes_map)]
+    edges = [{"from": s, "rel": r, "to": d} for (s, r, d) in sorted(edges_set)]
+
+    nodes_by_type = dict(sorted(Counter(n["type"] for n in nodes).items()))
+    edges_by_rel = dict(sorted(Counter(e["rel"] for e in edges).items()))
+
+    return {
+        "schema_version": "1.0.0",
+        "repository": "scorpfromhell/tryavarta",
+        "generator": "scripts/build_world_graph.py",
+        "nodes": nodes,
+        "edges": edges,
+        "summary": {
+            "node_count": len(nodes),
+            "edge_count": len(edges),
+            "nodes_by_type": nodes_by_type,
+            "edges_by_rel": edges_by_rel,
+        },
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build or check Tryāvarta App World Graph.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true", help="Write deterministic world-graph/graph.json.")
+    mode.add_argument("--check", action="store_true", help="Verify world-graph/graph.json matches repository state.")
+    args = parser.parse_args()
+
+    graph = build_graph()
+    rendered = json.dumps(graph, indent=2, ensure_ascii=False) + "\n"
+
+    if args.write:
+        GRAPH_PATH.parent.mkdir(parents=True, exist_ok=True)
+        GRAPH_PATH.write_text(rendered, encoding="utf-8")
+        print(
+            f"Wrote {GRAPH_PATH.relative_to(REPO_ROOT)}: "
+            f"{graph['summary']['node_count']} nodes, {graph['summary']['edge_count']} edges"
+        )
+        return 0
+
+    if not GRAPH_PATH.is_file():
+        print(f"MISSING world-graph/graph.json (run `python3 scripts/build_world_graph.py --write`)", file=sys.stderr)
+        return 1
+    current = GRAPH_PATH.read_text(encoding="utf-8")
+    if current != rendered:
+        print(
+            "DRIFT DETECTED in world-graph/graph.json. "
+            "Run `python3 scripts/build_world_graph.py --write` to update the App World Graph.",
+            file=sys.stderr,
+        )
+        return 1
+    print(
+        f"OK world-graph/graph.json up to date "
+        f"({graph['summary']['node_count']} nodes, {graph['summary']['edge_count']} edges)"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

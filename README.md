@@ -106,15 +106,18 @@ flowchart LR
 ```text
 tryavarta/
 ├── .agents/
-│   └── hooks.json                                # Antigravity SessionStart & PreToolUse hooks
+│   ├── hooks.json                                # Antigravity SessionStart, PreToolUse & Stop hooks
+│   └── rules/
+│       └── tryavarta.md                          # Always-active Antigravity workspace rule
 ├── .githooks/
-│   └── commit-msg                                # Optional local Git hook for detailed commits
+│   ├── commit-msg                                # Optional local Git hook for detailed commits
+│   └── pre-commit                                # Optional local Git hook running verify_repo.py
 ├── .github/
 │   ├── copilot-instructions.md                   # GitHub Copilot instructions bridge to agents.md
 │   ├── hooks/
-│   │   └── tryavarta-hooks.json                  # GitHub Copilot v1 sessionStart & preToolUse hooks
+│   │   └── tryavarta-hooks.json                  # GitHub Copilot v1 session, guard & transcript hooks
 │   └── workflows/
-│       ├── verify.yml                            # CI gate running scripts/verify_repo.py
+│       ├── verify.yml                            # CI gate (fetch-depth: 0, --require-jsonschema)
 │       └── pages.yml                             # GitHub Pages deployment for the explainer
 ├── agents.md                                     # Repo-local App World Graph & dogfooding contract
 ├── README.md                                     # Project overview & RFD entry point
@@ -122,7 +125,21 @@ tryavarta/
 ├── docs/
 │   └── enterprise_verification_engineering.html  # Interactive RFD technical explainer
 ├── schemas/
-│   └── ugt-record.schema.json                    # Draft 2020-12 schema for UGT records
+│   ├── ugt-record.schema.json                    # Draft 2020-12 schema for UGT records
+│   ├── transcript-session.schema.json            # Draft 2020-12 schema for transcript index entries
+│   ├── adr-record.schema.json                    # Draft 2020-12 schema for ADR index entries
+│   ├── rtm-entry.schema.json                     # Draft 2020-12 schema for RTM entries
+│   └── world-graph.schema.json                   # Draft 2020-12 schema for App World Graph JSON
+├── adrs/
+│   ├── index.jsonl                               # Machine-readable ADR ledger with SHA-256 links
+│   └── ADR-0001..0006-*.md                       # Architecture Decision Records
+├── transcripts/
+│   ├── index.jsonl                               # Verbatim multi-agent session index
+│   └── sessions/
+│       └── TRN-2026-12-22-001.jsonl              # Verbatim session transcript
+├── world-graph/
+│   ├── rtm.jsonl                                 # Requirement Traceability Matrix (REQ-001..009)
+│   └── graph.json                                # Deterministic App World Graph
 ├── examples/
 │   ├── sample_ugt.json                           # Illustrative UGT records (JSON array)
 │   └── sample_ugt.jsonl                          # Same records in append-friendly JSONL format
@@ -130,6 +147,8 @@ tryavarta/
 │   └── ledger.jsonl                              # Live dogfooding UGT ledger of real repo gaps
 └── scripts/
     ├── verify_repo.py                            # Shared verifier (local, hooks, and CI)
+    ├── build_world_graph.py                      # Deterministic App World Graph builder/checker
+    ├── capture_transcript.py                     # Verbatim transcript hook/CLI archiver + secret scan
     ├── check_commit_msg.py                       # Detailed commit-message validator
     ├── guard_commit.py                           # Shared PreToolUse/preToolUse commit guard
     └── session_context.py                        # Shared SessionStart/sessionStart context emitter
@@ -145,16 +164,18 @@ Even at the RFD stage, this repository practices a lightweight version of the ar
 
 | RFD Concept | How It Is Dogfooded Here |
 | :--- | :--- |
-| **Inner Loop App World Graph & Hooks** | [`agents.md`](agents.md) defines the repo contract, bridged to GitHub Copilot via [`.github/copilot-instructions.md`](.github/copilot-instructions.md). Lifecycle hooks in [`.agents/hooks.json`](.agents/hooks.json) (Antigravity) and [`.github/hooks/tryavarta-hooks.json`](.github/hooks/tryavarta-hooks.json) (GitHub Copilot) inject rules at session start, block `--no-verify`, enforce detailed commit messages, and run [`scripts/verify_repo.py`](scripts/verify_repo.py) before commits. Humans can opt into the same commit-message rule via `git config core.hooksPath .githooks`. |
-| **Middle Loop Independence** | Every push and PR to `main` runs [`.github/workflows/verify.yml`](.github/workflows/verify.yml) on an isolated GitHub Actions runner invoking `scripts/verify_repo.py --require-jsonschema` rather than trusting local or agent-reported status. |
-| **Gate 2A (Context & Contract Reconciliation)** | Validates [`examples/sample_ugt.json`](examples/sample_ugt.json), [`examples/sample_ugt.jsonl`](examples/sample_ugt.jsonl), [`ugt/ledger.jsonl`](ugt/ledger.jsonl), and the embedded `#ugt-jsonl-block` in [`docs/enterprise_verification_engineering.html`](docs/enterprise_verification_engineering.html) against [`schemas/ugt-record.schema.json`](schemas/ugt-record.schema.json), enforces JSON/JSONL parity, full 7-category / 4-status coverage, unique ledger IDs, and checks that all 7 categories appear in the HTML taxonomy table. |
-| **Gate 2B (Deterministic Structural Checks)** | Verifies balanced `<svg>` tags, resolves every interactive `data-node` attribute against the JS `NODES` map, checks all `data-copy-target` IDs, validates agent hook JSON configs, and checks relative links in `README.md` and `agents.md`. |
-| **Live UGT Ledger (Defect Memory)** | [`ugt/ledger.jsonl`](ugt/ledger.jsonl) records real gaps found in this repository (e.g., `UGT-TRV-001` through `UGT-TRV-004`). Agents must upsert recurring or resolved gaps by `id` instead of duplicating entries. |
-| **Honest Absence & Exact-Target Binding** | `verify_repo.py` fails closed if any required file (or `jsonschema` in CI) is missing. The Draft 2020-12 schema enforces `honest_absence_flag: true` &rarr; `attestation_ref: null`, and `false` &rarr; full 64-hex SHA-256 URI (real repo fixes bind `git:commit:sha256:<64-hex>`, never fabricated SCITT receipts). |
-| **Outer Loop Harness Lesson** | This repo uses Git's **SHA-256 object format** (64-character commit hashes). Live CI caught `UGT-TRV-001` (`pipeline_infra_gap`) where `actions/checkout@v4` failed with `couldn't find remote ref`, leading directly to upgrading both workflows to SHA-256-compatible, Node 24 action majors (`checkout@v7`, `setup-python@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`). |
-| **Automated Publishing** | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) stages the explainer as both `index.html` and `enterprise_verification_engineering.html` for GitHub Pages (tracked as open gap `UGT-TRV-004` until **Settings &rarr; Pages &rarr; Source: GitHub Actions** is enabled). |
+| **Inner Loop App World Graph & Hooks** | [`agents.md`](agents.md), [`.agents/rules/tryavarta.md`](.agents/rules/tryavarta.md), and [`.github/copilot-instructions.md`](.github/copilot-instructions.md) define the repo contract. Lifecycle hooks in [`.agents/hooks.json`](.agents/hooks.json) (Antigravity) and [`.github/hooks/tryavarta-hooks.json`](.github/hooks/tryavarta-hooks.json) (GitHub Copilot) inject rules at session start, block `--no-verify`, enforce detailed commit messages, archive transcripts on stop, and run [`scripts/verify_repo.py`](scripts/verify_repo.py). Humans can opt in locally via `git config core.hooksPath .githooks`. |
+| **Connected App World Graph & RTM** | [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) and [`world-graph/graph.json`](world-graph/graph.json) (compiled deterministically by [`scripts/build_world_graph.py`](scripts/build_world_graph.py)) connect every repository artifact, requirement (`REQ-001`–`REQ-009`), ADR, UGT gap, verbatim transcript, SHA-256 commit, and verifier check with zero-drift checking. |
+| **Verbatim Chat Transcripts** | Every agent session is indexed in [`transcripts/index.jsonl`](transcripts/index.jsonl) pointing to verbatim JSONL under `transcripts/sessions/` with exact `transcript_sha256` verification and fail-closed secret scanning via [`scripts/capture_transcript.py`](scripts/capture_transcript.py). |
+| **Architecture Decision Records** | Significant architectural and governance choices live in `adrs/ADR-0001..0006-*.md` and [`adrs/index.jsonl`](adrs/index.jsonl), tied bidirectionally to sessions, UGT records, commits, and governed files. |
+| **Middle Loop Independence** | Every push and PR to `main` runs [`.github/workflows/verify.yml`](.github/workflows/verify.yml) (`fetch-depth: 0`) on an isolated GitHub Actions runner invoking `scripts/verify_repo.py --require-jsonschema` rather than trusting local or agent-reported status. |
+| **Gate 2A (Contract & Cross-Ref Reconciliation)** | Validates all 5 schemas (`schemas/*.schema.json`), JSON/JSONL parity, HTML `#ugt-jsonl-block` and 7-category alignment, 1:1 ADR/transcript file parity and SHA-256 digests, full SHA-256 commit existence via `git cat-file`, and cross-reference integrity across all trackers. |
+| **Gate 2B (Structural & Safety Checks)** | Scans all verbatim transcripts for credentials/secrets (fail closed), checks balanced `<svg>` tags, resolves interactive `data-node` -> `NODES` and `data-copy-target` IDs, validates hook JSON configs, and checks relative markdown links. |
+| **Live UGT Ledger (Defect Memory)** | [`ugt/ledger.jsonl`](ugt/ledger.jsonl) tracks real gaps (`UGT-TRV-001`–`UGT-TRV-006`) including SHA-256 `actions/checkout@v4` failure, remote devbox unmounted `transcript.jsonl` (`UGT-TRV-005`), and shallow-clone history checks (`UGT-TRV-006`). |
+| **Honest Absence & Exact-Target Binding** | `verify_repo.py` fails closed if any required file (or `jsonschema` in CI) is missing. UGT enforces `honest_absence_flag: true` &rarr; `attestation_ref: null`, and `false` &rarr; full 64-hex SHA-256 URI (`git:commit:sha256:<64-hex>` for real repo fixes, never fabricated SCITT receipts). |
+| **Automated Publishing** | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) stages the explainer as both `index.html` and `enterprise_verification_engineering.html` for GitHub Pages (open gap `UGT-TRV-004` until **Settings &rarr; Pages &rarr; Source: GitHub Actions** is enabled). |
 
-**Honest Scope (Not Yet Dogfooded):** Consistent with the anti-overclaiming principle, this RFD-stage repository does *not* yet emit signed SCITT/COSE receipts, run blind mutation testing or KCL policy checks, or attach signed `SHA256SUMS`/artifact attestations to releases. Those layers are planned as the RFD matures into RFC specs and reference framework tooling.
+**Honest Scope (Not Yet Dogfooded):** Consistent with the anti-overclaiming principle, this RFD-stage repository does *not* yet emit signed SCITT/COSE receipts, run blind mutation testing or KCL policy checks, parse multi-language ASTs via Tree-sitter `.wasm`, or attach signed `SHA256SUMS`/artifact attestations to releases. Those layers are planned as the RFD matures into RFC specs and reference framework tooling.
 
 ---
 

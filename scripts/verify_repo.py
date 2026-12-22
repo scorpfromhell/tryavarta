@@ -2,76 +2,130 @@
 """Canonical deterministic verifier for the Tryāvarta repository.
 
 Shared across local development, agent hooks (Antigravity / GitHub Copilot),
-and CI (.github/workflows/verify.yml) so rules live in one place.
+Git hooks, and CI (.github/workflows/verify.yml) so rules live in one place.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+from build_world_graph import build_graph  # noqa: E402
+from capture_transcript import scan_for_secrets  # noqa: E402
 
 REQUIRED_FILES = (
     "schemas/ugt-record.schema.json",
+    "schemas/transcript-session.schema.json",
+    "schemas/adr-record.schema.json",
+    "schemas/rtm-entry.schema.json",
+    "schemas/world-graph.schema.json",
     "examples/sample_ugt.json",
     "examples/sample_ugt.jsonl",
     "ugt/ledger.jsonl",
+    "adrs/index.jsonl",
+    "transcripts/index.jsonl",
+    "world-graph/rtm.jsonl",
+    "world-graph/graph.json",
     "docs/enterprise_verification_engineering.html",
     "agents.md",
     "README.md",
     ".agents/hooks.json",
+    ".agents/rules/tryavarta.md",
+    ".github/copilot-instructions.md",
     ".github/hooks/tryavarta-hooks.json",
+    ".githooks/commit-msg",
+    ".githooks/pre-commit",
 )
 
 
-def _stdlib_validate(rec: Any, schema: dict[str, Any], label: str) -> None:
-    """Minimal Draft 2020-12 fallback validator used only when jsonschema is unavailable locally."""
-    if not isinstance(rec, dict):
-        raise ValueError(f"{label}: expected JSON object")
-    required = set(schema["required"])
-    actual = set(rec.keys())
-    if actual != required:
-        missing = sorted(required - actual)
-        extra = sorted(actual - required)
-        raise ValueError(f"{label}: key mismatch (missing={missing}, extra={extra})")
+def _sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
-    props = schema["properties"]
-    for key, spec in props.items():
-        val = rec[key]
+
+def _stdlib_validate_value(val: Any, spec: dict[str, Any], label: str) -> None:
+    if "const" in spec and val != spec["const"]:
+        raise ValueError(f"{label}: expected const {spec['const']!r}, got {val!r}")
+    if "type" in spec:
         types = spec["type"] if isinstance(spec["type"], list) else [spec["type"]]
         if val is None:
             if "null" not in types:
-                raise ValueError(f"{label}.{key}: null is not allowed")
-            continue
+                raise ValueError(f"{label}: null is not allowed")
+            return
         if isinstance(val, bool):
             if "boolean" not in types:
-                raise ValueError(f"{label}.{key}: boolean is not allowed")
-            continue
+                raise ValueError(f"{label}: boolean is not allowed")
+            return
+        if isinstance(val, int) and not isinstance(val, bool):
+            if "integer" not in types and "number" not in types:
+                raise ValueError(f"{label}: integer is not allowed")
+            if "minimum" in spec and val < spec["minimum"]:
+                raise ValueError(f"{label}: {val} < minimum {spec['minimum']}")
+            return
         if isinstance(val, str):
             if "string" not in types:
-                raise ValueError(f"{label}.{key}: string is not allowed")
+                raise ValueError(f"{label}: string is not allowed")
             if "minLength" in spec and len(val) < spec["minLength"]:
-                raise ValueError(f"{label}.{key}: shorter than minLength {spec['minLength']}")
+                raise ValueError(f"{label}: shorter than minLength {spec['minLength']}")
             if "enum" in spec and val not in spec["enum"]:
-                raise ValueError(f"{label}.{key}: {val!r} not in allowed enum {spec['enum']}")
+                raise ValueError(f"{label}: {val!r} not in allowed enum {spec['enum']}")
             if "pattern" in spec and not re.match(spec["pattern"], val):
-                raise ValueError(f"{label}.{key}: {val!r} does not match pattern {spec['pattern']}")
-            continue
-        raise ValueError(f"{label}.{key}: unexpected type {type(val).__name__}")
+                raise ValueError(f"{label}: {val!r} does not match pattern {spec['pattern']}")
+            return
+        if isinstance(val, list):
+            if "array" not in types:
+                raise ValueError(f"{label}: array is not allowed")
+            if "minItems" in spec and len(val) < spec["minItems"]:
+                raise ValueError(f"{label}: fewer than minItems {spec['minItems']}")
+            if spec.get("uniqueItems") and len(set(json.dumps(x, sort_keys=True) for x in val)) != len(val):
+                raise ValueError(f"{label}: duplicate items not allowed")
+            item_spec = spec.get("items")
+            if isinstance(item_spec, dict):
+                for idx, item in enumerate(val):
+                    _stdlib_validate_value(item, item_spec, f"{label}[{idx}]")
+            return
+        if isinstance(val, dict):
+            if "object" not in types:
+                raise ValueError(f"{label}: object is not allowed")
+            _stdlib_validate_obj(val, spec, label)
+            return
+        raise ValueError(f"{label}: unexpected type {type(val).__name__}")
 
-    # Conditional honest-absence invariant.
-    if rec["honest_absence_flag"] is True and rec["attestation_ref"] is not None:
-        raise ValueError(f"{label}: honest_absence_flag=true requires attestation_ref=null")
-    if rec["honest_absence_flag"] is False and not isinstance(rec["attestation_ref"], str):
-        raise ValueError(f"{label}: honest_absence_flag=false requires string attestation_ref")
+
+def _stdlib_validate_obj(rec: Any, schema: dict[str, Any], label: str) -> None:
+    if not isinstance(rec, dict):
+        raise ValueError(f"{label}: expected JSON object")
+    required = set(schema.get("required", []))
+    props = schema.get("properties", {})
+    missing = sorted(required - set(rec.keys()))
+    if missing:
+        raise ValueError(f"{label}: missing required keys {missing}")
+    if schema.get("additionalProperties") is False:
+        extra = sorted(set(rec.keys()) - set(props.keys()))
+        if extra:
+            raise ValueError(f"{label}: unexpected keys {extra}")
+    for key, val in rec.items():
+        if key in props:
+            _stdlib_validate_value(val, props[key], f"{label}.{key}")
+
+    # Conditional honest-absence check for UGT records.
+    if "honest_absence_flag" in rec and "attestation_ref" in rec:
+        if rec["honest_absence_flag"] is True and rec["attestation_ref"] is not None:
+            raise ValueError(f"{label}: honest_absence_flag=true requires attestation_ref=null")
+        if rec["honest_absence_flag"] is False and not isinstance(rec["attestation_ref"], str):
+            raise ValueError(f"{label}: honest_absence_flag=false requires string attestation_ref")
 
 
-def _build_validator(schema: dict[str, Any], require_jsonschema: bool):
+def _build_validator(schema_rel: str, require_jsonschema: bool):
+    schema = json.loads((REPO_ROOT / schema_rel).read_text(encoding="utf-8"))
     try:
         from jsonschema import Draft202012Validator
     except ImportError:
@@ -79,15 +133,41 @@ def _build_validator(schema: dict[str, Any], require_jsonschema: bool):
             raise SystemExit(
                 "MISSING DEPENDENCY (honest absence): 'jsonschema' is required with --require-jsonschema"
             )
-        print(
-            "WARN jsonschema not installed locally; using stdlib fallback validator "
-            "(CI enforces full Draft202012Validator)"
-        )
-        return lambda rec, label: _stdlib_validate(rec, schema, label)
+        return schema, (lambda rec, label: _stdlib_validate_obj(rec, schema, label)), False
 
     Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema)
-    return lambda rec, label: validator.validate(rec)
+    return schema, (lambda rec, label: validator.validate(rec)), True
+
+
+def _load_jsonl(path: Path) -> list[dict[str, Any]]:
+    lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if not lines:
+        raise SystemExit(f"{path.relative_to(REPO_ROOT)} must not be empty")
+    return [json.loads(line) for line in lines]
+
+
+def _is_shallow_git_repo() -> bool:
+    res = subprocess.run(
+        ["git", "rev-parse", "--is-shallow-repository"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    return res.returncode == 0 and res.stdout.strip() == "true"
+
+
+def _verify_git_commit_exists(sha: str, label: str, enforce_history: bool) -> None:
+    if not enforce_history:
+        return
+    res = subprocess.run(
+        ["git", "cat-file", "-t", sha],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0 or res.stdout.strip() != "commit":
+        raise SystemExit(f"{label}: commit SHA {sha} does not exist in git history")
 
 
 def _check_markdown_links(md_path: Path) -> int:
@@ -106,10 +186,8 @@ def _check_markdown_links(md_path: Path) -> int:
     return count
 
 
-def _check_hook_configs(root: Path) -> None:
-    # Antigravity hooks.json
-    agy_hooks_path = root / ".agents/hooks.json"
-    agy_hooks = json.loads(agy_hooks_path.read_text(encoding="utf-8"))
+def _check_hook_configs() -> None:
+    agy_hooks = json.loads((REPO_ROOT / ".agents/hooks.json").read_text(encoding="utf-8"))
     assert isinstance(agy_hooks, dict) and agy_hooks, ".agents/hooks.json must be a non-empty object"
     allowed_events = {"SessionStart", "PreToolUse", "PostToolUse", "PreInvocation", "PostInvocation", "Stop"}
     for hook_name, spec in agy_hooks.items():
@@ -118,23 +196,22 @@ def _check_hook_configs(root: Path) -> None:
             assert key == "enabled" or key in allowed_events, (
                 f"Unknown event/field {key!r} in Antigravity hook {hook_name!r}"
             )
-    print(f"OK .agents/hooks.json ({len(agy_hooks)} named hook(s))")
+    assert "Stop" in agy_hooks.get("tryavarta-dogfooding", {}), (
+        "Antigravity hooks must include a Stop handler for verbatim transcript capture"
+    )
+    print(f"OK .agents/hooks.json ({len(agy_hooks)} named hook(s), includes Stop)")
 
-    # GitHub Copilot hooks JSON
-    gh_hooks_path = root / ".github/hooks/tryavarta-hooks.json"
-    gh_hooks = json.loads(gh_hooks_path.read_text(encoding="utf-8"))
+    gh_hooks = json.loads((REPO_ROOT / ".github/hooks/tryavarta-hooks.json").read_text(encoding="utf-8"))
     assert gh_hooks.get("version") == 1, ".github/hooks/tryavarta-hooks.json must set version=1"
-    assert isinstance(gh_hooks.get("hooks"), dict) and gh_hooks["hooks"], (
+    hooks_obj = gh_hooks.get("hooks")
+    assert isinstance(hooks_obj, dict) and hooks_obj, (
         ".github/hooks/tryavarta-hooks.json must define a non-empty 'hooks' object"
     )
-    print(f"OK .github/hooks/tryavarta-hooks.json ({len(gh_hooks['hooks'])} event(s))")
-
-
-def _load_jsonl(path: Path) -> list[dict[str, Any]]:
-    lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    if not lines:
-        raise SystemExit(f"{path.relative_to(REPO_ROOT)} must not be empty")
-    return [json.loads(line) for line in lines]
+    for required_event in ("sessionStart", "preToolUse", "agentStop", "sessionEnd"):
+        assert required_event in hooks_obj, (
+            f".github/hooks/tryavarta-hooks.json missing {required_event}"
+        )
+    print(f"OK .github/hooks/tryavarta-hooks.json ({len(hooks_obj)} event(s))")
 
 
 def verify(require_jsonschema: bool = False) -> None:
@@ -143,89 +220,213 @@ def verify(require_jsonschema: bool = False) -> None:
         if not (REPO_ROOT / rel).is_file():
             raise SystemExit(f"MISSING REQUIRED FILE (honest absence): {rel}")
 
-    # 2. Load and validate UGT schema.
-    schema = json.loads((REPO_ROOT / "schemas/ugt-record.schema.json").read_text(encoding="utf-8"))
-    validate = _build_validator(schema, require_jsonschema=require_jsonschema)
+    # 2. Load validators for all 5 normative schemas.
+    ugt_schema, validate_ugt, using_jsonschema = _build_validator(
+        "schemas/ugt-record.schema.json", require_jsonschema
+    )
+    _, validate_trn, _ = _build_validator("schemas/transcript-session.schema.json", require_jsonschema)
+    _, validate_adr, _ = _build_validator("schemas/adr-record.schema.json", require_jsonschema)
+    _, validate_rtm, _ = _build_validator("schemas/rtm-entry.schema.json", require_jsonschema)
+    _, validate_wg, _ = _build_validator("schemas/world-graph.schema.json", require_jsonschema)
+
+    if not using_jsonschema:
+        print(
+            "WARN jsonschema not installed locally; using stdlib fallback validator "
+            "(CI enforces full Draft202012Validator)"
+        )
+
+    enforce_commit_history = not _is_shallow_git_repo()
 
     # 3. Validate examples/sample_ugt.json and examples/sample_ugt.jsonl parity.
     json_records = json.loads((REPO_ROOT / "examples/sample_ugt.json").read_text(encoding="utf-8"))
     assert isinstance(json_records, list) and json_records, "sample_ugt.json must be a non-empty array"
     for i, rec in enumerate(json_records):
-        validate(rec, f"sample_ugt.json[{i}]")
-    print(f"OK examples/sample_ugt.json ({len(json_records)} records)")
-
+        validate_ugt(rec, f"sample_ugt.json[{i}]")
     jsonl_records = _load_jsonl(REPO_ROOT / "examples/sample_ugt.jsonl")
     for i, rec in enumerate(jsonl_records, start=1):
-        validate(rec, f"sample_ugt.jsonl:{i}")
+        validate_ugt(rec, f"sample_ugt.jsonl:{i}")
     assert json_records == jsonl_records, "Drift detected: sample_ugt.json and sample_ugt.jsonl differ"
-    print(f"OK examples/sample_ugt.jsonl parity ({len(jsonl_records)} records)")
-
-    expected_categories = set(schema["properties"]["category"]["enum"])
-    expected_statuses = set(schema["properties"]["status"]["enum"])
+    expected_categories = set(ugt_schema["properties"]["category"]["enum"])
+    expected_statuses = set(ugt_schema["properties"]["status"]["enum"])
     assert {r["category"] for r in json_records} == expected_categories, "Sample category coverage mismatch"
     assert {r["status"] for r in json_records} == expected_statuses, "Sample status coverage mismatch"
     assert any(r["honest_absence_flag"] is True for r in json_records), (
         "Expected at least one honest_absence_flag=true record in sample_ugt.json"
     )
+    print(f"OK examples/sample_ugt.json & .jsonl parity ({len(json_records)} records)")
 
-    # 4. Validate real dogfooding ledger (unique IDs for clean upserts).
-    ledger_records = _load_jsonl(REPO_ROOT / "ugt/ledger.jsonl")
-    seen_ids: set[str] = set()
-    for i, rec in enumerate(ledger_records, start=1):
-        validate(rec, f"ugt/ledger.jsonl:{i}")
-        rec_id = rec["id"]
-        if rec_id in seen_ids:
+    # 4. Validate verbatim transcripts (schema, 1:1 file parity, SHA-256, JSONL validity, secret scan).
+    trn_records = _load_jsonl(REPO_ROOT / "transcripts/index.jsonl")
+    session_ids: set[str] = set()
+    indexed_trn_files: set[str] = set()
+    for i, trn in enumerate(trn_records, start=1):
+        validate_trn(trn, f"transcripts/index.jsonl:{i}")
+        sid = trn["session_id"]
+        assert sid not in session_ids, f"Duplicate session_id in transcripts/index.jsonl: {sid}"
+        session_ids.add(sid)
+        tpath = REPO_ROOT / trn["transcript_path"]
+        assert tpath.is_file(), f"Transcript file missing for {sid}: {trn['transcript_path']}"
+        indexed_trn_files.add(trn["transcript_path"])
+        actual_sha = _sha256_file(tpath)
+        assert actual_sha == trn["transcript_sha256"], (
+            f"SHA-256 mismatch for {trn['transcript_path']}: index={trn['transcript_sha256']} actual={actual_sha}"
+        )
+        raw_text = tpath.read_text(encoding="utf-8")
+        lines = [line for line in raw_text.splitlines() if line.strip()]
+        assert lines, f"Transcript file is empty: {trn['transcript_path']}"
+        for ln_no, line in enumerate(lines, start=1):
+            try:
+                json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise SystemExit(f"Invalid JSONL in {trn['transcript_path']}:{ln_no}: {exc}")
+        secret_hits = scan_for_secrets(raw_text)
+        if secret_hits:
             raise SystemExit(
-                f"Duplicate UGT ID in ugt/ledger.jsonl: {rec_id} (upsert in place instead of duplicating)"
+                f"SECRET DETECTED in {trn['transcript_path']}: {', '.join(secret_hits)}"
             )
-        seen_ids.add(rec_id)
-    print(f"OK ugt/ledger.jsonl ({len(ledger_records)} unique records)")
+        for sha in trn["related_commits"]:
+            _verify_git_commit_exists(sha, f"transcripts/index.jsonl:{sid}", enforce_commit_history)
 
-    # 5. Validate HTML explainer drift and interactive bindings.
+    disk_trn_files = {
+        p.relative_to(REPO_ROOT).as_posix() for p in (REPO_ROOT / "transcripts/sessions").glob("*.jsonl")
+    }
+    assert disk_trn_files == indexed_trn_files, (
+        f"Unindexed or missing transcript files: disk-only={sorted(disk_trn_files - indexed_trn_files)}, "
+        f"index-only={sorted(indexed_trn_files - disk_trn_files)}"
+    )
+    print(f"OK transcripts/index.jsonl & verbatim files ({len(trn_records)} session(s), secret scan clean)")
+
+    # 5. Validate ADRs (schema, 1:1 file parity, SHA-256, markdown links).
+    adr_records = _load_jsonl(REPO_ROOT / "adrs/index.jsonl")
+    adr_ids: set[str] = set()
+    indexed_adr_files: set[str] = set()
+    for i, adr in enumerate(adr_records, start=1):
+        validate_adr(adr, f"adrs/index.jsonl:{i}")
+        aid = adr["id"]
+        assert aid not in adr_ids, f"Duplicate ADR id in adrs/index.jsonl: {aid}"
+        adr_ids.add(aid)
+        apath = REPO_ROOT / adr["file"]
+        assert apath.is_file(), f"ADR markdown file missing for {aid}: {adr['file']}"
+        indexed_adr_files.add(adr["file"])
+        actual_sha = _sha256_file(apath)
+        assert actual_sha == adr["file_sha256"], (
+            f"SHA-256 mismatch for {adr['file']}: index={adr['file_sha256']} actual={actual_sha}"
+        )
+        _check_markdown_links(apath)
+        for sha in adr["commits"]:
+            _verify_git_commit_exists(sha, f"adrs/index.jsonl:{aid}", enforce_commit_history)
+
+    disk_adr_files = {p.relative_to(REPO_ROOT).as_posix() for p in (REPO_ROOT / "adrs").glob("ADR-*.md")}
+    assert disk_adr_files == indexed_adr_files, (
+        f"ADR index mismatch: disk-only={sorted(disk_adr_files - indexed_adr_files)}, "
+        f"index-only={sorted(indexed_adr_files - disk_adr_files)}"
+    )
+    print(f"OK adrs/index.jsonl & ADR markdown files ({len(adr_records)} ADR(s))")
+
+    # 6. Validate UGT ledger (unique IDs + attestation commit check).
+    ugt_records = _load_jsonl(REPO_ROOT / "ugt/ledger.jsonl")
+    ugt_ids: set[str] = set()
+    for i, ugt in enumerate(ugt_records, start=1):
+        validate_ugt(ugt, f"ugt/ledger.jsonl:{i}")
+        uid = ugt["id"]
+        assert uid not in ugt_ids, f"Duplicate UGT ID in ugt/ledger.jsonl: {uid}"
+        ugt_ids.add(uid)
+        att = ugt.get("attestation_ref")
+        if isinstance(att, str) and att.startswith("git:commit:sha256:"):
+            _verify_git_commit_exists(att.split(":")[-1], f"ugt/ledger.jsonl:{uid}", enforce_commit_history)
+    print(f"OK ugt/ledger.jsonl ({len(ugt_records)} unique records)")
+
+    # 7. Cross-reference integrity across Transcripts, ADRs, UGT, and RTM.
+    for trn in trn_records:
+        for aid in trn["related_adrs"]:
+            assert aid in adr_ids, f"Transcript {trn['session_id']} references unknown ADR {aid}"
+        for uid in trn["related_ugt_ids"]:
+            assert uid in ugt_ids, f"Transcript {trn['session_id']} references unknown UGT {uid}"
+    for adr in adr_records:
+        for sid in adr["session_ids"]:
+            assert sid in session_ids, f"ADR {adr['id']} references unknown session {sid}"
+        for uid in adr["ugt_ids"]:
+            assert uid in ugt_ids, f"ADR {adr['id']} references unknown UGT {uid}"
+        for art in adr["artifacts"]:
+            assert (REPO_ROOT / art).exists(), f"ADR {adr['id']} governs missing artifact {art}"
+    for ugt in ugt_records:
+        for sid in ugt.get("session_ids", []):
+            assert sid in session_ids, f"UGT {ugt['id']} references unknown session {sid}"
+        for aid in ugt.get("related_adrs", []):
+            assert aid in adr_ids, f"UGT {ugt['id']} references unknown ADR {aid}"
+        for art in ugt.get("related_artifacts", []):
+            assert (REPO_ROOT / art).exists(), f"UGT {ugt['id']} references missing artifact {art}"
+
+    rtm_records = _load_jsonl(REPO_ROOT / "world-graph/rtm.jsonl")
+    req_ids: set[str] = set()
+    for i, req in enumerate(rtm_records, start=1):
+        validate_rtm(req, f"world-graph/rtm.jsonl:{i}")
+        rid = req["id"]
+        assert rid not in req_ids, f"Duplicate REQ ID in world-graph/rtm.jsonl: {rid}"
+        req_ids.add(rid)
+        for art in req["implementing_artifacts"]:
+            assert (REPO_ROOT / art).exists(), f"RTM {rid} references missing artifact {art}"
+        for aid in req["adr_ids"]:
+            assert aid in adr_ids, f"RTM {rid} references unknown ADR {aid}"
+        for uid in req["ugt_ids"]:
+            assert uid in ugt_ids, f"RTM {rid} references unknown UGT {uid}"
+        for sid in req["session_ids"]:
+            assert sid in session_ids, f"RTM {rid} references unknown session {sid}"
+    print(f"OK world-graph/rtm.jsonl & cross-reference integrity ({len(rtm_records)} requirement(s))")
+
+    # 8. Validate world-graph/graph.json schema & zero drift against build_world_graph.py.
+    actual_graph = json.loads((REPO_ROOT / "world-graph/graph.json").read_text(encoding="utf-8"))
+    validate_wg(actual_graph, "world-graph/graph.json")
+    expected_graph = build_graph()
+    assert actual_graph == expected_graph, (
+        "Drift detected in world-graph/graph.json; run `python3 scripts/build_world_graph.py --write`"
+    )
+    node_ids = {n["id"] for n in actual_graph["nodes"]}
+    for edge in actual_graph["edges"]:
+        assert edge["from"] in node_ids, f"Dangling World Graph edge source: {edge['from']}"
+        assert edge["to"] in node_ids, f"Dangling World Graph edge target: {edge['to']}"
+    print(
+        f"OK world-graph/graph.json ({actual_graph['summary']['node_count']} nodes, "
+        f"{actual_graph['summary']['edge_count']} edges, zero drift)"
+    )
+
+    # 9. Validate HTML explainer drift and interactive bindings.
     html = (REPO_ROOT / "docs/enterprise_verification_engineering.html").read_text(encoding="utf-8")
     m_ugt = re.search(r'id="ugt-jsonl-block"[^>]*>(.*?)</pre>', html, re.S)
     assert m_ugt, "Embedded #ugt-jsonl-block not found in HTML"
     embedded_rec = json.loads(m_ugt.group(1))
-    validate(embedded_rec, "html#ugt-jsonl-block")
+    validate_ugt(embedded_rec, "html#ugt-jsonl-block")
     matching = [r for r in json_records if r["id"] == embedded_rec["id"]]
     assert matching and matching[0] == embedded_rec, (
         f"Drift detected: embedded HTML record {embedded_rec['id']} differs from examples/sample_ugt.json"
     )
-    print(f"OK HTML #ugt-jsonl-block matches sample_ugt.json ({embedded_rec['id']})")
-
     for cat in sorted(expected_categories):
         assert f"<code>{cat}</code>" in html, f"Category missing from HTML taxonomy table: {cat}"
-    print(f"OK All {len(expected_categories)} taxonomy categories present in HTML")
-
     svg_open = html.count("<svg")
     svg_close = html.count("</svg>")
     assert svg_open == svg_close and svg_open > 0, f"Unbalanced SVG tags: {svg_open} vs {svg_close}"
-    print(f"OK Balanced SVG tags ({svg_open})")
-
     m_nodes = re.search(r"var NODES = \{(.*?)\n      \};", html, re.S)
     assert m_nodes, "NODES definition not found in HTML script"
     valid_node_ids = set(re.findall(r'"([a-z0-9-]+)":\s*\{', m_nodes.group(1)))
     used_node_ids = set(re.findall(r'data-node="([^"]+)"', html))
     missing_nodes = used_node_ids - valid_node_ids
     assert not missing_nodes, f"Unknown data-node references in HTML: {sorted(missing_nodes)}"
-    print(f"OK All {len(used_node_ids)} data-node references valid")
-
     copy_targets = re.findall(r'data-copy-target="([^"]+)"', html)
     for target in copy_targets:
         assert f'id="{target}"' in html, f"Missing copy target id in HTML: {target}"
-    print(f"OK All {len(copy_targets)} data-copy-target IDs exist")
+    print(f"OK HTML explainer checks ({svg_open} SVGs, {len(used_node_ids)} data-nodes, {len(copy_targets)} copy targets)")
 
-    # 6. Validate agent hook configuration files.
-    _check_hook_configs(REPO_ROOT)
-
-    # 7. Validate relative markdown links in README.md and agents.md.
-    for md in ("README.md", "agents.md"):
+    # 10. Validate agent hooks and markdown relative links.
+    _check_hook_configs()
+    for md in ("README.md", "agents.md", ".github/copilot-instructions.md", ".agents/rules/tryavarta.md"):
         n_links = _check_markdown_links(REPO_ROOT / md)
         print(f"OK {md} relative links ({n_links})")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify Tryāvarta contracts, UGT ledger, hooks, and explainer.")
+    parser = argparse.ArgumentParser(
+        description="Verify Tryāvarta contracts, transcripts, ADRs, UGT ledger, World Graph, hooks, and explainer."
+    )
     parser.add_argument(
         "--require-jsonschema",
         action="store_true",

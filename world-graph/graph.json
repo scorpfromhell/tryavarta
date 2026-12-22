@@ -1,0 +1,1543 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "scorpfromhell/tryavarta",
+  "generator": "scripts/build_world_graph.py",
+  "nodes": [
+    {
+      "id": "adr:ADR-0001",
+      "type": "adr",
+      "label": "ADR-0001: Three-Loop Neurosymbolic Public RFD & Concentric/Adjacent Topologies",
+      "path": "adrs/ADR-0001-three-loop-neurosymbolic-rfd-and-topologies.md",
+      "status": "accepted",
+      "sha256": "6421f2f3bb22fdf77654818614f0a5d2e02a770404792c825a0c0223cd26c812"
+    },
+    {
+      "id": "adr:ADR-0002",
+      "type": "adr",
+      "label": "ADR-0002: Append-Friendly JSONL UGT Schema & Honest-Absence Invariant",
+      "path": "adrs/ADR-0002-append-friendly-ugt-jsonl-and-honest-absence.md",
+      "status": "accepted",
+      "sha256": "639c6fac68654a9a6dcaff950734faef65ee8f55fce035a07794fee69dc4823c"
+    },
+    {
+      "id": "adr:ADR-0003",
+      "type": "adr",
+      "label": "ADR-0003: SHA-256 Git Repository Compatibility & Full-History CI Checkout",
+      "path": "adrs/ADR-0003-sha256-git-repo-and-actions-compatibility.md",
+      "status": "accepted",
+      "sha256": "48f71bc5545d90818151f7633fd73687460c6c5ef89e9140114f2af3b51d6c4d"
+    },
+    {
+      "id": "adr:ADR-0004",
+      "type": "adr",
+      "label": "ADR-0004: Shared Python Verification Kernel Across Hooks and CI",
+      "path": "adrs/ADR-0004-shared-python-verification-kernel.md",
+      "status": "accepted",
+      "sha256": "8612a56da9faefd7b40329f71fcec9e8b2a5171c26c77b0dcc602ecc4078b64c"
+    },
+    {
+      "id": "adr:ADR-0005",
+      "type": "adr",
+      "label": "ADR-0005: Lowercase agents.md App World Graph & Multi-Agent Hook Seatbelts",
+      "path": "adrs/ADR-0005-lowercase-agents-md-and-multi-agent-hook-seatbelts.md",
+      "status": "accepted",
+      "sha256": "a0be248890250c0f70f261f172e42ddb05cf6d7aadca217fe0fa7a3c76314b74"
+    },
+    {
+      "id": "adr:ADR-0006",
+      "type": "adr",
+      "label": "ADR-0006: Verbatim Multi-Agent Chat Transcripts, ADRs & Connected App World Graph",
+      "path": "adrs/ADR-0006-verbatim-transcripts-adrs-and-connected-world-graph.md",
+      "status": "accepted",
+      "sha256": "533d5065de3cc8eba551c38873dcf7ec732a320e5d58e66c759530f4453a68ef"
+    },
+    {
+      "id": "artifact:.agents/hooks.json",
+      "type": "artifact",
+      "label": ".agents/hooks.json",
+      "path": ".agents/hooks.json",
+      "sha256": "81e85397f7c8127c05a8fff89646c58802092493b29f091788413c5432e902b4"
+    },
+    {
+      "id": "artifact:.agents/rules/tryavarta.md",
+      "type": "artifact",
+      "label": ".agents/rules/tryavarta.md",
+      "path": ".agents/rules/tryavarta.md",
+      "sha256": "8446e995ed893fda3e1946079228c0e64e05635e83e263c22f08fa0a5707922b"
+    },
+    {
+      "id": "artifact:.githooks/commit-msg",
+      "type": "artifact",
+      "label": ".githooks/commit-msg",
+      "path": ".githooks/commit-msg",
+      "sha256": "a00e2e40c30e6591fba578135f0bb67dce2050c95f3016c01b69182bed1eec03"
+    },
+    {
+      "id": "artifact:.githooks/pre-commit",
+      "type": "artifact",
+      "label": ".githooks/pre-commit",
+      "path": ".githooks/pre-commit",
+      "sha256": "0b13afd5d91a0be8299cf69b376af8db50e946d6363f83a379a38d3677c1187f"
+    },
+    {
+      "id": "artifact:.github/copilot-instructions.md",
+      "type": "artifact",
+      "label": ".github/copilot-instructions.md",
+      "path": ".github/copilot-instructions.md",
+      "sha256": "e59a41728f057741b2baf4c6c86cc879dbd7d48cc4b5f09971c8297df32e57a6"
+    },
+    {
+      "id": "artifact:.github/hooks/tryavarta-hooks.json",
+      "type": "artifact",
+      "label": ".github/hooks/tryavarta-hooks.json",
+      "path": ".github/hooks/tryavarta-hooks.json",
+      "sha256": "5bf90f7f3edded516584454c5439af47a6821e6c0ce797bda61d0a36a28046a9"
+    },
+    {
+      "id": "artifact:.github/workflows/pages.yml",
+      "type": "artifact",
+      "label": ".github/workflows/pages.yml",
+      "path": ".github/workflows/pages.yml",
+      "sha256": "15519f2f11ad31fbf967b5d15a2bc5964887b4d6f1e37bfefbbf022ce9931181"
+    },
+    {
+      "id": "artifact:.github/workflows/verify.yml",
+      "type": "artifact",
+      "label": ".github/workflows/verify.yml",
+      "path": ".github/workflows/verify.yml",
+      "sha256": "00639cf252317f5365c202e680deb6b8a650902f675722c403f008ddde5e4b03"
+    },
+    {
+      "id": "artifact:.gitignore",
+      "type": "artifact",
+      "label": ".gitignore",
+      "path": ".gitignore",
+      "sha256": "775200aaf245637924eeb99d7d134473a53e395bc934180f2188a0f2e992522e"
+    },
+    {
+      "id": "artifact:LICENSE",
+      "type": "artifact",
+      "label": "LICENSE",
+      "path": "LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "id": "artifact:README.md",
+      "type": "artifact",
+      "label": "README.md",
+      "path": "README.md",
+      "sha256": "42b2d596ce1726419cb2d448ef4c6e7b5f18f5762b54fc09a3c2bccf5a0d207b"
+    },
+    {
+      "id": "artifact:adrs/ADR-0001-three-loop-neurosymbolic-rfd-and-topologies.md",
+      "type": "artifact",
+      "label": "adrs/ADR-0001-three-loop-neurosymbolic-rfd-and-topologies.md",
+      "path": "adrs/ADR-0001-three-loop-neurosymbolic-rfd-and-topologies.md",
+      "sha256": "6421f2f3bb22fdf77654818614f0a5d2e02a770404792c825a0c0223cd26c812"
+    },
+    {
+      "id": "artifact:adrs/ADR-0002-append-friendly-ugt-jsonl-and-honest-absence.md",
+      "type": "artifact",
+      "label": "adrs/ADR-0002-append-friendly-ugt-jsonl-and-honest-absence.md",
+      "path": "adrs/ADR-0002-append-friendly-ugt-jsonl-and-honest-absence.md",
+      "sha256": "639c6fac68654a9a6dcaff950734faef65ee8f55fce035a07794fee69dc4823c"
+    },
+    {
+      "id": "artifact:adrs/ADR-0003-sha256-git-repo-and-actions-compatibility.md",
+      "type": "artifact",
+      "label": "adrs/ADR-0003-sha256-git-repo-and-actions-compatibility.md",
+      "path": "adrs/ADR-0003-sha256-git-repo-and-actions-compatibility.md",
+      "sha256": "48f71bc5545d90818151f7633fd73687460c6c5ef89e9140114f2af3b51d6c4d"
+    },
+    {
+      "id": "artifact:adrs/ADR-0004-shared-python-verification-kernel.md",
+      "type": "artifact",
+      "label": "adrs/ADR-0004-shared-python-verification-kernel.md",
+      "path": "adrs/ADR-0004-shared-python-verification-kernel.md",
+      "sha256": "8612a56da9faefd7b40329f71fcec9e8b2a5171c26c77b0dcc602ecc4078b64c"
+    },
+    {
+      "id": "artifact:adrs/ADR-0005-lowercase-agents-md-and-multi-agent-hook-seatbelts.md",
+      "type": "artifact",
+      "label": "adrs/ADR-0005-lowercase-agents-md-and-multi-agent-hook-seatbelts.md",
+      "path": "adrs/ADR-0005-lowercase-agents-md-and-multi-agent-hook-seatbelts.md",
+      "sha256": "a0be248890250c0f70f261f172e42ddb05cf6d7aadca217fe0fa7a3c76314b74"
+    },
+    {
+      "id": "artifact:adrs/ADR-0006-verbatim-transcripts-adrs-and-connected-world-graph.md",
+      "type": "artifact",
+      "label": "adrs/ADR-0006-verbatim-transcripts-adrs-and-connected-world-graph.md",
+      "path": "adrs/ADR-0006-verbatim-transcripts-adrs-and-connected-world-graph.md",
+      "sha256": "533d5065de3cc8eba551c38873dcf7ec732a320e5d58e66c759530f4453a68ef"
+    },
+    {
+      "id": "artifact:adrs/index.jsonl",
+      "type": "artifact",
+      "label": "adrs/index.jsonl",
+      "path": "adrs/index.jsonl",
+      "sha256": "38e5d39541098d4d8c3f3e3ec015350895d0171248b41f5f4f09cda3525366ec"
+    },
+    {
+      "id": "artifact:agents.md",
+      "type": "artifact",
+      "label": "agents.md",
+      "path": "agents.md",
+      "sha256": "b4ce16137a89236f2d3972ecc4a311a4dc73c9912309e1411552d4a27b3ef5c7"
+    },
+    {
+      "id": "artifact:docs/enterprise_verification_engineering.html",
+      "type": "artifact",
+      "label": "docs/enterprise_verification_engineering.html",
+      "path": "docs/enterprise_verification_engineering.html",
+      "sha256": "8363800f513d0bdd3df9f7810a6d3eba4184a1baab9b9491da38b7ede5f25570"
+    },
+    {
+      "id": "artifact:examples/sample_ugt.json",
+      "type": "artifact",
+      "label": "examples/sample_ugt.json",
+      "path": "examples/sample_ugt.json",
+      "sha256": "11121d069609348758a07b7f5635a43b3f35d08ae4957dc450ac7dfe3345b295"
+    },
+    {
+      "id": "artifact:examples/sample_ugt.jsonl",
+      "type": "artifact",
+      "label": "examples/sample_ugt.jsonl",
+      "path": "examples/sample_ugt.jsonl",
+      "sha256": "2517c639a25955b90667b603564acc5f1bb00c57c35a033cbdd89a91e724b48f"
+    },
+    {
+      "id": "artifact:schemas/adr-record.schema.json",
+      "type": "artifact",
+      "label": "schemas/adr-record.schema.json",
+      "path": "schemas/adr-record.schema.json",
+      "sha256": "cfe60e27e12f3c96544e38d1e8b2f348c542f842719b93a056cc908f38cb1226"
+    },
+    {
+      "id": "artifact:schemas/rtm-entry.schema.json",
+      "type": "artifact",
+      "label": "schemas/rtm-entry.schema.json",
+      "path": "schemas/rtm-entry.schema.json",
+      "sha256": "84770e02385f2985c0e781285e9fc323fe18a2937a8518020d1c099db8562849"
+    },
+    {
+      "id": "artifact:schemas/transcript-session.schema.json",
+      "type": "artifact",
+      "label": "schemas/transcript-session.schema.json",
+      "path": "schemas/transcript-session.schema.json",
+      "sha256": "aaf8042eda0081b342602981626ad7561c0839b6ed6135701abf2707918654b8"
+    },
+    {
+      "id": "artifact:schemas/ugt-record.schema.json",
+      "type": "artifact",
+      "label": "schemas/ugt-record.schema.json",
+      "path": "schemas/ugt-record.schema.json",
+      "sha256": "89c2fd251b6361b5f54e59f23385e325d89c186d1041c8cb946a8cbd9b2767bd"
+    },
+    {
+      "id": "artifact:schemas/world-graph.schema.json",
+      "type": "artifact",
+      "label": "schemas/world-graph.schema.json",
+      "path": "schemas/world-graph.schema.json",
+      "sha256": "333539f0a87a80c8cbe6306782c1917bedbca5cffb57d9108184e364584de5a0"
+    },
+    {
+      "id": "artifact:scripts/build_world_graph.py",
+      "type": "artifact",
+      "label": "scripts/build_world_graph.py",
+      "path": "scripts/build_world_graph.py",
+      "sha256": "4992989a8bccacc6abd1118faba1d1ec0910fa6e053bc7d321d0cad2553a6053"
+    },
+    {
+      "id": "artifact:scripts/capture_transcript.py",
+      "type": "artifact",
+      "label": "scripts/capture_transcript.py",
+      "path": "scripts/capture_transcript.py",
+      "sha256": "960ed21b773e06afbc8f8e28f3c4b590fa72a9acd77cd3a95241388618bc53c4"
+    },
+    {
+      "id": "artifact:scripts/check_commit_msg.py",
+      "type": "artifact",
+      "label": "scripts/check_commit_msg.py",
+      "path": "scripts/check_commit_msg.py",
+      "sha256": "318fe5990f678df1ced0a80bd9b850ae06248ab2dd4878d4f7c3d63586deb8a2"
+    },
+    {
+      "id": "artifact:scripts/guard_commit.py",
+      "type": "artifact",
+      "label": "scripts/guard_commit.py",
+      "path": "scripts/guard_commit.py",
+      "sha256": "5f76395be131cc4f6b85220ec8e9cc3433593bf95ad877d297fecea6b5ab6215"
+    },
+    {
+      "id": "artifact:scripts/session_context.py",
+      "type": "artifact",
+      "label": "scripts/session_context.py",
+      "path": "scripts/session_context.py",
+      "sha256": "75c61dc32d20def9cce7036e1d840da4186c4a3f3cbb4d0f796e43b1b0ef6609"
+    },
+    {
+      "id": "artifact:scripts/verify_repo.py",
+      "type": "artifact",
+      "label": "scripts/verify_repo.py",
+      "path": "scripts/verify_repo.py",
+      "sha256": "9736dd66a45e28bea3588733f782104a2e6ddd5383f7129e884b1b4af6545f7f"
+    },
+    {
+      "id": "artifact:transcripts/index.jsonl",
+      "type": "artifact",
+      "label": "transcripts/index.jsonl",
+      "path": "transcripts/index.jsonl",
+      "sha256": "47c53d3ebc5920ebbade650b853136f49dff936ad93317d2a8e63a44941b58db"
+    },
+    {
+      "id": "artifact:transcripts/sessions/TRN-2026-12-22-001.jsonl",
+      "type": "artifact",
+      "label": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
+      "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
+      "sha256": "716bc75f809bd9cfaddda9412d04c462a93650532cc4dfa7f68f6de4db0083b6"
+    },
+    {
+      "id": "artifact:ugt/ledger.jsonl",
+      "type": "artifact",
+      "label": "ugt/ledger.jsonl",
+      "path": "ugt/ledger.jsonl",
+      "sha256": "c0f96e1184955b2a89749eb8cd2f6fa35402836108243a312e6d4de0a3b40968"
+    },
+    {
+      "id": "artifact:world-graph/graph.json",
+      "type": "artifact",
+      "label": "world-graph/graph.json",
+      "path": "world-graph/graph.json",
+      "status": "generated"
+    },
+    {
+      "id": "artifact:world-graph/rtm.jsonl",
+      "type": "artifact",
+      "label": "world-graph/rtm.jsonl",
+      "path": "world-graph/rtm.jsonl",
+      "sha256": "ef7859d6335268de529bc285a136b5e558ab65fcc2fcfc889faa60fcdf50ce25"
+    },
+    {
+      "id": "check:ci:deploy_pages_workflow",
+      "type": "check",
+      "label": "ci:deploy_pages_workflow"
+    },
+    {
+      "id": "check:ci:verify_contracts_workflow",
+      "type": "check",
+      "label": "ci:verify_contracts_workflow"
+    },
+    {
+      "id": "check:verify_repo:adr_schema_sha256_parity",
+      "type": "check",
+      "label": "verify_repo:adr_schema_sha256_parity"
+    },
+    {
+      "id": "check:verify_repo:cross_reference_integrity",
+      "type": "check",
+      "label": "verify_repo:cross_reference_integrity"
+    },
+    {
+      "id": "check:verify_repo:git_commit_sha256_history",
+      "type": "check",
+      "label": "verify_repo:git_commit_sha256_history"
+    },
+    {
+      "id": "check:verify_repo:hook_configs",
+      "type": "check",
+      "label": "verify_repo:hook_configs"
+    },
+    {
+      "id": "check:verify_repo:html_copy_targets",
+      "type": "check",
+      "label": "verify_repo:html_copy_targets"
+    },
+    {
+      "id": "check:verify_repo:html_data_node_binding",
+      "type": "check",
+      "label": "verify_repo:html_data_node_binding"
+    },
+    {
+      "id": "check:verify_repo:html_svg_balance",
+      "type": "check",
+      "label": "verify_repo:html_svg_balance"
+    },
+    {
+      "id": "check:verify_repo:html_ugt_block_parity",
+      "type": "check",
+      "label": "verify_repo:html_ugt_block_parity"
+    },
+    {
+      "id": "check:verify_repo:markdown_relative_links",
+      "type": "check",
+      "label": "verify_repo:markdown_relative_links"
+    },
+    {
+      "id": "check:verify_repo:require_jsonschema_ci",
+      "type": "check",
+      "label": "verify_repo:require_jsonschema_ci"
+    },
+    {
+      "id": "check:verify_repo:sample_json_jsonl_parity",
+      "type": "check",
+      "label": "verify_repo:sample_json_jsonl_parity"
+    },
+    {
+      "id": "check:verify_repo:transcript_schema_sha256_parity",
+      "type": "check",
+      "label": "verify_repo:transcript_schema_sha256_parity"
+    },
+    {
+      "id": "check:verify_repo:transcript_secret_scan",
+      "type": "check",
+      "label": "verify_repo:transcript_secret_scan"
+    },
+    {
+      "id": "check:verify_repo:ugt_ledger_unique_ids",
+      "type": "check",
+      "label": "verify_repo:ugt_ledger_unique_ids"
+    },
+    {
+      "id": "check:verify_repo:ugt_schema_draft202012",
+      "type": "check",
+      "label": "verify_repo:ugt_schema_draft202012"
+    },
+    {
+      "id": "check:verify_repo:world_graph_zero_drift",
+      "type": "check",
+      "label": "verify_repo:world_graph_zero_drift"
+    },
+    {
+      "id": "git:commit:sha256:3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743",
+      "type": "commit",
+      "label": "commit 3170d31bfbd4",
+      "sha256": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+    },
+    {
+      "id": "git:commit:sha256:86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a",
+      "type": "commit",
+      "label": "commit 86a8697b274e",
+      "sha256": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "id": "git:commit:sha256:8fe661dfa87742f94a8c44e37e975145ff5b35ae63cb5c9fc9e905d45e1c9a2f",
+      "type": "commit",
+      "label": "commit 8fe661dfa877",
+      "sha256": "8fe661dfa87742f94a8c44e37e975145ff5b35ae63cb5c9fc9e905d45e1c9a2f"
+    },
+    {
+      "id": "git:commit:sha256:92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80",
+      "type": "commit",
+      "label": "commit 92e6b2aedd75",
+      "sha256": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "id": "git:commit:sha256:e31f0b9adf4c7c20ecf10271089d1dfba52390b5659e5d05e8baa64728acc255",
+      "type": "commit",
+      "label": "commit e31f0b9adf4c",
+      "sha256": "e31f0b9adf4c7c20ecf10271089d1dfba52390b5659e5d05e8baa64728acc255"
+    },
+    {
+      "id": "git:commit:sha256:e78930481a3922df391b8232e0c96fc4067f72fc98954b7a5bf6e1950b58e90a",
+      "type": "commit",
+      "label": "commit e78930481a39",
+      "sha256": "e78930481a3922df391b8232e0c96fc4067f72fc98954b7a5bf6e1950b58e90a"
+    },
+    {
+      "id": "req:REQ-001",
+      "type": "requirement",
+      "label": "REQ-001: Publish vendor-agnostic Three-Loop RFD explainer with Concentric and Adjacent topologies",
+      "status": "implemented"
+    },
+    {
+      "id": "req:REQ-002",
+      "type": "requirement",
+      "label": "REQ-002: Enforce 7-category UGT JSONL schema with conditional honest-absence invariant",
+      "status": "implemented"
+    },
+    {
+      "id": "req:REQ-003",
+      "type": "requirement",
+      "label": "REQ-003: Support Git SHA-256 repository object format and verify historical commit attestations in CI",
+      "status": "implemented"
+    },
+    {
+      "id": "req:REQ-004",
+      "type": "requirement",
+      "label": "REQ-004: Provide single shared deterministic verifier across local hooks and CI",
+      "status": "implemented"
+    },
+    {
+      "id": "req:REQ-005",
+      "type": "requirement",
+      "label": "REQ-005: Enforce cross-OS Inner Loop dogfooding rules and seatbelt hooks for Antigravity, Copilot, and Git",
+      "status": "implemented"
+    },
+    {
+      "id": "req:REQ-006",
+      "type": "requirement",
+      "label": "REQ-006: Capture verbatim chat transcripts for every coding-agent session with fail-closed secret scanning",
+      "status": "implemented"
+    },
+    {
+      "id": "req:REQ-007",
+      "type": "requirement",
+      "label": "REQ-007: Record relevant architectural and governance decisions as indexed ADRs",
+      "status": "implemented"
+    },
+    {
+      "id": "req:REQ-008",
+      "type": "requirement",
+      "label": "REQ-008: Maintain connected App World Graph linking artifacts, RTM, ADRs, UGTs, transcripts, commits, and checks",
+      "status": "implemented"
+    },
+    {
+      "id": "req:REQ-009",
+      "type": "requirement",
+      "label": "REQ-009: Publish interactive RFD explainer automatically via GitHub Pages",
+      "status": "partial"
+    },
+    {
+      "id": "transcript:TRN-2026-12-22-001",
+      "type": "transcript",
+      "label": "TRN-2026-12-22-001 (antigravity:antigravity-remote-devbox)",
+      "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
+      "status": "active_precommit",
+      "sha256": "716bc75f809bd9cfaddda9412d04c462a93650532cc4dfa7f68f6de4db0083b6"
+    },
+    {
+      "id": "ugt:UGT-TRV-001",
+      "type": "ugt",
+      "label": "UGT-TRV-001 [pipeline_infra_gap/sha256_checkout_incompatibility]",
+      "status": "promoted"
+    },
+    {
+      "id": "ugt:UGT-TRV-002",
+      "type": "ugt",
+      "label": "UGT-TRV-002 [harness_verification_gap/svg_interactive_binding_drift]",
+      "status": "promoted"
+    },
+    {
+      "id": "ugt:UGT-TRV-003",
+      "type": "ugt",
+      "label": "UGT-TRV-003 [data_contract_gap/truncated_digest_doc_drift]",
+      "status": "promoted"
+    },
+    {
+      "id": "ugt:UGT-TRV-004",
+      "type": "ugt",
+      "label": "UGT-TRV-004 [pipeline_infra_gap/pages_source_not_enabled]",
+      "status": "signal_capture"
+    },
+    {
+      "id": "ugt:UGT-TRV-005",
+      "type": "ugt",
+      "label": "UGT-TRV-005 [harness_verification_gap/remote_sandbox_transcript_not_mounted]",
+      "status": "shadow_trial"
+    },
+    {
+      "id": "ugt:UGT-TRV-006",
+      "type": "ugt",
+      "label": "UGT-TRV-006 [harness_verification_gap/shallow_checkout_hides_commit_links]",
+      "status": "shadow_trial"
+    }
+  ],
+  "edges": [
+    {
+      "from": "adr:ADR-0001",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-002"
+    },
+    {
+      "from": "adr:ADR-0001",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+    },
+    {
+      "from": "adr:ADR-0001",
+      "rel": "documented_in",
+      "to": "artifact:adrs/ADR-0001-three-loop-neurosymbolic-rfd-and-topologies.md"
+    },
+    {
+      "from": "adr:ADR-0001",
+      "rel": "governs",
+      "to": "artifact:README.md"
+    },
+    {
+      "from": "adr:ADR-0001",
+      "rel": "governs",
+      "to": "artifact:docs/enterprise_verification_engineering.html"
+    },
+    {
+      "from": "adr:ADR-0001",
+      "rel": "satisfies",
+      "to": "req:REQ-001"
+    },
+    {
+      "from": "adr:ADR-0001",
+      "rel": "satisfies",
+      "to": "req:REQ-007"
+    },
+    {
+      "from": "adr:ADR-0001",
+      "rel": "satisfies",
+      "to": "req:REQ-009"
+    },
+    {
+      "from": "adr:ADR-0002",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-003"
+    },
+    {
+      "from": "adr:ADR-0002",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-004"
+    },
+    {
+      "from": "adr:ADR-0002",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "adr:ADR-0002",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:e78930481a3922df391b8232e0c96fc4067f72fc98954b7a5bf6e1950b58e90a"
+    },
+    {
+      "from": "adr:ADR-0002",
+      "rel": "documented_in",
+      "to": "artifact:adrs/ADR-0002-append-friendly-ugt-jsonl-and-honest-absence.md"
+    },
+    {
+      "from": "adr:ADR-0002",
+      "rel": "governs",
+      "to": "artifact:docs/enterprise_verification_engineering.html"
+    },
+    {
+      "from": "adr:ADR-0002",
+      "rel": "governs",
+      "to": "artifact:examples/sample_ugt.json"
+    },
+    {
+      "from": "adr:ADR-0002",
+      "rel": "governs",
+      "to": "artifact:examples/sample_ugt.jsonl"
+    },
+    {
+      "from": "adr:ADR-0002",
+      "rel": "governs",
+      "to": "artifact:schemas/ugt-record.schema.json"
+    },
+    {
+      "from": "adr:ADR-0002",
+      "rel": "governs",
+      "to": "artifact:ugt/ledger.jsonl"
+    },
+    {
+      "from": "adr:ADR-0002",
+      "rel": "satisfies",
+      "to": "req:REQ-002"
+    },
+    {
+      "from": "adr:ADR-0002",
+      "rel": "satisfies",
+      "to": "req:REQ-007"
+    },
+    {
+      "from": "adr:ADR-0003",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-001"
+    },
+    {
+      "from": "adr:ADR-0003",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-004"
+    },
+    {
+      "from": "adr:ADR-0003",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-006"
+    },
+    {
+      "from": "adr:ADR-0003",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:8fe661dfa87742f94a8c44e37e975145ff5b35ae63cb5c9fc9e905d45e1c9a2f"
+    },
+    {
+      "from": "adr:ADR-0003",
+      "rel": "documented_in",
+      "to": "artifact:adrs/ADR-0003-sha256-git-repo-and-actions-compatibility.md"
+    },
+    {
+      "from": "adr:ADR-0003",
+      "rel": "governs",
+      "to": "artifact:.github/workflows/pages.yml"
+    },
+    {
+      "from": "adr:ADR-0003",
+      "rel": "governs",
+      "to": "artifact:.github/workflows/verify.yml"
+    },
+    {
+      "from": "adr:ADR-0003",
+      "rel": "governs",
+      "to": "artifact:scripts/verify_repo.py"
+    },
+    {
+      "from": "adr:ADR-0003",
+      "rel": "satisfies",
+      "to": "req:REQ-003"
+    },
+    {
+      "from": "adr:ADR-0003",
+      "rel": "satisfies",
+      "to": "req:REQ-007"
+    },
+    {
+      "from": "adr:ADR-0003",
+      "rel": "satisfies",
+      "to": "req:REQ-009"
+    },
+    {
+      "from": "adr:ADR-0004",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-002"
+    },
+    {
+      "from": "adr:ADR-0004",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-003"
+    },
+    {
+      "from": "adr:ADR-0004",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "adr:ADR-0004",
+      "rel": "documented_in",
+      "to": "artifact:adrs/ADR-0004-shared-python-verification-kernel.md"
+    },
+    {
+      "from": "adr:ADR-0004",
+      "rel": "governs",
+      "to": "artifact:.github/workflows/verify.yml"
+    },
+    {
+      "from": "adr:ADR-0004",
+      "rel": "governs",
+      "to": "artifact:scripts/check_commit_msg.py"
+    },
+    {
+      "from": "adr:ADR-0004",
+      "rel": "governs",
+      "to": "artifact:scripts/guard_commit.py"
+    },
+    {
+      "from": "adr:ADR-0004",
+      "rel": "governs",
+      "to": "artifact:scripts/verify_repo.py"
+    },
+    {
+      "from": "adr:ADR-0004",
+      "rel": "satisfies",
+      "to": "req:REQ-004"
+    },
+    {
+      "from": "adr:ADR-0004",
+      "rel": "satisfies",
+      "to": "req:REQ-007"
+    },
+    {
+      "from": "adr:ADR-0005",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-001"
+    },
+    {
+      "from": "adr:ADR-0005",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-002"
+    },
+    {
+      "from": "adr:ADR-0005",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-005"
+    },
+    {
+      "from": "adr:ADR-0005",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "adr:ADR-0005",
+      "rel": "documented_in",
+      "to": "artifact:adrs/ADR-0005-lowercase-agents-md-and-multi-agent-hook-seatbelts.md"
+    },
+    {
+      "from": "adr:ADR-0005",
+      "rel": "governs",
+      "to": "artifact:.agents/hooks.json"
+    },
+    {
+      "from": "adr:ADR-0005",
+      "rel": "governs",
+      "to": "artifact:.agents/rules/tryavarta.md"
+    },
+    {
+      "from": "adr:ADR-0005",
+      "rel": "governs",
+      "to": "artifact:.githooks/commit-msg"
+    },
+    {
+      "from": "adr:ADR-0005",
+      "rel": "governs",
+      "to": "artifact:.githooks/pre-commit"
+    },
+    {
+      "from": "adr:ADR-0005",
+      "rel": "governs",
+      "to": "artifact:.github/copilot-instructions.md"
+    },
+    {
+      "from": "adr:ADR-0005",
+      "rel": "governs",
+      "to": "artifact:.github/hooks/tryavarta-hooks.json"
+    },
+    {
+      "from": "adr:ADR-0005",
+      "rel": "governs",
+      "to": "artifact:agents.md"
+    },
+    {
+      "from": "adr:ADR-0005",
+      "rel": "satisfies",
+      "to": "req:REQ-005"
+    },
+    {
+      "from": "adr:ADR-0005",
+      "rel": "satisfies",
+      "to": "req:REQ-007"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-005"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-006"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "documented_in",
+      "to": "artifact:adrs/ADR-0006-verbatim-transcripts-adrs-and-connected-world-graph.md"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "governs",
+      "to": "artifact:adrs/index.jsonl"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "governs",
+      "to": "artifact:schemas/adr-record.schema.json"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "governs",
+      "to": "artifact:schemas/rtm-entry.schema.json"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "governs",
+      "to": "artifact:schemas/transcript-session.schema.json"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "governs",
+      "to": "artifact:schemas/world-graph.schema.json"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "governs",
+      "to": "artifact:scripts/build_world_graph.py"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "governs",
+      "to": "artifact:scripts/capture_transcript.py"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "governs",
+      "to": "artifact:transcripts/index.jsonl"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "governs",
+      "to": "artifact:world-graph/graph.json"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "governs",
+      "to": "artifact:world-graph/rtm.jsonl"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "satisfies",
+      "to": "req:REQ-006"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "satisfies",
+      "to": "req:REQ-007"
+    },
+    {
+      "from": "adr:ADR-0006",
+      "rel": "satisfies",
+      "to": "req:REQ-008"
+    },
+    {
+      "from": "git:commit:sha256:3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "git:commit:sha256:86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "git:commit:sha256:8fe661dfa87742f94a8c44e37e975145ff5b35ae63cb5c9fc9e905d45e1c9a2f",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "git:commit:sha256:92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "git:commit:sha256:e31f0b9adf4c7c20ecf10271089d1dfba52390b5659e5d05e8baa64728acc255",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "git:commit:sha256:e78930481a3922df391b8232e0c96fc4067f72fc98954b7a5bf6e1950b58e90a",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "req:REQ-001",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-002"
+    },
+    {
+      "from": "req:REQ-001",
+      "rel": "implemented_by",
+      "to": "artifact:README.md"
+    },
+    {
+      "from": "req:REQ-001",
+      "rel": "implemented_by",
+      "to": "artifact:docs/enterprise_verification_engineering.html"
+    },
+    {
+      "from": "req:REQ-001",
+      "rel": "verified_by",
+      "to": "check:verify_repo:html_copy_targets"
+    },
+    {
+      "from": "req:REQ-001",
+      "rel": "verified_by",
+      "to": "check:verify_repo:html_data_node_binding"
+    },
+    {
+      "from": "req:REQ-001",
+      "rel": "verified_by",
+      "to": "check:verify_repo:html_svg_balance"
+    },
+    {
+      "from": "req:REQ-002",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-003"
+    },
+    {
+      "from": "req:REQ-002",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-004"
+    },
+    {
+      "from": "req:REQ-002",
+      "rel": "implemented_by",
+      "to": "artifact:examples/sample_ugt.json"
+    },
+    {
+      "from": "req:REQ-002",
+      "rel": "implemented_by",
+      "to": "artifact:examples/sample_ugt.jsonl"
+    },
+    {
+      "from": "req:REQ-002",
+      "rel": "implemented_by",
+      "to": "artifact:schemas/ugt-record.schema.json"
+    },
+    {
+      "from": "req:REQ-002",
+      "rel": "implemented_by",
+      "to": "artifact:ugt/ledger.jsonl"
+    },
+    {
+      "from": "req:REQ-002",
+      "rel": "verified_by",
+      "to": "check:verify_repo:html_ugt_block_parity"
+    },
+    {
+      "from": "req:REQ-002",
+      "rel": "verified_by",
+      "to": "check:verify_repo:sample_json_jsonl_parity"
+    },
+    {
+      "from": "req:REQ-002",
+      "rel": "verified_by",
+      "to": "check:verify_repo:ugt_ledger_unique_ids"
+    },
+    {
+      "from": "req:REQ-002",
+      "rel": "verified_by",
+      "to": "check:verify_repo:ugt_schema_draft202012"
+    },
+    {
+      "from": "req:REQ-003",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-001"
+    },
+    {
+      "from": "req:REQ-003",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-006"
+    },
+    {
+      "from": "req:REQ-003",
+      "rel": "implemented_by",
+      "to": "artifact:.github/workflows/pages.yml"
+    },
+    {
+      "from": "req:REQ-003",
+      "rel": "implemented_by",
+      "to": "artifact:.github/workflows/verify.yml"
+    },
+    {
+      "from": "req:REQ-003",
+      "rel": "implemented_by",
+      "to": "artifact:scripts/verify_repo.py"
+    },
+    {
+      "from": "req:REQ-003",
+      "rel": "verified_by",
+      "to": "check:ci:verify_contracts_workflow"
+    },
+    {
+      "from": "req:REQ-003",
+      "rel": "verified_by",
+      "to": "check:verify_repo:git_commit_sha256_history"
+    },
+    {
+      "from": "req:REQ-004",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-002"
+    },
+    {
+      "from": "req:REQ-004",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-003"
+    },
+    {
+      "from": "req:REQ-004",
+      "rel": "implemented_by",
+      "to": "artifact:scripts/check_commit_msg.py"
+    },
+    {
+      "from": "req:REQ-004",
+      "rel": "implemented_by",
+      "to": "artifact:scripts/guard_commit.py"
+    },
+    {
+      "from": "req:REQ-004",
+      "rel": "implemented_by",
+      "to": "artifact:scripts/verify_repo.py"
+    },
+    {
+      "from": "req:REQ-004",
+      "rel": "verified_by",
+      "to": "check:verify_repo:require_jsonschema_ci"
+    },
+    {
+      "from": "req:REQ-005",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-005"
+    },
+    {
+      "from": "req:REQ-005",
+      "rel": "implemented_by",
+      "to": "artifact:.agents/hooks.json"
+    },
+    {
+      "from": "req:REQ-005",
+      "rel": "implemented_by",
+      "to": "artifact:.agents/rules/tryavarta.md"
+    },
+    {
+      "from": "req:REQ-005",
+      "rel": "implemented_by",
+      "to": "artifact:.githooks/commit-msg"
+    },
+    {
+      "from": "req:REQ-005",
+      "rel": "implemented_by",
+      "to": "artifact:.githooks/pre-commit"
+    },
+    {
+      "from": "req:REQ-005",
+      "rel": "implemented_by",
+      "to": "artifact:.github/copilot-instructions.md"
+    },
+    {
+      "from": "req:REQ-005",
+      "rel": "implemented_by",
+      "to": "artifact:.github/hooks/tryavarta-hooks.json"
+    },
+    {
+      "from": "req:REQ-005",
+      "rel": "implemented_by",
+      "to": "artifact:agents.md"
+    },
+    {
+      "from": "req:REQ-005",
+      "rel": "implemented_by",
+      "to": "artifact:scripts/session_context.py"
+    },
+    {
+      "from": "req:REQ-005",
+      "rel": "verified_by",
+      "to": "check:verify_repo:hook_configs"
+    },
+    {
+      "from": "req:REQ-005",
+      "rel": "verified_by",
+      "to": "check:verify_repo:markdown_relative_links"
+    },
+    {
+      "from": "req:REQ-006",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-005"
+    },
+    {
+      "from": "req:REQ-006",
+      "rel": "implemented_by",
+      "to": "artifact:schemas/transcript-session.schema.json"
+    },
+    {
+      "from": "req:REQ-006",
+      "rel": "implemented_by",
+      "to": "artifact:scripts/capture_transcript.py"
+    },
+    {
+      "from": "req:REQ-006",
+      "rel": "implemented_by",
+      "to": "artifact:transcripts/index.jsonl"
+    },
+    {
+      "from": "req:REQ-006",
+      "rel": "implemented_by",
+      "to": "artifact:transcripts/sessions/TRN-2026-12-22-001.jsonl"
+    },
+    {
+      "from": "req:REQ-006",
+      "rel": "verified_by",
+      "to": "check:verify_repo:transcript_schema_sha256_parity"
+    },
+    {
+      "from": "req:REQ-006",
+      "rel": "verified_by",
+      "to": "check:verify_repo:transcript_secret_scan"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-001"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-002"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-003"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-005"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-006"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "implemented_by",
+      "to": "artifact:adrs/ADR-0001-three-loop-neurosymbolic-rfd-and-topologies.md"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "implemented_by",
+      "to": "artifact:adrs/ADR-0002-append-friendly-ugt-jsonl-and-honest-absence.md"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "implemented_by",
+      "to": "artifact:adrs/ADR-0003-sha256-git-repo-and-actions-compatibility.md"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "implemented_by",
+      "to": "artifact:adrs/ADR-0004-shared-python-verification-kernel.md"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "implemented_by",
+      "to": "artifact:adrs/ADR-0005-lowercase-agents-md-and-multi-agent-hook-seatbelts.md"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "implemented_by",
+      "to": "artifact:adrs/ADR-0006-verbatim-transcripts-adrs-and-connected-world-graph.md"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "implemented_by",
+      "to": "artifact:adrs/index.jsonl"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "implemented_by",
+      "to": "artifact:schemas/adr-record.schema.json"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "verified_by",
+      "to": "check:verify_repo:adr_schema_sha256_parity"
+    },
+    {
+      "from": "req:REQ-007",
+      "rel": "verified_by",
+      "to": "check:verify_repo:cross_reference_integrity"
+    },
+    {
+      "from": "req:REQ-008",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-005"
+    },
+    {
+      "from": "req:REQ-008",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-006"
+    },
+    {
+      "from": "req:REQ-008",
+      "rel": "implemented_by",
+      "to": "artifact:schemas/rtm-entry.schema.json"
+    },
+    {
+      "from": "req:REQ-008",
+      "rel": "implemented_by",
+      "to": "artifact:schemas/world-graph.schema.json"
+    },
+    {
+      "from": "req:REQ-008",
+      "rel": "implemented_by",
+      "to": "artifact:scripts/build_world_graph.py"
+    },
+    {
+      "from": "req:REQ-008",
+      "rel": "implemented_by",
+      "to": "artifact:world-graph/graph.json"
+    },
+    {
+      "from": "req:REQ-008",
+      "rel": "implemented_by",
+      "to": "artifact:world-graph/rtm.jsonl"
+    },
+    {
+      "from": "req:REQ-008",
+      "rel": "verified_by",
+      "to": "check:verify_repo:cross_reference_integrity"
+    },
+    {
+      "from": "req:REQ-008",
+      "rel": "verified_by",
+      "to": "check:verify_repo:world_graph_zero_drift"
+    },
+    {
+      "from": "req:REQ-009",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-004"
+    },
+    {
+      "from": "req:REQ-009",
+      "rel": "implemented_by",
+      "to": "artifact:.github/workflows/pages.yml"
+    },
+    {
+      "from": "req:REQ-009",
+      "rel": "implemented_by",
+      "to": "artifact:docs/enterprise_verification_engineering.html"
+    },
+    {
+      "from": "req:REQ-009",
+      "rel": "verified_by",
+      "to": "check:ci:deploy_pages_workflow"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "adr:ADR-0001"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "adr:ADR-0002"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "adr:ADR-0003"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "adr:ADR-0004"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "adr:ADR-0005"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "adr:ADR-0006"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-001"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-002"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-003"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-004"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-005"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-006"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-007"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-008"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-009"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "documented_in",
+      "to": "artifact:transcripts/sessions/TRN-2026-12-22-001.jsonl"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "recorded_gap",
+      "to": "ugt:UGT-TRV-001"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "recorded_gap",
+      "to": "ugt:UGT-TRV-002"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "recorded_gap",
+      "to": "ugt:UGT-TRV-003"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "recorded_gap",
+      "to": "ugt:UGT-TRV-004"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "recorded_gap",
+      "to": "ugt:UGT-TRV-005"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "recorded_gap",
+      "to": "ugt:UGT-TRV-006"
+    },
+    {
+      "from": "ugt:UGT-TRV-001",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:8fe661dfa87742f94a8c44e37e975145ff5b35ae63cb5c9fc9e905d45e1c9a2f"
+    },
+    {
+      "from": "ugt:UGT-TRV-001",
+      "rel": "hardened_artifact",
+      "to": "artifact:.github/workflows/pages.yml"
+    },
+    {
+      "from": "ugt:UGT-TRV-001",
+      "rel": "hardened_artifact",
+      "to": "artifact:.github/workflows/verify.yml"
+    },
+    {
+      "from": "ugt:UGT-TRV-001",
+      "rel": "hardened_artifact",
+      "to": "artifact:agents.md"
+    },
+    {
+      "from": "ugt:UGT-TRV-002",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+    },
+    {
+      "from": "ugt:UGT-TRV-002",
+      "rel": "hardened_artifact",
+      "to": "artifact:docs/enterprise_verification_engineering.html"
+    },
+    {
+      "from": "ugt:UGT-TRV-002",
+      "rel": "hardened_artifact",
+      "to": "artifact:scripts/verify_repo.py"
+    },
+    {
+      "from": "ugt:UGT-TRV-003",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "ugt:UGT-TRV-003",
+      "rel": "hardened_artifact",
+      "to": "artifact:docs/enterprise_verification_engineering.html"
+    },
+    {
+      "from": "ugt:UGT-TRV-003",
+      "rel": "hardened_artifact",
+      "to": "artifact:examples/sample_ugt.json"
+    },
+    {
+      "from": "ugt:UGT-TRV-003",
+      "rel": "hardened_artifact",
+      "to": "artifact:schemas/ugt-record.schema.json"
+    },
+    {
+      "from": "ugt:UGT-TRV-003",
+      "rel": "hardened_artifact",
+      "to": "artifact:scripts/verify_repo.py"
+    },
+    {
+      "from": "ugt:UGT-TRV-004",
+      "rel": "hardened_artifact",
+      "to": "artifact:.github/workflows/pages.yml"
+    },
+    {
+      "from": "ugt:UGT-TRV-005",
+      "rel": "hardened_artifact",
+      "to": "artifact:.agents/hooks.json"
+    },
+    {
+      "from": "ugt:UGT-TRV-005",
+      "rel": "hardened_artifact",
+      "to": "artifact:.github/hooks/tryavarta-hooks.json"
+    },
+    {
+      "from": "ugt:UGT-TRV-005",
+      "rel": "hardened_artifact",
+      "to": "artifact:agents.md"
+    },
+    {
+      "from": "ugt:UGT-TRV-005",
+      "rel": "hardened_artifact",
+      "to": "artifact:scripts/capture_transcript.py"
+    },
+    {
+      "from": "ugt:UGT-TRV-005",
+      "rel": "hardened_artifact",
+      "to": "artifact:transcripts/index.jsonl"
+    },
+    {
+      "from": "ugt:UGT-TRV-006",
+      "rel": "hardened_artifact",
+      "to": "artifact:.github/workflows/verify.yml"
+    },
+    {
+      "from": "ugt:UGT-TRV-006",
+      "rel": "hardened_artifact",
+      "to": "artifact:scripts/verify_repo.py"
+    }
+  ],
+  "summary": {
+    "node_count": 84,
+    "edge_count": 194,
+    "nodes_by_type": {
+      "adr": 6,
+      "artifact": 38,
+      "check": 18,
+      "commit": 6,
+      "requirement": 9,
+      "transcript": 1,
+      "ugt": 6
+    },
+    "edges_by_rel": {
+      "addresses": 30,
+      "attested_by": 9,
+      "decided": 15,
+      "documented_in": 7,
+      "governs": 31,
+      "hardened_artifact": 17,
+      "implemented_by": 39,
+      "produced_in_session": 6,
+      "recorded_gap": 6,
+      "satisfies": 15,
+      "verified_by": 19
+    }
+  }
+}
