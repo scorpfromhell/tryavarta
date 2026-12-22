@@ -1,11 +1,10 @@
 name: Deploy Explainer to GitHub Pages
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Verify Contracts, World Graph & Explainer"]
+    types: [completed]
     branches: [main]
-    paths:
-      - "docs/**"
-      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -20,10 +19,13 @@ concurrency:
 jobs:
   build:
     name: Stage Pages Artifact
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout verified SHA-256 commit
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Prepare _site directory
         run: |

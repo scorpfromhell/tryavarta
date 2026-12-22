@@ -114,7 +114,7 @@
       "type": "artifact",
       "label": ".github/workflows/pages.yml",
       "path": ".github/workflows/pages.yml",
-      "sha256": "15519f2f11ad31fbf967b5d15a2bc5964887b4d6f1e37bfefbbf022ce9931181"
+      "sha256": "a398276ed8eeaf30057ff9d9901bb2bfebbe91fdc1eaa3be0d993fa260dfe57f"
     },
     {
       "id": "artifact:.github/workflows/verify.yml",
@@ -142,7 +142,7 @@
       "type": "artifact",
       "label": "README.md",
       "path": "README.md",
-      "sha256": "7c5381c42856a964efcccac95f5f5c29dca9bc0baac58144bd9d7bd815c96355"
+      "sha256": "9c0080fd1b50b494c0e248dc434ec736f1dd77b25a562ab2132a4ae6bb67bf06"
     },
     {
       "id": "artifact:adrs/ADR-0001-three-loop-neurosymbolic-rfd-and-topologies.md",
@@ -317,21 +317,21 @@
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "ccea3facdc6ee3c3d47a5fa3af412f392f7fa1beb706f8913a05d38266d4c67f"
+      "sha256": "a5edd22225efd69f5f9bbf20c95802334fb8d61ba90d68b4f9dafd6910331930"
     },
     {
       "id": "artifact:transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
-      "sha256": "8f4edffacba1112a0b90b0d98ede093caeb852e7497d00587d9f1b9be1aa868a"
+      "sha256": "2ed9f3e858dffc90049237a5cd726ff0abc2563bc8360b35458ed7a9afbe19c2"
     },
     {
       "id": "artifact:ugt/ledger.jsonl",
       "type": "artifact",
       "label": "ugt/ledger.jsonl",
       "path": "ugt/ledger.jsonl",
-      "sha256": "e76cee6cfab36eb699f9e630517858331c6224582d2ae91067d103f020f7631f"
+      "sha256": "5eba7876def8b7f3de54e22f2a49454035276bdb59c66a9715cdd9cbf58ff7fb"
     },
     {
       "id": "artifact:world-graph/graph.json",
@@ -460,6 +460,12 @@
       "sha256": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
     },
     {
+      "id": "git:commit:sha256:493505afd4ab25c864fdc79d20a00806fd8fff9c4c5eb7564b3a30d16620d597",
+      "type": "commit",
+      "label": "commit 493505afd4ab",
+      "sha256": "493505afd4ab25c864fdc79d20a00806fd8fff9c4c5eb7564b3a30d16620d597"
+    },
+    {
       "id": "git:commit:sha256:75ea688bf6369ce6ed9b63f26ad41018c069ddae77fcb39081d89c8ca6c00aef",
       "type": "commit",
       "label": "commit 75ea688bf636",
@@ -573,7 +579,7 @@
       "label": "TRN-2026-12-22-001 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "status": "active_precommit",
-      "sha256": "8f4edffacba1112a0b90b0d98ede093caeb852e7497d00587d9f1b9be1aa868a"
+      "sha256": "2ed9f3e858dffc90049237a5cd726ff0abc2563bc8360b35458ed7a9afbe19c2"
     },
     {
       "id": "ugt:UGT-TRV-001",
@@ -597,7 +603,7 @@
       "id": "ugt:UGT-TRV-004",
       "type": "ugt",
       "label": "UGT-TRV-004 [pipeline_infra_gap/pages_source_not_enabled]",
-      "status": "signal_capture"
+      "status": "shadow_trial"
     },
     {
       "id": "ugt:UGT-TRV-005",
@@ -1175,6 +1181,11 @@
     },
     {
       "from": "git:commit:sha256:3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "git:commit:sha256:493505afd4ab25c864fdc79d20a00806fd8fff9c4c5eb7564b3a30d16620d597",
       "rel": "produced_in_session",
       "to": "transcript:TRN-2026-12-22-001"
     },
@@ -2145,13 +2156,13 @@
     }
   ],
   "summary": {
-    "node_count": 100,
-    "edge_count": 300,
+    "node_count": 101,
+    "edge_count": 301,
     "nodes_by_type": {
       "adr": 8,
       "artifact": 40,
       "check": 20,
-      "commit": 9,
+      "commit": 10,
       "requirement": 11,
       "transcript": 1,
       "ugt": 11
@@ -2164,7 +2175,7 @@
       "governs": 40,
       "hardened_artifact": 36,
       "implemented_by": 48,
-      "produced_in_session": 9,
+      "produced_in_session": 10,
       "recorded_gap": 11,
       "satisfies": 17,
       "verified_by": 23
