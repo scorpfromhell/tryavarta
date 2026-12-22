@@ -317,21 +317,21 @@
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "a5edd22225efd69f5f9bbf20c95802334fb8d61ba90d68b4f9dafd6910331930"
+      "sha256": "79f085bed5af6a571643742a9b0a9772e3c17a13a466ca517d13a2e968a3e55f"
     },
     {
       "id": "artifact:transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
-      "sha256": "2ed9f3e858dffc90049237a5cd726ff0abc2563bc8360b35458ed7a9afbe19c2"
+      "sha256": "bf567870ba91d8ecf96e561c2c09e32ae29c5180162b994204de46cbff3cf065"
     },
     {
       "id": "artifact:ugt/ledger.jsonl",
       "type": "artifact",
       "label": "ugt/ledger.jsonl",
       "path": "ugt/ledger.jsonl",
-      "sha256": "5eba7876def8b7f3de54e22f2a49454035276bdb59c66a9715cdd9cbf58ff7fb"
+      "sha256": "9fe22a1b00eba5bd0b9ea3a7eb4ce5a35ade93abe2a0d2992f05a5b3c2e5ea04"
     },
     {
       "id": "artifact:world-graph/graph.json",
@@ -345,7 +345,7 @@
       "type": "artifact",
       "label": "world-graph/rtm.jsonl",
       "path": "world-graph/rtm.jsonl",
-      "sha256": "e1c67ab8925491deac03a54f7e0822a0d171a64e9fc6a20bfe0c4c1c063aacb9"
+      "sha256": "fac6c3549453653e753326658c8221100e7447b4cdab92f80b25c2c8e7830f20"
     },
     {
       "id": "check:ci:deploy_pages_workflow",
@@ -466,6 +466,12 @@
       "sha256": "493505afd4ab25c864fdc79d20a00806fd8fff9c4c5eb7564b3a30d16620d597"
     },
     {
+      "id": "git:commit:sha256:62f00bf9ef40ae35ef78021813a48fd83329e1657cab5c30ccc013c8743a4613",
+      "type": "commit",
+      "label": "commit 62f00bf9ef40",
+      "sha256": "62f00bf9ef40ae35ef78021813a48fd83329e1657cab5c30ccc013c8743a4613"
+    },
+    {
       "id": "git:commit:sha256:75ea688bf6369ce6ed9b63f26ad41018c069ddae77fcb39081d89c8ca6c00aef",
       "type": "commit",
       "label": "commit 75ea688bf636",
@@ -559,7 +565,7 @@
       "id": "req:REQ-009",
       "type": "requirement",
       "label": "REQ-009: Publish interactive RFD explainer automatically via GitHub Pages",
-      "status": "partial"
+      "status": "implemented"
     },
     {
       "id": "req:REQ-010",
@@ -579,7 +585,7 @@
       "label": "TRN-2026-12-22-001 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "status": "active_precommit",
-      "sha256": "2ed9f3e858dffc90049237a5cd726ff0abc2563bc8360b35458ed7a9afbe19c2"
+      "sha256": "bf567870ba91d8ecf96e561c2c09e32ae29c5180162b994204de46cbff3cf065"
     },
     {
       "id": "ugt:UGT-TRV-001",
@@ -603,7 +609,7 @@
       "id": "ugt:UGT-TRV-004",
       "type": "ugt",
       "label": "UGT-TRV-004 [pipeline_infra_gap/pages_source_not_enabled]",
-      "status": "shadow_trial"
+      "status": "promoted"
     },
     {
       "id": "ugt:UGT-TRV-005",
@@ -1186,6 +1192,11 @@
     },
     {
       "from": "git:commit:sha256:493505afd4ab25c864fdc79d20a00806fd8fff9c4c5eb7564b3a30d16620d597",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "git:commit:sha256:62f00bf9ef40ae35ef78021813a48fd83329e1657cab5c30ccc013c8743a4613",
       "rel": "produced_in_session",
       "to": "transcript:TRN-2026-12-22-001"
     },
@@ -1996,6 +2007,11 @@
     },
     {
       "from": "ugt:UGT-TRV-004",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:62f00bf9ef40ae35ef78021813a48fd83329e1657cab5c30ccc013c8743a4613"
+    },
+    {
+      "from": "ugt:UGT-TRV-004",
       "rel": "hardened_artifact",
       "to": "artifact:.github/workflows/pages.yml"
     },
@@ -2156,26 +2172,26 @@
     }
   ],
   "summary": {
-    "node_count": 101,
-    "edge_count": 301,
+    "node_count": 102,
+    "edge_count": 303,
     "nodes_by_type": {
       "adr": 8,
       "artifact": 40,
       "check": 20,
-      "commit": 10,
+      "commit": 11,
       "requirement": 11,
       "transcript": 1,
       "ugt": 11
     },
     "edges_by_rel": {
       "addresses": 70,
-      "attested_by": 18,
+      "attested_by": 19,
       "decided": 19,
       "documented_in": 9,
       "governs": 40,
       "hardened_artifact": 36,
       "implemented_by": 48,
-      "produced_in_session": 10,
+      "produced_in_session": 11,
       "recorded_gap": 11,
       "satisfies": 17,
       "verified_by": 23
