@@ -57,6 +57,14 @@ REQUIRED_FILES = (
     "specs/tp/test-cases.jsonl",
     "specs/ui/design.md",
     "specs/ui/ia.md",
+    "CONTRIBUTING.md",
+    ".github/ISSUE_TEMPLATE/config.yml",
+    ".github/ISSUE_TEMPLATE/rfd-feedback.yml",
+    ".github/ISSUE_TEMPLATE/spec-change-proposal.yml",
+    ".github/ISSUE_TEMPLATE/ugt-gap-report.yml",
+    "schemas/agent-run.schema.json",
+    "scripts/build_agent_runs.py",
+    "metrics/agent-runs.jsonl",
 )
 
 
@@ -442,11 +450,11 @@ def verify(require_jsonschema: bool = False) -> None:
     assert "isDirectSqlPrompt" in dash_html and "^(select|with|show|describe)" not in dash_html, (
         "Naive SQL intent regex detected in docs/dashboard.html (UGT-TRV-012)"
     )
-    for roi_id in ("kpi-dre", "kpi-avoided", "chart-gate-shift", "roi-tbody"):
+    for roi_id in ("kpi-dre", "kpi-avoided", "chart-gate-shift", "roi-tbody", "kellogg-logic-model", "kpi-manual-hours"):
         assert f'id="{roi_id}"' in dash_html, f"Missing ROI telemetry element id={roi_id!r} in docs/dashboard.html"
-    print("OK HTML dashboard checks (balanced scripts, secret scan clean, WebMCP registry, SQL routing, ROI)")
+    print("OK HTML dashboard checks (balanced scripts, secret scan clean, WebMCP registry, SQL routing, ROI, Kellogg)")
 
-    # 10. Validate metrics/change-events.jsonl schema & git-log prefix parity.
+    # 10. Validate metrics/change-events.jsonl & metrics/agent-runs.jsonl schema & parity.
     _, validate_ce, _ = _build_validator("schemas/change-event.schema.json", require_jsonschema)
     ce_records = _load_jsonl(REPO_ROOT / "metrics/change-events.jsonl")
     for idx, ce in enumerate(ce_records, start=1):
@@ -459,6 +467,19 @@ def verify(require_jsonschema: bool = False) -> None:
     )
     assert ce_res.returncode == 0, f"metrics/change-events.jsonl drift: {ce_res.stderr or ce_res.stdout}"
     print(f"OK metrics/change-events.jsonl ({len(ce_records)} commit event(s), zero drift)")
+
+    _, validate_ar, _ = _build_validator("schemas/agent-run.schema.json", require_jsonschema)
+    ar_records = _load_jsonl(REPO_ROOT / "metrics/agent-runs.jsonl")
+    for idx, ar in enumerate(ar_records, start=1):
+        validate_ar(ar, f"metrics/agent-runs.jsonl:{idx}")
+    ar_res = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts/build_agent_runs.py"), "--check"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert ar_res.returncode == 0, f"metrics/agent-runs.jsonl drift: {ar_res.stderr or ar_res.stdout}"
+    print(f"OK metrics/agent-runs.jsonl ({len(ar_records)} session run(s), parity verified)")
 
     # 11. Validate formal specs (EARS + INCOSE GtWR lint + 1:1 SRS <-> RTM <-> TP traceability).
     ears_reqs = _load_jsonl(REPO_ROOT / "specs/srs/requirements.ears.jsonl")
@@ -493,6 +514,7 @@ def verify(require_jsonschema: bool = False) -> None:
     _check_hook_configs()
     for md in (
         "README.md",
+        "CONTRIBUTING.md",
         "agents.md",
         ".github/copilot-instructions.md",
         ".agents/rules/tryavarta.md",

@@ -212,7 +212,7 @@ This RFD is open for practitioner critique and co-design. Feedback is especially
 * **UGT Taxonomy Evolution:** Capturing upstream architecture, UI fidelity, and cross-system data contract gaps without creating metric gaming.
 * **SCITT / SDLC Receipt Profiles:** Binding composite verification evidence and auto-expiring HITL waivers to standard receipt envelopes.
 
-Open an Issue or Discussion thread with your threat model, stack constraints, or critique.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the three-channel RFD feedback loop (**GitHub Discussions**, structured [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) forms, and verified PRs) that triages external input into `REQ-*`, `UGT-*`, `ADR-*`, and [`world-graph/graph.json`](world-graph/graph.json).
 
 ---
 

@@ -89,6 +89,11 @@ def main() -> int:
             avoided_text = page.locator("#kpi-avoided").inner_text().strip()
             assert dre_text.endswith("%") and avoided_text != "-", f"Unexpected ROI KPIs: DRE={dre_text!r}, avoided={avoided_text!r}"
             assert page.locator("#roi-tbody tr").count() > 0, "Expected populated Counterfactual PA ROI table rows"
+            assert page.locator("#kellogg-logic-model").is_visible(), "Kellogg Logic Model card missing"
+            klm_impact = page.locator("#klm-impact").inner_text().strip()
+            manual_hrs = page.locator("#kpi-manual-hours").inner_text().strip()
+            assert klm_impact and klm_impact != "Loading...", f"Unexpected Kellogg impact: {klm_impact!r}"
+            assert manual_hrs != "-" and manual_hrs.endswith("h"), f"Unexpected manual hours: {manual_hrs!r}"
 
             # Open Generative UI drawer
             page.locator("#btn-open-chat").click()

@@ -532,6 +532,63 @@
       </div>
     </section>
 
+    <!-- Kellogg Logic Model & Agent-vs-Manual Counterfactual -->
+    <section class="card" id="kellogg-logic-model" aria-label="Kellogg Logic Model" style="margin-bottom: 1rem;">
+      <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2 class="card-title">Kellogg Logic Model: Verification &amp; CAPA Value Chain</h2>
+        <span class="mono" style="font-size:0.75rem;color:var(--subtle);">Inputs &rarr; Activities &rarr; Outputs &rarr; Outcomes &rarr; Impact</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:0.65rem;">
+        <div class="kpi-card" style="margin:0;">
+          <div class="kpi-label">1. Inputs</div>
+          <div id="klm-inputs" class="kpi-sub" style="font-size:0.8rem;color:var(--text);">Loading...</div>
+        </div>
+        <div class="kpi-card" style="margin:0;">
+          <div class="kpi-label">2. Activities</div>
+          <div id="klm-activities" class="kpi-sub" style="font-size:0.8rem;color:var(--text);">Loading...</div>
+        </div>
+        <div class="kpi-card" style="margin:0;">
+          <div class="kpi-label">3. Outputs</div>
+          <div id="klm-outputs" class="kpi-sub" style="font-size:0.8rem;color:var(--text);">Loading...</div>
+        </div>
+        <div class="kpi-card" style="margin:0;border-color:rgba(16,185,129,0.4);">
+          <div class="kpi-label">4. Outcomes</div>
+          <div id="klm-outcomes" class="kpi-sub" style="font-size:0.8rem;color:var(--text);">Loading...</div>
+        </div>
+        <div class="kpi-card" style="margin:0;border-color:rgba(56,189,248,0.4);">
+          <div class="kpi-label">5. Impact</div>
+          <div id="klm-impact" class="kpi-sub" style="font-size:0.8rem;color:var(--text);">Loading...</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Agent vs Manual Effort Counterfactual" style="margin-bottom: 1rem;">
+      <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+        <h2 class="card-title">Coding Agent Effort vs. Manual Counterfactual (Modeled Benchmark)</h2>
+        <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;font-size:0.78rem;" class="mono">
+          <label>Manual Speed: <strong id="lbl-loc-hr">20</strong> LOC/hr <input id="slider-loc-hr" type="range" min="10" max="60" value="20" style="vertical-align:middle;" /></label>
+          <label>Eng Rate: $<strong id="lbl-rate-hr">120</strong>/hr <input id="slider-rate-hr" type="range" min="50" max="250" step="10" value="120" style="vertical-align:middle;" /></label>
+        </div>
+      </div>
+      <div class="kpi-grid" style="margin:0;">
+        <div class="kpi-card" style="margin:0;">
+          <div class="kpi-label">Observed Agent Elapsed</div>
+          <div id="kpi-agent-hours" class="kpi-val">-</div>
+          <div id="kpi-agent-sub" class="kpi-sub">Wall-clock &amp; rework turns</div>
+        </div>
+        <div class="kpi-card" style="margin:0;">
+          <div class="kpi-label">Modeled Manual Effort</div>
+          <div id="kpi-manual-hours" class="kpi-val">-</div>
+          <div id="kpi-manual-sub" class="kpi-sub">Tested + spec-aligned LOC</div>
+        </div>
+        <div class="kpi-card" style="margin:0;border-color:rgba(16,185,129,0.45);">
+          <div class="kpi-label">Est. Net Effort &amp; Cost Saved</div>
+          <div id="kpi-net-saved" class="kpi-val" style="color:var(--emerald, #10b981);">-</div>
+          <div id="kpi-net-sub" class="kpi-sub">Tokens/model: honest absence in remote VM</div>
+        </div>
+      </div>
+    </section>
+
     <!-- Charts -->
     <section class="charts-grid" aria-label="Analytics Charts">
       <div class="card">
@@ -825,6 +882,7 @@
       rtm: [],
       transcripts: [],
       changeEvents: [],
+      agentRuns: [],
       graph: { nodes: [], edges: [], summary: {} },
       rawTexts: {},
       db: null,
@@ -834,13 +892,14 @@
       cy: null,
     };
 
-    const [ugtRes, adrRes, rtmRes, trnRes, wgRes, ceRes] = await Promise.all([
+    const [ugtRes, adrRes, rtmRes, trnRes, wgRes, ceRes, arRes] = await Promise.all([
       fetchTextWithFallback("ugt/ledger.jsonl"),
       fetchTextWithFallback("adrs/index.jsonl"),
       fetchTextWithFallback("world-graph/rtm.jsonl"),
       fetchTextWithFallback("transcripts/index.jsonl"),
       fetchTextWithFallback("world-graph/graph.json"),
       fetchTextWithFallback("metrics/change-events.jsonl").catch(() => ({ text: "" })),
+      fetchTextWithFallback("metrics/agent-runs.jsonl").catch(() => ({ text: "" })),
     ]);
 
     STATE.rawTexts = {
@@ -850,6 +909,7 @@
       transcripts: trnRes.text,
       graph: wgRes.text,
       changeEvents: ceRes.text,
+      agentRuns: arRes.text,
     };
     STATE.ugt = parseJsonl(ugtRes.text);
     STATE.adrs = parseJsonl(adrRes.text);
@@ -857,6 +917,7 @@
     STATE.transcripts = parseJsonl(trnRes.text);
     STATE.graph = JSON.parse(wgRes.text);
     STATE.changeEvents = ceRes.text ? parseJsonl(ceRes.text) : [];
+    STATE.agentRuns = arRes.text ? parseJsonl(arRes.text) : [];
 
     // =========================================================================
     // 2. DUCKDB-WASM INITIALIZATION (Single-threaded, GitHub Pages safe)
@@ -885,6 +946,9 @@
         if (STATE.rawTexts.changeEvents) {
           await db.registerFileText("change_events.jsonl", STATE.rawTexts.changeEvents);
         }
+        if (STATE.rawTexts.agentRuns) {
+          await db.registerFileText("agent_runs.jsonl", STATE.rawTexts.agentRuns);
+        }
 
         const conn = await db.connect();
         await conn.query("CREATE OR REPLACE VIEW ugt_ledger AS SELECT * FROM read_ndjson_auto('ugt_ledger.jsonl');");
@@ -895,6 +959,9 @@
         await conn.query("CREATE OR REPLACE VIEW wg_edges AS SELECT * FROM read_ndjson_auto('wg_edges.jsonl');");
         if (STATE.rawTexts.changeEvents) {
           await conn.query("CREATE OR REPLACE VIEW change_events AS SELECT * FROM read_ndjson_auto('change_events.jsonl');");
+        }
+        if (STATE.rawTexts.agentRuns) {
+          await conn.query("CREATE OR REPLACE VIEW agent_runs AS SELECT * FROM read_ndjson_auto('agent_runs.jsonl');");
         }
 
         STATE.db = db;
@@ -1086,6 +1153,52 @@
             ])
           );
         }
+      }
+
+      const totalElapsedSec = STATE.agentRuns.reduce((s, r) => s + (r.elapsed_wall_clock_seconds || 0), 0);
+      const totalLoc = STATE.agentRuns.reduce((s, r) => s + (r.loc_added || 0), 0);
+      const totalTurns = STATE.agentRuns.reduce((s, r) => s + (r.turns_count || 0), 0);
+      const totalCommits = STATE.changeEvents.length || STATE.agentRuns.reduce((s, r) => s + (r.commits_count || 0), 0);
+
+      function renderEffortCounterfactual() {
+        const locHr = Number(document.getElementById("slider-loc-hr")?.value || 20);
+        const rateHr = Number(document.getElementById("slider-rate-hr")?.value || 120);
+        const lblLoc = document.getElementById("lbl-loc-hr");
+        const lblRate = document.getElementById("lbl-rate-hr");
+        if (lblLoc) lblLoc.textContent = String(locHr);
+        if (lblRate) lblRate.textContent = String(rateHr);
+
+        const agentHours = totalElapsedSec / 3600;
+        const manualHours = totalLoc / Math.max(1, locHr);
+        const netHours = Math.max(0, manualHours - agentHours);
+        const netCost = netHours * rateHr;
+
+        document.getElementById("kpi-agent-hours").textContent = `${agentHours.toFixed(1)}h`;
+        document.getElementById("kpi-agent-sub").textContent = `${totalTurns} turns · ${STATE.ugt.length} UGT rework loops`;
+        document.getElementById("kpi-manual-hours").textContent = `~${manualHours.toFixed(0)}h`;
+        document.getElementById("kpi-manual-sub").textContent = `${totalLoc.toLocaleString()} LOC @ ${locHr} LOC/hr`;
+        document.getElementById("kpi-net-saved").textContent = `~${netHours.toFixed(0)}h ($${Math.round(netCost).toLocaleString()})`;
+      }
+      renderEffortCounterfactual();
+
+      const sLoc = document.getElementById("slider-loc-hr");
+      const sRate = document.getElementById("slider-rate-hr");
+      if (sLoc && !sLoc.dataset.wired) {
+        sLoc.dataset.wired = "1";
+        sLoc.addEventListener("input", renderEffortCounterfactual);
+      }
+      if (sRate && !sRate.dataset.wired) {
+        sRate.dataset.wired = "1";
+        sRate.addEventListener("input", renderEffortCounterfactual);
+      }
+
+      const klmIn = document.getElementById("klm-inputs");
+      if (klmIn) {
+        klmIn.textContent = `${STATE.agentRuns.length} agent session(s), ${totalTurns} turns, ISO/EARS/BABOK specs, CI runners.`;
+        document.getElementById("klm-activities").textContent = `${totalCommits} verified commits, EARS/GtWR lint, Playwright E2E, CAPA RCA->PA->VoE.`;
+        document.getElementById("klm-outputs").textContent = `${STATE.rtm.length} REQs, ${STATE.adrs.length} ADRs, ${promoted}/${STATE.ugt.length} promoted UGTs, ${STATE.graph.nodes.length} WG nodes.`;
+        document.getElementById("klm-outcomes").textContent = `${roi.drePct.toFixed(1)}% DRE, ${roi.leakagePct.toFixed(1)}% leakage, ${roi.repeatPct.toFixed(1)}% repeat defects.`;
+        document.getElementById("klm-impact").textContent = `~${roi.totalAvoided.toFixed(1)} escapes avoided, ~${roi.totalHoursSaved.toFixed(1)}h CAPA rework saved.`;
       }
     }
 

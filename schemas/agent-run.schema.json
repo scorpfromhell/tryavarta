@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/scorpfromhell/tryavarta/main/schemas/agent-run.schema.json",
+  "title": "Tryāvarta Coding-Agent Session Telemetry Record",
+  "description": "Deterministic session effort, rework, LOC, and OTel-GenAI-aligned token/cost telemetry with Honest Absence enforcement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "session_id",
+    "agent_harness",
+    "started_at",
+    "updated_at",
+    "elapsed_wall_clock_seconds",
+    "turns_count",
+    "rework_ugt_count",
+    "commits_count",
+    "loc_added",
+    "loc_deleted",
+    "files_touched_count",
+    "gen_ai_system",
+    "gen_ai_request_model",
+    "gen_ai_usage_input_tokens",
+    "gen_ai_usage_output_tokens",
+    "estimated_api_cost_usd",
+    "honest_absence_flag"
+  ],
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "pattern": "^TRN-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3,}$"
+    },
+    "agent_harness": { "type": "string", "minLength": 2 },
+    "started_at": { "type": "string", "minLength": 10 },
+    "updated_at": { "type": "string", "minLength": 10 },
+    "elapsed_wall_clock_seconds": { "type": "integer", "minimum": 0 },
+    "turns_count": { "type": "integer", "minimum": 1 },
+    "rework_ugt_count": { "type": "integer", "minimum": 0 },
+    "commits_count": { "type": "integer", "minimum": 0 },
+    "loc_added": { "type": "integer", "minimum": 0 },
+    "loc_deleted": { "type": "integer", "minimum": 0 },
+    "files_touched_count": { "type": "integer", "minimum": 0 },
+    "gen_ai_system": { "type": "string", "minLength": 2 },
+    "gen_ai_request_model": { "type": ["string", "null"] },
+    "gen_ai_usage_input_tokens": { "type": ["integer", "null"], "minimum": 0 },
+    "gen_ai_usage_output_tokens": { "type": ["integer", "null"], "minimum": 0 },
+    "estimated_api_cost_usd": { "type": ["number", "null"], "minimum": 0 },
+    "honest_absence_flag": { "type": "boolean" }
+  }
+}

@@ -1,0 +1,30 @@
+name: RFD Critique / Architecture Feedback
+description: Provide structured practitioner feedback on the Tryāvarta Three-Loop RFD.
+title: "[RFD Feedback]: "
+labels: ["rfd-feedback"]
+body:
+  - type: dropdown
+    id: section
+    attributes:
+      label: RFD / Spec Section
+      options:
+        - Model 1 / Three-Loop Concentric Topology
+        - Model 2 / Adjacent Pipelines & Airlock
+        - Unified Gap Tracker (UGT) & CAPA
+        - App World Graph & RTM / BABOK v3 RLM
+        - Observatory Dashboard & Generative UI
+        - Enterprise Brownfield / Legacy Constraints
+    validations:
+      required: true
+  - type: textarea
+    id: critique
+    attributes:
+      label: Critique, Threat Model, or Constraint
+      description: What breaks, is missing, or needs adaptation in your enterprise environment?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Change (Optional)
+      description: Suggest an EARS requirement, schema change, or ADR decision.

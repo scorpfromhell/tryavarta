@@ -1,0 +1,30 @@
+name: UGT Gap / Bug Report
+description: Report a gap in the RFD explainer, Observatory dashboard, schemas, or CI harness.
+title: "[UGT Gap]: "
+labels: ["ugt-gap"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: UGT Category
+      options:
+        - architecture_design_gap
+        - ui_design_fidelity_gap
+        - data_contract_gap
+        - harness_verification_gap
+        - pipeline_infra_gap
+        - security_compliance_gap
+        - brownfield_undocumented_behavior
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Observed Gap & Reproduction Steps
+    validations:
+      required: true
+  - type: input
+    id: surface
+    attributes:
+      label: Affected Surface / File / Browser
+      placeholder: e.g., docs/dashboard.html on Chrome Android

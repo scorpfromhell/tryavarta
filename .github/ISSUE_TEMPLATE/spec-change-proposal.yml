@@ -1,0 +1,33 @@
+name: Spec / Requirement Change Proposal
+description: Propose a new or updated EARS requirement (REQ-*) or schema contract.
+title: "[Spec Proposal]: "
+labels: ["spec-change"]
+body:
+  - type: input
+    id: req_id
+    attributes:
+      label: Target Requirement ID (or "NEW")
+      placeholder: REQ-016 or NEW
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: BABOK v3 Priority
+      options: ["must", "should", "could"]
+    validations:
+      required: true
+  - type: textarea
+    id: ears_statement
+    attributes:
+      label: Proposed EARS Statement (INCOSE GtWR compliant)
+      description: Use Ubiquitous, Event-driven ("When..."), State-driven ("While..."), or Unwanted ("If... then...") syntax with "shall".
+    validations:
+      required: true
+  - type: textarea
+    id: oracle
+    attributes:
+      label: Proposed Verification Oracle
+      description: How should CI or Playwright E2E deterministically verify this requirement?
+    validations:
+      required: true

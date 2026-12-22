@@ -80,6 +80,41 @@
         "type": "string",
         "minLength": 3
       }
+    },
+    "lifecycle_state": {
+      "type": "string",
+      "enum": ["proposed", "analyzed", "approved", "implemented", "verified", "retired"],
+      "description": "BABOK v3 Requirements Lifecycle Management state."
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["must", "should", "could"],
+      "description": "MoSCoW priority per BABOK v3 Prioritization task."
+    },
+    "release_target": {
+      "type": "string",
+      "enum": ["0.0.x-rfd", "0.1.0-rfc", "1.0.0-formal"],
+      "description": "Target SemVer lifecycle stage."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "approved_by": {
+      "type": ["string", "null"],
+      "minLength": 2
+    },
+    "change_impact": {
+      "type": "string",
+      "minLength": 3
+    },
+    "external_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 5
+      }
     }
   }
 }

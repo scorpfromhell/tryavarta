@@ -84,6 +84,14 @@
       "sha256": "fc68c788fb8b645a3a5eaebd0b6969460ff9642f13fcba5a6eca205595810fd0"
     },
     {
+      "id": "adr:ADR-0011",
+      "type": "adr",
+      "label": "ADR-0011: BABOK v3 RLM, RFD Intake Templates, Agent Effort Telemetry & Kellogg Logic Model",
+      "path": "adrs/ADR-0011-babok-rlm-rfd-intake-agent-telemetry-and-kellogg-logic-model.md",
+      "status": "accepted",
+      "sha256": "2253cf1e34bee7daa29c2af37e9df3b3179eb6290af3b70c4096ec2c8373aaa4"
+    },
+    {
       "id": "artifact:.agents/hooks.json",
       "type": "artifact",
       "label": ".agents/hooks.json",
@@ -110,6 +118,34 @@
       "label": ".githooks/pre-commit",
       "path": ".githooks/pre-commit",
       "sha256": "0b13afd5d91a0be8299cf69b376af8db50e946d6363f83a379a38d3677c1187f"
+    },
+    {
+      "id": "artifact:.github/ISSUE_TEMPLATE/config.yml",
+      "type": "artifact",
+      "label": ".github/ISSUE_TEMPLATE/config.yml",
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "sha256": "2c8e2baca5bf7bb726dff41a0662502174e9e3bc1cb5ebcfb23327c05e0e560e"
+    },
+    {
+      "id": "artifact:.github/ISSUE_TEMPLATE/rfd-feedback.yml",
+      "type": "artifact",
+      "label": ".github/ISSUE_TEMPLATE/rfd-feedback.yml",
+      "path": ".github/ISSUE_TEMPLATE/rfd-feedback.yml",
+      "sha256": "318c0c322ffcb2b1c39f694ad905380fed8be4a494179bde6379e5c7669e32b2"
+    },
+    {
+      "id": "artifact:.github/ISSUE_TEMPLATE/spec-change-proposal.yml",
+      "type": "artifact",
+      "label": ".github/ISSUE_TEMPLATE/spec-change-proposal.yml",
+      "path": ".github/ISSUE_TEMPLATE/spec-change-proposal.yml",
+      "sha256": "0005fbc84f5383812467eb849d3ede6cc4ed25aa40a6def7a9f09abf9d273d5a"
+    },
+    {
+      "id": "artifact:.github/ISSUE_TEMPLATE/ugt-gap-report.yml",
+      "type": "artifact",
+      "label": ".github/ISSUE_TEMPLATE/ugt-gap-report.yml",
+      "path": ".github/ISSUE_TEMPLATE/ugt-gap-report.yml",
+      "sha256": "1d66413bea64c93ad53a447de2a30336484d8ac72d710c48ab45becd63bd254d"
     },
     {
       "id": "artifact:.github/copilot-instructions.md",
@@ -147,6 +183,13 @@
       "sha256": "775200aaf245637924eeb99d7d134473a53e395bc934180f2188a0f2e992522e"
     },
     {
+      "id": "artifact:CONTRIBUTING.md",
+      "type": "artifact",
+      "label": "CONTRIBUTING.md",
+      "path": "CONTRIBUTING.md",
+      "sha256": "b2a27ea6d79470ff60691510615a6e5c9d067b09b784e42781c487ef7909e304"
+    },
+    {
       "id": "artifact:LICENSE",
       "type": "artifact",
       "label": "LICENSE",
@@ -158,7 +201,7 @@
       "type": "artifact",
       "label": "README.md",
       "path": "README.md",
-      "sha256": "eaaabd09536dd2c6f457d0cef14a6c78ccda6b6f2874c397eaf49a20ba3cc1bd"
+      "sha256": "7d3c972d9a17331ebe85d86204ce7067412aa7a28e969f5da729e76c03534c99"
     },
     {
       "id": "artifact:adrs/ADR-0001-three-loop-neurosymbolic-rfd-and-topologies.md",
@@ -231,11 +274,18 @@
       "sha256": "fc68c788fb8b645a3a5eaebd0b6969460ff9642f13fcba5a6eca205595810fd0"
     },
     {
+      "id": "artifact:adrs/ADR-0011-babok-rlm-rfd-intake-agent-telemetry-and-kellogg-logic-model.md",
+      "type": "artifact",
+      "label": "adrs/ADR-0011-babok-rlm-rfd-intake-agent-telemetry-and-kellogg-logic-model.md",
+      "path": "adrs/ADR-0011-babok-rlm-rfd-intake-agent-telemetry-and-kellogg-logic-model.md",
+      "sha256": "2253cf1e34bee7daa29c2af37e9df3b3179eb6290af3b70c4096ec2c8373aaa4"
+    },
+    {
       "id": "artifact:adrs/index.jsonl",
       "type": "artifact",
       "label": "adrs/index.jsonl",
       "path": "adrs/index.jsonl",
-      "sha256": "a34e1bc30be5551febd847aa82cdaa3154fd8b6d323faf9b0ffe818a600f5014"
+      "sha256": "d7297d686a7e5f5f94ce7bba345d47bd5a1ef888a7afad9c89390a49cf60aaa1"
     },
     {
       "id": "artifact:agents.md",
@@ -249,7 +299,7 @@
       "type": "artifact",
       "label": "docs/dashboard.html",
       "path": "docs/dashboard.html",
-      "sha256": "4436fc9424237bbf6ad41c75d5a78a3bbec555ea664efdcefe94eea28f12e7e3"
+      "sha256": "27abb8dd0ea04e6f2c53acaa5393a239ac0c87be6247a4b1ae6f273e7edfbcc5"
     },
     {
       "id": "artifact:docs/enterprise_verification_engineering.html",
@@ -273,11 +323,18 @@
       "sha256": "2517c639a25955b90667b603564acc5f1bb00c57c35a033cbdd89a91e724b48f"
     },
     {
+      "id": "artifact:metrics/agent-runs.jsonl",
+      "type": "artifact",
+      "label": "metrics/agent-runs.jsonl",
+      "path": "metrics/agent-runs.jsonl",
+      "sha256": "4f4311a405bddfda0182aab36f76250e9f8aa33344112d6afef3002c8f57bbfb"
+    },
+    {
       "id": "artifact:metrics/change-events.jsonl",
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "4e0d6f1f9722a298ef1da3e8df0956710f14f6039de9978ad03677263db4cecf"
+      "sha256": "539295a705a74f882ba3b8e7d6302e6a99f45004e579962a87c50829eb8eeb9f"
     },
     {
       "id": "artifact:schemas/adr-record.schema.json",
@@ -285,6 +342,13 @@
       "label": "schemas/adr-record.schema.json",
       "path": "schemas/adr-record.schema.json",
       "sha256": "cfe60e27e12f3c96544e38d1e8b2f348c542f842719b93a056cc908f38cb1226"
+    },
+    {
+      "id": "artifact:schemas/agent-run.schema.json",
+      "type": "artifact",
+      "label": "schemas/agent-run.schema.json",
+      "path": "schemas/agent-run.schema.json",
+      "sha256": "6a720b2e39f698816016174800489085c8607f263597acc6fa2cc11c7c6a8486"
     },
     {
       "id": "artifact:schemas/change-event.schema.json",
@@ -298,7 +362,7 @@
       "type": "artifact",
       "label": "schemas/rtm-entry.schema.json",
       "path": "schemas/rtm-entry.schema.json",
-      "sha256": "84770e02385f2985c0e781285e9fc323fe18a2937a8518020d1c099db8562849"
+      "sha256": "7c92011710f87ebcdd7804ba6c66a2d4405fcb88e269c10999c090e8bcbc87aa"
     },
     {
       "id": "artifact:schemas/transcript-session.schema.json",
@@ -320,6 +384,13 @@
       "label": "schemas/world-graph.schema.json",
       "path": "schemas/world-graph.schema.json",
       "sha256": "333539f0a87a80c8cbe6306782c1917bedbca5cffb57d9108184e364584de5a0"
+    },
+    {
+      "id": "artifact:scripts/build_agent_runs.py",
+      "type": "artifact",
+      "label": "scripts/build_agent_runs.py",
+      "path": "scripts/build_agent_runs.py",
+      "sha256": "58c587e6cf20a8e93ddfb2905c49d341b6dd88289e030e94cf353bf875a6f596"
     },
     {
       "id": "artifact:scripts/build_metrics.py",
@@ -368,7 +439,7 @@
       "type": "artifact",
       "label": "scripts/verify_repo.py",
       "path": "scripts/verify_repo.py",
-      "sha256": "8d4a0720fd162889975d5f008e110e1cc14d93e8c48372198a7cb75ca70af015"
+      "sha256": "18d4f5d2d5628816060d59d78a163c14a4344c11cb29695486e5fe4410da3bf9"
     },
     {
       "id": "artifact:specs/hld/HLD-tryavarta.md",
@@ -396,7 +467,7 @@
       "type": "artifact",
       "label": "specs/srs/requirements.ears.jsonl",
       "path": "specs/srs/requirements.ears.jsonl",
-      "sha256": "3aaa9537570da7e3792ff3cec2ab961d328371188c15d9cc6c04851535c863b4"
+      "sha256": "38ae4049411e027cba2c38dc249db170c0202f737283a058742d69cb8a299277"
     },
     {
       "id": "artifact:specs/tp/TP-tryavarta.md",
@@ -410,7 +481,7 @@
       "type": "artifact",
       "label": "specs/tp/test-cases.jsonl",
       "path": "specs/tp/test-cases.jsonl",
-      "sha256": "7a374a5f63a118bbea49fa1f8617d5d3c0342a22faf4bd6d32eaae6c7e2e1254"
+      "sha256": "9dead1e68ed8347c1cd181165308736af612edc57812d51459c12655b8f334e5"
     },
     {
       "id": "artifact:specs/ui/design.md",
@@ -431,21 +502,21 @@
       "type": "artifact",
       "label": "tests/test_pages_e2e.py",
       "path": "tests/test_pages_e2e.py",
-      "sha256": "20c3af591fdc351a1a277118de13dbdc829cf19e263c3edb2172f19371f52493"
+      "sha256": "29e3d2a76047228c0c9af9eca8ba9fd10925789348081fdf4554bd493356870b"
     },
     {
       "id": "artifact:transcripts/index.jsonl",
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "afe9cffbb382fa6f7aae130f6550139e0e723838e0fb7fdb76a1166b6005e16f"
+      "sha256": "c7a962f3a5e00b46cd2421951ca957d63be30809ae5f36f4a69dd917484d578a"
     },
     {
       "id": "artifact:transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
-      "sha256": "1cfa80cd18e61576346c1e860f5f011cbdcb6d764cb7c27d2043425dd6f04d9c"
+      "sha256": "f4577d10ffc0ed0957a803d4f1d5c92d36821cc8705e038bf81006f12815568d"
     },
     {
       "id": "artifact:ugt/ledger.jsonl",
@@ -466,7 +537,7 @@
       "type": "artifact",
       "label": "world-graph/rtm.jsonl",
       "path": "world-graph/rtm.jsonl",
-      "sha256": "f5633df2351433f6a7f0bbe36c2993779732bb953ba11ef5a9d3d26fc61b119f"
+      "sha256": "5779ccf97d62f70b1efad24778660121b1dbd578e58112777815d40cb8ef3449"
     },
     {
       "id": "check:ci:deploy_pages_workflow",
@@ -487,6 +558,11 @@
       "id": "check:verify_repo:adr_schema_sha256_parity",
       "type": "check",
       "label": "verify_repo:adr_schema_sha256_parity"
+    },
+    {
+      "id": "check:verify_repo:agent_runs_parity",
+      "type": "check",
+      "label": "verify_repo:agent_runs_parity"
     },
     {
       "id": "check:verify_repo:capa_voe_gate",
@@ -593,6 +669,12 @@
       "type": "commit",
       "label": "commit 17c1d8be4afb",
       "sha256": "17c1d8be4afbebca5fd059a90509a1ccdd2121b6c40c0a353601259a938b3169"
+    },
+    {
+      "id": "git:commit:sha256:2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
+      "type": "commit",
+      "label": "commit 2f1b402b396e",
+      "sha256": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc"
     },
     {
       "id": "git:commit:sha256:3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743",
@@ -775,12 +857,18 @@
       "status": "implemented"
     },
     {
+      "id": "req:REQ-016",
+      "type": "requirement",
+      "label": "REQ-016: Enforce BABOK v3 RLM, RFD intake templates, OTel-aligned agent effort telemetry, and Kellogg Logic Model",
+      "status": "implemented"
+    },
+    {
       "id": "transcript:TRN-2026-12-22-001",
       "type": "transcript",
       "label": "TRN-2026-12-22-001 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "status": "active_precommit",
-      "sha256": "1cfa80cd18e61576346c1e860f5f011cbdcb6d764cb7c27d2043425dd6f04d9c"
+      "sha256": "f4577d10ffc0ed0957a803d4f1d5c92d36821cc8705e038bf81006f12815568d"
     },
     {
       "id": "ugt:UGT-TRV-001",
@@ -1548,7 +1636,107 @@
       "to": "req:REQ-015"
     },
     {
+      "from": "adr:ADR-0011",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-005"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "documented_in",
+      "to": "artifact:adrs/ADR-0011-babok-rlm-rfd-intake-agent-telemetry-and-kellogg-logic-model.md"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:.github/ISSUE_TEMPLATE/config.yml"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:.github/ISSUE_TEMPLATE/rfd-feedback.yml"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:.github/ISSUE_TEMPLATE/spec-change-proposal.yml"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:.github/ISSUE_TEMPLATE/ugt-gap-report.yml"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:CONTRIBUTING.md"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:docs/dashboard.html"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:metrics/agent-runs.jsonl"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:schemas/agent-run.schema.json"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:schemas/rtm-entry.schema.json"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:scripts/build_agent_runs.py"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:scripts/verify_repo.py"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:specs/srs/requirements.ears.jsonl"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:specs/tp/test-cases.jsonl"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:tests/test_pages_e2e.py"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "governs",
+      "to": "artifact:world-graph/rtm.jsonl"
+    },
+    {
+      "from": "adr:ADR-0011",
+      "rel": "satisfies",
+      "to": "req:REQ-016"
+    },
+    {
       "from": "git:commit:sha256:17c1d8be4afbebca5fd059a90509a1ccdd2121b6c40c0a353601259a938b3169",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "git:commit:sha256:2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "rel": "produced_in_session",
       "to": "transcript:TRN-2026-12-22-001"
     },
@@ -2363,6 +2551,71 @@
       "to": "check:verify_repo:specs_ears_gtwr_traceability"
     },
     {
+      "from": "req:REQ-016",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-005"
+    },
+    {
+      "from": "req:REQ-016",
+      "rel": "implemented_by",
+      "to": "artifact:.github/ISSUE_TEMPLATE/config.yml"
+    },
+    {
+      "from": "req:REQ-016",
+      "rel": "implemented_by",
+      "to": "artifact:.github/ISSUE_TEMPLATE/rfd-feedback.yml"
+    },
+    {
+      "from": "req:REQ-016",
+      "rel": "implemented_by",
+      "to": "artifact:.github/ISSUE_TEMPLATE/spec-change-proposal.yml"
+    },
+    {
+      "from": "req:REQ-016",
+      "rel": "implemented_by",
+      "to": "artifact:.github/ISSUE_TEMPLATE/ugt-gap-report.yml"
+    },
+    {
+      "from": "req:REQ-016",
+      "rel": "implemented_by",
+      "to": "artifact:CONTRIBUTING.md"
+    },
+    {
+      "from": "req:REQ-016",
+      "rel": "implemented_by",
+      "to": "artifact:docs/dashboard.html"
+    },
+    {
+      "from": "req:REQ-016",
+      "rel": "implemented_by",
+      "to": "artifact:metrics/agent-runs.jsonl"
+    },
+    {
+      "from": "req:REQ-016",
+      "rel": "implemented_by",
+      "to": "artifact:schemas/agent-run.schema.json"
+    },
+    {
+      "from": "req:REQ-016",
+      "rel": "implemented_by",
+      "to": "artifact:schemas/rtm-entry.schema.json"
+    },
+    {
+      "from": "req:REQ-016",
+      "rel": "implemented_by",
+      "to": "artifact:scripts/build_agent_runs.py"
+    },
+    {
+      "from": "req:REQ-016",
+      "rel": "verified_by",
+      "to": "check:e2e:playwright_pages_ui"
+    },
+    {
+      "from": "req:REQ-016",
+      "rel": "verified_by",
+      "to": "check:verify_repo:agent_runs_parity"
+    },
+    {
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "adr:ADR-0001"
@@ -2411,6 +2664,11 @@
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "adr:ADR-0010"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "adr:ADR-0011"
     },
     {
       "from": "transcript:TRN-2026-12-22-001",
@@ -2486,6 +2744,11 @@
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "req:REQ-015"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-016"
     },
     {
       "from": "transcript:TRN-2026-12-22-001",
@@ -2829,29 +3092,29 @@
     }
   ],
   "summary": {
-    "node_count": 134,
-    "edge_count": 393,
+    "node_count": 147,
+    "edge_count": 428,
     "nodes_by_type": {
-      "adr": 10,
-      "artifact": 55,
-      "check": 24,
-      "commit": 16,
-      "requirement": 15,
+      "adr": 11,
+      "artifact": 64,
+      "check": 25,
+      "commit": 17,
+      "requirement": 16,
       "transcript": 1,
       "ugt": 13
     },
     "edges_by_rel": {
-      "addresses": 80,
-      "attested_by": 23,
-      "decided": 25,
-      "documented_in": 11,
-      "governs": 59,
+      "addresses": 82,
+      "attested_by": 24,
+      "decided": 27,
+      "documented_in": 12,
+      "governs": 74,
       "hardened_artifact": 43,
-      "implemented_by": 72,
-      "produced_in_session": 16,
+      "implemented_by": 82,
+      "produced_in_session": 17,
       "recorded_gap": 13,
-      "satisfies": 21,
-      "verified_by": 30
+      "satisfies": 22,
+      "verified_by": 32
     }
   }
 }
