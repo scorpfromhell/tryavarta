@@ -71,13 +71,19 @@ Tryāvarta separates **probabilistic authoring** from **deterministic verificati
 
 ```text
 tryavarta/
+├── .github/
+│   └── workflows/
+│       ├── verify.yml                            # Schema, drift & HTML explainer CI checks
+│       └── pages.yml                             # GitHub Pages deployment for the explainer
 ├── README.md                                     # Project overview & RFD entry point
 ├── LICENSE                                       # Apache-2.0 License
 ├── docs/
 │   └── enterprise_verification_engineering.html  # Interactive RFD technical explainer
-├── schemas/                                      # (Planned) UGT JSONL schema & Control Plane profile contracts
+├── schemas/
+│   └── ugt-record.schema.json                    # Draft 2020-12 schema for UGT records
 └── examples/
-    └── sample_ugt.json                           # Illustrative UGT records across all 7 taxonomy categories
+    ├── sample_ugt.json                           # Illustrative UGT records (JSON array)
+    └── sample_ugt.jsonl                          # Same records in append-friendly JSONL format
 ```
 
 To explore the interactive architecture explainer, open `docs/enterprise_verification_engineering.html` directly in any modern browser.

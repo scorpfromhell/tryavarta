@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/scorpfromhell/tryavarta/main/schemas/ugt-record.schema.json",
+  "title": "Tryāvarta UGT Record",
+  "description": "Schema for a single Unified Gap Tracker (UGT) record used in append-friendly JSONL ledgers and JSON sample bundles.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "app_id",
+    "category",
+    "sub_type",
+    "origin_loop",
+    "detected_at_gate",
+    "status",
+    "summary",
+    "outer_loop_fix",
+    "attestation_ref",
+    "honest_absence_flag"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^UGT-[A-Z0-9]+-[0-9]{3,}$",
+      "description": "Unique identifier for the UGT record (e.g., UGT-EX-014)."
+    },
+    "app_id": {
+      "type": "string",
+      "pattern": "^APP-[A-Z0-9-]+$",
+      "description": "Identifier of the application or shared CI surface where the gap occurred."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "architecture_design_gap",
+        "ui_design_fidelity_gap",
+        "data_contract_gap",
+        "harness_verification_gap",
+        "pipeline_infra_gap",
+        "security_compliance_gap",
+        "brownfield_undocumented_behavior"
+      ],
+      "description": "Top-level category from the 7-category Tryāvarta UGT taxonomy."
+    },
+    "sub_type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Lowercase snake_case sub-classification within the top-level category."
+    },
+    "origin_loop": {
+      "type": "string",
+      "enum": [
+        "inner",
+        "middle",
+        "outer"
+      ],
+      "description": "Loop where the gap originated."
+    },
+    "detected_at_gate": {
+      "type": "string",
+      "enum": [
+        "local",
+        "gate_2a",
+        "gate_2b",
+        "production",
+        "outer_audit"
+      ],
+      "description": "Verification gate or lifecycle point where the gap was detected."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "signal_capture",
+        "proposal_review",
+        "shadow_trial",
+        "promoted"
+      ],
+      "description": "Current stage in the 4-stage UGT taxonomy evolution lifecycle."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Concise, blameless description of the observed gap."
+    },
+    "outer_loop_fix": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Proposed or implemented Outer Loop hardening action."
+    },
+    "attestation_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z][a-z0-9+.-]*(:[a-z0-9+.-]+)*:sha256:[0-9a-f]{64}$",
+      "description": "Exact-target SHA-256 receipt/attestation URI (e.g., scitt:receipt:sha256:<64-hex>), or null when absent."
+    },
+    "honest_absence_flag": {
+      "type": "boolean",
+      "description": "True when required deterministic verification evidence is missing or unauthenticated."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "honest_absence_flag": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "attestation_ref": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "attestation_ref": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}
