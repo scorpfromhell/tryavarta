@@ -32,6 +32,7 @@ REQUIRED_FILES = (
     "examples/sample_ugt.jsonl",
     "ugt/ledger.jsonl",
     "adrs/index.jsonl",
+    "adrs/adr-template.md",
     "transcripts/index.jsonl",
     "world-graph/rtm.jsonl",
     "world-graph/graph.json",
@@ -334,6 +335,11 @@ def verify(require_jsonschema: bool = False) -> None:
             f"SHA-256 mismatch for {adr['file']}: index={adr['file_sha256']} actual={actual_sha}"
         )
         _check_markdown_links(apath)
+        adr_num = int(aid.split("-")[1])
+        if adr_num >= 12:
+            adr_text = apath.read_text(encoding="utf-8")
+            assert "## Considered Options" in adr_text, f"{aid} must include '## Considered Options' (MADR 4.0 Minimal)"
+            assert "## Confirmation" in adr_text, f"{aid} must include '## Confirmation' (MADR 4.0 Minimal)"
         for sha in adr["commits"]:
             _verify_git_commit_exists(sha, f"adrs/index.jsonl:{aid}", enforce_commit_history)
 
@@ -516,6 +522,7 @@ def verify(require_jsonschema: bool = False) -> None:
         "README.md",
         "CONTRIBUTING.md",
         "agents.md",
+        "adrs/adr-template.md",
         ".github/copilot-instructions.md",
         ".agents/rules/tryavarta.md",
         "specs/srs/SRS-tryavarta.md",

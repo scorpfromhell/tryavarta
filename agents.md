@@ -59,9 +59,9 @@ Every chat session with **any coding agent** (Antigravity, GitHub Copilot, Claud
 
 ### 2. Architecture Decision Records (`adrs/`)
 Whenever a chat session introduces or revises an architectural, schema, governance, workflow, or tooling decision:
-1. Create or update an ADR in `adrs/ADR-XXXX-<slug>.md` (Context, Decision, Consequences, Session/UGT/Commit links).
+1. Create a new ADR in `adrs/ADR-XXXX-<slug>.md` using [`adrs/adr-template.md`](adrs/adr-template.md) (**MADR 4.0 Minimal** + World Graph metadata: `Status`, `Date`, `Session`, `Related UGTs`, `Governed Artifacts`, `Decision Drivers`, `Considered Options`, `Decision Outcome`, `Consequences`, `Confirmation`). Treat accepted ADRs as **immutable** (supersede via `supersedes` / `superseded_by`).
 2. Upsert the corresponding metadata entry in [`adrs/index.jsonl`](adrs/index.jsonl) with exact `file_sha256`, `session_ids`, `ugt_ids`, `artifacts`, and `commits`.
-3. Never leave unindexed `adrs/ADR-*.md` files or broken `file_sha256` digests (`verify_repo.py` enforces 1:1 parity).
+3. Never leave unindexed `adrs/ADR-*.md` files or broken `file_sha256` digests (`verify_repo.py` enforces 1:1 parity and `Considered Options` + `Confirmation` on `ADR-0012+`).
 
 ### 3. Upsert Every Discovered Gap into `ugt/ledger.jsonl`
 Whenever you encounter a bug, spec drift, CI/infra failure, broken binding, missing documentation, or recurring friction:
