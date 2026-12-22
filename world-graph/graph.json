@@ -209,7 +209,7 @@
       "type": "artifact",
       "label": "README.md",
       "path": "README.md",
-      "sha256": "435d32fa81053299ab3d92ba613c062c1705ff447d57c2011c802b6abde968b8"
+      "sha256": "0215b12f818a5e4911d0d5f08f2b1f5f0e06cbf3e7aaf4d3a4ab2e4fcfce9092"
     },
     {
       "id": "artifact:adrs/ADR-0001-three-loop-neurosymbolic-rfd-and-topologies.md",
@@ -314,7 +314,7 @@
       "type": "artifact",
       "label": "agents.md",
       "path": "agents.md",
-      "sha256": "ec4d2081cefebd91e5281512631fea2928268d35af1c762789b711cea9ef2299"
+      "sha256": "21de45d9cdbd5e30b20d05c6c440f28a05113cc01030801c310153545e3ace3c"
     },
     {
       "id": "artifact:docs/agent-implementation-guide.md",
@@ -356,14 +356,14 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "07ad6c967403913bb607476a91e89f1be1ee93c5c75010318407bdb72b915688"
+      "sha256": "6f3393983e65c66bc4c1d3b64046b499cc3c15eb4d59dd769e114997b3ea7c40"
     },
     {
       "id": "artifact:metrics/change-events.jsonl",
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "9353253de9fd9358278e9b50646a2b98ffa5e40edf66539fe771bf557e54c47f"
+      "sha256": "2bd523d72952edec16e805a102a66f34a3d164a74a9b265f6ea74c881d211885"
     },
     {
       "id": "artifact:schemas/adr-record.schema.json",
@@ -538,14 +538,14 @@
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "33dd40cda31813d16121de3a69d34ae07911b96e83b98a7e50e9cf251a7f9b75"
+      "sha256": "1b7989a590cd8be568ed5155e32ad64fa8ae9ea407123725f2a58b50b3faa23a"
     },
     {
       "id": "artifact:transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
-      "sha256": "75d21dc1f32010ea215540be29dd14df4eae8e6b72f69f32416fbc86ebbc770d"
+      "sha256": "9b2e54f8d46924140cb7bffd4e1b0d954d2e220c99741bf6f83dbc483b8adaee"
     },
     {
       "id": "artifact:ugt/ledger.jsonl",
@@ -698,6 +698,12 @@
       "type": "commit",
       "label": "commit 17c1d8be4afb",
       "sha256": "17c1d8be4afbebca5fd059a90509a1ccdd2121b6c40c0a353601259a938b3169"
+    },
+    {
+      "id": "git:commit:sha256:22fdbbcce2fde16fdfc839cc9603f7f675499652df4cb15ed2472f883bb81271",
+      "type": "commit",
+      "label": "commit 22fdbbcce2fd",
+      "sha256": "22fdbbcce2fde16fdfc839cc9603f7f675499652df4cb15ed2472f883bb81271"
     },
     {
       "id": "git:commit:sha256:2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
@@ -915,7 +921,7 @@
       "label": "TRN-2026-12-22-001 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "status": "active_precommit",
-      "sha256": "75d21dc1f32010ea215540be29dd14df4eae8e6b72f69f32416fbc86ebbc770d"
+      "sha256": "9b2e54f8d46924140cb7bffd4e1b0d954d2e220c99741bf6f83dbc483b8adaee"
     },
     {
       "id": "ugt:UGT-TRV-001",
@@ -1849,6 +1855,11 @@
     },
     {
       "from": "git:commit:sha256:17c1d8be4afbebca5fd059a90509a1ccdd2121b6c40c0a353601259a938b3169",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "git:commit:sha256:22fdbbcce2fde16fdfc839cc9603f7f675499652df4cb15ed2472f883bb81271",
       "rel": "produced_in_session",
       "to": "transcript:TRN-2026-12-22-001"
     },
@@ -3274,13 +3285,13 @@
     }
   ],
   "summary": {
-    "node_count": 154,
-    "edge_count": 455,
+    "node_count": 155,
+    "edge_count": 456,
     "nodes_by_type": {
       "adr": 12,
       "artifact": 67,
       "check": 25,
-      "commit": 19,
+      "commit": 20,
       "requirement": 17,
       "transcript": 1,
       "ugt": 13
@@ -3293,7 +3304,7 @@
       "governs": 82,
       "hardened_artifact": 43,
       "implemented_by": 86,
-      "produced_in_session": 19,
+      "produced_in_session": 20,
       "recorded_gap": 13,
       "satisfies": 23,
       "verified_by": 34

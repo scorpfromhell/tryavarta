@@ -3,7 +3,7 @@
 **Enterprise Verification Engineering: A Neurosymbolic Three-Loop Architecture**
 
 > **Status:** RFD · Open for Discussion  
-> **Version:** `v0.0.1` (RFD stage)  
+> **Version:** `v0.0.2` (RFD stage)  
 > **License:** Apache-2.0
 
 *Etymology:* From Sanskrit **Tryāvartaḥ** (*tri* "three" + *āvarta* "cycle, returning turn, vortex") — three distinct engineering loops converging around a single shared institutional memory.
