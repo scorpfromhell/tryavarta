@@ -71,19 +71,34 @@ Tryāvarta separates **probabilistic authoring** from **deterministic verificati
 
 ```text
 tryavarta/
+├── .agents/
+│   └── hooks.json                                # Antigravity SessionStart & PreToolUse hooks
+├── .githooks/
+│   └── commit-msg                                # Optional local Git hook for detailed commits
 ├── .github/
+│   ├── copilot-instructions.md                   # GitHub Copilot instructions bridge to agents.md
+│   ├── hooks/
+│   │   └── tryavarta-hooks.json                  # GitHub Copilot v1 sessionStart & preToolUse hooks
 │   └── workflows/
-│       ├── verify.yml                            # Schema, drift & HTML explainer CI checks
+│       ├── verify.yml                            # CI gate running scripts/verify_repo.py
 │       └── pages.yml                             # GitHub Pages deployment for the explainer
+├── agents.md                                     # Repo-local App World Graph & dogfooding contract
 ├── README.md                                     # Project overview & RFD entry point
 ├── LICENSE                                       # Apache-2.0 License
 ├── docs/
 │   └── enterprise_verification_engineering.html  # Interactive RFD technical explainer
 ├── schemas/
 │   └── ugt-record.schema.json                    # Draft 2020-12 schema for UGT records
-└── examples/
-    ├── sample_ugt.json                           # Illustrative UGT records (JSON array)
-    └── sample_ugt.jsonl                          # Same records in append-friendly JSONL format
+├── examples/
+│   ├── sample_ugt.json                           # Illustrative UGT records (JSON array)
+│   └── sample_ugt.jsonl                          # Same records in append-friendly JSONL format
+├── ugt/
+│   └── ledger.jsonl                              # Live dogfooding UGT ledger of real repo gaps
+└── scripts/
+    ├── verify_repo.py                            # Shared verifier (local, hooks, and CI)
+    ├── check_commit_msg.py                       # Detailed commit-message validator
+    ├── guard_commit.py                           # Shared PreToolUse/preToolUse commit guard
+    └── session_context.py                        # Shared SessionStart/sessionStart context emitter
 ```
 
 To explore the interactive architecture explainer, open `docs/enterprise_verification_engineering.html` directly in any modern browser.
@@ -96,14 +111,16 @@ Even at the RFD stage, this repository practices a lightweight version of the ar
 
 | RFD Concept | How It Is Dogfooded Here |
 | :--- | :--- |
-| **Middle Loop Independence** | Every push and PR to `main` runs [`.github/workflows/verify.yml`](.github/workflows/verify.yml) on an isolated GitHub Actions runner rather than trusting local or agent-reported status. |
-| **Gate 2A (Context & Contract Reconciliation)** | Validates [`examples/sample_ugt.json`](examples/sample_ugt.json), [`examples/sample_ugt.jsonl`](examples/sample_ugt.jsonl), and the embedded `#ugt-jsonl-block` in [`docs/enterprise_verification_engineering.html`](docs/enterprise_verification_engineering.html) against [`schemas/ugt-record.schema.json`](schemas/ugt-record.schema.json), enforces JSON/JSONL parity, full 7-category / 4-status coverage, and checks that all 7 categories appear in the HTML taxonomy table. |
-| **Gate 2B (Deterministic Structural Checks)** | Verifies balanced `<svg>` tags, resolves every interactive `data-node` attribute against the JS `NODES` map, checks all `data-copy-target` IDs, and validates relative links in `README.md`. |
-| **Honest Absence & Exact-Target Binding** | `verify.yml` fails closed if any required schema, example, or HTML file is missing. The Draft 2020-12 schema enforces `honest_absence_flag: true` &rarr; `attestation_ref: null`, and `false` &rarr; full 64-hex SHA-256 receipt URI. |
-| **Outer Loop Harness Lesson** | This repo uses Git's **SHA-256 object format** (64-character commit hashes). Live CI caught a `pipeline_infra_gap` where `actions/checkout@v4` failed with `couldn't find remote ref`, leading directly to upgrading both workflows to SHA-256-compatible, Node 24 action majors (`checkout@v7`, `setup-python@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`). |
-| **Automated Publishing** | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) stages the explainer as both `index.html` and `enterprise_verification_engineering.html` for GitHub Pages (requires enabling **Settings &rarr; Pages &rarr; Source: GitHub Actions**). |
+| **Inner Loop App World Graph & Hooks** | [`agents.md`](agents.md) defines the repo contract, bridged to GitHub Copilot via [`.github/copilot-instructions.md`](.github/copilot-instructions.md). Lifecycle hooks in [`.agents/hooks.json`](.agents/hooks.json) (Antigravity) and [`.github/hooks/tryavarta-hooks.json`](.github/hooks/tryavarta-hooks.json) (GitHub Copilot) inject rules at session start, block `--no-verify`, enforce detailed commit messages, and run [`scripts/verify_repo.py`](scripts/verify_repo.py) before commits. Humans can opt into the same commit-message rule via `git config core.hooksPath .githooks`. |
+| **Middle Loop Independence** | Every push and PR to `main` runs [`.github/workflows/verify.yml`](.github/workflows/verify.yml) on an isolated GitHub Actions runner invoking `scripts/verify_repo.py --require-jsonschema` rather than trusting local or agent-reported status. |
+| **Gate 2A (Context & Contract Reconciliation)** | Validates [`examples/sample_ugt.json`](examples/sample_ugt.json), [`examples/sample_ugt.jsonl`](examples/sample_ugt.jsonl), [`ugt/ledger.jsonl`](ugt/ledger.jsonl), and the embedded `#ugt-jsonl-block` in [`docs/enterprise_verification_engineering.html`](docs/enterprise_verification_engineering.html) against [`schemas/ugt-record.schema.json`](schemas/ugt-record.schema.json), enforces JSON/JSONL parity, full 7-category / 4-status coverage, unique ledger IDs, and checks that all 7 categories appear in the HTML taxonomy table. |
+| **Gate 2B (Deterministic Structural Checks)** | Verifies balanced `<svg>` tags, resolves every interactive `data-node` attribute against the JS `NODES` map, checks all `data-copy-target` IDs, validates agent hook JSON configs, and checks relative links in `README.md` and `agents.md`. |
+| **Live UGT Ledger (Defect Memory)** | [`ugt/ledger.jsonl`](ugt/ledger.jsonl) records real gaps found in this repository (e.g., `UGT-TRV-001` through `UGT-TRV-004`). Agents must upsert recurring or resolved gaps by `id` instead of duplicating entries. |
+| **Honest Absence & Exact-Target Binding** | `verify_repo.py` fails closed if any required file (or `jsonschema` in CI) is missing. The Draft 2020-12 schema enforces `honest_absence_flag: true` &rarr; `attestation_ref: null`, and `false` &rarr; full 64-hex SHA-256 URI (real repo fixes bind `git:commit:sha256:<64-hex>`, never fabricated SCITT receipts). |
+| **Outer Loop Harness Lesson** | This repo uses Git's **SHA-256 object format** (64-character commit hashes). Live CI caught `UGT-TRV-001` (`pipeline_infra_gap`) where `actions/checkout@v4` failed with `couldn't find remote ref`, leading directly to upgrading both workflows to SHA-256-compatible, Node 24 action majors (`checkout@v7`, `setup-python@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`). |
+| **Automated Publishing** | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) stages the explainer as both `index.html` and `enterprise_verification_engineering.html` for GitHub Pages (tracked as open gap `UGT-TRV-004` until **Settings &rarr; Pages &rarr; Source: GitHub Actions** is enabled). |
 
-**Honest Scope (Not Yet Dogfooded):** Consistent with the anti-overclaiming principle, this RFD-stage repository does *not* yet emit signed SCITT/COSE receipts, run blind mutation testing or KCL policy checks, maintain a live `ugt/ledger.jsonl` for repo defects, or attach signed `SHA256SUMS`/artifact attestations to releases. Those layers are planned as the RFD matures into RFC specs and reference framework tooling.
+**Honest Scope (Not Yet Dogfooded):** Consistent with the anti-overclaiming principle, this RFD-stage repository does *not* yet emit signed SCITT/COSE receipts, run blind mutation testing or KCL policy checks, or attach signed `SHA256SUMS`/artifact attestations to releases. Those layers are planned as the RFD matures into RFC specs and reference framework tooling.
 
 ---
 

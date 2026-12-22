@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/session_context.py --agent copilot",
+        "command": "python3 scripts/session_context.py --agent copilot",
+        "timeoutSec": 10
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/guard_commit.py --agent copilot",
+        "command": "python3 scripts/guard_commit.py --agent copilot",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}

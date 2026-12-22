@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Schema, Drift & Explainer Checks
+    name: Schema, Ledger, Hooks & Explainer Checks
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -25,104 +25,5 @@ jobs:
       - name: Install JSON Schema validator
         run: python -m pip install --upgrade "jsonschema>=4.23,<5"
 
-      - name: Validate UGT schema, examples, and HTML integrity
-        run: |
-          python - <<'EOF'
-          import json
-          import re
-          from pathlib import Path
-          from jsonschema import Draft202012Validator
-
-          # 1. Honest absence: fail closed if any required artifact is missing.
-          schema_path = Path("schemas/ugt-record.schema.json")
-          json_path = Path("examples/sample_ugt.json")
-          jsonl_path = Path("examples/sample_ugt.jsonl")
-          html_path = Path("docs/enterprise_verification_engineering.html")
-
-          for p in (schema_path, json_path, jsonl_path, html_path):
-              if not p.is_file():
-                  raise SystemExit(f"MISSING REQUIRED FILE (honest absence): {p}")
-
-          # 2. Validate schema itself and build Draft 2020-12 validator.
-          schema = json.loads(schema_path.read_text(encoding="utf-8"))
-          Draft202012Validator.check_schema(schema)
-          validator = Draft202012Validator(schema)
-
-          # 3. Validate examples/sample_ugt.json.
-          json_records = json.loads(json_path.read_text(encoding="utf-8"))
-          assert isinstance(json_records, list) and json_records, "sample_ugt.json must be a non-empty array"
-          for i, rec in enumerate(json_records):
-              validator.validate(rec)
-              print(f"OK sample_ugt.json[{i}] ({rec['id']})")
-
-          # 4. Validate examples/sample_ugt.jsonl and enforce parity with sample_ugt.json.
-          jsonl_lines = [line for line in jsonl_path.read_text(encoding="utf-8").splitlines() if line.strip()]
-          assert jsonl_lines, "sample_ugt.jsonl must not be empty"
-          jsonl_records = []
-          for i, line in enumerate(jsonl_lines, start=1):
-              rec = json.loads(line)
-              validator.validate(rec)
-              jsonl_records.append(rec)
-              print(f"OK sample_ugt.jsonl:{i} ({rec['id']})")
-
-          assert json_records == jsonl_records, "Drift detected: sample_ugt.json and sample_ugt.jsonl differ"
-
-          # Verify sample covers all schema taxonomy categories and lifecycle statuses.
-          expected_categories = set(schema["properties"]["category"]["enum"])
-          expected_statuses = set(schema["properties"]["status"]["enum"])
-          actual_categories = {r["category"] for r in json_records}
-          actual_statuses = {r["status"] for r in json_records}
-          assert actual_categories == expected_categories, (
-              f"Category coverage mismatch: missing={expected_categories - actual_categories}"
-          )
-          assert actual_statuses == expected_statuses, (
-              f"Status coverage mismatch: missing={expected_statuses - actual_statuses}"
-          )
-          assert any(r["honest_absence_flag"] is True for r in json_records), (
-              "Expected at least one honest_absence_flag=true example"
-          )
-
-          # 5. Validate HTML explainer drift and interactive bindings.
-          html = html_path.read_text(encoding="utf-8")
-
-          m_ugt = re.search(r'id="ugt-jsonl-block"[^>]*>(.*?)</pre>', html, re.S)
-          assert m_ugt, "Embedded #ugt-jsonl-block not found in HTML"
-          embedded_rec = json.loads(m_ugt.group(1))
-          validator.validate(embedded_rec)
-          matching = [r for r in json_records if r["id"] == embedded_rec["id"]]
-          assert matching and matching[0] == embedded_rec, (
-              f"Drift detected: embedded HTML record {embedded_rec['id']} differs from examples/sample_ugt.json"
-          )
-          print(f"OK HTML #ugt-jsonl-block matches sample_ugt.json ({embedded_rec['id']})")
-
-          for cat in sorted(expected_categories):
-              assert f"<code>{cat}</code>" in html, f"Category missing from HTML taxonomy table: {cat}"
-          print(f"OK All {len(expected_categories)} taxonomy categories present in HTML")
-
-          svg_open = html.count("<svg")
-          svg_close = html.count("</svg>")
-          assert svg_open == svg_close and svg_open > 0, f"Unbalanced SVG tags: {svg_open} vs {svg_close}"
-          print(f"OK Balanced SVG tags ({svg_open})")
-
-          m_nodes = re.search(r"var NODES = \{(.*?)\n      \};", html, re.S)
-          assert m_nodes, "NODES definition not found in HTML script"
-          valid_node_ids = set(re.findall(r'"([a-z0-9-]+)":\s*\{', m_nodes.group(1)))
-          used_node_ids = set(re.findall(r'data-node="([^"]+)"', html))
-          missing_nodes = used_node_ids - valid_node_ids
-          assert not missing_nodes, f"Unknown data-node references in HTML: {sorted(missing_nodes)}"
-          print(f"OK All {len(used_node_ids)} data-node references valid")
-
-          copy_targets = re.findall(r'data-copy-target="([^"]+)"', html)
-          for target in copy_targets:
-              assert f'id="{target}"' in html, f"Missing copy target id in HTML: {target}"
-          print(f"OK All {len(copy_targets)} data-copy-target IDs exist")
-
-          # 6. Check relative markdown links in README.md exist.
-          readme = Path("README.md").read_text(encoding="utf-8")
-          for link in re.findall(r"\[[^\]]+\]\(([^)]+)\)", readme):
-              if link.startswith(("http://", "https://", "#", "mailto:")):
-                  continue
-              target_path = Path(link.split("#", 1)[0])
-              assert target_path.exists(), f"Broken relative link in README.md: {link}"
-          print("OK README relative links valid")
-          EOF
+      - name: Run shared repository verifier
+        run: python scripts/verify_repo.py --require-jsonschema
