@@ -1,0 +1,39 @@
+# Information Architecture (`ia.md`) — Tryāvarta Static Web Surfaces
+
+**Scope:** [`docs/enterprise_verification_engineering.html`](../../docs/enterprise_verification_engineering.html) (RFD Explainer) and [`docs/dashboard.html`](../../docs/dashboard.html) (Observatory & Generative UI).
+
+---
+
+## 1. Site Map & Cross-Surface Navigation
+
+```mermaid
+flowchart LR
+  Explainer["/index.html (RFD Explainer)"] <-->|"Observatory & AI / Back to RFD"| Observatory["/dashboard.html (Observatory)"]
+  Observatory --> TabROI["Tab 1: UGT, CAPA & ROI"]
+  Observatory --> TabWG["Tab 2: World Graph"]
+  Observatory --> TabADR["Tab 3: ADRs & Specs"]
+  Observatory --> TabRTM["Tab 4: RTM"]
+  Observatory --> TabTRN["Tab 5: Transcripts"]
+  Observatory --> TabSQL["Tab 6: DuckDB SQL Console"]
+  Observatory --> Drawer["Slide-Over: Generative UI (AG-UI / A2UI / WebMCP)"]
+```
+
+## 2. Observatory Progressive Disclosure Hierarchy
+
+1. **Level 1 — Executive ROI & Health Strip (Always Visible):**
+   - Observed Gate Health: `UGT Gaps`, `Promoted`, `CAPA Verified`, `DRE %`, `Production Leakage %`.
+   - Verification & CAPA Benefit: `Est. Escapes Avoided` (with exposed-commits denominator), `Est. Rework Hours Saved`, `Repeat-Defect Rate`.
+2. **Level 2 — Visual Analytical Views (Active Tab):**
+   - **UGT, CAPA & ROI Tab (Default):**
+     - *Counterfactual & Left-Shift Charts:* (1) Cumulative Commits & PA Milestones vs. Observed/Counterfactual Escapes; (2) Gate Catch Shift (`local` vs `ci` vs `production`); (3) UGTs by Category.
+     - *PA Effectiveness & Counterfactual Table:* Per-UGT `preventive_check_id`, `changes_since_pa`, `baseline_rate`, `est_escapes_avoided`, `est_minutes_saved`, `VoE status`.
+     - *Full UGT & CAPA Ledger Table:* Searchable and filterable by category, status, and gate.
+   - **World Graph Tab:** Interactive Cytoscape network + node/edge counts.
+   - **ADRs & Specs Tab:** Indexed ADRs + formal `specs/` (`SRS`, `HLD`, `LLD`, `TP`, `UI`) traceability.
+   - **RTM Tab:** `REQ-001`..`REQ-015` with linked ADRs, UGTs, and verifying checks.
+   - **Transcripts Tab:** Verbatim session index and turn counts.
+   - **DuckDB SQL Console Tab:** Preloaded queries (including DRE & counterfactual SQL) + freeform read-only SQL over `ugt_ledger`, `change_events`, `adrs_index`, `rtm_entries`, `transcripts_index`.
+3. **Level 3 — Conversational & Tool-Driven Drill-Down (Generative UI Drawer):**
+   - **AG-UI Stream:** User prompt + assistant A2UI response cards.
+   - **WebMCP Tools:** `query_sql`, `get_summary_and_capa`, `get_roi_metrics`, `list_ugts`, `inspect_entity`.
+   - **Optional Browser LLM:** WebLLM / Chrome Built-in AI (`window.ai`) with deterministic offline `js-fallback` planner.

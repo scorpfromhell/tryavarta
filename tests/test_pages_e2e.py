@@ -85,6 +85,10 @@ def main() -> int:
 
             kpi_text = page.locator("#kpi-ugt-total").inner_text().strip()
             assert kpi_text.isdigit() and int(kpi_text) > 0, f"Unexpected KPI total: {kpi_text!r}"
+            dre_text = page.locator("#kpi-dre").inner_text().strip()
+            avoided_text = page.locator("#kpi-avoided").inner_text().strip()
+            assert dre_text.endswith("%") and avoided_text != "-", f"Unexpected ROI KPIs: DRE={dre_text!r}, avoided={avoided_text!r}"
+            assert page.locator("#roi-tbody tr").count() > 0, "Expected populated Counterfactual PA ROI table rows"
 
             # Open Generative UI drawer
             page.locator("#btn-open-chat").click()

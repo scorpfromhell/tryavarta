@@ -76,6 +76,14 @@
       "sha256": "9a3c7b5976730da425b6ccd60c2df993f72b7283212f149afd0b991d77e78e32"
     },
     {
+      "id": "adr:ADR-0010",
+      "type": "adr",
+      "label": "ADR-0010: Formal Specs (SRS, HLD, LLD, TP), UI design.md / ia.md, and CAPA Counterfactual ROI Metrics",
+      "path": "adrs/ADR-0010-formal-specs-ui-design-ia-and-capa-roi-metrics.md",
+      "status": "accepted",
+      "sha256": "fc68c788fb8b645a3a5eaebd0b6969460ff9642f13fcba5a6eca205595810fd0"
+    },
+    {
       "id": "artifact:.agents/hooks.json",
       "type": "artifact",
       "label": ".agents/hooks.json",
@@ -122,7 +130,7 @@
       "type": "artifact",
       "label": ".github/workflows/pages.yml",
       "path": ".github/workflows/pages.yml",
-      "sha256": "381e58f675af054955987e523a1995c7618d166834d3c6fdd11bc9ef82fd7786"
+      "sha256": "0864abca9d5cb066975ef7b17358006c3e666c59d69db4d504aa2d7afd38e323"
     },
     {
       "id": "artifact:.github/workflows/verify.yml",
@@ -150,7 +158,7 @@
       "type": "artifact",
       "label": "README.md",
       "path": "README.md",
-      "sha256": "dc69d93e003727d6dcb0a0edf132543ccb708c5b26193635320691e1926c3de1"
+      "sha256": "eaaabd09536dd2c6f457d0cef14a6c78ccda6b6f2874c397eaf49a20ba3cc1bd"
     },
     {
       "id": "artifact:adrs/ADR-0001-three-loop-neurosymbolic-rfd-and-topologies.md",
@@ -216,25 +224,32 @@
       "sha256": "9a3c7b5976730da425b6ccd60c2df993f72b7283212f149afd0b991d77e78e32"
     },
     {
+      "id": "artifact:adrs/ADR-0010-formal-specs-ui-design-ia-and-capa-roi-metrics.md",
+      "type": "artifact",
+      "label": "adrs/ADR-0010-formal-specs-ui-design-ia-and-capa-roi-metrics.md",
+      "path": "adrs/ADR-0010-formal-specs-ui-design-ia-and-capa-roi-metrics.md",
+      "sha256": "fc68c788fb8b645a3a5eaebd0b6969460ff9642f13fcba5a6eca205595810fd0"
+    },
+    {
       "id": "artifact:adrs/index.jsonl",
       "type": "artifact",
       "label": "adrs/index.jsonl",
       "path": "adrs/index.jsonl",
-      "sha256": "939d5a13a345336230d46611fc9fe2540118358a5b69c1768f8f3ddd91d64895"
+      "sha256": "a34e1bc30be5551febd847aa82cdaa3154fd8b6d323faf9b0ffe818a600f5014"
     },
     {
       "id": "artifact:agents.md",
       "type": "artifact",
       "label": "agents.md",
       "path": "agents.md",
-      "sha256": "0af57afee24a1971fb1b235f9ee331d4b908de342333bce7be56b0d761df740d"
+      "sha256": "a1591a060d2ee27f495a6e601592d81c45c09d4f38594505c9d90184e7b52b30"
     },
     {
       "id": "artifact:docs/dashboard.html",
       "type": "artifact",
       "label": "docs/dashboard.html",
       "path": "docs/dashboard.html",
-      "sha256": "46a0eb0ea26bc63ec0156e99a209f62f221147fbb6268ab8b7ba98b47402a62a"
+      "sha256": "4436fc9424237bbf6ad41c75d5a78a3bbec555ea664efdcefe94eea28f12e7e3"
     },
     {
       "id": "artifact:docs/enterprise_verification_engineering.html",
@@ -258,11 +273,25 @@
       "sha256": "2517c639a25955b90667b603564acc5f1bb00c57c35a033cbdd89a91e724b48f"
     },
     {
+      "id": "artifact:metrics/change-events.jsonl",
+      "type": "artifact",
+      "label": "metrics/change-events.jsonl",
+      "path": "metrics/change-events.jsonl",
+      "sha256": "4e0d6f1f9722a298ef1da3e8df0956710f14f6039de9978ad03677263db4cecf"
+    },
+    {
       "id": "artifact:schemas/adr-record.schema.json",
       "type": "artifact",
       "label": "schemas/adr-record.schema.json",
       "path": "schemas/adr-record.schema.json",
       "sha256": "cfe60e27e12f3c96544e38d1e8b2f348c542f842719b93a056cc908f38cb1226"
+    },
+    {
+      "id": "artifact:schemas/change-event.schema.json",
+      "type": "artifact",
+      "label": "schemas/change-event.schema.json",
+      "path": "schemas/change-event.schema.json",
+      "sha256": "135c9eeb02f881c51cb5c8eee596832dd1370421e9ca9d4aea1e6b0717a2612d"
     },
     {
       "id": "artifact:schemas/rtm-entry.schema.json",
@@ -283,7 +312,7 @@
       "type": "artifact",
       "label": "schemas/ugt-record.schema.json",
       "path": "schemas/ugt-record.schema.json",
-      "sha256": "9d535b7b26a4b4f0c25db7d4ef6f7e3a42561b4e3ea1b617998271263a45a645"
+      "sha256": "2def7ca992ebcf3dc74f70d96adef56363450d1f97b037744d09f3495506373b"
     },
     {
       "id": "artifact:schemas/world-graph.schema.json",
@@ -291,6 +320,13 @@
       "label": "schemas/world-graph.schema.json",
       "path": "schemas/world-graph.schema.json",
       "sha256": "333539f0a87a80c8cbe6306782c1917bedbca5cffb57d9108184e364584de5a0"
+    },
+    {
+      "id": "artifact:scripts/build_metrics.py",
+      "type": "artifact",
+      "label": "scripts/build_metrics.py",
+      "path": "scripts/build_metrics.py",
+      "sha256": "ab8626c3809bac3e192f1d583decd8b11932cb7b7845a030f701298bed13da5c"
     },
     {
       "id": "artifact:scripts/build_world_graph.py",
@@ -332,35 +368,91 @@
       "type": "artifact",
       "label": "scripts/verify_repo.py",
       "path": "scripts/verify_repo.py",
-      "sha256": "8011f1aa031645158603a3493ab90b1d5e434ea7a92a39443d6fd2eefff87c9f"
+      "sha256": "8d4a0720fd162889975d5f008e110e1cc14d93e8c48372198a7cb75ca70af015"
+    },
+    {
+      "id": "artifact:specs/hld/HLD-tryavarta.md",
+      "type": "artifact",
+      "label": "specs/hld/HLD-tryavarta.md",
+      "path": "specs/hld/HLD-tryavarta.md",
+      "sha256": "b85294dbf2e39bc430d40b229135a5025fa420e97f6cee0b957849e67882bcba"
+    },
+    {
+      "id": "artifact:specs/lld/LLD-verifier-and-observatory.md",
+      "type": "artifact",
+      "label": "specs/lld/LLD-verifier-and-observatory.md",
+      "path": "specs/lld/LLD-verifier-and-observatory.md",
+      "sha256": "44554af68997b0cb02f664c98de5625ca1090d26d6ac2f3c39234351be46e9b9"
+    },
+    {
+      "id": "artifact:specs/srs/SRS-tryavarta.md",
+      "type": "artifact",
+      "label": "specs/srs/SRS-tryavarta.md",
+      "path": "specs/srs/SRS-tryavarta.md",
+      "sha256": "4b04d3914c63df9bd462ac4e5e815e2955fcc9a2d3c573f643d079e91e8f2410"
+    },
+    {
+      "id": "artifact:specs/srs/requirements.ears.jsonl",
+      "type": "artifact",
+      "label": "specs/srs/requirements.ears.jsonl",
+      "path": "specs/srs/requirements.ears.jsonl",
+      "sha256": "3aaa9537570da7e3792ff3cec2ab961d328371188c15d9cc6c04851535c863b4"
+    },
+    {
+      "id": "artifact:specs/tp/TP-tryavarta.md",
+      "type": "artifact",
+      "label": "specs/tp/TP-tryavarta.md",
+      "path": "specs/tp/TP-tryavarta.md",
+      "sha256": "1da7fa949f912115a952f54af10200dacf64b312311ebdddc69b0682c1002676"
+    },
+    {
+      "id": "artifact:specs/tp/test-cases.jsonl",
+      "type": "artifact",
+      "label": "specs/tp/test-cases.jsonl",
+      "path": "specs/tp/test-cases.jsonl",
+      "sha256": "7a374a5f63a118bbea49fa1f8617d5d3c0342a22faf4bd6d32eaae6c7e2e1254"
+    },
+    {
+      "id": "artifact:specs/ui/design.md",
+      "type": "artifact",
+      "label": "specs/ui/design.md",
+      "path": "specs/ui/design.md",
+      "sha256": "2fd70ac3d9364014697d0f8d227a0f60a8350aeabcd803e3737eae8a8a018d46"
+    },
+    {
+      "id": "artifact:specs/ui/ia.md",
+      "type": "artifact",
+      "label": "specs/ui/ia.md",
+      "path": "specs/ui/ia.md",
+      "sha256": "cae545907a614c550d3b06e42d40a87248578ffa54b88f60156f792ebe3443cd"
     },
     {
       "id": "artifact:tests/test_pages_e2e.py",
       "type": "artifact",
       "label": "tests/test_pages_e2e.py",
       "path": "tests/test_pages_e2e.py",
-      "sha256": "8162b6bb476f8e24cae2ef7d82a72baa4bde1032f587ab8e9ebbe4a06fbdecda"
+      "sha256": "20c3af591fdc351a1a277118de13dbdc829cf19e263c3edb2172f19371f52493"
     },
     {
       "id": "artifact:transcripts/index.jsonl",
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "c5324508ff559c3e8b8cf7bcb8bb11989c2ff637f6eeb48302eda3425f084420"
+      "sha256": "afe9cffbb382fa6f7aae130f6550139e0e723838e0fb7fdb76a1166b6005e16f"
     },
     {
       "id": "artifact:transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
-      "sha256": "ec75e9bc26109af097bd470e86fce4e0567a182a462dee3d53f6fb4caf863ae1"
+      "sha256": "1cfa80cd18e61576346c1e860f5f011cbdcb6d764cb7c27d2043425dd6f04d9c"
     },
     {
       "id": "artifact:ugt/ledger.jsonl",
       "type": "artifact",
       "label": "ugt/ledger.jsonl",
       "path": "ugt/ledger.jsonl",
-      "sha256": "78002e0e7d37c8a146278d084de70146f5540d2886360d5a76bda84d4bd954c7"
+      "sha256": "f323455677a05c7d78c0e0871a75ebb3e1c27300a1f9ef3f0f4f51dd3248fbe0"
     },
     {
       "id": "artifact:world-graph/graph.json",
@@ -374,7 +466,7 @@
       "type": "artifact",
       "label": "world-graph/rtm.jsonl",
       "path": "world-graph/rtm.jsonl",
-      "sha256": "ec117b2ce345e628b3b0dbbc6bb01e488a53db07b592abbb99d5fbd794cd7018"
+      "sha256": "f5633df2351433f6a7f0bbe36c2993779732bb953ba11ef5a9d3d26fc61b119f"
     },
     {
       "id": "check:ci:deploy_pages_workflow",
@@ -452,6 +544,11 @@
       "label": "verify_repo:markdown_relative_links"
     },
     {
+      "id": "check:verify_repo:metrics_zero_drift",
+      "type": "check",
+      "label": "verify_repo:metrics_zero_drift"
+    },
+    {
       "id": "check:verify_repo:require_jsonschema_ci",
       "type": "check",
       "label": "verify_repo:require_jsonschema_ci"
@@ -460,6 +557,11 @@
       "id": "check:verify_repo:sample_json_jsonl_parity",
       "type": "check",
       "label": "verify_repo:sample_json_jsonl_parity"
+    },
+    {
+      "id": "check:verify_repo:specs_ears_gtwr_traceability",
+      "type": "check",
+      "label": "verify_repo:specs_ears_gtwr_traceability"
     },
     {
       "id": "check:verify_repo:transcript_schema_sha256_parity",
@@ -497,6 +599,12 @@
       "type": "commit",
       "label": "commit 3170d31bfbd4",
       "sha256": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+    },
+    {
+      "id": "git:commit:sha256:3574ab1fd881ac1478d9896fab1c652f1d495316803402ae3e3e74e59afb4f76",
+      "type": "commit",
+      "label": "commit 3574ab1fd881",
+      "sha256": "3574ab1fd881ac1478d9896fab1c652f1d495316803402ae3e3e74e59afb4f76"
     },
     {
       "id": "git:commit:sha256:493505afd4ab25c864fdc79d20a00806fd8fff9c4c5eb7564b3a30d16620d597",
@@ -545,6 +653,12 @@
       "type": "commit",
       "label": "commit b2d7f5f6e98e",
       "sha256": "b2d7f5f6e98eb297329451fce24cb927aea1b3d22b980393bec2a6ec488fbca6"
+    },
+    {
+      "id": "git:commit:sha256:d169f5851c7d230aa8c07754f643cccb16afaffdda2ba324467ce231c37a0532",
+      "type": "commit",
+      "label": "commit d169f5851c7d",
+      "sha256": "d169f5851c7d230aa8c07754f643cccb16afaffdda2ba324467ce231c37a0532"
     },
     {
       "id": "git:commit:sha256:e31f0b9adf4c7c20ecf10271089d1dfba52390b5659e5d05e8baa64728acc255",
@@ -649,12 +763,24 @@
       "status": "implemented"
     },
     {
+      "id": "req:REQ-014",
+      "type": "requirement",
+      "label": "REQ-014: Compute and display DRE, Defect Leakage, Repeat-Defect Rate, and Counterfactual Escapes Avoided with visible denominators",
+      "status": "implemented"
+    },
+    {
+      "id": "req:REQ-015",
+      "type": "requirement",
+      "label": "REQ-015: Maintain ISO/IEC/IEEE aligned SRS, HLD, LLD, TP, UI design.md, and UI ia.md with 100% RTM traceability",
+      "status": "implemented"
+    },
+    {
       "id": "transcript:TRN-2026-12-22-001",
       "type": "transcript",
       "label": "TRN-2026-12-22-001 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "status": "active_precommit",
-      "sha256": "ec75e9bc26109af097bd470e86fce4e0567a182a462dee3d53f6fb4caf863ae1"
+      "sha256": "1cfa80cd18e61576346c1e860f5f011cbdcb6d764cb7c27d2043425dd6f04d9c"
     },
     {
       "id": "ugt:UGT-TRV-001",
@@ -732,7 +858,7 @@
       "id": "ugt:UGT-TRV-013",
       "type": "ugt",
       "label": "UGT-TRV-013 [harness_verification_gap/missing_browser_e2e_for_static_ui]",
-      "status": "shadow_trial"
+      "status": "promoted"
     }
   ],
   "edges": [
@@ -1322,12 +1448,117 @@
       "to": "req:REQ-013"
     },
     {
+      "from": "adr:ADR-0010",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-012"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-013"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:d169f5851c7d230aa8c07754f643cccb16afaffdda2ba324467ce231c37a0532"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "documented_in",
+      "to": "artifact:adrs/ADR-0010-formal-specs-ui-design-ia-and-capa-roi-metrics.md"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "governs",
+      "to": "artifact:agents.md"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "governs",
+      "to": "artifact:docs/dashboard.html"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "governs",
+      "to": "artifact:metrics/change-events.jsonl"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "governs",
+      "to": "artifact:schemas/change-event.schema.json"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "governs",
+      "to": "artifact:scripts/build_metrics.py"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "governs",
+      "to": "artifact:scripts/verify_repo.py"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "governs",
+      "to": "artifact:specs/hld/HLD-tryavarta.md"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "governs",
+      "to": "artifact:specs/lld/LLD-verifier-and-observatory.md"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "governs",
+      "to": "artifact:specs/srs/SRS-tryavarta.md"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "governs",
+      "to": "artifact:specs/srs/requirements.ears.jsonl"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "governs",
+      "to": "artifact:specs/tp/TP-tryavarta.md"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "governs",
+      "to": "artifact:specs/tp/test-cases.jsonl"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "governs",
+      "to": "artifact:specs/ui/design.md"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "governs",
+      "to": "artifact:specs/ui/ia.md"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "satisfies",
+      "to": "req:REQ-014"
+    },
+    {
+      "from": "adr:ADR-0010",
+      "rel": "satisfies",
+      "to": "req:REQ-015"
+    },
+    {
       "from": "git:commit:sha256:17c1d8be4afbebca5fd059a90509a1ccdd2121b6c40c0a353601259a938b3169",
       "rel": "produced_in_session",
       "to": "transcript:TRN-2026-12-22-001"
     },
     {
       "from": "git:commit:sha256:3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "git:commit:sha256:3574ab1fd881ac1478d9896fab1c652f1d495316803402ae3e3e74e59afb4f76",
       "rel": "produced_in_session",
       "to": "transcript:TRN-2026-12-22-001"
     },
@@ -1368,6 +1599,11 @@
     },
     {
       "from": "git:commit:sha256:b2d7f5f6e98eb297329451fce24cb927aea1b3d22b980393bec2a6ec488fbca6",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "git:commit:sha256:d169f5851c7d230aa8c07754f643cccb16afaffdda2ba324467ce231c37a0532",
       "rel": "produced_in_session",
       "to": "transcript:TRN-2026-12-22-001"
     },
@@ -2027,6 +2263,106 @@
       "to": "check:e2e:playwright_pages_ui"
     },
     {
+      "from": "req:REQ-014",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-012"
+    },
+    {
+      "from": "req:REQ-014",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-013"
+    },
+    {
+      "from": "req:REQ-014",
+      "rel": "implemented_by",
+      "to": "artifact:docs/dashboard.html"
+    },
+    {
+      "from": "req:REQ-014",
+      "rel": "implemented_by",
+      "to": "artifact:metrics/change-events.jsonl"
+    },
+    {
+      "from": "req:REQ-014",
+      "rel": "implemented_by",
+      "to": "artifact:schemas/change-event.schema.json"
+    },
+    {
+      "from": "req:REQ-014",
+      "rel": "implemented_by",
+      "to": "artifact:schemas/ugt-record.schema.json"
+    },
+    {
+      "from": "req:REQ-014",
+      "rel": "implemented_by",
+      "to": "artifact:scripts/build_metrics.py"
+    },
+    {
+      "from": "req:REQ-014",
+      "rel": "verified_by",
+      "to": "check:e2e:playwright_pages_ui"
+    },
+    {
+      "from": "req:REQ-014",
+      "rel": "verified_by",
+      "to": "check:verify_repo:metrics_zero_drift"
+    },
+    {
+      "from": "req:REQ-015",
+      "rel": "implemented_by",
+      "to": "artifact:agents.md"
+    },
+    {
+      "from": "req:REQ-015",
+      "rel": "implemented_by",
+      "to": "artifact:scripts/verify_repo.py"
+    },
+    {
+      "from": "req:REQ-015",
+      "rel": "implemented_by",
+      "to": "artifact:specs/hld/HLD-tryavarta.md"
+    },
+    {
+      "from": "req:REQ-015",
+      "rel": "implemented_by",
+      "to": "artifact:specs/lld/LLD-verifier-and-observatory.md"
+    },
+    {
+      "from": "req:REQ-015",
+      "rel": "implemented_by",
+      "to": "artifact:specs/srs/SRS-tryavarta.md"
+    },
+    {
+      "from": "req:REQ-015",
+      "rel": "implemented_by",
+      "to": "artifact:specs/srs/requirements.ears.jsonl"
+    },
+    {
+      "from": "req:REQ-015",
+      "rel": "implemented_by",
+      "to": "artifact:specs/tp/TP-tryavarta.md"
+    },
+    {
+      "from": "req:REQ-015",
+      "rel": "implemented_by",
+      "to": "artifact:specs/tp/test-cases.jsonl"
+    },
+    {
+      "from": "req:REQ-015",
+      "rel": "implemented_by",
+      "to": "artifact:specs/ui/design.md"
+    },
+    {
+      "from": "req:REQ-015",
+      "rel": "implemented_by",
+      "to": "artifact:specs/ui/ia.md"
+    },
+    {
+      "from": "req:REQ-015",
+      "rel": "verified_by",
+      "to": "check:verify_repo:specs_ears_gtwr_traceability"
+    },
+    {
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "adr:ADR-0001"
@@ -2070,6 +2406,11 @@
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "adr:ADR-0009"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "adr:ADR-0010"
     },
     {
       "from": "transcript:TRN-2026-12-22-001",
@@ -2135,6 +2476,16 @@
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "req:REQ-013"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-014"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-015"
     },
     {
       "from": "transcript:TRN-2026-12-22-001",
@@ -2448,6 +2799,11 @@
     },
     {
       "from": "ugt:UGT-TRV-013",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:d169f5851c7d230aa8c07754f643cccb16afaffdda2ba324467ce231c37a0532"
+    },
+    {
+      "from": "ugt:UGT-TRV-013",
       "rel": "hardened_artifact",
       "to": "artifact:.github/workflows/verify.yml"
     },
@@ -2473,29 +2829,29 @@
     }
   ],
   "summary": {
-    "node_count": 115,
-    "edge_count": 347,
+    "node_count": 134,
+    "edge_count": 393,
     "nodes_by_type": {
-      "adr": 9,
-      "artifact": 43,
-      "check": 22,
-      "commit": 14,
-      "requirement": 13,
+      "adr": 10,
+      "artifact": 55,
+      "check": 24,
+      "commit": 16,
+      "requirement": 15,
       "transcript": 1,
       "ugt": 13
     },
     "edges_by_rel": {
-      "addresses": 76,
-      "attested_by": 21,
-      "decided": 22,
-      "documented_in": 10,
-      "governs": 45,
+      "addresses": 80,
+      "attested_by": 23,
+      "decided": 25,
+      "documented_in": 11,
+      "governs": 59,
       "hardened_artifact": 43,
-      "implemented_by": 57,
-      "produced_in_session": 14,
+      "implemented_by": 72,
+      "produced_in_session": 16,
       "recorded_gap": 13,
-      "satisfies": 19,
-      "verified_by": 27
+      "satisfies": 21,
+      "verified_by": 30
     }
   }
 }

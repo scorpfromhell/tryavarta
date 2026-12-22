@@ -503,6 +503,35 @@
       </div>
     </section>
 
+    <!-- Verification & CAPA Benefit (Observed + Modeled Counterfactual) -->
+    <section class="kpi-grid" aria-label="Verification and CAPA ROI" style="margin-top:-0.25rem;">
+      <div class="kpi-card" style="border-color: rgba(16,185,129,0.45);">
+        <div class="kpi-label">Defect Removal Efficiency (DRE)</div>
+        <div id="kpi-dre" class="kpi-val" style="color: var(--emerald, #10b981);">-</div>
+        <div id="kpi-dre-sub" class="kpi-sub">Pre-release vs. total</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Production Leakage</div>
+        <div id="kpi-leakage" class="kpi-val">-</div>
+        <div id="kpi-leakage-sub" class="kpi-sub">Detected at production</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Repeat-Defect Rate</div>
+        <div id="kpi-repeat" class="kpi-val">-</div>
+        <div id="kpi-repeat-sub" class="kpi-sub">Post-PA recurrence</div>
+      </div>
+      <div class="kpi-card" style="border-color: rgba(56,189,248,0.45);">
+        <div class="kpi-label">Est. Escapes Avoided (Counterfactual)</div>
+        <div id="kpi-avoided" class="kpi-val" style="color: var(--accent, #38bdf8);">-</div>
+        <div id="kpi-avoided-sub" class="kpi-sub">Modeled across subsequent commits</div>
+      </div>
+      <div class="kpi-card" style="border-color: rgba(56,189,248,0.45);">
+        <div class="kpi-label">Est. Rework Saved</div>
+        <div id="kpi-rework" class="kpi-val" style="color: var(--accent, #38bdf8);">-</div>
+        <div id="kpi-rework-sub" class="kpi-sub">45m prod vs 5m local catch</div>
+      </div>
+    </section>
+
     <!-- Charts -->
     <section class="charts-grid" aria-label="Analytics Charts">
       <div class="card">
@@ -516,6 +545,12 @@
           <h2 class="card-title">CAPA Verification of Effectiveness</h2>
         </div>
         <div class="chart-wrap"><canvas id="chart-capa-voe"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Gate Catch Shift &amp; Active PAs</h2>
+        </div>
+        <div class="chart-wrap"><canvas id="chart-gate-shift"></canvas></div>
       </div>
       <div class="card">
         <div class="card-header">
@@ -574,6 +609,28 @@
           </div>
           <div id="ugt-inspector" class="inspector-panel">
             <strong>Click any UGT row</strong> to inspect its CAPA (RCA &rarr; CA &rarr; PA &rarr; VoE), attestation SHA-256, and linked ADRs/sessions.
+          </div>
+        </div>
+        <div style="margin-top:1.1rem;border-top:1px solid var(--border);padding-top:0.9rem;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">
+            <strong style="font-size:0.92rem;">Verification &amp; CAPA Counterfactual Impact (Modeled vs. Observed)</strong>
+            <span class="mono" style="font-size:0.76rem;color:var(--subtle);">Formula: Est. Avoided = baseline_surface_rate &times; subsequent_commits_on_surface</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>UGT</th>
+                  <th>Preventive Check</th>
+                  <th>Surfaces</th>
+                  <th>Exposed Commits Since PA</th>
+                  <th>Baseline Rate</th>
+                  <th>Est. Escapes Avoided</th>
+                  <th>Est. Minutes Saved</th>
+                </tr>
+              </thead>
+              <tbody id="roi-tbody"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -767,6 +824,7 @@
       adrs: [],
       rtm: [],
       transcripts: [],
+      changeEvents: [],
       graph: { nodes: [], edges: [], summary: {} },
       rawTexts: {},
       db: null,
@@ -776,12 +834,13 @@
       cy: null,
     };
 
-    const [ugtRes, adrRes, rtmRes, trnRes, wgRes] = await Promise.all([
+    const [ugtRes, adrRes, rtmRes, trnRes, wgRes, ceRes] = await Promise.all([
       fetchTextWithFallback("ugt/ledger.jsonl"),
       fetchTextWithFallback("adrs/index.jsonl"),
       fetchTextWithFallback("world-graph/rtm.jsonl"),
       fetchTextWithFallback("transcripts/index.jsonl"),
       fetchTextWithFallback("world-graph/graph.json"),
+      fetchTextWithFallback("metrics/change-events.jsonl").catch(() => ({ text: "" })),
     ]);
 
     STATE.rawTexts = {
@@ -790,12 +849,14 @@
       rtm: rtmRes.text,
       transcripts: trnRes.text,
       graph: wgRes.text,
+      changeEvents: ceRes.text,
     };
     STATE.ugt = parseJsonl(ugtRes.text);
     STATE.adrs = parseJsonl(adrRes.text);
     STATE.rtm = parseJsonl(rtmRes.text);
     STATE.transcripts = parseJsonl(trnRes.text);
     STATE.graph = JSON.parse(wgRes.text);
+    STATE.changeEvents = ceRes.text ? parseJsonl(ceRes.text) : [];
 
     // =========================================================================
     // 2. DUCKDB-WASM INITIALIZATION (Single-threaded, GitHub Pages safe)
@@ -821,6 +882,9 @@
         await db.registerFileText("transcripts_index.jsonl", STATE.rawTexts.transcripts);
         await db.registerFileText("wg_nodes.jsonl", STATE.graph.nodes.map((n) => JSON.stringify(n)).join("\n"));
         await db.registerFileText("wg_edges.jsonl", STATE.graph.edges.map((e) => JSON.stringify(e)).join("\n"));
+        if (STATE.rawTexts.changeEvents) {
+          await db.registerFileText("change_events.jsonl", STATE.rawTexts.changeEvents);
+        }
 
         const conn = await db.connect();
         await conn.query("CREATE OR REPLACE VIEW ugt_ledger AS SELECT * FROM read_ndjson_auto('ugt_ledger.jsonl');");
@@ -829,6 +893,9 @@
         await conn.query("CREATE OR REPLACE VIEW transcripts_index AS SELECT * FROM read_ndjson_auto('transcripts_index.jsonl');");
         await conn.query("CREATE OR REPLACE VIEW wg_nodes AS SELECT * FROM read_ndjson_auto('wg_nodes.jsonl');");
         await conn.query("CREATE OR REPLACE VIEW wg_edges AS SELECT * FROM read_ndjson_auto('wg_edges.jsonl');");
+        if (STATE.rawTexts.changeEvents) {
+          await conn.query("CREATE OR REPLACE VIEW change_events AS SELECT * FROM read_ndjson_auto('change_events.jsonl');");
+        }
 
         STATE.db = db;
         STATE.conn = conn;
@@ -912,6 +979,69 @@
     // =========================================================================
     // 4. KPIs, CHARTS, TABLES & WORLD GRAPH
     // =========================================================================
+    function computeRoiMetrics() {
+      const totalUgt = STATE.ugt.length || 1;
+      const prodEscapes = STATE.ugt.filter((r) => r.detected_at_gate === "production").length;
+      const preRelease = STATE.ugt.length - prodEscapes;
+      const drePct = (preRelease / totalUgt) * 100;
+      const leakagePct = (prodEscapes / totalUgt) * 100;
+
+      const subTypes = STATE.ugt.map((r) => r.sub_type);
+      const repeatCount = subTypes.length - new Set(subTypes).size;
+      const repeatPct = (repeatCount / totalUgt) * 100;
+
+      const commitIndex = new Map();
+      STATE.changeEvents.forEach((ev, idx) => commitIndex.set(ev.commit_sha, idx));
+
+      let totalAvoided = 0;
+      let totalMinutesSaved = 0;
+      let totalExposedCommits = 0;
+      const paRows = [];
+
+      for (const rec of STATE.ugt) {
+        if (rec.status !== "promoted") continue;
+        const m = rec.metrics || {};
+        const resolvedSha = m.resolved_at_commit || (rec.attestation_ref && rec.attestation_ref.startsWith("git:commit:sha256:") ? rec.attestation_ref.split(":").pop() : null);
+        const surfaces = m.affected_surfaces || [];
+        const rIdx = resolvedSha && commitIndex.has(resolvedSha) ? commitIndex.get(resolvedSha) : -1;
+        const laterCommits = rIdx >= 0 ? STATE.changeEvents.slice(rIdx + 1) : [];
+        const exposed = laterCommits.filter((ev) => ev.surfaces.some((s) => surfaces.includes(s))).length;
+        const priorCommits = rIdx >= 0 ? STATE.changeEvents.slice(0, rIdx + 1).filter((ev) => ev.surfaces.some((s) => surfaces.includes(s))).length : 1;
+        const baselineRate = Math.min(0.5, 1 / Math.max(1, priorCommits));
+        const avoided = exposed * baselineRate;
+        const minsPerCatch = Math.max(0, (m.prod_fix_minutes ?? 45) - (m.local_catch_minutes ?? 5));
+        const minsSaved = avoided * minsPerCatch;
+
+        totalAvoided += avoided;
+        totalMinutesSaved += minsSaved;
+        totalExposedCommits += exposed;
+
+        paRows.push({
+          id: rec.id,
+          checkId: m.preventive_check_id || "manual_pa",
+          surfaces: surfaces.join(", "),
+          exposed,
+          baselineRate,
+          avoided,
+          minsSaved,
+        });
+      }
+
+      return {
+        totalUgt: STATE.ugt.length,
+        preRelease,
+        prodEscapes,
+        drePct,
+        leakagePct,
+        repeatCount,
+        repeatPct,
+        totalAvoided,
+        totalHoursSaved: totalMinutesSaved / 60,
+        totalExposedCommits,
+        paRows,
+      };
+    }
+
     function renderKPIs() {
       const promoted = STATE.ugt.filter((r) => r.status === "promoted").length;
       const open = STATE.ugt.length - promoted;
@@ -927,6 +1057,36 @@
       document.getElementById("kpi-rtm-sub").textContent = `${impl} implemented`;
       document.getElementById("kpi-wg").textContent = `${STATE.graph.nodes.length}/${STATE.graph.edges.length}`;
       document.getElementById("kpi-trn").textContent = String(STATE.transcripts.length);
+
+      const roi = computeRoiMetrics();
+      document.getElementById("kpi-dre").textContent = `${roi.drePct.toFixed(1)}%`;
+      document.getElementById("kpi-dre-sub").textContent = `${roi.preRelease}/${roi.totalUgt} caught pre-release`;
+      document.getElementById("kpi-leakage").textContent = `${roi.leakagePct.toFixed(1)}%`;
+      document.getElementById("kpi-leakage-sub").textContent = `${roi.prodEscapes}/${roi.totalUgt} reached production`;
+      document.getElementById("kpi-repeat").textContent = `${roi.repeatPct.toFixed(1)}%`;
+      document.getElementById("kpi-repeat-sub").textContent = `${roi.repeatCount}/${roi.totalUgt} repeat sub_types`;
+      document.getElementById("kpi-avoided").textContent = `~${roi.totalAvoided.toFixed(1)}`;
+      document.getElementById("kpi-avoided-sub").textContent = `Across ${roi.totalExposedCommits} surface commits`;
+      document.getElementById("kpi-rework").textContent = `~${roi.totalHoursSaved.toFixed(1)}h`;
+      document.getElementById("kpi-rework-sub").textContent = `Modeled (45m prod vs 5m local)`;
+
+      const roiTbody = document.getElementById("roi-tbody");
+      if (roiTbody) {
+        roiTbody.innerHTML = "";
+        for (const row of roi.paRows) {
+          roiTbody.appendChild(
+            el("tr", {}, [
+              el("td", { className: "mono", textContent: row.id }),
+              el("td", { className: "mono", textContent: row.checkId }),
+              el("td", { className: "mono", textContent: row.surfaces }),
+              el("td", { className: "mono", textContent: String(row.exposed) }),
+              el("td", { className: "mono", textContent: `${(row.baselineRate * 100).toFixed(0)}%` }),
+              el("td", { className: "mono", textContent: row.avoided.toFixed(2) }),
+              el("td", { className: "mono", textContent: `${row.minsSaved.toFixed(0)}m` }),
+            ])
+          );
+        }
+      }
     }
 
     function renderCharts() {
@@ -964,6 +1124,22 @@
           datasets: [{ data: [voeCounts.verified, voeCounts.pending, voeCounts.waived], backgroundColor: ["#059669", "#dc2626", "#d97706"] }],
         },
         options: { responsive: true, maintainAspectRatio: false },
+      });
+
+      const gateOrder = ["local", "gate_2a", "gate_2b", "production", "outer_audit"];
+      const gateCounts = gateOrder.map((g) => STATE.ugt.filter((r) => r.detected_at_gate === g).length);
+      new Chart(document.getElementById("chart-gate-shift"), {
+        type: "bar",
+        data: {
+          labels: gateOrder,
+          datasets: [{ label: "Gaps Detected", data: gateCounts, backgroundColor: ["#10b981", "#38bdf8", "#6366f1", "#f43f5e", "#f59e0b"] }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+        },
       });
 
       const typeCounts = STATE.graph.summary?.nodes_by_type || {};

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/scorpfromhell/tryavarta/main/schemas/change-event.schema.json",
+  "title": "Tryāvarta Change Event Record",
+  "description": "Deterministic per-commit change event extracted from git history for DRE, leakage, and counterfactual PA impact calculations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "commit_sha",
+    "timestamp",
+    "subject",
+    "files_changed_count",
+    "surfaces",
+    "ugts_discovered",
+    "ugts_resolved",
+    "active_pa_count"
+  ],
+  "properties": {
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "minLength": 10
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1
+    },
+    "files_changed_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "surfaces": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "ugts_discovered": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^UGT-[A-Z0-9]+-[0-9]{3,}$" },
+      "uniqueItems": true
+    },
+    "ugts_resolved": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^UGT-[A-Z0-9]+-[0-9]{3,}$" },
+      "uniqueItems": true
+    },
+    "active_pa_count": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

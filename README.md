@@ -155,6 +155,14 @@ tryavarta/
     ├── check_commit_msg.py                       # Detailed commit-message validator
     ├── guard_commit.py                           # Shared PreToolUse/preToolUse commit guard
     └── session_context.py                        # Shared SessionStart/sessionStart context emitter
+├── metrics/
+│   └── change-events.jsonl                       # Deterministic git-history surface & PA exposure log
+├── specs/
+│   ├── srs/                                      # ISO/IEC/IEEE 29148 + EARS + INCOSE GtWR + BABOK v3
+│   ├── hld/                                      # ISO/IEC/IEEE 42010 architecture description
+│   ├── lld/                                      # ISO/IEC/IEEE 1016 low-level design
+│   ├── tp/                                       # ISO/IEC/IEEE 29119-3 test plan & test cases
+│   └── ui/                                       # Material Design 3 design.md & Information Architecture ia.md
 └── tests/
     └── test_pages_e2e.py                         # Headless Chromium Playwright E2E for Pages UI
 ```

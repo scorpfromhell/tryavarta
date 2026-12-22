@@ -1,0 +1,30 @@
+# Software Requirements Specification (SRS) — Tryāvarta
+
+**Standard Alignment:** ISO/IEC/IEEE 29148 · **Elicitation & Hierarchy:** BABOK v3 · **Syntax & Quality:** EARS + INCOSE Guide to Writing Requirements (GtWR)  
+**Machine-Readable Source:** [`requirements.ears.jsonl`](requirements.ears.jsonl) · **Traceability Matrix:** [`../../world-graph/rtm.jsonl`](../../world-graph/rtm.jsonl)
+
+---
+
+## 1. Purpose & Scope (ISO/IEC/IEEE 29148 §6.1)
+
+This SRS defines the verifiable requirements for the Tryāvarta RFD repository, its Three-Loop dogfooding verification harness, institutional memory ledgers (`ugt/`, `adrs/`, `transcripts/`, `world-graph/`, `metrics/`), and static GitHub Pages interfaces (`docs/enterprise_verification_engineering.html`, `docs/dashboard.html`).
+
+## 2. BABOK v3 Requirement Classification
+
+| BABOK v3 Tier | Scope in Tryāvarta | Requirement IDs |
+|---|---|---|
+| **Stakeholder** | Executive & engineering visibility into defect removal, leakage, and counterfactual CAPA ROI. | `REQ-014` |
+| **Solution (Functional & Non-Functional)** | RFD explainer, UGT schema & CAPA gate, shared verifier, Inner Loop hooks, transcripts, ADRs, World Graph, Observatory, E2E browser tests, and formal specs. | `REQ-001`, `REQ-002`, `REQ-004`, `REQ-005`, `REQ-006`, `REQ-007`, `REQ-008`, `REQ-010`, `REQ-012`, `REQ-013`, `REQ-015` |
+| **Transition** | SHA-256 GitHub Actions compatibility, automated Pages publishing, and stage-gated SemVer release progression (`0.0.x` → `0.1.0` → `1.0.0`). | `REQ-003`, `REQ-009`, `REQ-011` |
+
+## 3. EARS + INCOSE GtWR Rules Enforced by CI
+
+Every requirement in [`requirements.ears.jsonl`](requirements.ears.jsonl) MUST:
+1. Follow one of the 5 **EARS** patterns: `ubiquitous`, `event_driven` (`When ...`), `state_driven` (`While ...`), `unwanted_behavior` (`If ... then ...`), or `optional_feature` (`Where ...`).
+2. Use a single clear **shall** clause (INCOSE GtWR singularity & verifiability).
+3. Contain **zero** INCOSE GtWR banned ambiguity terms (e.g., `TBD`, `tbd`, `etc.`, `and/or`, `user-friendly`, `fast`, `adequate`, `as appropriate`, `minimize`, `maximize`).
+4. Map 1:1 to an entry in [`../../world-graph/rtm.jsonl`](../../world-graph/rtm.jsonl) and at least one test case in [`../tp/test-cases.jsonl`](../tp/test-cases.jsonl).
+
+## 4. Requirements Summary
+
+See [`requirements.ears.jsonl`](requirements.ears.jsonl) for the canonical 15 requirements (`REQ-001` through `REQ-015`) and [`../tp/TP-tryavarta.md`](../tp/TP-tryavarta.md) for their verification oracles.

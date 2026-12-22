@@ -46,6 +46,17 @@ REQUIRED_FILES = (
     ".githooks/commit-msg",
     ".githooks/pre-commit",
     "tests/test_pages_e2e.py",
+    "schemas/change-event.schema.json",
+    "scripts/build_metrics.py",
+    "metrics/change-events.jsonl",
+    "specs/srs/SRS-tryavarta.md",
+    "specs/srs/requirements.ears.jsonl",
+    "specs/hld/HLD-tryavarta.md",
+    "specs/lld/LLD-verifier-and-observatory.md",
+    "specs/tp/TP-tryavarta.md",
+    "specs/tp/test-cases.jsonl",
+    "specs/ui/design.md",
+    "specs/ui/ia.md",
 )
 
 
@@ -431,11 +442,67 @@ def verify(require_jsonschema: bool = False) -> None:
     assert "isDirectSqlPrompt" in dash_html and "^(select|with|show|describe)" not in dash_html, (
         "Naive SQL intent regex detected in docs/dashboard.html (UGT-TRV-012)"
     )
-    print("OK HTML dashboard checks (balanced scripts, secret scan clean, WebMCP registry, SQL routing)")
+    for roi_id in ("kpi-dre", "kpi-avoided", "chart-gate-shift", "roi-tbody"):
+        assert f'id="{roi_id}"' in dash_html, f"Missing ROI telemetry element id={roi_id!r} in docs/dashboard.html"
+    print("OK HTML dashboard checks (balanced scripts, secret scan clean, WebMCP registry, SQL routing, ROI)")
 
-    # 10. Validate agent hooks and markdown relative links.
+    # 10. Validate metrics/change-events.jsonl schema & git-log prefix parity.
+    _, validate_ce, _ = _build_validator("schemas/change-event.schema.json", require_jsonschema)
+    ce_records = _load_jsonl(REPO_ROOT / "metrics/change-events.jsonl")
+    for idx, ce in enumerate(ce_records, start=1):
+        validate_ce(ce, f"metrics/change-events.jsonl:{idx}")
+    ce_res = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts/build_metrics.py"), "--check"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert ce_res.returncode == 0, f"metrics/change-events.jsonl drift: {ce_res.stderr or ce_res.stdout}"
+    print(f"OK metrics/change-events.jsonl ({len(ce_records)} commit event(s), zero drift)")
+
+    # 11. Validate formal specs (EARS + INCOSE GtWR lint + 1:1 SRS <-> RTM <-> TP traceability).
+    ears_reqs = _load_jsonl(REPO_ROOT / "specs/srs/requirements.ears.jsonl")
+    tp_cases = _load_jsonl(REPO_ROOT / "specs/tp/test-cases.jsonl")
+    gtwr_banned = ("tbd", "etc.", "and/or", "user-friendly", "as appropriate", "adequate", "minimize", "maximize")
+    ears_prefixes = {
+        "ubiquitous": "",
+        "event_driven": "When ",
+        "state_driven": "While ",
+        "unwanted_behavior": "If ",
+        "optional_feature": "Where ",
+    }
+    srs_ids: set[str] = set()
+    for r in ears_reqs:
+        rid = r["id"]
+        assert rid not in srs_ids, f"Duplicate SRS REQ ID: {rid}"
+        srs_ids.add(rid)
+        pat = r["ears_pattern"]
+        assert pat in ears_prefixes, f"Invalid EARS pattern {pat!r} on {rid}"
+        stmt = r["statement"]
+        assert stmt.startswith(ears_prefixes[pat]), f"{rid} ({pat}) must start with {ears_prefixes[pat]!r}"
+        assert " shall " in stmt, f"{rid} violates INCOSE GtWR singularity (missing ' shall ')"
+        low_stmt = stmt.lower()
+        for bad in gtwr_banned:
+            assert bad not in low_stmt, f"{rid} contains INCOSE GtWR banned term {bad!r}"
+    assert srs_ids == req_ids, f"SRS vs RTM mismatch: srs-only={srs_ids - req_ids}, rtm-only={req_ids - srs_ids}"
+    tc_req_ids = {tc["req_id"] for tc in tp_cases}
+    assert tc_req_ids == req_ids, f"TP vs RTM mismatch: missing_tcs={req_ids - tc_req_ids}, orphan_tcs={tc_req_ids - req_ids}"
+    print(f"OK Formal specs EARS/GtWR & 1:1 traceability ({len(srs_ids)} REQs, {len(tp_cases)} TCs)")
+
+    # 12. Validate agent hooks and markdown relative links.
     _check_hook_configs()
-    for md in ("README.md", "agents.md", ".github/copilot-instructions.md", ".agents/rules/tryavarta.md"):
+    for md in (
+        "README.md",
+        "agents.md",
+        ".github/copilot-instructions.md",
+        ".agents/rules/tryavarta.md",
+        "specs/srs/SRS-tryavarta.md",
+        "specs/hld/HLD-tryavarta.md",
+        "specs/lld/LLD-verifier-and-observatory.md",
+        "specs/tp/TP-tryavarta.md",
+        "specs/ui/design.md",
+        "specs/ui/ia.md",
+    ):
         n_links = _check_markdown_links(REPO_ROOT / md)
         print(f"OK {md} relative links ({n_links})")
 

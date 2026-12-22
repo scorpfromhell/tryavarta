@@ -106,6 +106,11 @@ Before committing **any** change:
 - **Formalized stage:** `1.0.0`+ when schemas and framework are formalized.
 - See [`adrs/ADR-0008-semver-release-lifecycle.md`](adrs/ADR-0008-semver-release-lifecycle.md).
 
+### 10. Formal Specs, UI Design/IA & ROI Metrics
+- Maintain [`specs/srs/SRS-tryavarta.md`](specs/srs/SRS-tryavarta.md) & [`specs/srs/requirements.ears.jsonl`](specs/srs/requirements.ears.jsonl) (ISO/IEC/IEEE 29148, BABOK v3, EARS, INCOSE GtWR), [`specs/hld/HLD-tryavarta.md`](specs/hld/HLD-tryavarta.md) (ISO/IEC/IEEE 42010), [`specs/lld/LLD-verifier-and-observatory.md`](specs/lld/LLD-verifier-and-observatory.md) (ISO/IEC/IEEE 1016), [`specs/tp/TP-tryavarta.md`](specs/tp/TP-tryavarta.md) & [`specs/tp/test-cases.jsonl`](specs/tp/test-cases.jsonl) (ISO/IEC/IEEE 29119-3), and UI specs [`specs/ui/design.md`](specs/ui/design.md) & [`specs/ui/ia.md`](specs/ui/ia.md).
+- Every `REQ-*` must use an EARS pattern with zero INCOSE GtWR ambiguity terms and map 1:1 to `world-graph/rtm.jsonl` and `specs/tp/test-cases.jsonl` (enforced by [`scripts/verify_repo.py`](scripts/verify_repo.py)).
+- Run `python3 scripts/build_metrics.py --write` alongside `scripts/build_world_graph.py --write` before committing so DRE, leakage, and counterfactual PA exposure in [`metrics/change-events.jsonl`](metrics/change-events.jsonl) stay synchronized.
+
 ---
 
 ## Local Opt-In Setup
@@ -114,7 +119,9 @@ Before committing **any** change:
 # Enable shared Git pre-commit & commit-msg hooks locally
 git config core.hooksPath .githooks
 
-# Rebuild the App World Graph & verify all contracts, ADRs, UGTs, and transcripts
+# Rebuild metrics, App World Graph & verify all contracts, specs, ADRs, UGTs, and E2E UI
+python3 scripts/build_metrics.py --write
 python3 scripts/build_world_graph.py --write
 python3 scripts/verify_repo.py
+python3 tests/test_pages_e2e.py
 ```

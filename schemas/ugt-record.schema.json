@@ -194,6 +194,38 @@
           }
         }
       }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional deterministic ROI, surface-exposure, and counterfactual tracking metadata.",
+      "properties": {
+        "discovered_at_commit": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "resolved_at_commit": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "affected_surfaces": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "preventive_check_id": {
+          "type": ["string", "null"],
+          "minLength": 2
+        },
+        "prod_fix_minutes": {
+          "type": "number",
+          "minimum": 0
+        },
+        "local_catch_minutes": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
     }
   },
   "allOf": [
