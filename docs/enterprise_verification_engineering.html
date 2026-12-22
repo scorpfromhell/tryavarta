@@ -1564,6 +1564,34 @@
           Design precedent: J.B. Rainsberger, <a href="https://blog.thecodewhisperer.com/permalink/integrated-tests-are-a-scam" target="_blank" rel="noopener noreferrer" style="color: #92400e; text-decoration: underline;">Beware the Integrated Tests Scam</a>
         </p>
       </div>
+
+      <!-- 3H. CAPA Workflow -->
+      <h3 class="sub-heading">3H. Outer Loop Closure: CAPA Workflow (RCA &rarr; CA &rarr; PA &rarr; VoE)</h3>
+      <p style="font-size: 0.94rem; color: var(--text-secondary); margin-bottom: 0.9rem;">
+        Every real defect, drift event, or escaped check logged in the Shared UGT closes through a four-stage <strong>Corrective and Preventive Action (CAPA)</strong> loop so prose reminders are never mistaken for deterministic enforcement.
+      </p>
+      <div class="stepper" style="margin-bottom: 0;">
+        <div class="step-card">
+          <div class="step-num">Step 1 &bull; RCA</div>
+          <h4>Root Cause Analysis</h4>
+          <p>Capture the <code>proximate_trigger</code>, <code>systemic_root_cause</code>, and <code>escaped_gate</code> before moving past <code>proposal_review</code>.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Step 2 &bull; CA</div>
+          <h4>Corrective Action</h4>
+          <p>Patch the immediate defect, sync ADRs/World Graph, and hold the record in <code>shadow_trial</code> with <code>honest_absence_flag: true</code>.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Step 3 &bull; PA</div>
+          <h4>Preventive Action</h4>
+          <p>Convert the lesson into a deterministic guardrail (schema rule, verifier check, hook, or CI gate) rather than a prose-only rule.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Step 4 &bull; VoE</div>
+          <h4>Verification of Effectiveness</h4>
+          <p>Verify in isolated Middle Loop CI, bind the exact SHA-256 <code>evidence_ref</code>, and only then promote the UGT record to <code>promoted</code>.</p>
+        </div>
+      </div>
     </section>
 
     <!-- ======================================================================

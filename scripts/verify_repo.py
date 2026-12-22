@@ -334,6 +334,12 @@ def verify(require_jsonschema: bool = False) -> None:
         att = ugt.get("attestation_ref")
         if isinstance(att, str) and att.startswith("git:commit:sha256:"):
             _verify_git_commit_exists(att.split(":")[-1], f"ugt/ledger.jsonl:{uid}", enforce_commit_history)
+        capa = ugt.get("capa")
+        if isinstance(capa, dict) and ugt["status"] == "promoted":
+            voe = capa["verification_of_effectiveness"]
+            assert voe["status"] == "verified" and isinstance(voe["evidence_ref"], str), (
+                f"UGT {uid} is promoted with CAPA but verification_of_effectiveness is not verified with evidence_ref"
+            )
     print(f"OK ugt/ledger.jsonl ({len(ugt_records)} unique records)")
 
     # 7. Cross-reference integrity across Transcripts, ADRs, UGT, and RTM.

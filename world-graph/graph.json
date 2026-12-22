@@ -52,6 +52,14 @@
       "sha256": "8d242fd5aa395a2f21c4a4b51e02c61ec80c56d5ef5efd279367b171fa6a7814"
     },
     {
+      "id": "adr:ADR-0007",
+      "type": "adr",
+      "label": "ADR-0007: Structured CAPA Workflow for UGT Closure",
+      "path": "adrs/ADR-0007-capa-workflow-for-ugt-closure.md",
+      "status": "accepted",
+      "sha256": "942ec9a77120b6b9c35730918a37fa23e91337f3f7d411285ea345ae80ae8970"
+    },
+    {
       "id": "artifact:.agents/hooks.json",
       "type": "artifact",
       "label": ".agents/hooks.json",
@@ -126,7 +134,7 @@
       "type": "artifact",
       "label": "README.md",
       "path": "README.md",
-      "sha256": "c22928a451b47f85866ace957fc88dd946f8f575c0cfbdfd2829ec779f571cb0"
+      "sha256": "6376941f5ee0aa91900402b1e3ef92217543f1c99c4a8a3b4a0bca8abe905ff3"
     },
     {
       "id": "artifact:adrs/ADR-0001-three-loop-neurosymbolic-rfd-and-topologies.md",
@@ -171,25 +179,32 @@
       "sha256": "8d242fd5aa395a2f21c4a4b51e02c61ec80c56d5ef5efd279367b171fa6a7814"
     },
     {
+      "id": "artifact:adrs/ADR-0007-capa-workflow-for-ugt-closure.md",
+      "type": "artifact",
+      "label": "adrs/ADR-0007-capa-workflow-for-ugt-closure.md",
+      "path": "adrs/ADR-0007-capa-workflow-for-ugt-closure.md",
+      "sha256": "942ec9a77120b6b9c35730918a37fa23e91337f3f7d411285ea345ae80ae8970"
+    },
+    {
       "id": "artifact:adrs/index.jsonl",
       "type": "artifact",
       "label": "adrs/index.jsonl",
       "path": "adrs/index.jsonl",
-      "sha256": "bd608b3357c05e41f28957d7e17cad3a81ba2a43d9fc5e1c603430511ba70028"
+      "sha256": "b6e0a24a21ddfe63fd552ba6fa34c325f55ddbe32c552853b5f64ce586a2acd5"
     },
     {
       "id": "artifact:agents.md",
       "type": "artifact",
       "label": "agents.md",
       "path": "agents.md",
-      "sha256": "b4ce16137a89236f2d3972ecc4a311a4dc73c9912309e1411552d4a27b3ef5c7"
+      "sha256": "903f6e4fbd6b58d6044e358b1d3e163c5504b653d445d259ff3d92dba96561ab"
     },
     {
       "id": "artifact:docs/enterprise_verification_engineering.html",
       "type": "artifact",
       "label": "docs/enterprise_verification_engineering.html",
       "path": "docs/enterprise_verification_engineering.html",
-      "sha256": "8363800f513d0bdd3df9f7810a6d3eba4184a1baab9b9491da38b7ede5f25570"
+      "sha256": "d5829cbcc72bd315b05610e6527bfae0b743dcd5348e91bda81bdbe670b775c8"
     },
     {
       "id": "artifact:examples/sample_ugt.json",
@@ -231,7 +246,7 @@
       "type": "artifact",
       "label": "schemas/ugt-record.schema.json",
       "path": "schemas/ugt-record.schema.json",
-      "sha256": "89c2fd251b6361b5f54e59f23385e325d89c186d1041c8cb946a8cbd9b2767bd"
+      "sha256": "9d535b7b26a4b4f0c25db7d4ef6f7e3a42561b4e3ea1b617998271263a45a645"
     },
     {
       "id": "artifact:schemas/world-graph.schema.json",
@@ -280,28 +295,28 @@
       "type": "artifact",
       "label": "scripts/verify_repo.py",
       "path": "scripts/verify_repo.py",
-      "sha256": "4b0d62f3f222416de8800a148008c1e027ab9684144554c6cda74e65be106c70"
+      "sha256": "4b80cb547bae319364af7f1bc7a7ef9a0bf48011bd4c0fec89008cf3dfd2ef7f"
     },
     {
       "id": "artifact:transcripts/index.jsonl",
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "a0775a6983f88ef44d464dc842daf73414b386b8fa32ac5f1371dc7c5b56367a"
+      "sha256": "e600f0e436da9daacd8bd6c7107b6029c56d9882e813b6284ce0bd11e9c31df3"
     },
     {
       "id": "artifact:transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
-      "sha256": "94adacacb6e25b3f0295971b3a665e4b800dcddb0bad036419cb8eae433ce23a"
+      "sha256": "7106b89e3468fb4e8097f7b8ed097556b41e952aa10d021918729e106127062f"
     },
     {
       "id": "artifact:ugt/ledger.jsonl",
       "type": "artifact",
       "label": "ugt/ledger.jsonl",
       "path": "ugt/ledger.jsonl",
-      "sha256": "4b88d9c92d17cbfdac8b3490e1f00c4faebf489b2d104d059df29e3beb700be9"
+      "sha256": "e76cee6cfab36eb699f9e630517858331c6224582d2ae91067d103f020f7631f"
     },
     {
       "id": "artifact:world-graph/graph.json",
@@ -315,7 +330,7 @@
       "type": "artifact",
       "label": "world-graph/rtm.jsonl",
       "path": "world-graph/rtm.jsonl",
-      "sha256": "8cce119426eb486d1704b950f5e4493929ae19411deadb8b3513e1b85e36ccbb"
+      "sha256": "161fb34977affdeb5bc0b16b0a460d25d0ef21a03c9e9c29bedd824f87a7559a"
     },
     {
       "id": "check:ci:deploy_pages_workflow",
@@ -331,6 +346,11 @@
       "id": "check:verify_repo:adr_schema_sha256_parity",
       "type": "check",
       "label": "verify_repo:adr_schema_sha256_parity"
+    },
+    {
+      "id": "check:verify_repo:capa_voe_gate",
+      "type": "check",
+      "label": "verify_repo:capa_voe_gate"
     },
     {
       "id": "check:verify_repo:case_collision_guard",
@@ -417,6 +437,12 @@
       "type": "commit",
       "label": "commit 3170d31bfbd4",
       "sha256": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+    },
+    {
+      "id": "git:commit:sha256:75ea688bf6369ce6ed9b63f26ad41018c069ddae77fcb39081d89c8ca6c00aef",
+      "type": "commit",
+      "label": "commit 75ea688bf636",
+      "sha256": "75ea688bf6369ce6ed9b63f26ad41018c069ddae77fcb39081d89c8ca6c00aef"
     },
     {
       "id": "git:commit:sha256:86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a",
@@ -509,12 +535,18 @@
       "status": "partial"
     },
     {
+      "id": "req:REQ-010",
+      "type": "requirement",
+      "label": "REQ-010: Close real UGT gaps via structured CAPA workflow (RCA, CA, PA, VoE)",
+      "status": "implemented"
+    },
+    {
       "id": "transcript:TRN-2026-12-22-001",
       "type": "transcript",
       "label": "TRN-2026-12-22-001 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "status": "active_precommit",
-      "sha256": "94adacacb6e25b3f0295971b3a665e4b800dcddb0bad036419cb8eae433ce23a"
+      "sha256": "7106b89e3468fb4e8097f7b8ed097556b41e952aa10d021918729e106127062f"
     },
     {
       "id": "ugt:UGT-TRV-001",
@@ -556,7 +588,7 @@
       "id": "ugt:UGT-TRV-007",
       "type": "ugt",
       "label": "UGT-TRV-007 [pipeline_infra_gap/case_insensitive_path_collision]",
-      "status": "shadow_trial"
+      "status": "promoted"
     },
     {
       "id": "ugt:UGT-TRV-008",
@@ -980,7 +1012,112 @@
       "to": "req:REQ-008"
     },
     {
+      "from": "adr:ADR-0007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-001"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-002"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-003"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-004"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-005"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-006"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-007"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-008"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-009"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-010"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-011"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:75ea688bf6369ce6ed9b63f26ad41018c069ddae77fcb39081d89c8ca6c00aef"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "documented_in",
+      "to": "artifact:adrs/ADR-0007-capa-workflow-for-ugt-closure.md"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "governs",
+      "to": "artifact:README.md"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "governs",
+      "to": "artifact:agents.md"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "governs",
+      "to": "artifact:docs/enterprise_verification_engineering.html"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "governs",
+      "to": "artifact:schemas/ugt-record.schema.json"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "governs",
+      "to": "artifact:scripts/verify_repo.py"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "governs",
+      "to": "artifact:ugt/ledger.jsonl"
+    },
+    {
+      "from": "adr:ADR-0007",
+      "rel": "satisfies",
+      "to": "req:REQ-010"
+    },
+    {
       "from": "git:commit:sha256:3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001"
+    },
+    {
+      "from": "git:commit:sha256:75ea688bf6369ce6ed9b63f26ad41018c069ddae77fcb39081d89c8ca6c00aef",
       "rel": "produced_in_session",
       "to": "transcript:TRN-2026-12-22-001"
     },
@@ -1455,6 +1592,96 @@
       "to": "check:ci:deploy_pages_workflow"
     },
     {
+      "from": "req:REQ-010",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-001"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-002"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-003"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-004"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-005"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-006"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-007"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-008"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-009"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-010"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-011"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "implemented_by",
+      "to": "artifact:README.md"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "implemented_by",
+      "to": "artifact:agents.md"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "implemented_by",
+      "to": "artifact:docs/enterprise_verification_engineering.html"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "implemented_by",
+      "to": "artifact:schemas/ugt-record.schema.json"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "implemented_by",
+      "to": "artifact:scripts/verify_repo.py"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "implemented_by",
+      "to": "artifact:ugt/ledger.jsonl"
+    },
+    {
+      "from": "req:REQ-010",
+      "rel": "verified_by",
+      "to": "check:verify_repo:capa_voe_gate"
+    },
+    {
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "adr:ADR-0001"
@@ -1483,6 +1710,11 @@
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "adr:ADR-0006"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "adr:ADR-0007"
     },
     {
       "from": "transcript:TRN-2026-12-22-001",
@@ -1528,6 +1760,11 @@
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "req:REQ-009"
+    },
+    {
+      "from": "transcript:TRN-2026-12-22-001",
+      "rel": "decided",
+      "to": "req:REQ-010"
     },
     {
       "from": "transcript:TRN-2026-12-22-001",
@@ -1696,6 +1933,11 @@
     },
     {
       "from": "ugt:UGT-TRV-007",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:75ea688bf6369ce6ed9b63f26ad41018c069ddae77fcb39081d89c8ca6c00aef"
+    },
+    {
+      "from": "ugt:UGT-TRV-007",
       "rel": "hardened_artifact",
       "to": "artifact:.agents/rules/tryavarta.md"
     },
@@ -1806,29 +2048,29 @@
     }
   ],
   "summary": {
-    "node_count": 91,
-    "edge_count": 244,
+    "node_count": 96,
+    "edge_count": 286,
     "nodes_by_type": {
-      "adr": 6,
-      "artifact": 38,
-      "check": 19,
-      "commit": 7,
-      "requirement": 9,
+      "adr": 7,
+      "artifact": 39,
+      "check": 20,
+      "commit": 8,
+      "requirement": 10,
       "transcript": 1,
       "ugt": 11
     },
     "edges_by_rel": {
-      "addresses": 48,
-      "attested_by": 15,
-      "decided": 15,
-      "documented_in": 7,
-      "governs": 31,
+      "addresses": 70,
+      "attested_by": 17,
+      "decided": 17,
+      "documented_in": 8,
+      "governs": 37,
       "hardened_artifact": 36,
-      "implemented_by": 39,
-      "produced_in_session": 7,
+      "implemented_by": 45,
+      "produced_in_session": 8,
       "recorded_gap": 11,
-      "satisfies": 15,
-      "verified_by": 20
+      "satisfies": 16,
+      "verified_by": 21
     }
   }
 }

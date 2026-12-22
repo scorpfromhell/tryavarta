@@ -125,6 +125,75 @@
       },
       "uniqueItems": true,
       "description": "Optional World Graph links to repository artifacts affected or hardened."
+    },
+    "capa": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional Root Cause Analysis, Corrective Action, Preventive Action, and Verification of Effectiveness workflow record.",
+      "required": [
+        "rca",
+        "corrective_action",
+        "preventive_action",
+        "verification_of_effectiveness"
+      ],
+      "properties": {
+        "rca": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "proximate_trigger",
+            "systemic_root_cause",
+            "escaped_gate"
+          ],
+          "properties": {
+            "proximate_trigger": {
+              "type": "string",
+              "minLength": 5
+            },
+            "systemic_root_cause": {
+              "type": "string",
+              "minLength": 5
+            },
+            "escaped_gate": {
+              "type": "string",
+              "minLength": 2
+            }
+          }
+        },
+        "corrective_action": {
+          "type": "string",
+          "minLength": 5
+        },
+        "preventive_action": {
+          "type": "string",
+          "minLength": 5
+        },
+        "verification_of_effectiveness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "evidence_ref"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "verified",
+                "waived"
+              ]
+            },
+            "evidence_ref": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 5
+            }
+          }
+        }
+      }
     }
   },
   "allOf": [

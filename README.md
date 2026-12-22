@@ -85,6 +85,7 @@ flowchart LR
 * **Anti-Integrated-Test Bloat:** Outer Loop hardening defaults to focused unit/property-based invariants and explicit boundary contract checks (scaling *additively*) rather than full-stack integrated tests (scaling *multiplicatively*). Differential parity is used strictly as temporary scaffolding to safely recover undocumented legacy seams.
 * **Anti-Defensive Controls:** Layered symbolic, neural, and socio-technical controls deter both algorithmic shortcuts (weakened assertions, World Graph tampering) and organizational shortcuts (permanent waivers, blame-shifting on gap trackers).
 * **Append-Friendly Gap Tracking:** The Shared UGT uses append-friendly **JSONL** rather than monolithic CSVs to eliminate Git merge conflicts under concurrent multi-developer and multi-agent commits.
+* **CAPA Closure Workflow (RCA &rarr; CA &rarr; PA &rarr; VoE):** Real gaps logged in the Shared UGT close through Root Cause Analysis (`proximate_trigger`, `systemic_root_cause`, `escaped_gate`), Corrective Action (immediate fix held at `shadow_trial`), Preventive Action (deterministic gate/check over prose-only rules), and Verification of Effectiveness (`status: "verified"` + CI/commit `evidence_ref` before promotion).
 * **Honest Absence & Exact-Target Binding:** Missing or unauthenticated evidence is recorded explicitly as unverifiable rather than silently promoted; human approvals and time-boxed waivers bind to exact artifact digests.
 
 ---
@@ -132,13 +133,13 @@ tryavarta/
 │   └── world-graph.schema.json                   # Draft 2020-12 schema for App World Graph JSON
 ├── adrs/
 │   ├── index.jsonl                               # Machine-readable ADR ledger with SHA-256 links
-│   └── ADR-0001..0006-*.md                       # Architecture Decision Records
+│   └── ADR-0001..0007-*.md                       # Architecture Decision Records
 ├── transcripts/
 │   ├── index.jsonl                               # Verbatim multi-agent session index
 │   └── sessions/
 │       └── TRN-2026-12-22-001.jsonl              # Verbatim session transcript
 ├── world-graph/
-│   ├── rtm.jsonl                                 # Requirement Traceability Matrix (REQ-001..009)
+│   ├── rtm.jsonl                                 # Requirement Traceability Matrix (REQ-001..010)
 │   └── graph.json                                # Deterministic App World Graph
 ├── examples/
 │   ├── sample_ugt.json                           # Illustrative UGT records (JSON array)
@@ -165,13 +166,13 @@ Even at the RFD stage, this repository practices a lightweight version of the ar
 | RFD Concept | How It Is Dogfooded Here |
 | :--- | :--- |
 | **Inner Loop App World Graph & Hooks** | [`agents.md`](agents.md), [`.agents/rules/tryavarta.md`](.agents/rules/tryavarta.md), and [`.github/copilot-instructions.md`](.github/copilot-instructions.md) define the repo contract. Lifecycle hooks in [`.agents/hooks.json`](.agents/hooks.json) (Antigravity) and [`.github/hooks/tryavarta-hooks.json`](.github/hooks/tryavarta-hooks.json) (GitHub Copilot) inject rules at session start, block `--no-verify`, enforce detailed commit messages, archive transcripts on stop, and run [`scripts/verify_repo.py`](scripts/verify_repo.py). Humans can opt in locally via `git config core.hooksPath .githooks`. |
-| **Connected App World Graph & RTM** | [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) and [`world-graph/graph.json`](world-graph/graph.json) (compiled deterministically by [`scripts/build_world_graph.py`](scripts/build_world_graph.py)) connect every repository artifact, requirement (`REQ-001`–`REQ-009`), ADR, UGT gap, verbatim transcript, SHA-256 commit, and verifier check with zero-drift checking. |
+| **Connected App World Graph & RTM** | [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) and [`world-graph/graph.json`](world-graph/graph.json) (compiled deterministically by [`scripts/build_world_graph.py`](scripts/build_world_graph.py)) connect every repository artifact, requirement (`REQ-001`–`REQ-010`), ADR, UGT gap, verbatim transcript, SHA-256 commit, and verifier check with zero-drift checking. |
 | **Verbatim Chat Transcripts** | Every agent session is indexed in [`transcripts/index.jsonl`](transcripts/index.jsonl) pointing to verbatim JSONL under `transcripts/sessions/` with exact `transcript_sha256` verification and fail-closed secret scanning via [`scripts/capture_transcript.py`](scripts/capture_transcript.py). |
-| **Architecture Decision Records** | Significant architectural and governance choices live in `adrs/ADR-0001..0006-*.md` and [`adrs/index.jsonl`](adrs/index.jsonl), tied bidirectionally to sessions, UGT records, commits, and governed files. |
+| **Architecture Decision Records** | Significant architectural and governance choices live in `adrs/ADR-0001..0007-*.md` and [`adrs/index.jsonl`](adrs/index.jsonl), tied bidirectionally to sessions, UGT records, commits, and governed files. |
 | **Middle Loop Independence** | Every push and PR to `main` runs [`.github/workflows/verify.yml`](.github/workflows/verify.yml) (`fetch-depth: 0`) on an isolated GitHub Actions runner invoking `scripts/verify_repo.py --require-jsonschema` rather than trusting local or agent-reported status. |
 | **Gate 2A (Contract & Cross-Ref Reconciliation)** | Validates all 5 schemas (`schemas/*.schema.json`), JSON/JSONL parity, HTML `#ugt-jsonl-block` and 7-category alignment, 1:1 ADR/transcript file parity and SHA-256 digests, full SHA-256 commit existence via `git cat-file`, and cross-reference integrity across all trackers. |
 | **Gate 2B (Structural & Safety Checks)** | Scans all verbatim transcripts for credentials/secrets (fail closed), checks balanced `<svg>` tags, resolves interactive `data-node` -> `NODES` and `data-copy-target` IDs, validates hook JSON configs, enforces zero case-insensitive path collisions, and checks relative markdown links. |
-| **Live UGT Ledger (Defect Memory)** | [`ugt/ledger.jsonl`](ugt/ledger.jsonl) tracks real gaps (`UGT-TRV-001`–`UGT-TRV-011`) including SHA-256 `actions/checkout@v4` failure, remote devbox unmounted `transcript.jsonl` (`UGT-TRV-005`), shallow-clone history checks (`UGT-TRV-006`, promoted), case-collision & dependency gaps (`UGT-TRV-007`–`UGT-TRV-008`), and concurrent untracked commit `bf87b06` (`UGT-TRV-011`). |
+| **Live UGT Ledger & CAPA Closure** | [`ugt/ledger.jsonl`](ugt/ledger.jsonl) tracks real gaps (`UGT-TRV-001`–`UGT-TRV-011`) with structured `capa` records (`rca`, `corrective_action`, `preventive_action`, `verification_of_effectiveness`). `verify_repo.py` blocks `status: "promoted"` unless `verification_of_effectiveness` is `"verified"` with a non-null `evidence_ref` ([ADR-0007](adrs/ADR-0007-capa-workflow-for-ugt-closure.md)). |
 | **Honest Absence & Exact-Target Binding** | `verify_repo.py` fails closed if any required file (or `jsonschema` in CI) is missing. UGT enforces `honest_absence_flag: true` &rarr; `attestation_ref: null`, and `false` &rarr; full 64-hex SHA-256 URI (`git:commit:sha256:<64-hex>` for real repo fixes, never fabricated SCITT receipts). |
 | **Automated Publishing** | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) stages the explainer as both `index.html` and `enterprise_verification_engineering.html` for GitHub Pages (open gap `UGT-TRV-004` until **Settings &rarr; Pages &rarr; Source: GitHub Actions** is enabled). |
 
