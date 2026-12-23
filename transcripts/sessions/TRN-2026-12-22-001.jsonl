@@ -70,3 +70,9 @@
 {"type": "message", "turn": 33, "role": "user", "timestamp": "2026-12-23T02:12:51Z", "verbatim": true, "content": "What are the still open gaps in UGT? Can they be closed with CAPA workflow?"}
 {"type": "message", "turn": 33, "role": "assistant", "timestamp": "2026-12-23T02:13:45Z", "verbatim": true, "content": "Listed the 3 open UGT gaps (UGT-TRV-014 ready to promote, UGT-TRV-011 partially closable via PR transcript gate + pending GitHub branch protection, UGT-TRV-005 blocked by remote sandbox boundary)."}
 {"type": "message", "turn": 34, "role": "user", "timestamp": "2026-12-23T02:15:41Z", "verbatim": true, "content": "Yes"}
+{"type": "message", "turn": 34, "role": "assistant", "timestamp": "2026-12-23T02:18:00Z", "verbatim": true, "content": "Promoted UGT-TRV-014 and added PR transcript-presence gate in .github/workflows/verify.yml for UGT-TRV-011 (commit 7b9399b, CI run 51226446520 passed)."}
+{"type": "message", "turn": 35, "role": "user", "timestamp": "2026-12-23T02:26:31Z", "verbatim": true, "content": "How come the updates to the ledgers do not show up in the `files changed` list in antigravity?"}
+{"type": "message", "turn": 36, "role": "user", "timestamp": "2026-12-23T02:27:54Z", "verbatim": true, "content": "But will they be mentioned in the session logs nevertheless?"}
+{"type": "message", "turn": 37, "role": "user", "timestamp": "2026-12-23T02:39:12Z", "verbatim": true, "content": "If we need to depict the changes over time, are the captured ledgers and trackers enough? Do they have timestamps, etc from which a world graph visualisation can be built that shows how the app world evolved over time?"}
+{"type": "message", "turn": 38, "role": "user", "timestamp": "2026-12-23T02:41:52Z", "verbatim": true, "content": "If we go with option 2, will the view generated in option 1 also be catered to?"}
+{"type": "message", "turn": 39, "role": "user", "timestamp": "2026-12-23T02:49:11Z", "verbatim": true, "content": "Yes"}

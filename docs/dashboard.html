@@ -708,6 +708,11 @@
           </select>
           <button id="wg-reset" class="btn" type="button">Reset Graph</button>
         </div>
+        <div class="filter-bar" style="align-items:center;gap:0.75rem;margin-top:-0.35rem;">
+          <label class="mono" style="font-size:0.78rem;white-space:nowrap;">Evolution Replay:</label>
+          <input id="wg-time-slider" type="range" min="0" max="0" value="0" style="flex:1;min-width:160px;" />
+          <span id="wg-time-label" class="mono" style="font-size:0.78rem;color:var(--subtle);white-space:nowrap;">Latest</span>
+        </div>
         <div class="split-grid">
           <div id="cy"></div>
           <div id="wg-inspector" class="inspector-panel">
@@ -1463,14 +1468,30 @@
       );
     }
 
-    function renderWorldGraph({ nodeType = "", search = "" } = {}) {
+    function renderWorldGraph({ nodeType = "", search = "", asOfTs = null } = {}) {
       const cyContainer = document.getElementById("cy");
+      const timeOk = (item) => {
+        if (!asOfTs) return true;
+        if (item.valid_from && item.valid_from > asOfTs) return false;
+        if (item.valid_to && item.valid_to <= asOfTs) return false;
+        return true;
+      };
+      const timeNodes = STATE.graph.nodes.filter(timeOk);
+      const timeNodeIds = new Set(timeNodes.map((n) => n.id));
+      const timeEdges = STATE.graph.edges.filter((e) => timeOk(e) && timeNodeIds.has(e.from) && timeNodeIds.has(e.to));
+
+      const labelEl = document.getElementById("wg-time-label");
+      if (labelEl) {
+        const prefix = asOfTs ? asOfTs.slice(0, 19).replace("T", " ") : "Latest";
+        labelEl.textContent = `${prefix} · ${timeNodes.length}n/${timeEdges.length}e`;
+      }
+
       if (typeof cytoscape === "undefined") {
         cyContainer.textContent = "Cytoscape.js unavailable offline. Use the inspector or SQL Console (wg_nodes / wg_edges).";
         return;
       }
       const q = search.trim().toLowerCase();
-      const matchedNodes = STATE.graph.nodes.filter((n) => {
+      const matchedNodes = timeNodes.filter((n) => {
         if (nodeType && n.type !== nodeType) return false;
         if (q && !n.id.toLowerCase().includes(q) && !n.label.toLowerCase().includes(q)) return false;
         return true;
@@ -1478,15 +1499,15 @@
       const keepIds = new Set(matchedNodes.map((n) => n.id));
       // When filtering, include 1-hop neighbors so context remains connected.
       if (nodeType || q) {
-        for (const e of STATE.graph.edges) {
+        for (const e of timeEdges) {
           if (keepIds.has(e.from) || keepIds.has(e.to)) {
             keepIds.add(e.from);
             keepIds.add(e.to);
           }
         }
       }
-      const nodes = STATE.graph.nodes.filter((n) => keepIds.has(n.id));
-      const edges = STATE.graph.edges.filter((e) => keepIds.has(e.from) && keepIds.has(e.to));
+      const nodes = timeNodes.filter((n) => keepIds.has(n.id));
+      const edges = timeEdges.filter((e) => keepIds.has(e.from) && keepIds.has(e.to));
 
       if (STATE.cy) STATE.cy.destroy();
       STATE.cy = cytoscape({
@@ -1951,15 +1972,31 @@
 
     document.getElementById("adr-search").addEventListener("input", renderAdrs);
     document.getElementById("rtm-search").addEventListener("input", renderRtm);
-    document.getElementById("wg-search").addEventListener("input", () =>
-      renderWorldGraph({ nodeType: document.getElementById("wg-type-filter").value, search: document.getElementById("wg-search").value })
-    );
-    document.getElementById("wg-type-filter").addEventListener("change", () =>
-      renderWorldGraph({ nodeType: document.getElementById("wg-type-filter").value, search: document.getElementById("wg-search").value })
-    );
+    const wgSlider = document.getElementById("wg-time-slider");
+    const wgTimes = [...new Set([
+      ...STATE.changeEvents.map((e) => e.timestamp),
+      ...STATE.graph.nodes.map((n) => n.valid_from).filter(Boolean),
+    ])].sort();
+    if (wgSlider && wgTimes.length > 0) {
+      wgSlider.max = String(wgTimes.length - 1);
+      wgSlider.value = String(wgTimes.length - 1);
+    }
+    const currentWgFilter = () => ({
+      nodeType: document.getElementById("wg-type-filter").value,
+      search: document.getElementById("wg-search").value,
+      asOfTs: wgSlider && wgTimes.length > 0 && Number(wgSlider.value) < wgTimes.length - 1
+        ? wgTimes[Number(wgSlider.value)]
+        : null,
+    });
+    document.getElementById("wg-search").addEventListener("input", () => renderWorldGraph(currentWgFilter()));
+    document.getElementById("wg-type-filter").addEventListener("change", () => renderWorldGraph(currentWgFilter()));
+    if (wgSlider) {
+      wgSlider.addEventListener("input", () => renderWorldGraph(currentWgFilter()));
+    }
     document.getElementById("wg-reset").addEventListener("click", () => {
       document.getElementById("wg-search").value = "";
       document.getElementById("wg-type-filter").value = "";
+      if (wgSlider && wgTimes.length > 0) wgSlider.value = String(wgTimes.length - 1);
       renderWorldGraph();
     });
 

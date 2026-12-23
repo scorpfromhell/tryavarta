@@ -74,12 +74,38 @@ def _discover_artifacts() -> list[str]:
     return sorted(artifacts)
 
 
+def _git_history_index() -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
+    """Return (commit_sha -> iso_ts, rel_path -> (first_commit_sha, first_iso_ts))."""
+    commit_ts: dict[str, str] = {}
+    file_first: dict[str, tuple[str, str]] = {}
+    res = subprocess.run(
+        ["git", "log", "--reverse", "--format=__C__%H|%cI", "--name-only"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0:
+        return commit_ts, file_first
+    cur_sha = ""
+    cur_ts = ""
+    for line in res.stdout.splitlines():
+        if line.startswith("__C__"):
+            cur_sha, cur_ts = line[len("__C__") :].split("|", 1)
+            commit_ts[cur_sha] = cur_ts
+        elif line.strip() and cur_sha:
+            rel = line.strip()
+            if rel not in file_first:
+                file_first[rel] = (cur_sha, cur_ts)
+    return commit_ts, file_first
+
+
 def build_graph() -> dict[str, Any]:
     adrs = _load_jsonl(REPO_ROOT / "adrs" / "index.jsonl")
     ugts = _load_jsonl(REPO_ROOT / "ugt" / "ledger.jsonl")
     transcripts = _load_jsonl(REPO_ROOT / "transcripts" / "index.jsonl")
     rtm_entries = _load_jsonl(REPO_ROOT / "world-graph" / "rtm.jsonl")
     artifacts = _discover_artifacts()
+    commit_ts, file_first = _git_history_index()
 
     nodes_map: dict[str, dict[str, Any]] = {}
     edges_set: set[tuple[str, str, str]] = set()
@@ -97,18 +123,37 @@ def build_graph() -> dict[str, Any]:
     def ensure_commit(sha: str) -> None:
         cid = f"git:commit:sha256:{sha}"
         if cid not in nodes_map:
-            add_node(cid, "commit", f"commit {sha[:12]}", sha256=sha)
+            add_node(
+                cid,
+                "commit",
+                f"commit {sha[:12]}",
+                sha256=sha,
+                valid_from_commit=sha,
+                valid_from=commit_ts.get(sha),
+            )
 
     # 1. Artifact nodes
     for rel in artifacts:
-        add_node(f"artifact:{rel}", "artifact", rel, path=rel, sha256=_sha256_file(REPO_ROOT / rel))
+        fc_sha, fc_ts = file_first.get(rel, (None, None))
+        add_node(
+            f"artifact:{rel}",
+            "artifact",
+            rel,
+            path=rel,
+            sha256=_sha256_file(REPO_ROOT / rel),
+            valid_from_commit=fc_sha,
+            valid_from=fc_ts,
+        )
     # Include the generated graph itself without self-referential sha256.
+    fc_sha, fc_ts = file_first.get("world-graph/graph.json", (None, None))
     add_node(
         "artifact:world-graph/graph.json",
         "artifact",
         "world-graph/graph.json",
         path="world-graph/graph.json",
         status="generated",
+        valid_from_commit=fc_sha,
+        valid_from=fc_ts,
     )
 
     # 2. Transcript nodes & edges
@@ -200,8 +245,50 @@ def build_graph() -> dict[str, Any]:
                 add_node(cid, "check", chk)
             add_edge(rid, "verified_by", cid)
 
+    # Propagate earliest valid_from from connected neighbors to nodes without git-derived timestamps
+    neighbors: dict[str, list[str]] = {}
+    for s, _r, d in edges_set:
+        neighbors.setdefault(s, []).append(d)
+        neighbors.setdefault(d, []).append(s)
+    for _ in range(2):
+        for nid, node in nodes_map.items():
+            if node.get("valid_from"):
+                continue
+            candidates = [
+                (nodes_map[nb]["valid_from"], nodes_map[nb].get("valid_from_commit"))
+                for nb in neighbors.get(nid, [])
+                if nb in nodes_map and nodes_map[nb].get("valid_from")
+            ]
+            if candidates:
+                best_ts, best_sha = min(candidates, key=lambda x: x[0])
+                node["valid_from"] = best_ts
+                if best_sha:
+                    node["valid_from_commit"] = best_sha
+
     nodes = [nodes_map[k] for k in sorted(nodes_map)]
-    edges = [{"from": s, "rel": r, "to": d} for (s, r, d) in sorted(edges_set)]
+    edges: list[dict[str, Any]] = []
+    for s, r, d in sorted(edges_set):
+        edge: dict[str, Any] = {"from": s, "rel": r, "to": d}
+        s_ts, s_sha = nodes_map.get(s, {}).get("valid_from"), nodes_map.get(s, {}).get("valid_from_commit")
+        d_ts, d_sha = nodes_map.get(d, {}).get("valid_from"), nodes_map.get(d, {}).get("valid_from_commit")
+        if s_ts and d_ts:
+            if s_ts >= d_ts:
+                edge["valid_from"] = s_ts
+                if s_sha:
+                    edge["valid_from_commit"] = s_sha
+            else:
+                edge["valid_from"] = d_ts
+                if d_sha:
+                    edge["valid_from_commit"] = d_sha
+        elif s_ts:
+            edge["valid_from"] = s_ts
+            if s_sha:
+                edge["valid_from_commit"] = s_sha
+        elif d_ts:
+            edge["valid_from"] = d_ts
+            if d_sha:
+                edge["valid_from_commit"] = d_sha
+        edges.append(edge)
 
     nodes_by_type = dict(sorted(Counter(n["type"] for n in nodes).items()))
     edges_by_rel = dict(sorted(Counter(e["rel"] for e in edges).items()))

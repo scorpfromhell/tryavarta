@@ -69,6 +69,22 @@
           "sha256": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
+          },
+          "valid_from_commit": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "valid_from": {
+            "type": ["string", "null"],
+            "minLength": 10
+          },
+          "valid_to_commit": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "valid_to": {
+            "type": ["string", "null"],
+            "minLength": 10
           }
         }
       }
@@ -109,6 +125,22 @@
           "to": {
             "type": "string",
             "minLength": 3
+          },
+          "valid_from_commit": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "valid_from": {
+            "type": ["string", "null"],
+            "minLength": 10
+          },
+          "valid_to_commit": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "valid_to": {
+            "type": ["string", "null"],
+            "minLength": 10
           }
         }
       }
