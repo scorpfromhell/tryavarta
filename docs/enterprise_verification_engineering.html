@@ -1679,6 +1679,10 @@
           <h4 style="margin-top:0;">5. Intent-First, Spec-Sync &amp; Bitemporal Replay</h4>
           <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">New changes record <code>REQ-*</code> (<code>proposed</code>) and <code>ADR-*</code> <em>before</em> code edits (<code>ADR-0014</code>, <code>REQ-019</code>), enforced by a PR <strong>Spec-Sync Gate</strong> (<code>[no-spec]</code> / <code>[chore]</code> escape hatch) and <strong>PR transcript gate</strong>. <code>world-graph/graph.json</code> carries bitemporal <code>valid_from*</code> / <code>valid_to*</code> timestamps powering the Observatory <strong>Evolution Replay</strong> slider (<code>ADR-0013</code>, <code>REQ-018</code>).</p>
         </div>
+        <div class="card">
+          <h4 style="margin-top:0;">6. Structural Burden, Comprehension Tax &amp; Hook Seatbelts</h4>
+          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;"><code>verify_repo.py</code> computes Python AST <strong>Structural Burden</strong> (<code>L, D/40, E, C</code>; fail-closed on <code>C &gt; 0</code> cycles) and doc/spec ID parity, while the Observatory surfaces <strong>Input-Token Comprehension Tax</strong> (<code>ADR-0016</code>, <code>REQ-021</code>). Commit hooks reject uncited drift/CI-run fixes, unstaged derived artifacts, and sibling-UGT splits (<code>UGT-TRV-017</code>&ndash;<code>021</code>).</p>
+        </div>
       </div>
     </section>
 

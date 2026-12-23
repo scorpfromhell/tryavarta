@@ -544,6 +544,7 @@ def verify(require_jsonschema: bool = False) -> None:
         max_req=max(srs_ids),
         max_tc=max(tc["id"] for tc in tp_cases),
         max_adr=max(a["id"] for a in _load_jsonl(REPO_ROOT / "adrs/index.jsonl")),
+        max_ugt=max(u["id"] for u in ugt_records),
     )
 
     # 12. Validate agent hooks and markdown relative links.
@@ -605,8 +606,8 @@ def verify(require_jsonschema: bool = False) -> None:
     _check_python_structural_burden()
 
 
-def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr: str) -> None:
-    """Preventive Action for UGT-TRV-017/018: fail closed if docs/specs lag behind latest REQ/TC/ADR IDs."""
+def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr: str, max_ugt: str) -> None:
+    """Preventive Action for UGT-TRV-017/018: fail closed if docs/specs lag behind latest REQ/TC/ADR/UGT IDs."""
     req_num = max_req.split("-")[1]
     adr_num = max_adr.split("-")[1]
     readme_text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
@@ -615,6 +616,9 @@ def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr
     )
     assert max_adr in readme_text or f"ADR-0001..{adr_num}" in readme_text, (
         f"README.md lags behind {max_adr} (UGT-TRV-017)"
+    )
+    assert max_ugt in readme_text, (
+        f"README.md lags behind {max_ugt} (UGT-TRV-017)"
     )
     srs_text = (REPO_ROOT / "specs/srs/SRS-tryavarta.md").read_text(encoding="utf-8")
     assert f"canonical {n_reqs} requirements" in srs_text and max_req in srs_text, (
@@ -630,7 +634,7 @@ def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr
     assert "Structural Burden" in guide_text and "Comprehension Tax" in guide_text, (
         "docs/agent-implementation-guide.md is missing Structural Burden / Comprehension Tax guidance (UGT-TRV-017)"
     )
-    print(f"OK Doc & spec ID/count parity ({n_reqs} REQs, {max_req}, {max_tc}, {max_adr}; UGT-TRV-017 PA)")
+    print(f"OK Doc & spec ID/count parity ({n_reqs} REQs, {max_req}, {max_tc}, {max_adr}, {max_ugt}; UGT-TRV-017 PA)")
 
 
 def _check_python_structural_burden() -> None:

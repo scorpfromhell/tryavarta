@@ -59,8 +59,8 @@
 
 ### Step 3: Enforce MADR 4.0 Minimal ADRs & CAPA Closure
 1. Record significant architectural decisions using `adrs/adr-template.md` (**MADR 4.0 Minimal**: `Decision Drivers`, `Considered Options`, `Decision Outcome`, `Consequences`, `Confirmation`). Treat accepted ADRs as immutable.
-2. Log every real defect, CI failure, or escaped bug in `ugt/ledger.jsonl` under one of the 7 UGT categories (`architecture_design_gap`, `ui_design_fidelity_gap`, `data_contract_gap`, `harness_verification_gap`, `pipeline_infra_gap`, `security_compliance_gap`, `brownfield_undocumented_behavior`).
-3. Close every UGT via **CAPA**: `rca` (`proximate_trigger`, `systemic_root_cause`, `escaped_gate`) → `corrective_action` (`shadow_trial`) → `preventive_action` (deterministic check) → `verification_of_effectiveness` (`status: "verified"` + CI `evidence_ref` before `status: "promoted"`).
+2. Log every real defect, CI failure, or escaped bug in `ugt/ledger.jsonl` under one of the 7 UGT categories (`architecture_design_gap`, `ui_design_fidelity_gap`, `data_contract_gap`, `harness_verification_gap`, `pipeline_infra_gap`, `security_compliance_gap`, `brownfield_undocumented_behavior`). If a new failure exposes an incomplete PA for an existing root cause, **reopen and update that existing `UGT-*` record in place** (`status: "shadow_trial"`) rather than inserting a sibling ID.
+3. Close every UGT via **CAPA**: `rca` (`proximate_trigger`, `systemic_root_cause`, `escaped_gate`) → `corrective_action` (`shadow_trial`) → `preventive_action` (deterministic check in verifier/hooks) → `verification_of_effectiveness` (`status: "verified"` + CI `evidence_ref` before `status: "promoted"`). Always stage regenerated derived artifacts (`world-graph/graph.json`, `metrics/*.jsonl`) atomically in the same commit.
 
 ### Step 4: Build Deterministic Middle Loop & Browser Oracles
 1. Implement a single shared verifier (`scripts/verify_repo.py`) run by both local hooks and CI (`--require-jsonschema`).
