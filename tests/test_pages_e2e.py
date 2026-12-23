@@ -65,6 +65,16 @@ def main() -> int:
             page.goto(f"{base_url}/docs/enterprise_verification_engineering.html", wait_until="domcontentloaded")
             page.wait_for_selector('a[href="dashboard.html"]')
             assert page.locator('a[href="dashboard.html"]').first.is_visible(), "Observatory link missing on explainer"
+            assert page.locator('a.nav-cta[href="https://github.com/scorpfromhell/tryavarta/discussions"]').first.is_visible(), (
+                "Top-nav Critique RFD link missing on explainer"
+            )
+            oq_links = page.locator("a.oq-discuss-link")
+            assert oq_links.count() == 8, f"Expected 8 Open Question discussion links, found {oq_links.count()}"
+            for idx in range(oq_links.count()):
+                href = oq_links.nth(idx).get_attribute("href") or ""
+                assert "github.com/scorpfromhell/tryavarta/discussions/new" in href, (
+                    f"Unexpected Open Question link href: {href!r}"
+                )
 
             cp_tabs = page.locator(".cp-tab-btn")
             for idx in range(min(cp_tabs.count(), 4)):
@@ -75,6 +85,9 @@ def main() -> int:
 
             # 2. Verify Observatory Dashboard + Generative UI Drawer
             page.goto(f"{base_url}/docs/dashboard.html", wait_until="domcontentloaded")
+            assert page.locator('a[href="https://github.com/scorpfromhell/tryavarta/discussions"]').first.is_visible(), (
+                "Critique RFD link missing on dashboard"
+            )
             page.wait_for_function(
                 "() => {"
                 "  const el = document.querySelector('#kpi-ugt-total');"

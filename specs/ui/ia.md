@@ -9,6 +9,9 @@
 ```mermaid
 flowchart LR
   Explainer["/index.html (RFD Explainer)"] <-->|"Observatory & AI / Back to RFD"| Observatory["/dashboard.html (Observatory)"]
+  Explainer -->|"3-Min Summary"| Summary["/rfd-summary.md"]
+  Explainer -->|"Critique RFD / OQ Links"| Discussions["GitHub Discussions"]
+  Observatory -->|"Critique RFD"| Discussions
   Observatory --> TabROI["Tab 1: UGT, CAPA & ROI"]
   Observatory --> TabWG["Tab 2: World Graph"]
   Observatory --> TabADR["Tab 3: ADRs & Specs"]
@@ -30,7 +33,7 @@ flowchart LR
      - *Full UGT & CAPA Ledger Table:* Searchable and filterable by category, status, and gate.
    - **World Graph Tab:** Interactive Cytoscape network + node/edge counts.
    - **ADRs & Specs Tab:** Indexed ADRs + formal `specs/` (`SRS`, `HLD`, `LLD`, `TP`, `UI`) traceability.
-   - **RTM Tab:** `REQ-001`..`REQ-015` with linked ADRs, UGTs, and verifying checks.
+   - **RTM Tab:** `REQ-001`..`REQ-020` with linked ADRs, UGTs, and verifying checks.
    - **Transcripts Tab:** Verbatim session index and turn counts.
    - **DuckDB SQL Console Tab:** Preloaded queries (including DRE & counterfactual SQL) + freeform read-only SQL over `ugt_ledger`, `change_events`, `adrs_index`, `rtm_entries`, `transcripts_index`.
 3. **Level 3 — Conversational & Tool-Driven Drill-Down (Generative UI Drawer):**

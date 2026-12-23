@@ -8,6 +8,8 @@
 
 *Etymology:* From Sanskrit **Tryāvartaḥ** (*tri* "three" + *āvarta* "cycle, returning turn, vortex") — three distinct engineering loops converging around a single shared institutional memory.
 
+> **Short on time? Critique this RFD in 30 seconds:** Read the **[3-Minute RFD Summary](docs/rfd-summary.md)** (leading with real agent failures & 3 falsifiable bets), browse the **[Interactive RFD Explainer](https://scorpfromhell.github.io/tryavarta/)** or **[DuckDB-WASM Observatory](https://scorpfromhell.github.io/tryavarta/dashboard.html)**, and tell us what breaks in your stack in **[GitHub Discussions](https://github.com/scorpfromhell/tryavarta/discussions)**. *No EARS specs, MADR templates, or CI setup required just to critique ideas.*
+
 ---
 
 ## Why Tryāvarta Exists
@@ -126,6 +128,8 @@ tryavarta/
 ├── CONTRIBUTING.md                               # Three-channel RFD intake & World Graph triage loop
 ├── LICENSE                                       # Apache-2.0 License
 ├── docs/
+│   ├── rfd-summary.md                            # 3-minute human-readable RFD summary & falsifiable bets
+│   ├── og-preview.png                            # 1200x630 Open Graph social preview card
 │   ├── agent-implementation-guide.md             # Agent-consumable Markdown implementation blueprint
 │   ├── enterprise_verification_engineering.html  # Interactive RFD technical explainer
 │   └── dashboard.html                            # DuckDB-WASM Observatory & AG-UI/A2UI/WebMCP chat
@@ -140,13 +144,13 @@ tryavarta/
 ├── adrs/
 │   ├── index.jsonl                               # Machine-readable ADR ledger with SHA-256 links
 │   ├── adr-template.md                           # MADR 4.0 Minimal + World Graph template
-│   └── ADR-0001..0012-*.md                       # Architecture Decision Records
+│   └── ADR-0001..0015-*.md                       # Architecture Decision Records
 ├── transcripts/
 │   ├── index.jsonl                               # Verbatim multi-agent session index
 │   └── sessions/
-│       └── TRN-2026-12-22-001.jsonl              # Verbatim session transcript
+│       └── TRN-2026-12-*.jsonl                   # Verbatim session transcripts
 ├── world-graph/
-│   ├── rtm.jsonl                                 # Requirement Traceability Matrix + BABOK v3 RLM (REQ-001..017)
+│   ├── rtm.jsonl                                 # Requirement Traceability Matrix + BABOK v3 RLM (REQ-001..020)
 │   └── graph.json                                # Deterministic App World Graph
 ├── examples/
 │   ├── sample_ugt.json                           # Illustrative UGT records (JSON array)
@@ -186,10 +190,10 @@ Even at the RFD stage, this repository practices a lightweight version of the ar
 | RFD Concept | How It Is Dogfooded Here |
 | :--- | :--- |
 | **Inner Loop App World Graph & Hooks** | [`agents.md`](agents.md), [`.agents/rules/tryavarta.md`](.agents/rules/tryavarta.md), and [`.github/copilot-instructions.md`](.github/copilot-instructions.md) define the repo contract. Lifecycle hooks in [`.agents/hooks.json`](.agents/hooks.json) (Antigravity) and [`.github/hooks/tryavarta-hooks.json`](.github/hooks/tryavarta-hooks.json) (GitHub Copilot) inject rules at session start, block `--no-verify`, enforce detailed commit messages, archive transcripts on stop, and run [`scripts/verify_repo.py`](scripts/verify_repo.py). Humans can opt in locally via `git config core.hooksPath .githooks`. |
-| **Connected App World Graph & BABOK v3 RLM** | [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) and [`world-graph/graph.json`](world-graph/graph.json) (compiled deterministically by [`scripts/build_world_graph.py`](scripts/build_world_graph.py)) connect every repository artifact, requirement (`REQ-001`–`REQ-019` with BABOK v3 lifecycle metadata), ADR, UGT gap, verbatim transcript, SHA-256 commit, and verifier check with bitemporal `valid_from*`/`valid_to*` timestamps and zero-drift checking ([ADR-0013](adrs/ADR-0013-bitemporal-world-graph-and-evolution-replay.md)). |
+| **Connected App World Graph & BABOK v3 RLM** | [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) and [`world-graph/graph.json`](world-graph/graph.json) (compiled deterministically by [`scripts/build_world_graph.py`](scripts/build_world_graph.py)) connect every repository artifact, requirement (`REQ-001`–`REQ-020` with BABOK v3 lifecycle metadata), ADR, UGT gap, verbatim transcript, SHA-256 commit, and verifier check with bitemporal `valid_from*`/`valid_to*` timestamps and zero-drift checking ([ADR-0013](adrs/ADR-0013-bitemporal-world-graph-and-evolution-replay.md)). |
 | **Formal Specs & Intent-First Gate** | [`specs/srs/`](specs/srs/SRS-tryavarta.md), [`specs/hld/`](specs/hld/HLD-tryavarta.md), [`specs/lld/`](specs/lld/LLD-verifier-and-observatory.md), [`specs/tp/`](specs/tp/TP-tryavarta.md), and [`specs/ui/`](specs/ui/design.md) enforce **EARS + INCOSE GtWR** linting and 1:1 `SRS ↔ RTM ↔ TP` traceability. **Intent-First Checkpointing** writes `REQ-*` (`proposed`) and `ADR-*` before code edits, backed by a deterministic **Spec-Sync Gate** (`[no-spec]` / `[chore]` escape hatch) in [`.github/workflows/verify.yml`](.github/workflows/verify.yml) and [`.githooks/pre-commit`](.githooks/pre-commit) ([ADR-0014](adrs/ADR-0014-intent-first-and-spec-sync-gate.md)). |
 | **Verbatim Chat Transcripts** | Every agent session is indexed in [`transcripts/index.jsonl`](transcripts/index.jsonl) pointing to verbatim JSONL under `transcripts/sessions/` with exact `transcript_sha256` verification, fail-closed secret scanning via [`scripts/capture_transcript.py`](scripts/capture_transcript.py), and a **PR transcript-presence gate** in CI (`UGT-TRV-011`). |
-| **Architecture Decision Records (MADR 4.0)** | Significant architectural and governance choices live in `adrs/ADR-0001..0014-*.md` and [`adrs/index.jsonl`](adrs/index.jsonl), tied bidirectionally to sessions, UGT records, commits, and governed files. New ADRs (`ADR-0012+`) use [`adrs/adr-template.md`](adrs/adr-template.md) (**MADR 4.0 Minimal**: `Considered Options` + `Confirmation`). |
+| **Architecture Decision Records (MADR 4.0)** | Significant architectural and governance choices live in `adrs/ADR-0001..0015-*.md` and [`adrs/index.jsonl`](adrs/index.jsonl), tied bidirectionally to sessions, UGT records, commits, and governed files. New ADRs (`ADR-0012+`) use [`adrs/adr-template.md`](adrs/adr-template.md) (**MADR 4.0 Minimal**: `Considered Options` + `Confirmation`). |
 | **Middle Loop Independence** | Every push and PR to `main` runs [`.github/workflows/verify.yml`](.github/workflows/verify.yml) (`fetch-depth: 0`) on an isolated GitHub Actions runner invoking `scripts/verify_repo.py --require-jsonschema` and `tests/test_pages_e2e.py` rather than trusting local or agent-reported status. |
 | **Gate 2A (Contract & Cross-Ref Reconciliation)** | Validates all 7 schemas (`schemas/*.schema.json`), JSON/JSONL parity, HTML `#ugt-jsonl-block` and 7-category alignment, 1:1 ADR/transcript file parity and SHA-256 digests, full SHA-256 commit existence via `git cat-file`, SemVer tag-to-doc parity (`UGT-TRV-014`), and cross-reference integrity across all trackers. |
 | **Gate 2B (Structural, Safety & Browser E2E)** | Scans all verbatim transcripts for credentials/secrets (fail closed), checks balanced `<svg>` tags, resolves interactive `data-node` -> `NODES` and `data-copy-target` IDs, validates hook JSON configs, enforces zero case-insensitive path collisions, checks relative markdown links, and runs headless Chromium Playwright E2E tests ([`tests/test_pages_e2e.py`](tests/test_pages_e2e.py)) against the explainer, Observatory dashboard, Evolution Replay slider, and Generative UI drawer. |
@@ -208,7 +212,7 @@ Tryāvarta follows a stage-gated Semantic Versioning plan ([ADR-0008](adrs/ADR-0
 
 | Stage | SemVer | Milestone |
 | :--- | :--- | :--- |
-| **RFD** *(current)* | `0.0.x` (`v0.0.1` → `v0.0.2`) | Open discussion, interactive explainer, agent implementation guide, Draft 2020-12 schemas, formal specs, Playwright E2E, CAPA & ROI Observatory |
+| **RFD** *(current)* | `0.0.x` (`v0.0.1` → `v0.0.2`) | Open discussion, interactive explainer, 3-minute RFD summary, agent implementation guide, Draft 2020-12 schemas, formal specs, Playwright E2E, CAPA & ROI Observatory |
 | **RFC** | `0.1.0` (`0.x.y`) | Normative Markdown RFC specs (`MUST`/`SHOULD` invariants), versioned schemas, CI templates |
 | **Formalized** | `1.0.0`+ | Stable framework, policy packs, conformance fixtures, signed release provenance |
 
@@ -216,13 +220,13 @@ Tryāvarta follows a stage-gated Semantic Versioning plan ([ADR-0008](adrs/ADR-0
 
 ## How to Contribute (RFD Feedback)
 
-This RFD is open for practitioner critique and co-design. Feedback is especially welcome on:
+This RFD is open for practitioner critique and co-design—**no EARS specs, MADR templates, or CI setup required to challenge ideas in [GitHub Discussions](https://github.com/scorpfromhell/tryavarta/discussions)**. Feedback is especially welcome on:
 
 * **Brownfield & SaaS Stack Adapters:** Lightweight deterministic receipts for legacy estates and low-code/SaaS platforms.
 * **UGT Taxonomy Evolution:** Capturing upstream architecture, UI fidelity, and cross-system data contract gaps without creating metric gaming.
 * **SCITT / SDLC Receipt Profiles:** Binding composite verification evidence and auto-expiring HITL waivers to standard receipt envelopes.
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the three-channel RFD feedback loop (**GitHub Discussions**, structured [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) forms, and verified PRs) that triages external input into `REQ-*`, `UGT-*`, `ADR-*`, and [`world-graph/graph.json`](world-graph/graph.json).
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the three-channel RFD feedback loop (**[GitHub Discussions](https://github.com/scorpfromhell/tryavarta/discussions)**, structured [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) forms, and verified PRs) that triages external input into `REQ-*`, `UGT-*`, `ADR-*`, and [`world-graph/graph.json`](world-graph/graph.json).
 
 ---
 

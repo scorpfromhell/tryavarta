@@ -70,7 +70,7 @@ def build_change_events() -> list[dict[str, Any]]:
             resolved_by_commit.setdefault(r_sha, []).append(u["id"])
 
     res = subprocess.run(
-        ["git", "log", "--reverse", "--format=__COMMIT__%H|%cI|%s", "--name-only"],
+        ["git", "log", "--no-merges", "--reverse", "--format=__COMMIT__%H|%cI|%s", "--name-only"],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,

@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tryāvarta (त्र्यावर्तः) — Enterprise Verification Engineering (RFD)</title>
+  <meta name="description" content="Stop letting coding agents grade their own homework. Tryāvarta is a vendor-agnostic, neurosymbolic three-loop architecture separating probabilistic authoring from deterministic signing." />
+  <link rel="canonical" href="https://scorpfromhell.github.io/tryavarta/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Tryāvarta — Enterprise Verification Engineering (RFD v0.0.2)" />
+  <meta property="og:description" content="A vendor-agnostic, neurosymbolic three-loop architecture separating probabilistic coding agents from deterministic promotion signing." />
+  <meta property="og:url" content="https://scorpfromhell.github.io/tryavarta/" />
+  <meta property="og:image" content="https://scorpfromhell.github.io/tryavarta/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Tryāvarta — Enterprise Verification Engineering (RFD v0.0.2)" />
+  <meta name="twitter:description" content="Stop letting AI coding agents grade their own homework. Open RFD for neurosymbolic verification across CI/CD." />
+  <meta name="twitter:image" content="https://scorpfromhell.github.io/tryavarta/og-preview.png" />
   <style>
     /* ==========================================================================
        DESIGN TOKENS — CALM, HIGH-CONTRAST LIGHT-SLATE EXECUTIVE SYSTEM
@@ -779,6 +792,48 @@
     .oq-card p {
       font-size: 0.84rem;
       color: var(--text-secondary);
+      flex: 1;
+    }
+
+    .oq-actions {
+      margin-top: 0.4rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .oq-discuss-link {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0f766e;
+      text-decoration: none;
+    }
+
+    .oq-discuss-link:hover {
+      text-decoration: underline;
+    }
+
+    .nav-links a.nav-cta,
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.38rem 0.78rem;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .nav-links a.nav-cta:hover,
+    .nav-cta:hover {
+      background: #115e59;
+      color: #ffffff;
+      text-decoration: none;
     }
 
     .mono-tag {
@@ -862,6 +917,7 @@
         <a href="#appendix-a">Appendix A</a>
         <a href="#appendix-b">Appendix B</a>
         <a href="dashboard.html" style="font-weight: 700; color: #0f766e;">Observatory &amp; AI</a>
+        <a href="https://github.com/scorpfromhell/tryavarta/discussions" target="_blank" rel="noopener noreferrer" class="nav-cta">Critique RFD &rarr;</a>
       </div>
     </div>
   </nav>
@@ -1006,6 +1062,9 @@
       <!-- Compact Public RFD Scope & Non-Goals Callout -->
       <div class="callout slate" style="margin-bottom: 0;">
         <strong>Public RFD Scope &amp; Non-Goals:</strong> This architecture is vendor-agnostic, open for community discussion under Apache-2.0, and explicitly framed around generalizable engineering lessons rather than any single organization&rsquo;s proprietary deployment. It does not replace CI/CD platforms, mandate a single LLM/agent, or create a manual approval committee.
+        <div style="margin-top: 0.45rem; font-size: 0.84rem;">
+          <strong>Short on time?</strong> Read the <a href="rfd-summary.md" style="text-decoration: underline;">3-minute RFD summary</a> or jump straight to <a href="#open-questions" style="text-decoration: underline;">8 Open Questions</a> &middot; <a href="https://github.com/scorpfromhell/tryavarta/discussions" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">Critique in GitHub Discussions</a>.
+        </div>
       </div>
     </header>
 
@@ -1916,8 +1975,15 @@
       <div class="eyebrow">Section 6 &bull; Co-Design &amp; Critique</div>
       <h2 class="section-title">Open Questions &amp; Unsolved Trade-offs</h2>
       <p class="section-subtitle">
-        Tryāvarta is open for practitioner discussion. Filter by stakeholder perspective to review the unsolved trade-offs where community feedback is most needed.
+        Tryāvarta is open for practitioner discussion. Filter by stakeholder perspective and click any card to jump straight into a pre-filled GitHub Discussion&mdash;no formal specs or PR ceremony required to critique an idea.
       </p>
+
+      <div class="callout teal" style="margin-bottom: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+        <div>
+          <strong>Fastest way to challenge this RFD:</strong> Browse existing threads in <a href="https://github.com/scorpfromhell/tryavarta/discussions" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">GitHub Discussions</a>, read the <a href="rfd-summary.md" style="text-decoration: underline;">3-Minute Summary</a>, or file a <a href="https://github.com/scorpfromhell/tryavarta/issues/new?template=rfd-feedback.yml" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">structured RFD Feedback issue</a>.
+        </div>
+        <a class="nav-cta" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=general&amp;title=%5BRFD%20Critique%5D%3A%20Where%20this%20breaks%20in%20our%20stack" target="_blank" rel="noopener noreferrer">Start General Critique &rarr;</a>
+      </div>
 
       <div class="filter-pills" role="group" aria-label="Open Questions Filter">
         <button class="pill-btn active" data-oq-filter="all" type="button">All (8)</button>
@@ -1933,41 +1999,65 @@
           <div class="oq-meta"><span class="badge badge-teal">Principal Architects</span></div>
           <h4>1. Oracle Rot &amp; Spec Drift Over Time</h4>
           <p>How do we detect when Gate 2B blind tests and World Graph invariants remain green only because they no longer reflect evolving business reality?</p>
+          <div class="oq-actions">
+            <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-1%5D%3A%20Oracle%20Rot%20%26%20Spec%20Drift%20Over%20Time&amp;body=**Question%3A**%20How%20do%20we%20detect%20when%20Gate%202B%20blind%20tests%20and%20World%20Graph%20invariants%20remain%20green%20only%20because%20they%20no%20longer%20reflect%20evolving%20business%20reality%3F%0A%0A**Your%20Context%20%2F%20Experience%3A**%20%0A**What%20breaks%20or%20what%20pattern%20worked%20for%20you%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #1 &rarr;</a>
+          </div>
         </div>
         <div class="oq-card" data-oq-cat="dev" style="border-top-color: var(--blue);">
           <div class="oq-meta"><span class="badge badge-blue">Dev Squads</span></div>
           <h4>2. Brownfield Seam Extraction Economics</h4>
           <p>In legacy estates, when does extracting clean seams for focused contract tests stop paying back relative to keeping thin differential parity scaffolding?</p>
+          <div class="oq-actions">
+            <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-2%5D%3A%20Brownfield%20Seam%20Extraction%20Economics&amp;body=**Question%3A**%20In%20legacy%20estates%2C%20when%20does%20extracting%20clean%20seams%20for%20focused%20contract%20tests%20stop%20paying%20back%20relative%20to%20keeping%20thin%20differential%20parity%20scaffolding%3F%0A%0A**Your%20Legacy%20Stack%3A**%20%0A**Where%20seam%20extraction%20paid%20off%20or%20stalled%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #2 &rarr;</a>
+          </div>
         </div>
         <div class="oq-card" data-oq-cat="ciso" style="border-top-color: var(--crimson);">
           <div class="oq-meta"><span class="badge badge-crimson">CISO &amp; IAM</span></div>
           <h4>3. Multi-Agent Delegation &amp; Least-Privilege Scoping</h4>
           <p>How should delegated OAuth/OIDC scopes attenuate cleanly when an orchestrator agent spawns specialized sub-agents across repos and APIs?</p>
+          <div class="oq-actions">
+            <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-3%5D%3A%20Multi-Agent%20Delegation%20%26%20Least-Privilege%20Scoping&amp;body=**Question%3A**%20How%20should%20delegated%20OAuth%2FOIDC%20scopes%20attenuate%20cleanly%20when%20an%20orchestrator%20agent%20spawns%20specialized%20sub-agents%20across%20repos%20and%20APIs%3F%0A%0A**Your%20IdP%20%2F%20Agent%20Setup%3A**%20%0A**Failure%20mode%20or%20pattern%20to%20evaluate%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #3 &rarr;</a>
+          </div>
         </div>
         <div class="oq-card" data-oq-cat="arch" style="border-top-color: var(--indigo);">
           <div class="oq-meta"><span class="badge badge-indigo">Principal Architects</span></div>
           <h4>4. IETF SCITT Agent-Profile Convergence</h4>
           <p>Multiple individual SCITT agent drafts remain active. How long should platforms keep internal payload schemas decoupled before standardizing wire formats?</p>
+          <div class="oq-actions">
+            <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-4%5D%3A%20IETF%20SCITT%20Agent-Profile%20Convergence&amp;body=**Question%3A**%20Multiple%20individual%20SCITT%20agent%20drafts%20remain%20active.%20How%20long%20should%20platforms%20keep%20internal%20payload%20schemas%20decoupled%20before%20standardizing%20wire%20formats%3F%0A%0A**Relevant%20Draft%20%2F%20Standard%3A**%20%0A**Recommendation%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #4 &rarr;</a>
+          </div>
         </div>
         <div class="oq-card" data-oq-cat="audit" style="border-top-color: var(--amber);">
           <div class="oq-meta"><span class="badge badge-amber">Audit &amp; Legal</span></div>
           <h4>5. HITL Reviewer Fatigue vs. Meaningful Oversight</h4>
           <p>How do we measure whether human approvers genuinely inspect evidence packets rather than rubber-stamping high-volume PR queues?</p>
+          <div class="oq-actions">
+            <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-5%5D%3A%20HITL%20Reviewer%20Fatigue%20vs.%20Meaningful%20Oversight&amp;body=**Question%3A**%20How%20do%20we%20measure%20whether%20human%20approvers%20genuinely%20inspect%20evidence%20packets%20rather%20than%20rubber-stamping%20high-volume%20PR%20queues%3F%0A%0A**Your%20Review%20Workflow%3A**%20%0A**Signals%20or%20guardrails%20that%20helped%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #5 &rarr;</a>
+          </div>
         </div>
         <div class="oq-card" data-oq-cat="platform" style="border-top-color: var(--teal);">
           <div class="oq-meta"><span class="badge badge-teal">Platform Eng</span></div>
           <h4>6. Non-Git Enterprise SaaS Verification Adapters</h4>
           <p>What is the lightest deterministic receipt pattern for Salesforce, SAP, and Workday metadata APIs without turning admin changes into heavy CI ceremonies?</p>
+          <div class="oq-actions">
+            <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-6%5D%3A%20Non-Git%20Enterprise%20SaaS%20Verification%20Adapters&amp;body=**Question%3A**%20What%20is%20the%20lightest%20deterministic%20receipt%20pattern%20for%20Salesforce%2C%20SAP%2C%20and%20Workday%20metadata%20APIs%20without%20turning%20admin%20changes%20into%20heavy%20CI%20ceremonies%3F%0A%0A**SaaS%20Platform%3A**%20%0A**What%20works%20without%20over-engineering%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #6 &rarr;</a>
+          </div>
         </div>
         <div class="oq-card" data-oq-cat="platform" style="border-top-color: var(--blue);">
           <div class="oq-meta"><span class="badge badge-blue">Platform Eng</span></div>
           <h4>7. Post-Release Escape Invalidation</h4>
           <p>When an ITSM incident exposes a defect in production, how should append-only transparency logs link the escape back to the original green receipt?</p>
+          <div class="oq-actions">
+            <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-7%5D%3A%20Post-Release%20Escape%20Invalidation&amp;body=**Question%3A**%20When%20an%20ITSM%20incident%20exposes%20a%20defect%20in%20production%2C%20how%20should%20append-only%20transparency%20logs%20link%20the%20escape%20back%20to%20the%20original%20green%20receipt%3F%0A%0A**ITSM%20%2F%20Log%20Setup%3A**%20%0A**Preferred%20link%20or%20revocation%20pattern%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #7 &rarr;</a>
+          </div>
         </div>
         <div class="oq-card" data-oq-cat="ciso" style="border-top-color: var(--indigo);">
           <div class="oq-meta"><span class="badge badge-indigo">CISO &amp; IAM</span></div>
           <h4>8. Post-Quantum Dual-Signature Transition Cost</h4>
           <p>Under final NIST IR 8547 (Oct 2026) timelines, what is the practical storage, latency, and HSM upgrade cost of dual-signing long-lived audit receipts?</p>
+          <div class="oq-actions">
+            <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-8%5D%3A%20Post-Quantum%20Dual-Signature%20Transition%20Cost&amp;body=**Question%3A**%20Under%20final%20NIST%20IR%208547%20(Oct%202026)%20timelines%2C%20what%20is%20the%20practical%20storage%2C%20latency%2C%20and%20HSM%20upgrade%20cost%20of%20dual-signing%20long-lived%20audit%20receipts%3F%0A%0A**HSM%20%2F%20Signing%20Context%3A**%20%0A**Measured%20overhead%20or%20trade-offs%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #8 &rarr;</a>
+          </div>
         </div>
       </div>
     </section>
@@ -2370,7 +2460,11 @@
   </main>
 
   <footer>
-    Tryāvarta (त्र्यावर्तः) &middot; Enterprise Verification Engineering RFD &middot; Status: Open for Discussion &middot; Licensed under Apache-2.0 &middot; Links to IETF / arXiv / OSS sources included for practitioner reference.
+    Tryāvarta (त्र्यावर्तः) &middot; Enterprise Verification Engineering RFD (v0.0.2) &middot; Licensed under Apache-2.0 &middot;
+    <a href="https://github.com/scorpfromhell/tryavarta" target="_blank" rel="noopener noreferrer">GitHub Repo</a> &middot;
+    <a href="https://github.com/scorpfromhell/tryavarta/discussions" target="_blank" rel="noopener noreferrer">GitHub Discussions</a> &middot;
+    <a href="rfd-summary.md">3-Min Summary</a> &middot;
+    <a href="https://github.com/scorpfromhell/tryavarta/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing</a>
   </footer>
 
   <script>
@@ -2382,7 +2476,8 @@
          ---------------------------------------------------------------------- */
       var navLinks = document.querySelectorAll("#nav-links a");
       var sections = Array.from(navLinks).map(function (a) {
-        return document.querySelector(a.getAttribute("href"));
+        var href = a.getAttribute("href") || "";
+        return href.startsWith("#") ? document.querySelector(href) : null;
       }).filter(Boolean);
 
       function updateActiveNav() {
