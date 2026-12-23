@@ -1,4 +1,10 @@
 #!/bin/sh
 set -e
 REPO_ROOT="$(git rev-parse --show-toplevel)"
+STAGED="$(git diff --cached --name-only)"
+if printf '%s\n' "$STAGED" | grep -qE '^(docs|scripts|schemas|tests)/'; then
+  if ! printf '%s\n' "$STAGED" | grep -qE '^(specs/|adrs/|world-graph/rtm\.jsonl$)'; then
+    echo "WARN (REQ-019 / ADR-0014): staged changes touch docs/, scripts/, schemas/, or tests/ without updating specs/, adrs/, or world-graph/rtm.jsonl. Include [no-spec] or [chore] in the commit message if this is maintenance." >&2
+  fi
+fi
 exec python3 "$REPO_ROOT/scripts/verify_repo.py"

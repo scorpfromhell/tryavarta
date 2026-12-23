@@ -50,3 +50,23 @@ jobs:
             echo "ERROR PR must update transcripts/ or reference a TRN-YYYY-MM-DD-NNN session in its description (UGT-TRV-011)." >&2
             exit 1
           fi
+
+      - name: Enforce Spec-Sync Gate on PRs (REQ-019 / ADR-0014)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          CHANGED="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
+          if printf '%s\n' "$CHANGED" | grep -qE '^(docs|scripts|schemas|tests)/'; then
+            if printf '%s\n' "$CHANGED" | grep -qE '^(specs/|adrs/|world-graph/rtm\.jsonl$)'; then
+              echo "OK PR touches code/docs/schemas/tests alongside specs/, adrs/, or world-graph/rtm.jsonl"
+            elif printf '%s %s' "$PR_TITLE" "$PR_BODY" | grep -qiE '\[(no-spec|chore)\]'; then
+              echo "OK PR explicitly declares [no-spec] or [chore] waiver"
+            else
+              echo "ERROR PR modifies docs/, scripts/, schemas/, or tests/ without updating specs/, adrs/, or world-graph/rtm.jsonl (add [no-spec] or [chore] only for maintenance; see ADR-0014 / REQ-019)." >&2
+              exit 1
+            fi
+          fi
