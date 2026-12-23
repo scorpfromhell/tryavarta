@@ -1616,6 +1616,10 @@
           <h4 style="margin-top:0;">4. OTel GenAI Readiness &amp; Honest Absence</h4>
           <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Agent effort ledgers align with <strong>OTel GenAI Semantic Conventions</strong> (<code>gen_ai_system</code>, <code>gen_ai_request_model</code>, <code>gen_ai_usage_*_tokens</code>) while enforcing <code>honest_absence_flag: true</code> when remote sandboxes do not expose token telemetry (<code>UGT-TRV-005</code>).</p>
         </div>
+        <div class="card">
+          <h4 style="margin-top:0;">5. Intent-First, Spec-Sync &amp; Bitemporal Replay</h4>
+          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">New changes record <code>REQ-*</code> (<code>proposed</code>) and <code>ADR-*</code> <em>before</em> code edits (<code>ADR-0014</code>, <code>REQ-019</code>), enforced by a PR <strong>Spec-Sync Gate</strong> (<code>[no-spec]</code> / <code>[chore]</code> escape hatch) and <strong>PR transcript gate</strong>. <code>world-graph/graph.json</code> carries bitemporal <code>valid_from*</code> / <code>valid_to*</code> timestamps powering the Observatory <strong>Evolution Replay</strong> slider (<code>ADR-0013</code>, <code>REQ-018</code>).</p>
+        </div>
       </div>
     </section>
 

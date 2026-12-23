@@ -283,7 +283,7 @@
       "type": "artifact",
       "label": "README.md",
       "path": "README.md",
-      "sha256": "0215b12f818a5e4911d0d5f08f2b1f5f0e06cbf3e7aaf4d3a4ab2e4fcfce9092",
+      "sha256": "f94d52b4dd721f956d0af8354717bd0197bca8c66a50717c67569706b77d8eae",
       "valid_from_commit": "e657aa5c0e03c8134e56bf71bcd72020d5bbe268f208aeaae9c25c19415c7737",
       "valid_from": "2026-12-22T18:05:02+05:30"
     },
@@ -445,7 +445,7 @@
       "type": "artifact",
       "label": "docs/agent-implementation-guide.md",
       "path": "docs/agent-implementation-guide.md",
-      "sha256": "846fb70d236d6718080f268cf39407d697384e6511669ea1804fb5cd8f46c9dc",
+      "sha256": "4be36eb5220460b1b479e1bc4e0bf6d1832cf151b25278e2b199ed1e34eca5aa",
       "valid_from_commit": "22fdbbcce2fde16fdfc839cc9603f7f675499652df4cb15ed2472f883bb81271",
       "valid_from": "2026-12-22T19:45:06Z"
     },
@@ -463,7 +463,7 @@
       "type": "artifact",
       "label": "docs/enterprise_verification_engineering.html",
       "path": "docs/enterprise_verification_engineering.html",
-      "sha256": "80c1230eb97d7e6c2b291b45e4c17838ddaffc9f035de36a5a5d04214f26a67d",
+      "sha256": "3ada59ce2371272a33d638514451a137f6a23a1e98cc7e1b43ff9dec89235acd",
       "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743",
       "valid_from": "2026-12-22T13:11:14Z"
     },
@@ -490,7 +490,7 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "908571f73b9c4b4ae829f4f10b65e346fd8195e9f57c8966dff31b71026948d8",
+      "sha256": "a293d77c3a5cde848486c3b1b5bc7ecbc58d0a638d9a163a0aedd501a48b8688",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -499,7 +499,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "a16057e90b12ef37277014051193eeda2d2ec97a493aad8afc5c22702362ca7b",
+      "sha256": "138762353a275ba17db8c8b7d0a672afca62ee4fbb2493c3b857bb2d48cb7398",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -724,7 +724,7 @@
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "1524b88621afc94c8fd9fe6180baa9a40005b08aee28dbf7e69d280c0704691a",
+      "sha256": "ee3d9155355a4a3f7b361826a60e79405fc967f50bbce76ab1c8b244a43b3b55",
       "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78",
       "valid_from": "2026-12-22T14:36:13Z"
     },
@@ -733,7 +733,7 @@
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
-      "sha256": "07357fe0d5a75d1297ca04870f14bcc48a940ebeb08ffbba369f0237da9def3c",
+      "sha256": "fee69d9b92e87143abf065b1f52d490981b13d2cd8087c588ae020f99447b85d",
       "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78",
       "valid_from": "2026-12-22T14:36:13Z"
     },
@@ -1162,6 +1162,14 @@
       "valid_from": "2026-12-23T02:56:29Z"
     },
     {
+      "id": "git:commit:sha256:fb6b9d447e05acb3efdaaa2bb7059b4b888eabf46822c6fc53174b3322514af9",
+      "type": "commit",
+      "label": "commit fb6b9d447e05",
+      "sha256": "fb6b9d447e05acb3efdaaa2bb7059b4b888eabf46822c6fc53174b3322514af9",
+      "valid_from_commit": "fb6b9d447e05acb3efdaaa2bb7059b4b888eabf46822c6fc53174b3322514af9",
+      "valid_from": "2026-12-23T03:02:30Z"
+    },
+    {
       "id": "req:REQ-001",
       "type": "requirement",
       "label": "REQ-001: Publish vendor-agnostic Three-Loop RFD explainer with Concentric and Adjacent topologies",
@@ -1319,7 +1327,7 @@
       "label": "TRN-2026-12-22-001 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-22-001.jsonl",
       "status": "active_precommit",
-      "sha256": "07357fe0d5a75d1297ca04870f14bcc48a940ebeb08ffbba369f0237da9def3c",
+      "sha256": "fee69d9b92e87143abf065b1f52d490981b13d2cd8087c588ae020f99447b85d",
       "valid_from": "2026-12-22T13:11:14Z",
       "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
     },
@@ -2991,6 +2999,13 @@
       "to": "transcript:TRN-2026-12-22-001",
       "valid_from": "2026-12-23T02:56:29Z",
       "valid_from_commit": "f6eb80d655fc97c4ea3334ea9726edbaff7af0400a29da2643a256765908a974"
+    },
+    {
+      "from": "git:commit:sha256:fb6b9d447e05acb3efdaaa2bb7059b4b888eabf46822c6fc53174b3322514af9",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-22-001",
+      "valid_from": "2026-12-23T03:02:30Z",
+      "valid_from_commit": "fb6b9d447e05acb3efdaaa2bb7059b4b888eabf46822c6fc53174b3322514af9"
     },
     {
       "from": "req:REQ-001",
@@ -5073,13 +5088,13 @@
     }
   ],
   "summary": {
-    "node_count": 171,
-    "edge_count": 518,
+    "node_count": 172,
+    "edge_count": 519,
     "nodes_by_type": {
       "adr": 14,
       "artifact": 69,
       "check": 27,
-      "commit": 26,
+      "commit": 27,
       "requirement": 19,
       "transcript": 1,
       "ugt": 15
@@ -5092,7 +5107,7 @@
       "governs": 97,
       "hardened_artifact": 53,
       "implemented_by": 93,
-      "produced_in_session": 26,
+      "produced_in_session": 27,
       "recorded_gap": 15,
       "satisfies": 25,
       "verified_by": 38

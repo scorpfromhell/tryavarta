@@ -50,11 +50,12 @@
    - Keep filenames case-collision-safe across Linux, macOS, and Windows.
 2. Add Draft 2020-12 schemas (`schemas/*.schema.json`) for UGT, ADRs, RTM, Transcripts, World Graph, and Metrics.
 
-### Step 2: Add Formal Specs & Traceability
-1. Write requirements in `specs/srs/requirements.ears.jsonl` using **EARS** patterns (`When...`, `While...`, `If... then...`, `Where...`, or ubiquitous `... shall ...`) with zero **INCOSE GtWR** ambiguity words (`TBD`, `etc.`, `and/or`, `fast`, `adequate`, `user-friendly`).
-2. Add **BABOK v3 RLM** fields (`lifecycle_state`, `priority`, `release_target`, `version`, `approved_by`, `change_impact`) to `world-graph/rtm.jsonl`.
-3. Map every `REQ-*` 1:1 to an executable `TC-*` in `specs/tp/test-cases.jsonl`.
-4. For UI surfaces, add `specs/ui/design.md` (color/typography tokens, WCAG AA contrast, responsive rules) and `specs/ui/ia.md` (navigation & progressive disclosure).
+### Step 2: Add Formal Specs & Traceability (Intent-First)
+1. **Intent-First Checkpointing:** On any new feature or behavioral change, write the `REQ-*` (with `lifecycle_state: "proposed"`) and/or `ADR-XXXX` **before editing code/UI/schemas**, so any token-limit interruption still preserves intent on disk.
+2. Write requirements in `specs/srs/requirements.ears.jsonl` using **EARS** patterns (`When...`, `While...`, `If... then...`, `Where...`, or ubiquitous `... shall ...`) with zero **INCOSE GtWR** ambiguity words (`TBD`, `etc.`, `and/or`, `fast`, `adequate`, `user-friendly`).
+3. Add **BABOK v3 RLM** fields (`lifecycle_state`, `priority`, `release_target`, `version`, `approved_by`, `change_impact`) to `world-graph/rtm.jsonl`.
+4. Map every `REQ-*` 1:1 to an executable `TC-*` in `specs/tp/test-cases.jsonl`.
+5. For UI surfaces, add `specs/ui/design.md` (color/typography tokens, WCAG AA contrast, responsive rules) and `specs/ui/ia.md` (navigation & progressive disclosure).
 
 ### Step 3: Enforce MADR 4.0 Minimal ADRs & CAPA Closure
 1. Record significant architectural decisions using `adrs/adr-template.md` (**MADR 4.0 Minimal**: `Decision Drivers`, `Considered Options`, `Decision Outcome`, `Consequences`, `Confirmation`). Treat accepted ADRs as immutable.
@@ -63,8 +64,9 @@
 
 ### Step 4: Build Deterministic Middle Loop & Browser Oracles
 1. Implement a single shared verifier (`scripts/verify_repo.py`) run by both local hooks and CI (`--require-jsonschema`).
-2. For any static or client-side web UI (HTML/JS/WASM), **never rely on regex checks alone**: add a headless Chromium **Playwright E2E** test (`tests/test_pages_e2e.py`) asserting zero `pageerror`s and zero `Error:` bubbles across interactive controls.
-3. Build `world-graph/graph.json` and `metrics/change-events.jsonl` deterministically and fail CI on any drift.
+2. Add **PR transcript-presence** and **Spec-Sync** gates in CI (failing PRs that touch `docs/`, `scripts/`, `schemas/`, or `tests/` without updating `specs/`, `adrs/`, or `world-graph/rtm.jsonl` unless waived with `[no-spec]` / `[chore]`).
+3. For any static or client-side web UI (HTML/JS/WASM), **never rely on regex checks alone**: add a headless Chromium **Playwright E2E** test (`tests/test_pages_e2e.py`) asserting zero `pageerror`s and zero `Error:` bubbles across interactive controls.
+4. Build `world-graph/graph.json` (optionally with bitemporal `valid_from_commit` / `valid_from` / `valid_to*` timestamps for evolution replay) and `metrics/change-events.jsonl` deterministically and fail CI on any drift.
 
 ---
 
