@@ -107,6 +107,8 @@ def main() -> int:
             manual_hrs = page.locator("#kpi-manual-hours").inner_text().strip()
             assert klm_impact and klm_impact != "Loading...", f"Unexpected Kellogg impact: {klm_impact!r}"
             assert manual_hrs != "-" and manual_hrs.endswith("h"), f"Unexpected manual hours: {manual_hrs!r}"
+            comp_tax = page.locator("#kpi-comprehension-tax").inner_text().strip()
+            assert comp_tax and comp_tax != "-", f"Unexpected comprehension tax KPI: {comp_tax!r}"
             assert page.locator("#wg-time-slider").count() == 1, "Evolution Replay time-slider (#wg-time-slider) missing"
 
             # Open Generative UI drawer

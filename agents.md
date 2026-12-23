@@ -75,6 +75,7 @@ Whenever you encounter a bug, spec drift, CI/infra failure, broken binding, miss
    - Resolved gaps in this repository bind to real 64-hex commit URIs (`"git:commit:sha256:<64-hex>"`). Never invent `scitt:receipt:...` or `cose:receipt:...` strings.
 5. Keep `examples/sample_ugt.json` / `examples/sample_ugt.jsonl` strictly for *illustrative* examples.
 6. **CAPA Closure Workflow (RCA -> CA -> PA -> VoE):** For every real gap in `ugt/ledger.jsonl`, populate the optional `capa` object (`rca.proximate_trigger`, `rca.systemic_root_cause`, `rca.escaped_gate`, `corrective_action`, `preventive_action`, and `verification_of_effectiveness`). Do not mark a record `promoted` until `verification_of_effectiveness.status` is `"verified"` with a non-null `evidence_ref` (enforced by [`scripts/verify_repo.py`](scripts/verify_repo.py)). See [`adrs/ADR-0007-capa-workflow-for-ugt-closure.md`](adrs/ADR-0007-capa-workflow-for-ugt-closure.md).
+7. **Drift-to-UGT Self-Trigger:** Whenever an agent or user catches stale docs, spec ranges, missing checklist items, or skipped governance steps mid-session, **proactively upsert a UGT record + CAPA (with a deterministic PA in `scripts/verify_repo.py` or hooks)** immediately—never wait for the user to ask whether it belongs in `ugt/ledger.jsonl`.
 
 ### 4. Connected App World Graph (`world-graph/`)
 Before committing **any** change:

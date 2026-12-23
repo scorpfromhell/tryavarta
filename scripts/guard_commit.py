@@ -174,6 +174,17 @@ def main() -> int:
         msg_err = validate_commit_message(msg)
         if msg_err:
             return _emit(args.agent, f"Tryāvarta commit rule: {msg_err}")
+        st = subprocess.run(
+            ["git", "status", "--porcelain", "ugt/ledger.jsonl"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+        )
+        if st.returncode == 0 and st.stdout.strip() and not re.search(r"UGT-TRV-\d{3,}", msg):
+            return _emit(
+                args.agent,
+                "Tryāvarta Rule 7: ugt/ledger.jsonl is modified; cite the updated UGT-TRV-XXX ID(s) in the commit message.",
+            )
 
     result = subprocess.run(
         [sys.executable, str(REPO_ROOT / "scripts/verify_repo.py")],

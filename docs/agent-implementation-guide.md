@@ -67,6 +67,7 @@
 2. Add **PR transcript-presence** and **Spec-Sync** gates in CI (failing PRs that touch `docs/`, `scripts/`, `schemas/`, or `tests/` without updating `specs/`, `adrs/`, or `world-graph/rtm.jsonl` unless waived with `[no-spec]` / `[chore]`).
 3. For any static or client-side web UI (HTML/JS/WASM), **never rely on regex checks alone**: add a headless Chromium **Playwright E2E** test (`tests/test_pages_e2e.py`) asserting zero `pageerror`s and zero `Error:` bubbles across interactive controls.
 4. Build `world-graph/graph.json` (optionally with bitemporal `valid_from_commit` / `valid_from` / `valid_to*` timestamps for evolution replay) and `metrics/change-events.jsonl` deterministically and fail CI on any drift.
+5. **Prevent Structural Debt (SpaghettiCodeBench, `arXiv:2612.25624`):** Compute deterministic AST-based **Structural Burden** (`L, D/40, E, C`) in `scripts/verify_repo.py` (fail-closed on import cycles `C > 0`, Shadow Mode diagnostics for control-flow `L`, 40-token duplication `D/40`, and dependency edges `E`) and surface **Input-Token Comprehension Tax** (`in/out` ratio and `in-tok/file` with Honest Absence fallback) from `metrics/agent-runs.jsonl`.
 
 ---
 

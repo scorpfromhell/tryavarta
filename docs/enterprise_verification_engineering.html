@@ -1621,7 +1621,7 @@
           <li><strong>Brownfield Scaffolding Rule:</strong> Differential parity pins undocumented legacy behavior temporarily while seams are extracted into the World Graph so focused contract checks can take over.</li>
         </ul>
         <p class="mono-tag" style="margin-top: 0.65rem;">
-          Design precedent: J.B. Rainsberger, <a href="https://blog.thecodewhisperer.com/permalink/integrated-tests-are-a-scam" target="_blank" rel="noopener noreferrer" style="color: #92400e; text-decoration: underline;">Beware the Integrated Tests Scam</a>
+          Design precedents: J.B. Rainsberger, <a href="https://blog.thecodewhisperer.com/permalink/integrated-tests-are-a-scam" target="_blank" rel="noopener noreferrer" style="color: #92400e; text-decoration: underline;">Beware the Integrated Tests Scam</a> &bull; Liang et al. (2026), <a href="https://arxiv.org/abs/2612.25624" target="_blank" rel="noopener noreferrer" style="color: #92400e; text-decoration: underline;">SpaghettiCodeBench (<code>arXiv:2612.25624</code>)</a> (82.1% of downstream agent failures are contract violations; 99% of Token Tax is input comprehension)
         </p>
       </div>
 
@@ -2351,6 +2351,12 @@
               <td>Testing Strategy</td>
               <td>Additive contract testing vs. combinatorial bloat (<a href="https://blog.thecodewhisperer.com/permalink/integrated-tests-are-a-scam" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">Beware the Integrated Tests Scam</a>)</td>
               <td>Grounds the <strong>Anti-Integrated-Test Bloat</strong> guardrail (Section 3G)</td>
+            </tr>
+            <tr>
+              <td><strong>SpaghettiCodeBench (Liang et al., Dec 2026)</strong></td>
+              <td>Gate 2B &amp; Outer Loop</td>
+              <td>Decouples from-zero build from independent 20-turn maintenance (<a href="https://arxiv.org/abs/2612.25624" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;"><code>arXiv:2612.25624</code></a>): 30/30 build-pass agents drop to 50.3%&ndash;74.7% <code>Future Pass@20</code>, 82.1% of failures are contract violations, 99% of Token Tax is input comprehension</td>
+              <td>Validates deterministic boundary contracts over prose refactoring alone; motivates Gate 2B <strong>Structural Burden</strong> (<code>L, D, E, C</code>) &amp; input-token comprehension diagnostics</td>
             </tr>
           </tbody>
         </table>

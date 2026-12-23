@@ -8,11 +8,14 @@ Git hooks, and CI (.github/workflows/verify.yml) so rules live in one place.
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
+import io
 import json
 import re
 import subprocess
 import sys
+import tokenize
 from pathlib import Path
 from typing import Any
 
@@ -536,6 +539,12 @@ def verify(require_jsonschema: bool = False) -> None:
     tc_req_ids = {tc["req_id"] for tc in tp_cases}
     assert tc_req_ids == req_ids, f"TP vs RTM mismatch: missing_tcs={req_ids - tc_req_ids}, orphan_tcs={tc_req_ids - req_ids}"
     print(f"OK Formal specs EARS/GtWR & 1:1 traceability ({len(srs_ids)} REQs, {len(tp_cases)} TCs)")
+    _check_doc_spec_id_parity(
+        n_reqs=len(srs_ids),
+        max_req=max(srs_ids),
+        max_tc=max(tc["id"] for tc in tp_cases),
+        max_adr=max(a["id"] for a in _load_jsonl(REPO_ROOT / "adrs/index.jsonl")),
+    )
 
     # 12. Validate agent hooks and markdown relative links.
     _check_hook_configs()
@@ -591,6 +600,150 @@ def verify(require_jsonschema: bool = False) -> None:
             )
         seen_lower[low] = rel
     print(f"OK Zero case-insensitive path collisions ({len(seen_lower)} paths)")
+
+    # 15. Compute deterministic Python Structural Burden (L, D/40, E, C) across scripts/ and tests/ (ADR-0016 / REQ-021).
+    _check_python_structural_burden()
+
+
+def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr: str) -> None:
+    """Preventive Action for UGT-TRV-017/018: fail closed if docs/specs lag behind latest REQ/TC/ADR IDs."""
+    req_num = max_req.split("-")[1]
+    adr_num = max_adr.split("-")[1]
+    readme_text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    assert max_req in readme_text or f"REQ-001..{req_num}" in readme_text, (
+        f"README.md lags behind {max_req} (UGT-TRV-017)"
+    )
+    assert max_adr in readme_text or f"ADR-0001..{adr_num}" in readme_text, (
+        f"README.md lags behind {max_adr} (UGT-TRV-017)"
+    )
+    srs_text = (REPO_ROOT / "specs/srs/SRS-tryavarta.md").read_text(encoding="utf-8")
+    assert f"canonical {n_reqs} requirements" in srs_text and max_req in srs_text, (
+        f"specs/srs/SRS-tryavarta.md lags behind {n_reqs} / {max_req} (UGT-TRV-017)"
+    )
+    tp_text = (REPO_ROOT / "specs/tp/TP-tryavarta.md").read_text(encoding="utf-8")
+    assert max_req in tp_text and max_tc in tp_text, (
+        f"specs/tp/TP-tryavarta.md lags behind {max_req} / {max_tc} (UGT-TRV-017)"
+    )
+    ia_text = (REPO_ROOT / "specs/ui/ia.md").read_text(encoding="utf-8")
+    assert max_req in ia_text, f"specs/ui/ia.md lags behind {max_req} (UGT-TRV-017)"
+    guide_text = (REPO_ROOT / "docs/agent-implementation-guide.md").read_text(encoding="utf-8")
+    assert "Structural Burden" in guide_text and "Comprehension Tax" in guide_text, (
+        "docs/agent-implementation-guide.md is missing Structural Burden / Comprehension Tax guidance (UGT-TRV-017)"
+    )
+    print(f"OK Doc & spec ID/count parity ({n_reqs} REQs, {max_req}, {max_tc}, {max_adr}; UGT-TRV-017 PA)")
+
+
+def _check_python_structural_burden() -> None:
+    """Compute SpaghettiCodeBench-inspired Structural Burden B = 1 + L + D/40 + E + C on Python files."""
+    py_files = sorted(
+        list((REPO_ROOT / "scripts").glob("*.py")) + list((REPO_ROOT / "tests").glob("*.py"))
+    )
+    mod_by_alias: dict[str, str] = {}
+    file_mod: dict[Path, str] = {}
+    for p in py_files:
+        rel = p.relative_to(REPO_ROOT).with_suffix("")
+        canon = ".".join(rel.parts)
+        file_mod[p] = canon
+        mod_by_alias[canon] = canon
+        if rel.parts[0] == "scripts":
+            mod_by_alias[p.stem] = canon
+
+    cf_types = tuple(
+        t
+        for t in (
+            ast.If,
+            ast.For,
+            ast.AsyncFor,
+            ast.While,
+            ast.Try,
+            getattr(ast, "TryStar", None),
+            ast.ExceptHandler,
+            ast.With,
+            ast.AsyncWith,
+            getattr(ast, "Match", None),
+            ast.IfExp,
+            ast.comprehension,
+        )
+        if t is not None
+    )
+    skip_toks = {
+        tokenize.COMMENT,
+        tokenize.NL,
+        tokenize.NEWLINE,
+        tokenize.INDENT,
+        tokenize.DEDENT,
+        tokenize.ENCODING,
+        tokenize.ENDMARKER,
+    }
+
+    local_cf = 0
+    edges: set[tuple[str, str]] = set()
+    file_tokens: dict[Path, list[tuple[int, str]]] = {}
+
+    for p in py_files:
+        src = p.read_text(encoding="utf-8")
+        tree = ast.parse(src, filename=str(p))
+        src_mod = file_mod[p]
+        for node in ast.walk(tree):
+            if isinstance(node, cf_types):
+                local_cf += 1
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    tgt = mod_by_alias.get(alias.name)
+                    if tgt and tgt != src_mod:
+                        edges.add((src_mod, tgt))
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                tgt = mod_by_alias.get(node.module)
+                if tgt and tgt != src_mod:
+                    edges.add((src_mod, tgt))
+
+        toks = [
+            (tok.type, tok.string)
+            for tok in tokenize.generate_tokens(io.StringIO(src).readline)
+            if tok.type not in skip_toks
+        ]
+        file_tokens[p] = toks
+
+    window = 40
+    ngram_counts: dict[tuple[tuple[int, str], ...], int] = {}
+    for toks in file_tokens.values():
+        for i in range(max(0, len(toks) - window + 1)):
+            gram = tuple(toks[i : i + window])
+            ngram_counts[gram] = ngram_counts.get(gram, 0) + 1
+
+    dup_positions = 0
+    for toks in file_tokens.values():
+        covered: set[int] = set()
+        for i in range(max(0, len(toks) - window + 1)):
+            if ngram_counts[tuple(toks[i : i + window])] > 1:
+                covered.update(range(i, i + window))
+        dup_positions += len(covered)
+
+    adj: dict[str, set[str]] = {}
+    for u, v in edges:
+        adj.setdefault(u, set()).add(v)
+
+    def _reachable(start: str, target: str) -> bool:
+        stack = [start]
+        seen: set[str] = set()
+        while stack:
+            cur = stack.pop()
+            if cur == target:
+                return True
+            if cur in seen:
+                continue
+            seen.add(cur)
+            stack.extend(adj.get(cur, ()))
+        return False
+
+    cycle_edges = sum(1 for u, v in edges if _reachable(v, u))
+    assert cycle_edges == 0, f"Internal Python import cycle(s) detected (C={cycle_edges})"
+
+    burden = 1.0 + local_cf + (dup_positions / 40.0) + len(edges) + cycle_edges
+    print(
+        f"OK Structural Burden (scripts+tests): B={burden:.2f} "
+        f"(L={local_cf}, D/40={dup_positions / 40.0:.2f}, E={len(edges)}, C={cycle_edges}, zero cycles)"
+    )
 
 
 def main() -> int:

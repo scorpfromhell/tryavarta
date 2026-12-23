@@ -7,4 +7,9 @@ if printf '%s\n' "$STAGED" | grep -qE '^(docs|scripts|schemas|tests)/'; then
     echo "WARN (REQ-019 / ADR-0014): staged changes touch docs/, scripts/, schemas/, or tests/ without updating specs/, adrs/, or world-graph/rtm.jsonl. Include [no-spec] or [chore] in the commit message if this is maintenance." >&2
   fi
 fi
+if printf '%s\n' "$STAGED" | grep -qE '^(docs|specs|README\.md|agents\.md)'; then
+  if ! printf '%s\n' "$STAGED" | grep -q '^ugt/ledger\.jsonl$'; then
+    echo "NOTE (Rule 7 / UGT-TRV-018): if this commit fixes stale docs/specs or governance drift, upsert a UGT-TRV-XXX + CAPA record in ugt/ledger.jsonl (or declare [no-ugt] / [chore])." >&2
+  fi
+fi
 exec python3 "$REPO_ROOT/scripts/verify_repo.py"

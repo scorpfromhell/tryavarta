@@ -600,6 +600,11 @@
           <div id="kpi-net-saved" class="kpi-val" style="color:var(--emerald, #10b981);">-</div>
           <div id="kpi-net-sub" class="kpi-sub">Tokens/model: honest absence in remote VM</div>
         </div>
+        <div class="kpi-card" style="margin:0;">
+          <div class="kpi-label">Input-Token Comprehension Tax</div>
+          <div id="kpi-comprehension-tax" class="kpi-val">-</div>
+          <div id="kpi-comprehension-sub" class="kpi-sub">SpaghettiCodeBench (arXiv:2612.25624)</div>
+        </div>
       </div>
     </section>
 
@@ -1197,6 +1202,29 @@
         document.getElementById("kpi-manual-hours").textContent = `~${manualHours.toFixed(0)}h`;
         document.getElementById("kpi-manual-sub").textContent = `${totalLoc.toLocaleString()} LOC @ ${locHr} LOC/hr`;
         document.getElementById("kpi-net-saved").textContent = `~${netHours.toFixed(0)}h ($${Math.round(netCost).toLocaleString()})`;
+
+        const compValEl = document.getElementById("kpi-comprehension-tax");
+        const compSubEl = document.getElementById("kpi-comprehension-sub");
+        if (compValEl && compSubEl) {
+          const tokenRuns = STATE.agentRuns.filter(
+            (r) =>
+              !r.honest_absence_flag &&
+              typeof r.gen_ai_usage_input_tokens === "number" &&
+              typeof r.gen_ai_usage_output_tokens === "number" &&
+              r.gen_ai_usage_output_tokens > 0
+          );
+          if (tokenRuns.length > 0) {
+            const sumIn = tokenRuns.reduce((s, r) => s + r.gen_ai_usage_input_tokens, 0);
+            const sumOut = tokenRuns.reduce((s, r) => s + r.gen_ai_usage_output_tokens, 0);
+            const sumFiles = tokenRuns.reduce((s, r) => s + (r.files_touched_count || 0), 0);
+            compValEl.textContent = `${(sumIn / sumOut).toFixed(2)}× in/out`;
+            compSubEl.textContent = `${Math.round(sumIn / Math.max(1, sumFiles)).toLocaleString()} in-tok/file · ${tokenRuns.length} OTel run(s)`;
+          } else {
+            const maxFiles = STATE.agentRuns.reduce((m, r) => Math.max(m, r.files_touched_count || 0), 0);
+            compValEl.textContent = "Honest Absence";
+            compSubEl.textContent = `${totalTurns} turns · ${maxFiles} files touched · awaiting OTel tokens`;
+          }
+        }
       }
       renderEffortCounterfactual();
 

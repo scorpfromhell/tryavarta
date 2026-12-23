@@ -20,6 +20,8 @@ When teams rely on ad-hoc agent workflows, four failure modes repeat across both
 
 Even on this small RFD repository, static checks passed locally while a client-side regex bug (`^(select|with|show|describe)` in our DuckDB-WASM Observatory) silently routed natural-language prompts like *"Show summary and CAPA status"* into SQL execution and crashed on mobile Chrome ([`UGT-TRV-012`](../ugt/ledger.jsonl)). Fixing it wasn't enough—we had to add a headless Playwright E2E gate ([`UGT-TRV-013`](../ugt/ledger.jsonl)) and log the escape in an append-only CAPA ledger so future agent sessions could not reintroduce the same blind spot.
 
+> **Empirical Precedent ([SpaghettiCodeBench, `arXiv:2612.25624`](https://arxiv.org/abs/2612.25624)):** Evaluating 10 builder models across 41 cumulative rounds shows that passing immediate tests does not prevent structural debt—downstream independent maintainers drop from 93.3% (`ref41`) to **50.3%–74.7%** `Future Pass@20` with **1.09×–1.95× Token Tax** (99% input tokens re-reading tangled code), and **82.1%** of downstream failures are **contract violations**. Prose-only refactoring reminders help (`+9.0 pp`) but do not close the gap, reinforcing Tryāvarta's bet on deterministic boundary contracts and planned Gate 2B **Structural Burden** (`L, D, E, C`) diagnostics.
+
 ---
 
 ## Three Falsifiable Bets (Tell Us Where They Break)

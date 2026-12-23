@@ -3,11 +3,17 @@
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
 MIN_SUBJECT_LEN = 15
 MIN_BODY_LEN = 30
+DRIFT_OR_FIX_RE = re.compile(
+    r"\b(fix|fixes|fixed|drift|gap|stale|bug|regress|regression|escape|escaped|omit|omitted|missed|sync)\b",
+    re.IGNORECASE,
+)
+UGT_OR_WAIVER_RE = re.compile(r"(UGT-TRV-\d{3,}|\[(no-ugt|chore)\])", re.IGNORECASE)
 
 
 def validate_commit_message(message: str) -> str | None:
@@ -34,6 +40,13 @@ def validate_commit_message(message: str) -> str | None:
         return (
             f"Commit message needs a detailed body (>= {MIN_BODY_LEN} chars, got {len(body_text)}). "
             "Explain what changed, why, verification run, and any UGT-TRV-XXX IDs updated."
+        )
+
+    full_text = f"{subject}\n{body_text}"
+    if DRIFT_OR_FIX_RE.search(subject) and not UGT_OR_WAIVER_RE.search(full_text):
+        return (
+            "Drift/fix commit must reference a UGT-TRV-XXX ID (upsert into ugt/ledger.jsonl with CAPA first) "
+            "or declare [no-ugt] / [chore] (Rule 7 / UGT-TRV-018 PA)."
         )
 
     return None
