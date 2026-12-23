@@ -391,8 +391,8 @@
       "label": "adrs/ADR-0013-bitemporal-world-graph-and-evolution-replay.md",
       "path": "adrs/ADR-0013-bitemporal-world-graph-and-evolution-replay.md",
       "sha256": "da05d4888359e6bfafff1cdbdd9ff7739c168cd6897974035ef80812b8a686fe",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from_commit": "6a9eebfea0aa638ae6e78e2092f39a8a0a920e3dc669057df592a8011388d96f",
+      "valid_from": "2026-12-23T02:55:28Z"
     },
     {
       "id": "artifact:adrs/adr-template.md",
@@ -471,7 +471,7 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "5721d5d84a079740e867202d3f62161182b3b77713a8c08e8d8bbb0e0c521e92",
+      "sha256": "1960c0ff6c2c3df66c25f84af7e6789f465896fc6d8af9e5a9124b879c1aebf3",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -480,7 +480,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "f0204ecec335916dac69d67aa2a5f96df40ac4f005ad0e367ac3a720319f5bc1",
+      "sha256": "ec351116b60220723d8f34caddaf57f5f2655b983724f78cc5a682da3a84460e",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -2617,8 +2617,8 @@
       "from": "adr:ADR-0013",
       "rel": "documented_in",
       "to": "artifact:adrs/ADR-0013-bitemporal-world-graph-and-evolution-replay.md",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-23T02:55:28Z",
+      "valid_from_commit": "6a9eebfea0aa638ae6e78e2092f39a8a0a920e3dc669057df592a8011388d96f"
     },
     {
       "from": "adr:ADR-0013",
@@ -4836,8 +4836,8 @@
       "from": "ugt:UGT-TRV-015",
       "rel": "hardened_artifact",
       "to": "artifact:adrs/ADR-0013-bitemporal-world-graph-and-evolution-replay.md",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-23T02:55:28Z",
+      "valid_from_commit": "6a9eebfea0aa638ae6e78e2092f39a8a0a920e3dc669057df592a8011388d96f"
     },
     {
       "from": "ugt:UGT-TRV-015",
