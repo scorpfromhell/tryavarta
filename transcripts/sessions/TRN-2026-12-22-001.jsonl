@@ -66,3 +66,7 @@
 {"type": "message", "turn": 31, "role": "user", "timestamp": "2026-12-22T20:03:58Z", "verbatim": true, "content": "Since tag 0.0.2 has been released why is the readme still saying that the RFD is 0.0.1?"}
 {"type": "message", "turn": 31, "role": "assistant", "timestamp": "2026-12-22T20:05:00Z", "verbatim": true, "content": "Fixed stale v0.0.1 header in README.md line 6 and updated agents.md line 104 to v0.0.2 in commit 8fe1ab0."}
 {"type": "message", "turn": 32, "role": "user", "timestamp": "2026-12-22T20:06:17Z", "verbatim": true, "content": "This lapse itself needs to be captured in the UGT and CAPA workflow needs to be triggered."}
+{"type": "message", "turn": 32, "role": "assistant", "timestamp": "2026-12-22T20:08:30Z", "verbatim": true, "content": "Logged UGT-TRV-014 with CAPA and added SemVer tag-to-doc parity check in scripts/verify_repo.py (commit 252999c, CI run 51157445555 passed)."}
+{"type": "message", "turn": 33, "role": "user", "timestamp": "2026-12-23T02:12:51Z", "verbatim": true, "content": "What are the still open gaps in UGT? Can they be closed with CAPA workflow?"}
+{"type": "message", "turn": 33, "role": "assistant", "timestamp": "2026-12-23T02:13:45Z", "verbatim": true, "content": "Listed the 3 open UGT gaps (UGT-TRV-014 ready to promote, UGT-TRV-011 partially closable via PR transcript gate + pending GitHub branch protection, UGT-TRV-005 blocked by remote sandbox boundary)."}
+{"type": "message", "turn": 34, "role": "user", "timestamp": "2026-12-23T02:15:41Z", "verbatim": true, "content": "Yes"}

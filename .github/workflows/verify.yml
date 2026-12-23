@@ -34,3 +34,19 @@ jobs:
 
       - name: Run headless Chromium E2E test for Pages UI
         run: python tests/test_pages_e2e.py
+
+      - name: Enforce linked session transcript on PRs (UGT-TRV-011 PA)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -q '^transcripts/'; then
+            echo "OK PR updates transcripts/"
+          elif printf '%s' "$PR_BODY" | grep -qE 'TRN-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3,}'; then
+            echo "OK PR body references a TRN-* session transcript"
+          else
+            echo "ERROR PR must update transcripts/ or reference a TRN-YYYY-MM-DD-NNN session in its description (UGT-TRV-011)." >&2
+            exit 1
+          fi
