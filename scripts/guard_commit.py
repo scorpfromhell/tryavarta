@@ -224,7 +224,59 @@ def main() -> int:
             "Stage them together with your commit so CI does not see partial drift.",
         )
 
+    sib_err = _check_sibling_ugt_upsert(msg or "")
+    if sib_err:
+        return _emit(args.agent, sib_err)
+
     return _emit(args.agent, None)
+
+
+def _check_sibling_ugt_upsert(commit_msg: str) -> str | None:
+    """UGT-TRV-021 PA: warn/block if a newly appended UGT sub_type closely overlaps an existing UGT."""
+    if "[new-ugt-distinct]" in commit_msg.lower():
+        return None
+    diff = subprocess.run(
+        ["git", "diff", "-U0", "HEAD", "--", "ugt/ledger.jsonl"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if diff.returncode != 0 or not diff.stdout.strip():
+        return None
+    added_ids: set[str] = set()
+    added_records: list[dict[str, Any]] = []
+    for line in diff.stdout.splitlines():
+        if line.startswith("+") and not line.startswith("+++"):
+            try:
+                rec = json.loads(line[1:])
+                added_ids.add(rec["id"])
+                added_records.append(rec)
+            except (json.JSONDecodeError, KeyError):
+                continue
+    if not added_records:
+        return None
+    existing = [
+        json.loads(l)
+        for l in (REPO_ROOT / "ugt/ledger.jsonl").read_text(encoding="utf-8").splitlines()
+        if l.strip()
+    ]
+    prior = [r for r in existing if r["id"] not in added_ids]
+    for new_rec in added_records:
+        new_toks = set(new_rec.get("sub_type", "").lower().split("_")) - {"", "and", "or", "the", "of", "in", "to"}
+        if not new_toks:
+            continue
+        for old_rec in prior:
+            old_toks = set(old_rec.get("sub_type", "").lower().split("_")) - {"", "and", "or", "the", "of", "in", "to"}
+            if not old_toks:
+                continue
+            jaccard = len(new_toks & old_toks) / len(new_toks | old_toks)
+            if jaccard >= 0.5:
+                return (
+                    f"Tryāvarta UGT-TRV-021 PA: new {new_rec['id']} ({new_rec.get('sub_type')}) closely overlaps "
+                    f"existing {old_rec['id']} ({old_rec.get('sub_type')}, Jaccard={jaccard:.2f}). "
+                    "Update the existing UGT record in place instead, or add [new-ugt-distinct] to the commit message."
+                )
+    return None
 
 
 if __name__ == "__main__":
