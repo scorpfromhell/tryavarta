@@ -76,3 +76,6 @@
 {"type": "message", "turn": 37, "role": "user", "timestamp": "2026-12-23T02:39:12Z", "verbatim": true, "content": "If we need to depict the changes over time, are the captured ledgers and trackers enough? Do they have timestamps, etc from which a world graph visualisation can be built that shows how the app world evolved over time?"}
 {"type": "message", "turn": 38, "role": "user", "timestamp": "2026-12-23T02:41:52Z", "verbatim": true, "content": "If we go with option 2, will the view generated in option 1 also be catered to?"}
 {"type": "message", "turn": 39, "role": "user", "timestamp": "2026-12-23T02:49:11Z", "verbatim": true, "content": "Yes"}
+{"type": "message", "turn": 39, "role": "assistant", "timestamp": "2026-12-23T02:52:00Z", "verbatim": true, "content": "Implemented bitemporal World Graph timestamps and #wg-time-slider Evolution Replay in commit 2dbb192 (CI run 51232018185 passed)."}
+{"type": "message", "turn": 40, "role": "user", "timestamp": "2026-12-23T02:53:39Z", "verbatim": true, "content": "Did these get recorded in the specs and ADR? If not, is that to be upserted into the UGT? And trigger a CAPA workflow?"}
+{"type": "message", "turn": 41, "role": "user", "timestamp": "2026-12-23T02:54:31Z", "verbatim": true, "content": "Yes"}

@@ -457,8 +457,8 @@ def verify(require_jsonschema: bool = False) -> None:
     assert "isDirectSqlPrompt" in dash_html and "^(select|with|show|describe)" not in dash_html, (
         "Naive SQL intent regex detected in docs/dashboard.html (UGT-TRV-012)"
     )
-    for roi_id in ("kpi-dre", "kpi-avoided", "chart-gate-shift", "roi-tbody", "kellogg-logic-model", "kpi-manual-hours"):
-        assert f'id="{roi_id}"' in dash_html, f"Missing ROI telemetry element id={roi_id!r} in docs/dashboard.html"
+    for roi_id in ("kpi-dre", "kpi-avoided", "chart-gate-shift", "roi-tbody", "kellogg-logic-model", "kpi-manual-hours", "wg-time-slider"):
+        assert f'id="{roi_id}"' in dash_html, f"Missing ROI/Evolution telemetry element id={roi_id!r} in docs/dashboard.html"
     print("OK HTML dashboard checks (balanced scripts, secret scan clean, WebMCP registry, SQL routing, ROI, Kellogg)")
 
     # 10. Validate metrics/change-events.jsonl & metrics/agent-runs.jsonl schema & parity.
