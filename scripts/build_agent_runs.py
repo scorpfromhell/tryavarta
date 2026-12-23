@@ -27,7 +27,7 @@ def _parse_iso(ts: str) -> datetime:
 
 def _git_numstat_totals() -> tuple[int, int, int, int]:
     res = subprocess.run(
-        ["git", "log", "--format=__C__%H", "--numstat"],
+        ["git", "log", "--no-merges", "--format=__C__%H", "--numstat"],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,

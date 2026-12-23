@@ -502,6 +502,10 @@ def verify(require_jsonschema: bool = False) -> None:
         text=True,
     )
     assert ar_res.returncode == 0, f"metrics/agent-runs.jsonl drift: {ar_res.stderr or ar_res.stdout}"
+    for builder_rel in ("scripts/build_metrics.py", "scripts/build_agent_runs.py"):
+        assert '"--no-merges"' in (REPO_ROOT / builder_rel).read_text(encoding="utf-8"), (
+            f"{builder_rel} must pass --no-merges to git log so synthetic PR merge commits do not cause drift (UGT-TRV-016)"
+        )
     print(f"OK metrics/agent-runs.jsonl ({len(ar_records)} session run(s), parity verified)")
 
     # 11. Validate formal specs (EARS + INCOSE GtWR lint + 1:1 SRS <-> RTM <-> TP traceability).
