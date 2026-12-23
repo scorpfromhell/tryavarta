@@ -527,7 +527,7 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "c1dde1a2b681ca072b3e3ec6bf5930a5aa711cbce488addb18388226ed5e2007",
+      "sha256": "eaa707284e4dedf7e7c8417b6fbd24c360eeb6ddf8d2ea2b4ac82dee12f7d6c3",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -536,7 +536,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "ee07bd6fe5fe50760cd63f16617266bf84af663daca4f9d32782a09c6bddd45f",
+      "sha256": "de1ea60b866df7dfb3be845a693efa368abecdb84e892f72d64e8268d7b29768",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -788,7 +788,7 @@
       "type": "artifact",
       "label": "ugt/ledger.jsonl",
       "path": "ugt/ledger.jsonl",
-      "sha256": "d5913d0a6975f5c84ba619276dffcac531c060dcf9dbbd9cfbf0d2cef08d8617",
+      "sha256": "28b7b8095391fb90b949586d39f68f2d4debcc078c6ddefd5ffc20060c7d9de8",
       "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80",
       "valid_from": "2026-12-22T14:02:52Z"
     },
@@ -1085,6 +1085,14 @@
       "sha256": "4e62fe8f3c03eac3b2d91af1e32979ce74c3674ad51c22b6cd7aad1406150341",
       "valid_from_commit": "4e62fe8f3c03eac3b2d91af1e32979ce74c3674ad51c22b6cd7aad1406150341",
       "valid_from": "2026-12-22T18:22:54Z"
+    },
+    {
+      "id": "git:commit:sha256:6124b1fd12ed2518701ea9869662ec579f9900eecaa7314c021d721103d52db9",
+      "type": "commit",
+      "label": "commit 6124b1fd12ed",
+      "sha256": "6124b1fd12ed2518701ea9869662ec579f9900eecaa7314c021d721103d52db9",
+      "valid_from_commit": "6124b1fd12ed2518701ea9869662ec579f9900eecaa7314c021d721103d52db9",
+      "valid_from": "2026-12-23T09:21:50Z"
     },
     {
       "id": "git:commit:sha256:62f00bf9ef40ae35ef78021813a48fd83329e1657cab5c30ccc013c8743a4613",
@@ -1542,7 +1550,7 @@
       "id": "ugt:UGT-TRV-016",
       "type": "ugt",
       "label": "UGT-TRV-016 [pipeline_infra_gap/synthetic_pr_merge_commit_metrics_drift]",
-      "status": "shadow_trial",
+      "status": "promoted",
       "valid_from": "2026-12-22T13:11:14Z",
       "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
     }
@@ -5449,6 +5457,13 @@
     },
     {
       "from": "ugt:UGT-TRV-016",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:6124b1fd12ed2518701ea9869662ec579f9900eecaa7314c021d721103d52db9",
+      "valid_from": "2026-12-23T09:21:50Z",
+      "valid_from_commit": "6124b1fd12ed2518701ea9869662ec579f9900eecaa7314c021d721103d52db9"
+    },
+    {
+      "from": "ugt:UGT-TRV-016",
       "rel": "hardened_artifact",
       "to": "artifact:scripts/build_agent_runs.py",
       "valid_from": "2026-12-22T19:20:34Z",
@@ -5470,20 +5485,20 @@
     }
   ],
   "summary": {
-    "node_count": 183,
-    "edge_count": 560,
+    "node_count": 184,
+    "edge_count": 561,
     "nodes_by_type": {
       "adr": 15,
       "artifact": 73,
       "check": 28,
-      "commit": 29,
+      "commit": 30,
       "requirement": 20,
       "transcript": 2,
       "ugt": 16
     },
     "edges_by_rel": {
       "addresses": 98,
-      "attested_by": 30,
+      "attested_by": 31,
       "decided": 35,
       "documented_in": 17,
       "governs": 109,
