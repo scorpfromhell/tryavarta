@@ -39,6 +39,8 @@ REQUIRED_FILES = (
     "docs/enterprise_verification_engineering.html",
     "docs/dashboard.html",
     "docs/agent-implementation-guide.md",
+    "docs/rfd-summary.md",
+    "docs/og-preview.png",
     "agents.md",
     "README.md",
     ".agents/hooks.json",
@@ -448,7 +450,14 @@ def verify(require_jsonschema: bool = False) -> None:
     copy_targets = re.findall(r'data-copy-target="([^"]+)"', html)
     for target in copy_targets:
         assert f'id="{target}"' in html, f"Missing copy target id in HTML: {target}"
-    print(f"OK HTML explainer checks ({svg_open} SVGs, {len(used_node_ids)} data-nodes, {len(copy_targets)} copy targets)")
+    for og_tag in ('property="og:title"', 'property="og:description"', 'property="og:image"', 'name="twitter:card"'):
+        assert og_tag in html, f"Missing {og_tag} metadata in docs/enterprise_verification_engineering.html"
+    assert "https://github.com/scorpfromhell/tryavarta/discussions" in html, (
+        "Missing GitHub Discussions CTA in docs/enterprise_verification_engineering.html"
+    )
+    oq_discuss_count = html.count('class="oq-discuss-link"')
+    assert oq_discuss_count == 8, f"Expected 8 Open Question discussion links, found {oq_discuss_count}"
+    print(f"OK HTML explainer checks ({svg_open} SVGs, {len(used_node_ids)} data-nodes, {len(copy_targets)} copy targets, {oq_discuss_count} OQ discussion links)")
 
     dash_html = (REPO_ROOT / "docs/dashboard.html").read_text(encoding="utf-8")
     assert dash_html.count("<script") == dash_html.count("</script>") > 0, "Unbalanced <script> tags in docs/dashboard.html"
@@ -459,7 +468,14 @@ def verify(require_jsonschema: bool = False) -> None:
     )
     for roi_id in ("kpi-dre", "kpi-avoided", "chart-gate-shift", "roi-tbody", "kellogg-logic-model", "kpi-manual-hours", "wg-time-slider"):
         assert f'id="{roi_id}"' in dash_html, f"Missing ROI/Evolution telemetry element id={roi_id!r} in docs/dashboard.html"
-    print("OK HTML dashboard checks (balanced scripts, secret scan clean, WebMCP registry, SQL routing, ROI, Kellogg)")
+    for og_tag in ('property="og:title"', 'property="og:description"', 'property="og:image"', 'name="twitter:card"'):
+        assert og_tag in dash_html, f"Missing {og_tag} metadata in docs/dashboard.html"
+    assert "https://github.com/scorpfromhell/tryavarta/discussions" in dash_html, (
+        "Missing GitHub Discussions link in docs/dashboard.html"
+    )
+    og_bytes = (REPO_ROOT / "docs/og-preview.png").read_bytes()
+    assert og_bytes.startswith(b"\x89PNG\r\n\x1a\n") and len(og_bytes) > 1000, "Invalid or empty docs/og-preview.png"
+    print("OK HTML dashboard & discovery checks (balanced scripts, secret scan clean, WebMCP registry, SQL routing, ROI, Kellogg, OG preview)")
 
     # 10. Validate metrics/change-events.jsonl & metrics/agent-runs.jsonl schema & parity.
     _, validate_ce, _ = _build_validator("schemas/change-event.schema.json", require_jsonschema)
@@ -522,6 +538,7 @@ def verify(require_jsonschema: bool = False) -> None:
     for md in (
         "README.md",
         "CONTRIBUTING.md",
+        "docs/rfd-summary.md",
         "docs/agent-implementation-guide.md",
         "agents.md",
         "adrs/adr-template.md",
