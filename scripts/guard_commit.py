@@ -202,6 +202,28 @@ def main() -> int:
             "verify transcripts/ADRs/UGT links, and upsert any recurring gap into ugt/ledger.jsonl.",
         )
 
+    unstaged = subprocess.run(
+        [
+            "git",
+            "diff",
+            "--name-only",
+            "--",
+            "world-graph/graph.json",
+            "metrics/change-events.jsonl",
+            "metrics/agent-runs.jsonl",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if unstaged.returncode == 0 and unstaged.stdout.strip():
+        dirty = ", ".join(unstaged.stdout.strip().splitlines())
+        return _emit(
+            args.agent,
+            f"Tryāvarta UGT-TRV-019 PA: derived artifact(s) have unstaged changes ({dirty}). "
+            "Stage them together with your commit so CI does not see partial drift.",
+        )
+
     return _emit(args.agent, None)
 
 

@@ -14,6 +14,7 @@ DRIFT_OR_FIX_RE = re.compile(
     re.IGNORECASE,
 )
 UGT_OR_WAIVER_RE = re.compile(r"(UGT-TRV-\d{3,}|\[(no-ugt|chore)\])", re.IGNORECASE)
+CI_RUN_RE = re.compile(r"(?:\bCI\s+run\s+\d{6,}|\bactions/runs/\d+|\brun\s+\d{6,})", re.IGNORECASE)
 
 
 def validate_commit_message(message: str) -> str | None:
@@ -43,6 +44,11 @@ def validate_commit_message(message: str) -> str | None:
         )
 
     full_text = f"{subject}\n{body_text}"
+    if CI_RUN_RE.search(full_text) and not re.search(r"UGT-TRV-\d{3,}", full_text):
+        return (
+            "Commit references a CI run without citing a UGT-TRV-XXX ID "
+            "(upsert the CI failure/promotion into ugt/ledger.jsonl first; Rule 7 / UGT-TRV-020 PA)."
+        )
     if DRIFT_OR_FIX_RE.search(subject) and not UGT_OR_WAIVER_RE.search(full_text):
         return (
             "Drift/fix commit must reference a UGT-TRV-XXX ID (upsert into ugt/ledger.jsonl with CAPA first) "

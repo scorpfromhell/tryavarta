@@ -12,4 +12,9 @@ if printf '%s\n' "$STAGED" | grep -qE '^(docs|specs|README\.md|agents\.md)'; the
     echo "NOTE (Rule 7 / UGT-TRV-018): if this commit fixes stale docs/specs or governance drift, upsert a UGT-TRV-XXX + CAPA record in ugt/ledger.jsonl (or declare [no-ugt] / [chore])." >&2
   fi
 fi
+UNSTAGED_DERIVED="$(git diff --name-only -- world-graph/graph.json metrics/change-events.jsonl metrics/agent-runs.jsonl)"
+if [ -n "$UNSTAGED_DERIVED" ]; then
+  echo "ERROR (UGT-TRV-019 PA): derived artifact(s) have unstaged modifications: $UNSTAGED_DERIVED. Stage them atomically before committing." >&2
+  exit 1
+fi
 exec python3 "$REPO_ROOT/scripts/verify_repo.py"
