@@ -1,6 +1,6 @@
 # Tryāvarta RFD Summary: Stop Letting Coding Agents Grade Their Own Homework
 
-> **Status:** `v0.0.2` RFD (Open for Critique) · **Read time:** ~3 minutes  
+> **Status:** `v0.0.3` RFD (Open for Critique) · **Read time:** ~3 minutes  
 > **Critique in 30 seconds:** [Join GitHub Discussions](https://github.com/scorpfromhell/tryavarta/discussions) or [Start a Critique Thread](https://github.com/scorpfromhell/tryavarta/discussions/new?category=general&title=%5BRFD%20Critique%5D%3A%20Where%20this%20breaks%20in%20our%20stack&body=**Stack%20%2F%20Context%3A**%20%0A**What%20breaks%20or%20feels%20overweight%3A**%20%0A**Alternative%20you%27d%20prefer%3A**%20) — no EARS/MADR/PR ceremony required.
 
 ---

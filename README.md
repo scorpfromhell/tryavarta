@@ -3,7 +3,7 @@
 **Enterprise Verification Engineering: A Neurosymbolic Three-Loop Architecture**
 
 > **Status:** RFD · Open for Discussion  
-> **Version:** `v0.0.2` (RFD stage)  
+> **Version:** `v0.0.3` (RFD stage)  
 > **License:** Apache-2.0
 
 *Etymology:* From Sanskrit **Tryāvartaḥ** (*tri* "three" + *āvarta* "cycle, returning turn, vortex") — three distinct engineering loops converging around a single shared institutional memory.
@@ -214,7 +214,7 @@ Tryāvarta follows a stage-gated Semantic Versioning plan ([ADR-0008](adrs/ADR-0
 
 | Stage | SemVer | Milestone |
 | :--- | :--- | :--- |
-| **RFD** *(current)* | `0.0.x` (`v0.0.1` → `v0.0.2`) | Open discussion, interactive explainer, 3-minute RFD summary, agent implementation guide, Draft 2020-12 schemas, formal specs, Playwright E2E, CAPA & ROI Observatory |
+| **RFD** *(current)* | `0.0.x` (`v0.0.1` → `v0.0.3`) | Open discussion, interactive explainer, 3-minute RFD summary, agent implementation guide, Draft 2020-12 schemas, formal specs, Playwright E2E, CAPA & ROI Observatory, Structural Burden & comprehension tax |
 | **RFC** | `0.1.0` (`0.x.y`) | Normative Markdown RFC specs (`MUST`/`SHOULD` invariants), versioned schemas, CI templates |
 | **Formalized** | `1.0.0`+ | Stable framework, policy packs, conformance fixtures, signed release provenance |
 
