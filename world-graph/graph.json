@@ -448,8 +448,8 @@
       "label": "adrs/ADR-0016-structural-burden-and-comprehension-tax-dogfooding.md",
       "path": "adrs/ADR-0016-structural-burden-and-comprehension-tax-dogfooding.md",
       "sha256": "b041322f3a7722c68b8d0384fae4b4cca89c4bbf6c986489ec98243399ef2524",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from_commit": "495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95",
+      "valid_from": "2026-12-23T15:25:42Z"
     },
     {
       "id": "artifact:adrs/adr-template.md",
@@ -555,7 +555,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "1e8ce5c1ddc59c7274a30ae1534ca557c376dda537d8f84274081ddb6ce59727",
+      "sha256": "a60c4e7f7d01a4162e84443428a39435be6bcf8780bbe1369d3c6d8ece9781b7",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -807,7 +807,9 @@
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-23-002.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-23-002.jsonl",
-      "sha256": "eb6bcd35ffaee0f8e64c0f7e313e8ccabaaee76534c8a8159f1dd7615d140411"
+      "sha256": "eb6bcd35ffaee0f8e64c0f7e313e8ccabaaee76534c8a8159f1dd7615d140411",
+      "valid_from_commit": "495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95",
+      "valid_from": "2026-12-23T15:25:42Z"
     },
     {
       "id": "artifact:ugt/ledger.jsonl",
@@ -1474,8 +1476,8 @@
       "path": "transcripts/sessions/TRN-2026-12-23-002.jsonl",
       "status": "completed",
       "sha256": "eb6bcd35ffaee0f8e64c0f7e313e8ccabaaee76534c8a8159f1dd7615d140411",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-23T15:25:42Z",
+      "valid_from_commit": "495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95"
     },
     {
       "id": "ugt:UGT-TRV-001",
@@ -3139,8 +3141,8 @@
       "from": "adr:ADR-0016",
       "rel": "documented_in",
       "to": "artifact:adrs/ADR-0016-structural-burden-and-comprehension-tax-dogfooding.md",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-23T15:25:42Z",
+      "valid_from_commit": "495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95"
     },
     {
       "from": "adr:ADR-0016",
@@ -5246,29 +5248,29 @@
       "from": "transcript:TRN-2026-12-23-002",
       "rel": "decided",
       "to": "adr:ADR-0016",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-23T15:25:42Z",
+      "valid_from_commit": "495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95"
     },
     {
       "from": "transcript:TRN-2026-12-23-002",
       "rel": "documented_in",
       "to": "artifact:transcripts/sessions/TRN-2026-12-23-002.jsonl",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-23T15:25:42Z",
+      "valid_from_commit": "495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95"
     },
     {
       "from": "transcript:TRN-2026-12-23-002",
       "rel": "recorded_gap",
       "to": "ugt:UGT-TRV-017",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-23T15:25:42Z",
+      "valid_from_commit": "495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95"
     },
     {
       "from": "transcript:TRN-2026-12-23-002",
       "rel": "recorded_gap",
       "to": "ugt:UGT-TRV-018",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-23T15:25:42Z",
+      "valid_from_commit": "495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95"
     },
     {
       "from": "ugt:UGT-TRV-001",
