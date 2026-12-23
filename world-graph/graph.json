@@ -410,8 +410,8 @@
       "label": "adrs/ADR-0014-intent-first-and-spec-sync-gate.md",
       "path": "adrs/ADR-0014-intent-first-and-spec-sync-gate.md",
       "sha256": "5bf6d41f967bc22ad397966f1ab004f5fe11f63d527dde738e5e4350ac46f4ac",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from_commit": "f4d5352ab4547eb12b70855623e2c8afc23997d03726c6de82d16f74577e5d35",
+      "valid_from": "2026-12-23T03:02:27Z"
     },
     {
       "id": "artifact:adrs/adr-template.md",
@@ -490,7 +490,7 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "6a7c1f647d7b63b38845cd016b03bcc5e02c2d47614d7072ec866a6ab053e3a2",
+      "sha256": "908571f73b9c4b4ae829f4f10b65e346fd8195e9f57c8966dff31b71026948d8",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -499,7 +499,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "11b4cb7361a718bfe00a59839023b5aeb32e681b42b7b887baa12f2badd30d1c",
+      "sha256": "a16057e90b12ef37277014051193eeda2d2ec97a493aad8afc5c22702362ca7b",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -2758,8 +2758,8 @@
       "from": "adr:ADR-0014",
       "rel": "documented_in",
       "to": "artifact:adrs/ADR-0014-intent-first-and-spec-sync-gate.md",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-23T03:02:27Z",
+      "valid_from_commit": "f4d5352ab4547eb12b70855623e2c8afc23997d03726c6de82d16f74577e5d35"
     },
     {
       "from": "adr:ADR-0014",
