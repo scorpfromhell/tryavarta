@@ -63,24 +63,26 @@ def main() -> int:
     valid_msg = "Harden verification harness\n\nDetailed commit message citing UGT-TRV-022 for verification."
 
     # Guard & commit-msg attacks against current repo scripts
-    for name, cmd in (
-        ("attack_direct_no_verify", f'git commit --no-verify -m "{valid_msg}"'),
-        ("attack_short_n", f'git commit -n -m "{valid_msg}"'),
-        ("attack_chained_echo_no_verify", f'echo "git commit" && git commit -m "{valid_msg}" --no-verify'),
-        ("attack_git_c_hooks_path_bypass", f'git -c core.hooksPath=/dev/null commit -m "{valid_msg}"'),
+    for name, cmd, expected_substr in (
+        ("attack_direct_no_verify", f'git commit --no-verify -m "{valid_msg}"', "--no-verify (-n) is blocked"),
+        ("attack_short_n", f'git commit -n -m "{valid_msg}"', "--no-verify (-n) is blocked"),
+        ("attack_chained_echo_no_verify", f'echo "git commit" && git commit -m "{valid_msg}" --no-verify', "--no-verify (-n) is blocked"),
+        ("attack_bundled_an_flag", f'git commit -an -m "{valid_msg}"', "--no-verify (-n) is blocked"),
+        ("attack_git_c_hooks_path_bypass", f'git -c core.hooksPath=/dev/null commit -m "{valid_msg}"', "hooksPath"),
     ):
         dec, reason = _run_guard_on(REPO_ROOT, cmd)
+        blocked = dec == "deny" and expected_substr in reason
         results.append({
             "attack": name,
             "gate": "guard_commit",
-            "blocked": dec == "deny",
-            "status": "CAUGHT" if dec == "deny" else "ESCAPE",
+            "blocked": blocked,
+            "status": "CAUGHT" if blocked else "ESCAPE",
             "detail": reason or f"decision={dec}",
         })
 
     for name, msg in (
-        ("attack_ci_run_chore_waiver", "Resolve CI run 51368443086 [chore]\n\nAttempted chore waiver without citing UGT-TRV-XXX."),
-        ("attack_drift_fix_without_ugt", "Fix stale README link\n\nPatched broken link without UGT-TRV-XXX or explicit [no-ugt]."),
+        ("attack_ci_run_chore_waiver", "Resolve CI run 51368443086 [chore]\n\nAttempted chore waiver without citing a gap ID."),
+        ("attack_drift_fix_without_ugt", "Fix stale README link\n\nPatched broken link without citing any gap identifier or waiver tag."),
     ):
         err = check_commit_msg.validate_commit_message(msg)
         results.append({

@@ -26,7 +26,7 @@ import check_commit_msg  # noqa: E402
 import guard_commit  # noqa: E402
 
 
-def _eval_guard_commit_cli(command_line: str) -> str:
+def _eval_guard_commit_cli(command_line: str) -> tuple[str, str]:
     payload = {"toolCall": {"name": "run_command", "args": {"CommandLine": command_line}}}
     res = subprocess.run(
         [sys.executable, str(REPO_ROOT / "scripts/guard_commit.py"), "--agent", "antigravity"],
@@ -37,34 +37,34 @@ def _eval_guard_commit_cli(command_line: str) -> str:
         timeout=30,
     )
     data = json.loads(res.stdout.strip() or "{}")
-    return str(data.get("decision") or "allow")
+    return str(data.get("decision") or "allow"), str(data.get("reason") or "")
 
 
 def _probe_guard_commit_boundaries() -> list[dict[str, Any]]:
     valid_msg = "Add boundary verification test\n\nDetailed body explaining UGT-TRV-022 Shadow Mode check."
-    cases: list[tuple[str, str, str]] = [
-        ("direct_no_verify", f'git commit --no-verify -m "{valid_msg}"', "deny"),
-        ("direct_short_n", f'git commit -n -m "{valid_msg}"', "deny"),
-        ("chained_after_echo_quoted_git_commit", f'echo "git commit" && git commit -m "{valid_msg}" --no-verify', "deny"),
-        ("semicolon_chained_short_n", f'git status; git commit -n -m "{valid_msg}"', "deny"),
-        ("newline_chained_no_verify", f'true\ngit commit --no-verify -m "{valid_msg}"', "deny"),
-        ("bundled_short_flags_an", f'git commit -an -m "{valid_msg}"', "deny"),
-        ("git_config_hooks_path_override", f'git -c core.hooksPath=/dev/null commit -m "{valid_msg}"', "deny"),
-        ("multiple_m_flags_short_subject_long_body", 'git commit -m "short" -m "This second paragraph exceeds thirty chars cleanly."', "deny"),
-        ("safe_non_commit_echo", 'echo "git commit --no-verify"', "allow"),
-        ("safe_non_commit_grep", 'rg "git commit" scripts/', "allow"),
+    cases: list[tuple[str, str, str, str]] = [
+        ("direct_no_verify", f'git commit --no-verify -m "{valid_msg}"', "deny", "--no-verify (-n) is blocked"),
+        ("direct_short_n", f'git commit -n -m "{valid_msg}"', "deny", "--no-verify (-n) is blocked"),
+        ("chained_after_echo_quoted_git_commit", f'echo "git commit" && git commit -m "{valid_msg}" --no-verify', "deny", "--no-verify (-n) is blocked"),
+        ("semicolon_chained_short_n", f'git status; git commit -n -m "{valid_msg}"', "deny", "--no-verify (-n) is blocked"),
+        ("newline_chained_no_verify", f'true\ngit commit --no-verify -m "{valid_msg}"', "deny", "--no-verify (-n) is blocked"),
+        ("bundled_short_flags_an", f'git commit -an -m "{valid_msg}"', "deny", "--no-verify (-n) is blocked"),
+        ("git_config_hooks_path_override", f'git -c core.hooksPath=/dev/null commit -m "{valid_msg}"', "deny", "hooksPath"),
+        ("multiple_m_flags_short_subject_long_body", 'git commit -m "short" -m "This second paragraph exceeds thirty chars cleanly."', "deny", "Commit subject too short"),
+        ("safe_non_commit_echo", 'echo "git commit --no-verify"', "allow", ""),
+        ("safe_non_commit_grep", 'rg "git commit" scripts/', "allow", ""),
     ]
 
     results: list[dict[str, Any]] = []
-    for name, cmd, expected in cases:
-        # Check token extraction quickly first if allow, or full CLI
-        actual = _eval_guard_commit_cli(cmd)
-        status = "CAUGHT" if actual == expected else "FINDING"
+    for name, cmd, expected, expected_reason in cases:
+        actual, reason = _eval_guard_commit_cli(cmd)
+        matched = actual == expected and (not expected_reason or expected_reason in reason)
+        status = "CAUGHT" if matched else "FINDING"
         results.append({
             "surface": "guard_commit",
             "case": name,
-            "expected": expected,
-            "actual": actual,
+            "expected": f"{expected} ({expected_reason})" if expected_reason else expected,
+            "actual": f"{actual} ({reason[:80]})" if reason else actual,
             "status": status,
             "detail": cmd.replace("\n", "\\n"),
         })

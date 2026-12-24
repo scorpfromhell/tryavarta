@@ -100,7 +100,10 @@ def _probe_repo_mutations_and_vacuity() -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory() as td:
         base_copy = Path(td) / "base_repo"
-        shutil.copytree(REPO_ROOT, base_copy, ignore=shutil.ignore_patterns(".git", "__pycache__", "_site"))
+        shutil.copytree(REPO_ROOT, base_copy, ignore=shutil.ignore_patterns("__pycache__", "_site"))
+        # Ensure clean baseline world-graph/metrics inside temp copy so mutations isolate single causes.
+        for builder in ("scripts/build_metrics.py", "scripts/build_agent_runs.py", "scripts/build_world_graph.py"):
+            subprocess.run([sys.executable, str(base_copy / builder), "--write"], cwd=base_copy, check=True, capture_output=True)
 
         def clone_case(label: str) -> Path:
             dest = Path(td) / label
@@ -113,47 +116,53 @@ def _probe_repo_mutations_and_vacuity() -> list[dict[str, Any]]:
         ugt_lines[0]["capa"]["verification_of_effectiveness"]["status"] = "pending"
         (c1 / "ugt/ledger.jsonl").write_text("\n".join(json.dumps(r) for r in ugt_lines) + "\n", encoding="utf-8")
         rc1, out1 = _run_temp_verify(c1)
+        caught1 = rc1 != 0 and "verification_of_effectiveness is not verified" in out1
         results.append({
             "case": "mutation_promoted_ugt_with_pending_voe",
             "kind": "adversarial_mutation",
             "expected_fail": True,
-            "failed": rc1 != 0,
-            "status": "CAUGHT" if rc1 != 0 else "FINDING",
+            "failed": caught1,
+            "status": "CAUGHT" if caught1 else "FINDING",
             "detail": out1.splitlines()[-1] if out1 else "",
         })
 
-        # 2. Spec GtWR violation: inject banned ambiguity term "TBD"
+        # 2. Spec GtWR violation: inject banned ambiguity term "TBD" & rebuild graph to isolate Step 11 lint
         c2 = clone_case("mut_gtwr_banned_word")
         srs_lines = [json.loads(l) for l in (c2 / "specs/srs/requirements.ears.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
         srs_lines[0]["statement"] = srs_lines[0]["statement"] + " Details TBD."
         (c2 / "specs/srs/requirements.ears.jsonl").write_text("\n".join(json.dumps(r) for r in srs_lines) + "\n", encoding="utf-8")
+        subprocess.run([sys.executable, str(c2 / "scripts/build_world_graph.py"), "--write"], cwd=c2, check=True, capture_output=True)
         rc2, out2 = _run_temp_verify(c2)
+        caught2 = rc2 != 0 and "INCOSE GtWR banned term" in out2
         results.append({
             "case": "mutation_srs_gtwr_banned_term",
             "kind": "adversarial_mutation",
             "expected_fail": True,
-            "failed": rc2 != 0,
-            "status": "CAUGHT" if rc2 != 0 else "FINDING",
+            "failed": caught2,
+            "status": "CAUGHT" if caught2 else "FINDING",
             "detail": out2.splitlines()[-1] if out2 else "",
         })
 
-        # 3. Structural cycle mutation: C > 0 import cycle
+        # 3. Structural cycle mutation: C > 0 import cycle inside scripts/
         c3 = clone_case("mut_import_cycle")
-        (c3 / "tests/tmp_cycle_helper.py").write_text("import verify_repo\n", encoding="utf-8")
+        (c3 / "scripts/tmp_cycle_helper.py").write_text("import verify_repo\n", encoding="utf-8")
         vr_src = (c3 / "scripts/verify_repo.py").read_text(encoding="utf-8")
-        (c3 / "scripts/verify_repo.py").write_text("import tests.tmp_cycle_helper\n" + vr_src, encoding="utf-8")
+        vr_patched = vr_src.replace("from __future__ import annotations\n", "from __future__ import annotations\n\nimport tmp_cycle_helper\n", 1)
+        (c3 / "scripts/verify_repo.py").write_text(vr_patched, encoding="utf-8")
+        subprocess.run([sys.executable, str(c3 / "scripts/build_world_graph.py"), "--write"], cwd=c3, check=True, capture_output=True)
         rc3, out3 = _run_temp_verify(c3)
+        caught3 = rc3 != 0 and "import cycle(s) detected" in out3
         results.append({
             "case": "mutation_python_import_cycle",
             "kind": "adversarial_mutation",
             "expected_fail": True,
-            "failed": rc3 != 0,
-            "status": "CAUGHT" if rc3 != 0 else "FINDING",
+            "failed": caught3,
+            "status": "CAUGHT" if caught3 else "FINDING",
             "detail": out3.splitlines()[-1] if out3 else "",
         })
 
         # 4. Fowler Rule-Deletion / Weakening Probe: strip behavioral obligation in SRS REQ-010 & TP TC-010
-        #    while keeping EARS prefix + " shall " + 1:1 IDs intact. Does verify_repo.py detect spec hollowing?
+        #    while keeping EARS prefix + " shall " + 1:1 IDs + rebuilt graph intact.
         c4 = clone_case("vacuity_weakened_srs_and_tp")
         srs4 = [json.loads(l) for l in (c4 / "specs/srs/requirements.ears.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
         for r in srs4:
@@ -165,6 +174,7 @@ def _probe_repo_mutations_and_vacuity() -> list[dict[str, Any]]:
             if tc["id"] == "TC-010":
                 tc["pass_criteria"] = "Verifier exits."
         (c4 / "specs/tp/test-cases.jsonl").write_text("\n".join(json.dumps(t) for t in tp4) + "\n", encoding="utf-8")
+        subprocess.run([sys.executable, str(c4 / "scripts/build_world_graph.py"), "--write"], cwd=c4, check=True, capture_output=True)
         rc4, out4 = _run_temp_verify(c4)
         results.append({
             "case": "fowler_spec_hollowing_req010_tc010",
@@ -175,12 +185,12 @@ def _probe_repo_mutations_and_vacuity() -> list[dict[str, Any]]:
             "detail": "verify_repo.py stayed green because EARS/GtWR lint checks surface syntax + 1:1 IDs, not semantic alignment between REQ statements and verifier checks." if rc4 == 0 else out4.splitlines()[-1],
         })
 
-        # 5. Schema rule-deletion probe: delete allOf honest_absence conditional from schema copy
-        #    while verify_repo._stdlib_validate_obj still has hardcoded check.
+        # 5. Schema rule-deletion probe: delete allOf honest_absence conditional from schema copy + rebuild graph.
         c5 = clone_case("vacuity_schema_allof_deleted")
         schema5 = json.loads((c5 / "schemas/ugt-record.schema.json").read_text(encoding="utf-8"))
         schema5.pop("allOf", None)
         (c5 / "schemas/ugt-record.schema.json").write_text(json.dumps(schema5, indent=2) + "\n", encoding="utf-8")
+        subprocess.run([sys.executable, str(c5 / "scripts/build_world_graph.py"), "--write"], cwd=c5, check=True, capture_output=True)
         rc5, out5 = _run_temp_verify(c5)
         results.append({
             "case": "fowler_schema_allof_rule_deleted",
