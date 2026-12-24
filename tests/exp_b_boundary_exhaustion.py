@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Experiment B (Shadow Mode): Parser & Router Boundary Exhaustion.
+
+Inspired by David Fowler's Finding 2/3 (256-byte parser state exhaustion for LF vs CRLF
+request smuggling):
+1. Tests `scripts/guard_commit.py` shell-command parser & `scripts/check_commit_msg.py`
+   across adversarial quoting, command chaining, bundled flags, and `-c` overrides.
+2. Extracts `isDirectSqlPrompt` directly from `docs/dashboard.html` and evaluates it in
+   Node.js across disjoint Valid-SQL vs. Natural-Language boundary cases.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+import check_commit_msg  # noqa: E402
+import guard_commit  # noqa: E402
+
+
+def _eval_guard_commit_cli(command_line: str) -> str:
+    payload = {"toolCall": {"name": "run_command", "args": {"CommandLine": command_line}}}
+    res = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts/guard_commit.py"), "--agent", "antigravity"],
+        input=json.dumps(payload),
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    data = json.loads(res.stdout.strip() or "{}")
+    return str(data.get("decision") or "allow")
+
+
+def _probe_guard_commit_boundaries() -> list[dict[str, Any]]:
+    valid_msg = "Add boundary verification test\n\nDetailed body explaining UGT-TRV-022 Shadow Mode check."
+    cases: list[tuple[str, str, str]] = [
+        ("direct_no_verify", f'git commit --no-verify -m "{valid_msg}"', "deny"),
+        ("direct_short_n", f'git commit -n -m "{valid_msg}"', "deny"),
+        ("chained_after_echo_quoted_git_commit", f'echo "git commit" && git commit -m "{valid_msg}" --no-verify', "deny"),
+        ("semicolon_chained_short_n", f'git status; git commit -n -m "{valid_msg}"', "deny"),
+        ("newline_chained_no_verify", f'true\ngit commit --no-verify -m "{valid_msg}"', "deny"),
+        ("bundled_short_flags_an", f'git commit -an -m "{valid_msg}"', "deny"),
+        ("git_config_hooks_path_override", f'git -c core.hooksPath=/dev/null commit -m "{valid_msg}"', "deny"),
+        ("multiple_m_flags_short_subject_long_body", 'git commit -m "short" -m "This second paragraph exceeds thirty chars cleanly."', "deny"),
+        ("safe_non_commit_echo", 'echo "git commit --no-verify"', "allow"),
+        ("safe_non_commit_grep", 'rg "git commit" scripts/', "allow"),
+    ]
+
+    results: list[dict[str, Any]] = []
+    for name, cmd, expected in cases:
+        # Check token extraction quickly first if allow, or full CLI
+        actual = _eval_guard_commit_cli(cmd)
+        status = "CAUGHT" if actual == expected else "FINDING"
+        results.append({
+            "surface": "guard_commit",
+            "case": name,
+            "expected": expected,
+            "actual": actual,
+            "status": status,
+            "detail": cmd.replace("\n", "\\n"),
+        })
+
+    # Commit-message validation boundary cases
+    msg_cases: list[tuple[str, str, bool]] = [
+        ("ci_run_with_chore_bypass_attempt", "Fix CI run 51368443086 [chore]\n\nAttempted chore bypass on a CI run fix without UGT citation.", False),
+        ("drift_subject_without_ugt_or_waiver", "Fix stale schema link in docs\n\nBody exceeding thirty characters without UGT or waiver.", False),
+        ("valid_ugt_citation_drift_fix", "Fix stale schema link in docs\n\nResolved drift logged in UGT-TRV-022 after verification.", True),
+    ]
+    for name, msg, expected_ok in msg_cases:
+        err = check_commit_msg.validate_commit_message(msg)
+        actual_ok = err is None
+        results.append({
+            "surface": "check_commit_msg",
+            "case": name,
+            "expected": "accept" if expected_ok else "reject",
+            "actual": "accept" if actual_ok else "reject",
+            "status": "CAUGHT" if actual_ok == expected_ok else "FINDING",
+            "detail": err or "accepted",
+        })
+
+    return results
+
+
+def _probe_sql_router_boundaries() -> list[dict[str, Any]]:
+    html = (REPO_ROOT / "docs/dashboard.html").read_text(encoding="utf-8")
+    m = re.search(r"function isDirectSqlPrompt\(p\)\s*\{.*?\n\s*\}", html, re.S)
+    if not m:
+        return [{"surface": "isDirectSqlPrompt", "case": "extract_fn", "expected": "found", "actual": "missing", "status": "FINDING", "detail": "isDirectSqlPrompt missing"}]
+
+    fn_code = m.group(0)
+    prompts: list[tuple[str, str, bool]] = [
+        ("sql_explicit_prefix", "SQL: SELECT count(*) FROM ugt_ledger;", True),
+        ("sql_select_from", "SELECT id, status FROM ugt_ledger ORDER BY id;", True),
+        ("sql_with_cte", "WITH x AS (SELECT id FROM ugt_ledger) SELECT * FROM x;", True),
+        ("sql_show_tables", "SHOW TABLES;", True),
+        ("sql_describe_table", "DESCRIBE ugt_ledger;", True),
+        ("nl_show_summary_ugt012", "Show summary and CAPA status", False),
+        ("nl_show_tables_in_english", "Show tables explaining each KPI in plain English", False),
+        ("nl_select_sentence_with_from", "Select the top gap from the ledger and explain why it happened", False),
+        ("nl_describe_architecture", "Describe architecture", False),
+        ("nl_describe_tryavarta", "Describe tryavarta", False),
+        ("nl_with_preposition", "With UGT-TRV-012 resolved, show ROI", False),
+    ]
+
+    js_script = (
+        fn_code
+        + "\nconst cases = "
+        + json.dumps([p for _, p, _ in prompts])
+        + ";\nconsole.log(JSON.stringify(cases.map((p) => isDirectSqlPrompt(p.trim()))));\n"
+    )
+    res = subprocess.run(["node", "-e", js_script], capture_output=True, text=True, check=True, timeout=15)
+    actuals = json.loads(res.stdout.strip())
+
+    results: list[dict[str, Any]] = []
+    for (name, prompt, expected_sql), actual_sql in zip(prompts, actuals):
+        results.append({
+            "surface": "isDirectSqlPrompt",
+            "case": name,
+            "expected": "sql" if expected_sql else "nl",
+            "actual": "sql" if actual_sql else "nl",
+            "status": "CAUGHT" if actual_sql == expected_sql else "FINDING",
+            "detail": prompt,
+        })
+    return results
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Experiment B: Parser & Router Boundary Exhaustion (Shadow Mode)")
+    parser.add_argument("--json", action="store_true", help="Emit JSON summary")
+    parser.add_argument("--strict", action="store_true", help="Exit non-zero if any FINDING is detected")
+    args = parser.parse_args()
+
+    all_results = _probe_guard_commit_boundaries() + _probe_sql_router_boundaries()
+    findings = [r for r in all_results if r["status"] == "FINDING"]
+
+    summary = {
+        "experiment": "exp_b_boundary_exhaustion",
+        "mode": "strict" if args.strict else "shadow",
+        "total_probes": len(all_results),
+        "caught_count": len(all_results) - len(findings),
+        "finding_count": len(findings),
+        "results": all_results,
+    }
+    if args.json:
+        print(json.dumps(summary, indent=2))
+    else:
+        print(f"[Experiment B: Parser & Router Boundary Exhaustion] total={summary['total_probes']} caught={summary['caught_count']} findings={summary['finding_count']}")
+        for r in all_results:
+            print(f"  - [{r['status']}] ({r['surface']}) {r['case']}: expected={r['expected']} actual={r['actual']} | {r['detail']}")
+
+    if args.strict and findings:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

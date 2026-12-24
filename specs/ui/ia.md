@@ -24,7 +24,7 @@ flowchart LR
 ## 2. Observatory Progressive Disclosure Hierarchy
 
 1. **Level 1 — Executive ROI & Health Strip (Always Visible):**
-   - Observed Gate Health: `UGT Gaps`, `Promoted`, `CAPA Verified`, `DRE %`, `Production Leakage %`.
+   - Observed Gate Health: `UGT Gaps`, `Promoted`, `CAPA Verified`, `DRE %` (strictly counting `internal_defect` and `security_vulnerability` `signal_source` entries, excluding `business_enhancement`, `infra_change`, `external_inspiration`, and `red_team_experiment`), `Production Leakage %`.
    - Verification & CAPA Benefit: `Est. Escapes Avoided` (with exposed-commits denominator), `Est. Rework Hours Saved`, `Repeat-Defect Rate`.
 2. **Level 2 — Visual Analytical Views (Active Tab):**
    - **UGT, CAPA & ROI Tab (Default):**
@@ -33,7 +33,7 @@ flowchart LR
      - *Full UGT & CAPA Ledger Table:* Searchable and filterable by category, status, and gate.
    - **World Graph Tab:** Interactive Cytoscape network + node/edge counts.
    - **ADRs & Specs Tab:** Indexed ADRs + formal `specs/` (`SRS`, `HLD`, `LLD`, `TP`, `UI`) traceability.
-   - **RTM Tab:** `REQ-001`..`REQ-021` with linked ADRs, UGTs, and verifying checks.
+   - **RTM Tab:** `REQ-001`..`REQ-025` with linked ADRs, UGTs, and verifying checks.
    - **Transcripts Tab:** Verbatim session index and turn counts.
    - **DuckDB SQL Console Tab:** Preloaded queries (including DRE & counterfactual SQL) + freeform read-only SQL over `ugt_ledger`, `change_events`, `adrs_index`, `rtm_entries`, `transcripts_index`.
 3. **Level 3 — Conversational & Tool-Driven Drill-Down (Generative UI Drawer):**

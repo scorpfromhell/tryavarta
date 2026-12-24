@@ -1285,6 +1285,13 @@
         </p>
       </div>
 
+      <div class="callout amber">
+        <h3>Enterprise Intake Realism: Not Every UGT Item Is a Defect (<code>signal_source</code>)</h3>
+        <p style="font-size: 0.88rem; margin: 0;">
+          In real-life enterprise delivery cycles, the same Intent-First backlog and CAPA ledger also ingests <strong>business enhancement requests</strong> (<code>business_enhancement</code>), <strong>planned infrastructure changes</strong> (<code>infra_change</code>), <strong>security vulnerability fixes</strong> (<code>security_vulnerability</code>), <strong>proactive external inspirations</strong> (<code>external_inspiration</code>), and <strong>red-team probes</strong> (<code>red_team_experiment</code>). Treating every UGT entry as a bug would artificially inflate or skew <strong>Defect Removal Efficiency (DRE %)</strong>, <strong>Production Leakage %</strong>, and <strong>Repeat-Defect Rate</strong>. Tryāvarta therefore separates <code>signal_source</code> so defect KPIs and counterfactual escape denominators count <em>only</em> defects and vulnerabilities (<code>internal_defect</code>, <code>security_vulnerability</code>) while preserving Intent-First governance across all work streams.
+        </p>
+      </div>
+
       <h3 class="sub-heading">Expanded 7-Category UGT Taxonomy</h3>
       <div class="table-wrap">
         <table class="data-table">
@@ -1523,27 +1530,32 @@
         </div>
       </div>
 
-      <!-- 3C. Two-Layer Context Authority -->
-      <h3 class="sub-heading">3C. Two-Layer Context Authority</h3>
+      <!-- 3C. Two-Layer Context & Behavioral Spec Authority -->
+      <h3 class="sub-heading">3C. Two-Layer Context &amp; Behavioral Spec Authority</h3>
       <div class="table-wrap">
         <table class="data-table">
           <thead>
             <tr>
-              <th style="width: 24%;">Context Layer</th>
+              <th style="width: 24%;">Context / Spec Layer</th>
               <th style="width: 38%;">What Lives Here</th>
-              <th style="width: 38%;">Authority &amp; Gate 2A Reconciliation</th>
+              <th style="width: 38%;">Authority &amp; Gate 2A / 2B Reconciliation</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Layer 1: Repo-Local App World Graph</strong></td>
-              <td>Living alongside code: specs, AST maps, RTMs, <code>agents.md</code> / <code>.ael/*.k</code>, component invariants, local DR/classification tags.</td>
-              <td>Fast, high-signal authoring context for coding agents; treated as <strong>declared intent / claim</strong>, never sole source of truth.</td>
+              <td><strong>Layer 1: Repo-Local App World Graph &amp; Coupled Contracts</strong></td>
+              <td>Living alongside code: EARS specs, AST maps, RTMs, <code>agents.md</code> / <code>.ael/*.k</code>, inline <code>requires</code>/<code>ensures</code> contracts, local DR/classification tags.</td>
+              <td>Fast, high-signal authoring context for coding agents; treated as <strong>declared intent / claim</strong>, never sole source of truth&mdash;even when machine-checked against code.</td>
             </tr>
             <tr>
               <td><strong>Layer 2: Authoritative Enterprise Systems of Record</strong></td>
               <td>ServiceNow CMDB, Backstage, Microsoft Purview / Collibra C1&ndash;C4 classification, DR tiers, <strong>Microsoft Entra ID / Okta / Google Cloud IAP</strong> access policies &amp; role bindings.</td>
               <td><strong>Gate 2A fails closed on drift</strong> whenever Layer 1 under-declares data criticality, DR tier, or IAM scope relative to Layer 2.</td>
+            </tr>
+            <tr>
+              <td><strong>Layer 2 Spec: Independent Domain &amp; Protocol Models</strong></td>
+              <td>External semantic models (e.g., standalone Lean 4 / TLA+ invariants, RFC grammars, CVE negative alphabets, multi-implementation reference baselines).</td>
+              <td><strong>Gate 2B tests spec completeness</strong>: runs rule-deletion vacuity probes and ambiguity witnessing so weak Layer 1 contracts cannot certify ambiguous behavior.</td>
             </tr>
           </tbody>
         </table>
@@ -1580,9 +1592,14 @@
               <td>Isolated blind test repos, runner-signed deterministic receipts, AST/<code>ael.lock</code> drift checks, mutation floors.</td>
             </tr>
             <tr>
+              <td><span class="badge badge-crimson">Contract &amp; TCB Gaming</span></td>
+              <td>Tightening <code>requires</code> preconditions, vacuous <code>ensures</code>, <code>sorry</code> / <code>axiom</code> / <code>--unproved</code> flags, or permissive local fallback validators diverging from strict CI schemas.</td>
+              <td>Middle Loop minimal proof-kernel re-check (e.g., <code>lean4checker</code> / <code>antt-core</code>), contract-diff gates, spec-deletion vacuity probes, and explicit TCB <strong>Honest Absence</strong> flags.</td>
+            </tr>
+            <tr>
               <td><span class="badge badge-amber">Organizational</span></td>
-              <td>Permanent Audit-Mode waivers, UGT blame-shifting, quiet side-channel hotfixes, HITL rubber-stamping.</td>
-              <td>Auto-expiring TTL waivers, signer-vs-approver separation, blameless UGT metrics, risk-weighted HOTL audits.</td>
+              <td>Permanent Audit-Mode waivers, UGT blame-shifting, quiet side-channel hotfixes, HITL rubber-stamping, or counting non-defect enhancements inside defect DRE metrics.</td>
+              <td>Auto-expiring TTL waivers, signer-vs-approver separation, blameless UGT metrics with <code>signal_source</code> DRE isolation, risk-weighted HOTL audits.</td>
             </tr>
           </tbody>
         </table>
@@ -1600,8 +1617,8 @@
           <p>Replacing brittle tooling when delivery hurts&mdash;like moving from monolithic CSVs to append-friendly <strong>JSONL</strong> to stop merge conflicts.</p>
         </div>
         <div class="card" style="border-top: 3px solid var(--blue);">
-          <h4 class="card-title">3. Horizon / Future-Proofing</h4>
-          <p>Designing early for long-lived compliance milestones like <strong>NIST IR 8547 PQC</strong> agility and <strong>RFC 9943 SCITT</strong> envelopes.</p>
+          <h4 class="card-title">3. Horizon &amp; Corpus Mining</h4>
+          <p>Designing early for <strong>NIST IR 8547 PQC</strong> / <strong>RFC 9943 SCITT</strong> and proactively mining sibling reference implementations &amp; CVE ambiguity corpora (e.g., parser smuggling) before shipping v1.</p>
         </div>
         <div class="card" style="border-top: 3px solid var(--emerald);">
           <h4 class="card-title">4. Defect-Driven Hardening</h4>
@@ -1609,7 +1626,7 @@
         </div>
       </div>
       <div class="callout indigo">
-        <strong>Shadow-Mode + HITL Intake Guardrail:</strong> External tools, papers, and standards never jump straight into blocking pipelines. Every candidate enters in opt-in <strong>Shadow Mode</strong> and requires empirical signal plus human approval&mdash;preventing shiny-object harness bloat and OSS supply-chain risk.
+        <strong>Shadow-Mode + HITL Intake Guardrail:</strong> External tools, papers, and standards enter via <code>signal_source: "external_inspiration"</code> and never jump straight into blocking pipelines. Every candidate runs in opt-in <strong>Shadow Mode</strong> and requires empirical signal plus human approval&mdash;preventing shiny-object harness bloat and OSS supply-chain risk.
       </div>
 
       <!-- 3G. Anti-Integrated-Test Bloat -->
@@ -1617,6 +1634,7 @@
       <div class="callout amber" style="margin-bottom: 0;">
         <ul class="clean-list">
           <li><strong>Default to Focused Unit/PBT &amp; Contract Checks:</strong> Outer Loop hardening scales <em>additively</em> via isolated unit/property-based tests and explicit boundary contracts&mdash;avoiding combinatorial full-stack test explosion and ambiguous multi-frame failures that trigger agent reward-hacking.</li>
+          <li><strong>Bridge Single-Step Proofs via Inductive Sequence Invariants:</strong> Proving single transitions is necessary but insufficient when protocols or ledgers compose arbitrary-length inputs (repeated headers, multi-commit git sequences). Add inductive list/state-machine proofs (e.g., Lean 4, TLA+, stateful PBT) without multiplicative E2E wiring.</li>
           <li><strong>Thin Boundary Wiring Smoke Checks Only:</strong> Reserve integrated tests for true external seams (SaaS APIs, DB drivers, IdP handshakes) to prove the plumbing is wired.</li>
           <li><strong>Brownfield Scaffolding Rule:</strong> Differential parity pins undocumented legacy behavior temporarily while seams are extracted into the World Graph so focused contract checks can take over.</li>
         </ul>
@@ -1656,7 +1674,7 @@
       <!-- 3I. Measuring Verification & CAPA ROI + Post-v0.0.1 Lessons -->
       <h3 class="sub-heading">3I. Measuring Verification &amp; CAPA ROI (Post-v0.0.1 RFD Lessons)</h3>
       <p style="font-size: 0.94rem; color: var(--text-secondary); margin-bottom: 0.9rem;">
-        Dogfooding Tryāvarta from <code>v0.0.1</code> through <code>v0.0.3</code> surfaced four concrete operational refinements now baked into the reference architecture and visible in the <a href="dashboard.html" style="font-weight: 700; color: #0f766e;">Observatory Dashboard</a>:
+        Dogfooding Tryāvarta from <code>v0.0.1</code> through <code>v0.0.3</code> surfaced concrete operational refinements now baked into the reference architecture and visible in the <a href="dashboard.html" style="font-weight: 700; color: #0f766e;">Observatory Dashboard</a>:
       </p>
       <div class="card-grid" style="margin-bottom: 0;">
         <div class="card">
@@ -1664,8 +1682,8 @@
           <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Static HTML/JS regex checks miss runtime client routing and WASM/DOM failures (<code>UGT-TRV-012</code>, <code>UGT-TRV-013</code>). Gate 2B now requires headless Chromium Playwright E2E execution distinguishing real <code>Error:</code> bubbles from table prose.</p>
         </div>
         <div class="card">
-          <h4 style="margin-top:0;">2. Kellogg Logic Model &amp; Counterfactual ROI</h4>
-          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Telemetry pairs <strong>DRE %</strong>, <strong>Production Leakage %</strong>, and <strong>Repeat-Defect Rate</strong> with <strong>Counterfactual Escapes Avoided</strong> (<code>baseline_rate &times; exposed_commits</code>) and a 5-stage Kellogg Logic Model, always showing exact denominators and <em>Modeled Benchmark</em> labels.</p>
+          <h4 style="margin-top:0;">2. Kellogg Logic Model &amp; Honest DRE Isolation</h4>
+          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Telemetry pairs <strong>DRE %</strong>, <strong>Production Leakage %</strong>, and <strong>Repeat-Defect Rate</strong> with <strong>Counterfactual Escapes Avoided</strong> and a 5-stage Kellogg Logic Model, filtering strictly by <code>signal_source</code> (<code>internal_defect</code> / <code>security_vulnerability</code>) so business enhancements, infra changes, and horizon trials never inflate defect KPIs.</p>
         </div>
         <div class="card">
           <h4 style="margin-top:0;">3. Formal Spec &amp; MADR 4.0 Stack</h4>
@@ -1682,6 +1700,10 @@
         <div class="card">
           <h4 style="margin-top:0;">6. Structural Burden, Comprehension Tax &amp; Hook Seatbelts</h4>
           <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;"><code>verify_repo.py</code> computes Python AST <strong>Structural Burden</strong> (<code>L, D/40, E, C</code>; fail-closed on <code>C &gt; 0</code> cycles) and doc/spec ID parity, while the Observatory surfaces <strong>Input-Token Comprehension Tax</strong> (<code>ADR-0016</code>, <code>REQ-021</code>). Commit hooks reject uncited drift/CI-run fixes, unstaged derived artifacts, and sibling-UGT splits (<code>UGT-TRV-017</code>&ndash;<code>021</code>).</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--amber);">
+          <h4 style="margin-top:0;">7. Spec Completeness, Boundary Exhaustion &amp; Lean 4 <span class="badge badge-amber">Pass 1 · Shadow Trial</span></h4>
+          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Inspired by Fowler&rsquo;s Rattle + Lean HTTP/1.1 findings (<code>UGT-TRV-022</code>, <code>ADR-0017</code> Proposed, <code>REQ-022..025</code>), Tryāvarta is staging four Shadow-Mode dogfooding experiments: (A) spec-vacuity / rule-deletion probing, (B) parser &amp; NL-vs-SQL boundary exhaustion, (C) standalone Lean 4 arbitrary-sequence proofs, and (D) Inner-Loop contract-gaming red-teaming (awaiting empirical Pass 2 graduation).</p>
         </div>
       </div>
     </section>
@@ -2348,7 +2370,7 @@
               <td><strong>Knight &amp; Leveson (1986)</strong></td>
               <td>Reliability Theory</td>
               <td>Multiversion correlated failure risk</td>
-              <td>Warns against assuming multiple LLMs fail independently</td>
+              <td>Warns against assuming multiple LLMs&mdash;or code-coupled contracts alone&mdash;fail independently</td>
             </tr>
             <tr>
               <td><strong>J.B. Rainsberger (2009 / 2023)</strong></td>
@@ -2361,6 +2383,12 @@
               <td>Gate 2B &amp; Outer Loop</td>
               <td>Decouples from-zero build from independent 20-turn maintenance (<a href="https://arxiv.org/abs/2612.25624" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;"><code>arXiv:2612.25624</code></a>): 30/30 build-pass agents drop to 50.3%&ndash;74.7% <code>Future Pass@20</code>, 82.1% of failures are contract violations, 99% of Token Tax is input comprehension</td>
               <td>Validates deterministic boundary contracts over prose refactoring alone; motivates Gate 2B <strong>Structural Burden</strong> (<code>L, D, E, C</code>) &amp; input-token comprehension diagnostics</td>
+            </tr>
+            <tr>
+              <td><strong>Fowler (Dec 2026) &mdash; Rattle + Lean HTTP/1.1</strong></td>
+              <td>Double-Loop / Gate 2B</td>
+              <td><a href="https://x.com/davidfowl/status/2135806496143561058" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">Experiment</a> pairing Rattle/AnTT implementation proofs with independent Lean specs: removing a spec rule still passed Rattle while Lean exposed two divergent <code>103 Early Hints</code> behaviors, 256-byte <code>LF</code>/<code>CRLF</code> smuggling edges, and arbitrary-length <code>Transfer-Encoding</code> lists</td>
+              <td>Motivates <strong>Two-Layer Behavioral Spec Authority</strong> (3C), spec-vacuity probing, exhaustive boundary matrices, and inductive sequence proofs (<code>UGT-TRV-022</code>, <code>ADR-0017</code>)</td>
             </tr>
           </tbody>
         </table>
@@ -2456,6 +2484,12 @@
               <td>Zero-Electron local-first Rust Runtime Host; OS sandboxes (macOS Seatbelt, Linux <code>bubblewrap</code> + seccomp, Windows low-privilege accounts), zero-token JS/Python triggers, MCP/ACP. <strong>Strict Airlock Rule:</strong> local SQLite logs stay left of the Airlock; never substitute for Middle Loop signing keys.</td>
               <td><span class="badge badge-slate">Monitor / Reference</span><br><span class="mono-tag">Apache-2.0</span></td>
             </tr>
+            <tr>
+              <td><strong>Rattle / AnTT &amp; Lean 4 (<code>Keal</code> / <code>Anneal</code> / <code>Verus</code>)</strong><br><span class="mono-tag">anthropics/rattle &bull; leanprover/lean4</span></td>
+              <td>Inner Proofs &rarr; Gate 2B Independent Spec</td>
+              <td>Proof-carrying code contracts (<code>requires</code>/<code>ensures</code> down to x86-64 MIR in Rattle) paired with independent Lean 4 protocol/sequence theorems. <strong>Strict Airlock Rule:</strong> local proofs remain claimant evidence until Middle Loop kernel re-checking (no <code>sorry</code>/<code>--unproved</code>/axioms) and independent spec-completeness checks pass; Rattle itself is an unaudited research preview.</td>
+              <td><span class="badge badge-amber">Shadow-Mode Trial (Lean 4)</span><br><span class="mono-tag">Apache-2.0</span></td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -2463,7 +2497,7 @@
       <div class="callout slate" style="margin-bottom: 0;">
         <h4>Roadmap Guardrail: Four Uniquely Enterprise Differentiators</h4>
         <p style="font-size: 0.87rem; margin: 0;">
-          Even if all three watchlist tools mature and are adopted, enterprises still uniquely own: <strong>(1) Two-Layer Context Authority</strong>, <strong>(2) Heterogeneous Stack Adapters</strong>, <strong>(3) Shared Enterprise UGT</strong>, and <strong>(4) Risk-Weighted HOTL Sampling</strong>.
+          Even if all watchlist tools mature and are adopted, enterprises still uniquely own: <strong>(1) Two-Layer Context &amp; Spec Authority</strong>, <strong>(2) Heterogeneous Stack Adapters</strong>, <strong>(3) Shared Enterprise UGT</strong>, and <strong>(4) Risk-Weighted HOTL Sampling</strong>.
         </p>
       </div>
     </section>
@@ -2670,7 +2704,7 @@
         p4: {
           id: "P4-mission-critical-c1", cls: "C1", dr: "DR-0", gate: "Hard-Block + Dual Gate", attest: "SCITT + HSM + PQC",
           waiver: "24 Hours Auto-Expire", hotl: "15% (Step-Up on Escape)", idp: "Phishing-Resistant MFA",
-          gate2a: "hard_block", checks: ["blind_mutation", "pbt", "diff_parity", "formal_check", "cbom_pqc"], mfa: true, ttl: 24, dual: true, sample: 0.15
+          gate2a: "hard_block", checks: ["blind_mutation", "pbt", "diff_parity", "formal_check", "spec_completeness_probe", "cbom_pqc"], mfa: true, ttl: 24, dual: true, sample: 0.15
         }
       };
 
@@ -2819,36 +2853,36 @@
         all: {
           title: "Complete Triple-Loop System + Anti-Defensive Barrier",
           q: "Three nested learning loops operating together",
-          focus: "Balancing immediate execution correction, spec/oracle refinement, and governance evolution.",
-          real: "Inner, Middle, and Outer loops all converge on the Shared Enterprise UGT while blocking defensive short-circuits.",
+          focus: "Balancing implementation execution, spec completeness/domain alignment, and verification governance evolution.",
+          real: "Inner, Middle, and Outer loops all converge on the Shared Enterprise UGT while blocking defensive short-circuits and contract gaming.",
           color: "#0d9488"
         },
         single: {
           title: "Single-Loop Learning (Inner Loop)",
           q: "Are we DOING things right?",
-          focus: "Correcting execution errors within fixed specs and local checks.",
-          real: "Coding agents iterate against lint, type-check, and focused unit backpressure before crossing the Airlock.",
+          focus: "Proving or testing Code |= Layer 1 Spec within fixed local contracts.",
+          real: "Coding agents iterate against lint, type-check, focused unit backpressure, and local proofs before crossing the Airlock.",
           color: "#059669"
         },
         double: {
           title: "Double-Loop Learning (Middle Loop)",
           q: "Are we doing the RIGHT things?",
-          focus: "Challenging specs, contracts, and assumptions when execution diverges from intent.",
-          real: "Independent Gate 2A/2B runs registry cross-checks, blind mutation/PBT, and differential parity.",
+          focus: "Challenging spec completeness, ambiguity, and context assumptions via independent Layer 2 specs and registries.",
+          real: "Independent Gate 2A/2B runs registry cross-checks, blind mutation/PBT, spec-vacuity probes, boundary exhaustion, and differential parity.",
           color: "#2563eb"
         },
         triple: {
           title: "Triple-Loop Learning (Outer Loop)",
           q: "How do we KNOW what is right?",
           focus: "Upgrading the verification system, taxonomy, and governance itself.",
-          real: "Shared Enterprise UGT pattern mining + Shadow-Mode external standards harden gates and stack adapters.",
+          real: "Shared Enterprise UGT pattern mining + proactive CVE/reference corpus mining + Shadow-Mode trials harden gates and adapters.",
           color: "#d97706"
         },
         defensive: {
           title: "Defensive Loop (Intercepted Failure Mode)",
           q: "How do we AVOID friction?",
-          focus: "Short-circuiting error signals via overclaiming, permanent waivers, or blame-shifting.",
-          real: "Intercepted by the Anti-Defensive Barrier: deterministic receipts, HOTL random sampling, and auto-expiring waiver TTLs.",
+          focus: "Short-circuiting error signals via overclaiming, requires-tightening, sorry/axioms, permanent waivers, or blame-shifting.",
+          real: "Intercepted by the Anti-Defensive Barrier: deterministic receipts, proof-kernel re-checks, HOTL sampling, and auto-expiring TTLs.",
           color: "#dc2626"
         }
       };

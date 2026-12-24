@@ -62,6 +62,7 @@ REQUIRED_FILES = (
     "specs/lld/LLD-verifier-and-observatory.md",
     "specs/tp/TP-tryavarta.md",
     "specs/tp/test-cases.jsonl",
+    "specs/formal/TryavartaPolicy.lean",
     "specs/ui/design.md",
     "specs/ui/ia.md",
     "CONTRIBUTING.md",
@@ -72,6 +73,10 @@ REQUIRED_FILES = (
     "schemas/agent-run.schema.json",
     "scripts/build_agent_runs.py",
     "metrics/agent-runs.jsonl",
+    "tests/exp_a_spec_vacuity.py",
+    "tests/exp_b_boundary_exhaustion.py",
+    "tests/exp_c_lean_differential.py",
+    "tests/exp_d_contract_gaming_redteam.py",
 )
 
 
