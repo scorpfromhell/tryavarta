@@ -29,11 +29,25 @@ jobs:
           python -m pip install --upgrade "jsonschema>=4.23,<5" "playwright>=1.49,<2"
           python -m playwright install chromium --with-deps
 
+      - name: Install Lean 4 (v4.37.1) for formal policy verification
+        run: |
+          mkdir -p "$HOME/.local/lean"
+          curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst \
+            | tar --zstd -xf - -C "$HOME/.local/lean"
+          echo "$HOME/.local/lean/lean-4.37.1-linux/bin" >> "$GITHUB_PATH"
+
       - name: Run shared repository verifier
         run: python scripts/verify_repo.py --require-jsonschema
 
       - name: Run headless Chromium E2E test for Pages UI
         run: python tests/test_pages_e2e.py
+
+      - name: Run Spec-Vacuity, Boundary Exhaustion, Lean 4 Differential, and Contract-Gaming Regressions
+        run: |
+          python tests/exp_a_spec_vacuity.py --strict
+          python tests/exp_b_boundary_exhaustion.py --strict
+          python tests/exp_c_lean_differential.py --require-lean --strict
+          python tests/exp_d_contract_gaming_redteam.py --strict
 
       - name: Enforce linked session transcript on PRs (UGT-TRV-011 PA)
         if: github.event_name == 'pull_request'

@@ -68,36 +68,204 @@ def _extract_command(payload: dict[str, Any], agent: str) -> str | None:
 
 
 def _split_shell_segments(command: str) -> list[str]:
-    # Split on &&, ||, ;, or newlines outside quotes (simple best-effort guard).
-    return [seg.strip() for seg in re.split(r"(?:&&|\|\||;|\n)", command) if seg.strip()]
+    """Split shell command into unquoted segments across &&, ||, ;, |, newlines, and subshell parens."""
+    segments: list[str] = []
+    buf: list[str] = []
+    in_single = False
+    in_double = False
+    i = 0
+    n = len(command)
+    while i < n:
+        ch = command[i]
+        if ch == "\\" and not in_single and i + 1 < n:
+            buf.append(ch)
+            buf.append(command[i + 1])
+            i += 2
+            continue
+        if ch == "'" and not in_double:
+            in_single = not in_single
+            buf.append(ch)
+            i += 1
+            continue
+        if ch == '"' and not in_single:
+            in_double = not in_double
+            buf.append(ch)
+            i += 1
+            continue
+        if not in_single and not in_double:
+            if command.startswith(("&&", "||"), i):
+                seg = "".join(buf).strip()
+                if seg:
+                    segments.append(seg)
+                buf.clear()
+                i += 2
+                continue
+            if ch in {";", "|", "\n", "(", ")"}:
+                seg = "".join(buf).strip()
+                if seg:
+                    segments.append(seg)
+                buf.clear()
+                i += 1
+                continue
+        buf.append(ch)
+        i += 1
+    seg = "".join(buf).strip()
+    if seg:
+        segments.append(seg)
+    return segments
 
 
-def _find_git_commit_tokens(command: str) -> list[str] | None:
-    # Handle quoted multiline -m messages cleanly by checking the command segment starting with git.
-    heredoc_match = re.search(r"\bgit\b(?:\s+-C\s+\S+)?\s+commit\b", command)
-    if not heredoc_match:
-        return None
-    # Try segment-level parsing first to avoid matching `echo "git commit"`.
-    for seg in _split_shell_segments(command):
-        if seg.startswith(("git ", "git\t")) or re.match(r"^git\s+-C\s+", seg):
-            if re.search(r"\bcommit\b", seg):
-                break
-    else:
-        return None
+_GIT_GLOBAL_VALUE_FLAGS = {
+    "-C",
+    "-c",
+    "--git-dir",
+    "--work-tree",
+    "--namespace",
+    "--super-prefix",
+    "--config-env",
+    "--exec-path",
+}
+_COMMIT_LONG_VALUE_FLAGS = {
+    "--message",
+    "--file",
+    "--reuse-message",
+    "--reedit-message",
+    "--fixup",
+    "--squash",
+    "--author",
+    "--date",
+    "--cleanup",
+    "--untracked-files",
+    "--pathspec-from-file",
+    "--trailer",
+    "--template",
+    "--gpg-sign",
+}
+_COMMIT_SHORT_VALUE_CHARS = {"m", "F", "C", "c", "S", "u", "t"}
 
-    # Parse full command from the `git` commit invocation if it spans newlines inside quotes.
-    sub = command[heredoc_match.start() :]
+
+def _parse_commit_segment(seg: str) -> tuple[list[str], str | None] | None:
     try:
-        tokens = shlex.split(sub, posix=True)
+        tokens = shlex.split(seg, posix=True)
     except ValueError:
-        return ["git", "commit"]
-    # Stop at the next shell chaining operator token if shlex kept it separate.
-    out: list[str] = []
-    for tok in tokens:
-        if tok in {"&&", "||", ";", "|"}:
+        if re.search(r"(?:^|\s)(?:\S*/)?git\b.*\bcommit\b", seg):
+            return ["git", "commit"], "Tryāvarta dogfooding rule: malformed shell quoting around git commit is blocked."
+        return None
+    if not tokens:
+        return None
+
+    env_hooks_bypass = False
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok in {"env", "command", "exec", "nohup", "time"}:
+            i += 1
+            if tok == "env":
+                while i < len(tokens) and tokens[i].startswith("-"):
+                    if tokens[i] in {"-u", "-C", "--unset", "--chdir"} and i + 1 < len(tokens):
+                        i += 2
+                    else:
+                        i += 1
+            continue
+        if re.match(r"^[A-Za-z_][A-Za-z0-9_]*=.*", tok):
+            if "hookspath" in tok.lower():
+                env_hooks_bypass = True
+            i += 1
+            continue
+        break
+
+    if i >= len(tokens) or Path(tokens[i].lstrip("\\")).name != "git":
+        return None
+
+    hooks_override = env_hooks_bypass
+    j = i + 1
+    subcmd: str | None = None
+    while j < len(tokens):
+        tok = tokens[j]
+        if tok in _GIT_GLOBAL_VALUE_FLAGS:
+            if tok in {"-c", "--config-env"} and j + 1 < len(tokens):
+                if "core.hookspath" in tokens[j + 1].lower():
+                    hooks_override = True
+            j += 2
+            continue
+        if tok.startswith(("-C", "-c")) and len(tok) > 2:
+            if tok.startswith("-c") and "core.hookspath" in tok[2:].lower():
+                hooks_override = True
+            j += 1
+            continue
+        if tok.startswith("--") and "=" in tok:
+            if tok.startswith("--config-env=") and "core.hookspath" in tok.lower():
+                hooks_override = True
+            j += 1
+            continue
+        if tok.startswith("-"):
+            j += 1
+            continue
+        subcmd = tok
+        j += 1
+        break
+
+    if subcmd != "commit":
+        return None
+
+    commit_tokens = tokens[j:]
+    if hooks_override:
+        return commit_tokens, (
+            "Tryāvarta dogfooding rule: overriding core.hooksPath on git commit is blocked. "
+            "Fix the underlying check or upsert the gap into ugt/ledger.jsonl."
+        )
+    return commit_tokens, None
+
+
+def _has_no_verify_flag(commit_tokens: list[str]) -> bool:
+    i = 0
+    while i < len(commit_tokens):
+        tok = commit_tokens[i]
+        if tok == "--":
             break
-        out.append(tok)
-    return out
+        if tok == "--no-verify":
+            return True
+        if tok in _COMMIT_LONG_VALUE_FLAGS:
+            i += 2
+            continue
+        if tok.startswith("--") and "=" in tok:
+            i += 1
+            continue
+        if tok.startswith("-") and not tok.startswith("--") and len(tok) > 1:
+            consumed_next = False
+            for idx_c, ch in enumerate(tok[1:]):
+                if ch == "n":
+                    return True
+                if ch in _COMMIT_SHORT_VALUE_CHARS:
+                    if idx_c == len(tok[1:]) - 1:
+                        consumed_next = True
+                    break
+            i += 2 if consumed_next else 1
+            continue
+        i += 1
+    return False
+
+
+def _find_git_commit_tokens(command: str) -> tuple[list[str], str | None] | None:
+    invocations: list[tuple[list[str], str | None]] = []
+    for seg in _split_shell_segments(command):
+        parsed = _parse_commit_segment(seg)
+        if parsed is not None:
+            invocations.append(parsed)
+    if not invocations:
+        return None
+    for ctoks, err in invocations:
+        if err is not None:
+            return ctoks, err
+        if _has_no_verify_flag(ctoks):
+            return ctoks, (
+                "Tryāvarta dogfooding rule: --no-verify (-n) is blocked. "
+                "Fix the underlying check or upsert the gap into ugt/ledger.jsonl."
+            )
+    merged: list[str] = []
+    for ctoks, _ in invocations:
+        merged.extend(ctoks)
+    return merged, None
 
 
 def _extract_commit_message(tokens: list[str]) -> str | None:
@@ -114,10 +282,16 @@ def _extract_commit_message(tokens: list[str]) -> str | None:
             messages.append(tok.split("=", 1)[1])
             i += 1
             continue
-        if tok.startswith("-m") and len(tok) > 2:
-            messages.append(tok[2:])
-            i += 1
-            continue
+        if tok.startswith("-") and not tok.startswith("--") and "m" in tok[1:] and not tok.startswith("-F"):
+            m_pos = tok.index("m")
+            if m_pos < len(tok) - 1:
+                messages.append(tok[m_pos + 1 :])
+                i += 1
+                continue
+            if i + 1 < len(tokens):
+                messages.append(tokens[i + 1])
+                i += 2
+                continue
         if tok in {"-F", "--file"} and i + 1 < len(tokens):
             msg_file = tokens[i + 1]
             i += 2
@@ -157,17 +331,12 @@ def main() -> int:
     if not command:
         return _emit(args.agent, None)
 
-    # Ignore heredoc/command-substitution ambiguity after checking commit tokens.
-    tokens = _find_git_commit_tokens(command)
-    if tokens is None:
+    found = _find_git_commit_tokens(command)
+    if found is None:
         return _emit(args.agent, None)
-
-    if "--no-verify" in tokens or re.search(r"(^|\s)-n(\s|$)", " ".join(tokens)):
-        return _emit(
-            args.agent,
-            "Tryāvarta dogfooding rule: --no-verify (-n) is blocked. "
-            "Fix the underlying check or upsert the gap into ugt/ledger.jsonl.",
-        )
+    tokens, bypass_err = found
+    if bypass_err is not None:
+        return _emit(args.agent, bypass_err)
 
     msg = _extract_commit_message(tokens)
     if msg is not None and "$(" not in msg:

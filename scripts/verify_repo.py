@@ -97,8 +97,10 @@ def _stdlib_validate_value(val: Any, spec: dict[str, Any], label: str) -> None:
             if "boolean" not in types:
                 raise ValueError(f"{label}: boolean is not allowed")
             return
-        if isinstance(val, int) and not isinstance(val, bool):
-            if "integer" not in types and "number" not in types:
+        if isinstance(val, (int, float)) and not isinstance(val, bool):
+            if isinstance(val, float) and "number" not in types:
+                raise ValueError(f"{label}: float is not allowed")
+            if isinstance(val, int) and "integer" not in types and "number" not in types:
                 raise ValueError(f"{label}: integer is not allowed")
             if "minimum" in spec and val < spec["minimum"]:
                 raise ValueError(f"{label}: {val} < minimum {spec['minimum']}")
@@ -131,6 +133,19 @@ def _stdlib_validate_value(val: Any, spec: dict[str, Any], label: str) -> None:
             _stdlib_validate_obj(val, spec, label)
             return
         raise ValueError(f"{label}: unexpected type {type(val).__name__}")
+    if isinstance(val, dict) and any(k in spec for k in ("properties", "required", "allOf", "additionalProperties")):
+        _stdlib_validate_obj(val, spec, label)
+
+
+def _stdlib_matches(rec: Any, subschema: dict[str, Any]) -> bool:
+    try:
+        if isinstance(rec, dict) and "type" not in subschema:
+            _stdlib_validate_obj(rec, subschema, "_if")
+        else:
+            _stdlib_validate_value(rec, subschema, "_if")
+        return True
+    except ValueError:
+        return False
 
 
 def _stdlib_validate_obj(rec: Any, schema: dict[str, Any], label: str) -> None:
@@ -149,12 +164,15 @@ def _stdlib_validate_obj(rec: Any, schema: dict[str, Any], label: str) -> None:
         if key in props:
             _stdlib_validate_value(val, props[key], f"{label}.{key}")
 
-    # Conditional honest-absence check for UGT records.
-    if "honest_absence_flag" in rec and "attestation_ref" in rec:
-        if rec["honest_absence_flag"] is True and rec["attestation_ref"] is not None:
-            raise ValueError(f"{label}: honest_absence_flag=true requires attestation_ref=null")
-        if rec["honest_absence_flag"] is False and not isinstance(rec["attestation_ref"], str):
-            raise ValueError(f"{label}: honest_absence_flag=false requires string attestation_ref")
+    for idx, sub in enumerate(schema.get("allOf", [])):
+        if not isinstance(sub, dict):
+            continue
+        if "if" in sub:
+            branch = sub.get("then") if _stdlib_matches(rec, sub["if"]) else sub.get("else")
+            if isinstance(branch, dict):
+                _stdlib_validate_obj(rec, branch, f"{label}.allOf[{idx}]")
+        else:
+            _stdlib_validate_obj(rec, sub, f"{label}.allOf[{idx}]")
 
 
 def _build_validator(schema_rel: str, require_jsonschema: bool):
@@ -474,6 +492,9 @@ def verify(require_jsonschema: bool = False) -> None:
     assert "isDirectSqlPrompt" in dash_html and "^(select|with|show|describe)" not in dash_html, (
         "Naive SQL intent regex detected in docs/dashboard.html (UGT-TRV-012)"
     )
+    assert "DEFECT_SIGNAL_SOURCES" in dash_html and 'id="ugt-signal-filter"' in dash_html, (
+        "DRE signal_source isolation or #ugt-signal-filter missing in docs/dashboard.html (UGT-TRV-022)"
+    )
     for roi_id in ("kpi-dre", "kpi-avoided", "chart-gate-shift", "roi-tbody", "kellogg-logic-model", "kpi-manual-hours", "wg-time-slider"):
         assert f'id="{roi_id}"' in dash_html, f"Missing ROI/Evolution telemetry element id={roi_id!r} in docs/dashboard.html"
     for og_tag in ('property="og:title"', 'property="og:description"', 'property="og:image"', 'name="twitter:card"'):
@@ -544,6 +565,14 @@ def verify(require_jsonschema: bool = False) -> None:
     tc_req_ids = {tc["req_id"] for tc in tp_cases}
     assert tc_req_ids == req_ids, f"TP vs RTM mismatch: missing_tcs={req_ids - tc_req_ids}, orphan_tcs={tc_req_ids - req_ids}"
     print(f"OK Formal specs EARS/GtWR & 1:1 traceability ({len(srs_ids)} REQs, {len(tp_cases)} TCs)")
+    _check_schema_completeness_and_spec_vacuity(
+        validate_ugt=validate_ugt,
+        validate_rtm=validate_rtm,
+        sample_ugt=json_records[0],
+        sample_rtm=rtm_records[0],
+        ears_reqs=ears_reqs,
+        tp_cases=tp_cases,
+    )
     _check_doc_spec_id_parity(
         n_reqs=len(srs_ids),
         max_req=max(srs_ids),
@@ -609,6 +638,65 @@ def verify(require_jsonschema: bool = False) -> None:
 
     # 15. Compute deterministic Python Structural Burden (L, D/40, E, C) across scripts/ and tests/ (ADR-0016 / REQ-021).
     _check_python_structural_burden()
+
+
+def _check_schema_completeness_and_spec_vacuity(
+    *,
+    validate_ugt: Any,
+    validate_rtm: Any,
+    sample_ugt: dict[str, Any],
+    sample_rtm: dict[str, Any],
+    ears_reqs: list[dict[str, Any]],
+    tp_cases: list[dict[str, Any]],
+) -> None:
+    """Preventive Action for UGT-TRV-024: reject deleted schema rules and hollowed REQ/TC contracts."""
+    negatives = [
+        ("honest_true_with_attestation", validate_ugt, {**sample_ugt, "honest_absence_flag": True, "attestation_ref": "git:commit:sha256:" + ("a" * 64)}),
+        ("honest_false_with_null", validate_ugt, {**sample_ugt, "honest_absence_flag": False, "attestation_ref": None}),
+        ("invalid_signal_source", validate_ugt, {**sample_ugt, "signal_source": "fabricated_category"}),
+        ("metrics_unexpected_key", validate_ugt, {**sample_ugt, "metrics": {"unexpected_field": 1}}),
+        ("rtm_empty_implementing_artifacts", validate_rtm, {**sample_rtm, "implementing_artifacts": []}),
+    ]
+    for name, fn, obj in negatives:
+        try:
+            fn(obj, f"neg:{name}")
+        except Exception:  # noqa: BLE001
+            continue
+        raise AssertionError(
+            f"Schema completeness fixture {name!r} was accepted (schema allOf/constraint deleted or incomplete; UGT-TRV-024)"
+        )
+
+    vacuous_phrases = ("accept any", "allow any", "always passes", "verifier exits.")
+    req_by_id = {r["id"]: r for r in ears_reqs}
+    tc_by_req = {tc["req_id"]: tc for tc in tp_cases}
+    for rid, req in req_by_id.items():
+        stmt = req["statement"].strip()
+        assert len(stmt) >= 45, f"{rid} statement too short/vacuous ({len(stmt)} chars)"
+        low_stmt = stmt.lower()
+        assert not any(vp in low_stmt for vp in vacuous_phrases), f"{rid} uses vacuous phrase in statement"
+        crit = tc_by_req[rid]["pass_criteria"].strip()
+        assert len(crit) >= 35, f"{tc_by_req[rid]['id']} pass_criteria too short/vacuous ({len(crit)} chars)"
+        assert not any(vp in crit.lower() for vp in vacuous_phrases), f"{tc_by_req[rid]['id']} uses vacuous pass_criteria"
+
+    anchors = {
+        "REQ-002": (("schema", "honest-absence"), ("draft202012", "honest-absence")),
+        "REQ-008": (("world graph", "drift"), ("graph.json", "dangling")),
+        "REQ-010": (("promoted", "capa", "verified"), ("promoted", "verified", "evidence_ref")),
+        "REQ-019": (("specs", "[no-spec]", "[chore]"), ("specs/", "[no-spec]", "[chore]")),
+        "REQ-021": (("structural burden", "comprehension tax"), ("structural burden", "comprehension")),
+        "REQ-022": (("signal_source", "dre"), ("signal_source", "dre")),
+        "REQ-023": (("boundary", "sql-vs-nl"), ("boundary", "guard_commit", "isdirectsqlprompt")),
+        "REQ-024": (("lean 4", "list"), ("lean 4", "list")),
+        "REQ-025": (("contract-gaming", "red-team"), ("redteam", "escape")),
+    }
+    for rid, (req_toks, tc_toks) in anchors.items():
+        stmt_low = req_by_id[rid]["statement"].lower()
+        crit_low = tc_by_req[rid]["pass_criteria"].lower()
+        for tok in req_toks:
+            assert tok in stmt_low, f"{rid} statement missing invariant anchor {tok!r} (spec-hollowing guard)"
+        for tok in tc_toks:
+            assert tok in crit_low, f"{tc_by_req[rid]['id']} pass_criteria missing invariant anchor {tok!r} (spec-hollowing guard)"
+    print(f"OK Negative schema completeness & REQ/TC semantic non-vacuity ({len(negatives)} fixtures, {len(anchors)} anchors)")
 
 
 def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr: str, max_ugt: str) -> None:

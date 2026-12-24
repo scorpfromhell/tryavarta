@@ -131,11 +131,25 @@ def main() -> int:
             ]
             assert not unexpected_errors, f"Unexpected Error in drawer:\n{unexpected_errors}"
 
-            # Also test custom natural-language prompt starting with "Show"
-            drawer_input = page.locator("#drawer-input")
-            if drawer_input.count() > 0 and drawer_input.is_visible():
-                drawer_input.fill("Show CAPA status for UGT-TRV-012")
-                drawer_input.press("Enter")
+            # Verify UGT signal_source filter dropdown works (UGT-TRV-022 / REQ-022)
+            sig_filter = page.locator("#ugt-signal-filter")
+            assert sig_filter.count() == 1, "Signal source filter (#ugt-signal-filter) missing"
+            sig_filter.select_option("external_inspiration")
+            page.wait_for_timeout(100)
+            assert page.locator("#ugt-tbody tr").count() >= 1, "Expected UGT-TRV-022 when filtering by external_inspiration"
+            sig_filter.select_option("")
+            page.wait_for_timeout(100)
+
+            # Test custom NL prompts starting with Show / Select / Describe (UGT-TRV-012)
+            chat_input = page.locator("#chat-input")
+            assert chat_input.count() == 1 and chat_input.is_visible(), "Chat drawer input (#chat-input) missing or hidden"
+            for nl_prompt in (
+                "Show CAPA status for UGT-TRV-012",
+                "Select the top gap from the ledger and explain why it happened",
+                "Describe architecture",
+            ):
+                chat_input.fill(nl_prompt)
+                chat_input.press("Enter")
                 page.wait_for_timeout(150)
                 drawer_text = page.locator("#drawer-messages").inner_text()
                 unexpected_errors = [
@@ -143,7 +157,7 @@ def main() -> int:
                     if line.strip().startswith("Error:")
                     and "DuckDB-WASM is still initializing or unavailable offline" not in line
                 ]
-                assert not unexpected_errors, f"Custom NL prompt triggered unexpected Error:\n{unexpected_errors}"
+                assert not unexpected_errors, f"NL prompt {nl_prompt!r} triggered unexpected Error:\n{unexpected_errors}"
 
             # Close drawer if close button exists before switching tabs
             close_btn = page.locator("#btn-close-chat")

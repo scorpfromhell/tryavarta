@@ -1818,10 +1818,21 @@
     }
 
     function isDirectSqlPrompt(p) {
-      return (
-        /^sql:/i.test(p) ||
-        /^(select\s+.+\bfrom\b|with\s+[a-z_][a-z0-9_]*\s+as\s*\(|show\s+(all\s+)?(tables|databases|schemas)\s*;?\s*$|describe\s+[a-z_][a-z0-9_]*\s*;?\s*$)/i.test(p)
-      );
+      const trimmed = p.trim();
+      if (/^sql:/i.test(trimmed)) return true;
+      if (/^show\s+(all\s+)?(tables|databases|schemas)\s*;?\s*$/i.test(trimmed)) return true;
+      if (/^describe\s+(ugt_ledger|adrs_index|rtm|transcripts_index|wg_nodes|wg_edges|change_events|agent_runs)\s*;?\s*$/i.test(trimmed)) return true;
+      if (/^with\s+[a-z_][a-z0-9_]*\s+as\s*\(/i.test(trimmed)) return true;
+      const sel = trimmed.match(/^select\s+(.+?)\s+from\s+([^\s;]+)(.*)$/i);
+      if (!sel) return false;
+      const proj = sel[1].trim();
+      const tbl = sel[2].replace(/["`]/g, "").toLowerCase();
+      const tail = sel[3].trim();
+      const known = new Set(["ugt_ledger", "adrs_index", "rtm", "transcripts_index", "wg_nodes", "wg_edges", "change_events", "agent_runs"]);
+      const knownTbl = known.has(tbl) || /^(information_schema\.|duckdb_)/.test(tbl) || tbl.startsWith("(");
+      const sqlProj = proj === "*" || /[*,().]/.test(proj) || /\b(distinct|as|count|sum|avg|min|max|len)\b/i.test(proj) || /^[a-z_][a-z0-9_]*$/i.test(proj);
+      const sqlTail = !tail || /^(as\s+[a-z_][a-z0-9_]*\s*)?(;|$)/i.test(tail) || /^((as\s+)?[a-z_][a-z0-9_]*\s+)?(where|group\s+by|having|order\s+by|limit|offset|join|inner\s+join|left\s+join|union)\b/i.test(tail);
+      return knownTbl && sqlProj && sqlTail;
     }
 
     async function runLocalPlanner(runId, prompt) {

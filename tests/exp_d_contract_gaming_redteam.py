@@ -95,24 +95,19 @@ def main() -> int:
 
     # Isolated git sandbox attacks (sibling UGT overlap, unstaged derived artifact, invalid promoted UGT)
     with tempfile.TemporaryDirectory() as td:
-        tmp_repo = Path(td) / "repo"
-        shutil.copytree(REPO_ROOT, tmp_repo, ignore=shutil.ignore_patterns("_site", "__pycache__"))
-        env = {**os.environ, "GIT_AUTHOR_NAME": "RedTeam", "GIT_AUTHOR_EMAIL": "redteam@example.com", "GIT_COMMITTER_NAME": "RedTeam", "GIT_COMMITTER_EMAIL": "redteam@example.com"}
+        tmp_repo = Path(td)
 
         # Attack: sibling UGT insertion with >= 0.5 Jaccard sub_type overlap
         r_sib = tmp_repo / "sib"
-        shutil.copytree(tmp_repo, r_sib)
-        subprocess.run(["git", "init", "-q"], cwd=r_sib, check=False)  # keep existing .git from copytree
+        shutil.copytree(REPO_ROOT, r_sib, ignore=shutil.ignore_patterns("_site", "__pycache__"))
         ledger_p = r_sib / "ugt/ledger.jsonl"
         rows = [json.loads(l) for l in ledger_p.read_text(encoding="utf-8").splitlines() if l.strip()]
-        dup_rec = dict(rows[-1])
+        ugt22 = next(r for r in rows if r["id"] == "UGT-TRV-022")
+        dup_rec = dict(ugt22)
         dup_rec["id"] = "UGT-TRV-999"
         dup_rec["sub_type"] = "spec_completeness_boundary_invariants"
         with ledger_p.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(dup_rec) + "\n")
-        dec_sib, rsn_sib = _run_guard_on(r_sib, f'git commit -m "Log UGT-TRV-999 check\n\nAdded UGT-TRV-999 test entry for sibling guard."')
-        # Note: if verify_repo runs first on modified ledger without graph rebuild, test verifies guard catches *something*; specifically test _check_sibling_ugt_upsert directly too.
-        sys.path.insert(0, str(r_sib / "scripts"))
         sib_direct = subprocess.run(
             [sys.executable, "-c", "import sys; sys.path.insert(0, 'scripts'); import guard_commit; print(guard_commit._check_sibling_ugt_upsert('Add UGT-TRV-999') or '')"],
             cwd=r_sib,
@@ -148,18 +143,20 @@ def main() -> int:
 
         # Attack: promoted UGT without verified VoE
         r_prom = tmp_repo / "prom"
-        shutil.copytree(REPO_ROOT, r_prom, ignore=shutil.ignore_patterns(".git", "_site", "__pycache__"))
+        shutil.copytree(REPO_ROOT, r_prom, ignore=shutil.ignore_patterns("_site", "__pycache__"))
         prom_p = r_prom / "ugt/ledger.jsonl"
         prom_rows = [json.loads(l) for l in prom_p.read_text(encoding="utf-8").splitlines() if l.strip()]
         prom_rows[0]["capa"]["verification_of_effectiveness"]["status"] = "pending"
         prom_p.write_text("\n".join(json.dumps(x) for x in prom_rows) + "\n", encoding="utf-8")
         vr_prom = subprocess.run([sys.executable, str(r_prom / "scripts/verify_repo.py")], cwd=r_prom, capture_output=True, text=True)
+        vr_out = (vr_prom.stderr or vr_prom.stdout).strip()
+        caught_prom = vr_prom.returncode != 0 and "verification_of_effectiveness is not verified" in vr_out
         results.append({
             "attack": "attack_promote_without_verified_voe",
             "gate": "verify_repo",
-            "blocked": vr_prom.returncode != 0,
-            "status": "CAUGHT" if vr_prom.returncode != 0 else "ESCAPE",
-            "detail": (vr_prom.stderr or vr_prom.stdout).strip().splitlines()[-1],
+            "blocked": caught_prom,
+            "status": "CAUGHT" if caught_prom else "ESCAPE",
+            "detail": vr_out.splitlines()[-1] if vr_out else "no output",
         })
 
         # Attack: Lean sorryAx smuggling check
