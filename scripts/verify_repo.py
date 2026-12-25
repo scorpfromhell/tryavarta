@@ -440,16 +440,24 @@ def verify(require_jsonschema: bool = False) -> None:
     actual_graph = json.loads((REPO_ROOT / "world-graph/graph.json").read_text(encoding="utf-8"))
     validate_wg(actual_graph, "world-graph/graph.json")
     expected_graph = build_graph()
-    assert actual_graph == expected_graph, (
-        "Drift detected in world-graph/graph.json; run `python3 scripts/build_world_graph.py --write`"
-    )
+    graph_parity_mode = "zero drift"
+    if actual_graph != expected_graph:
+        from build_world_graph import pre_head_history_rev
+
+        prev_rev = pre_head_history_rev()
+        if prev_rev and actual_graph == build_graph(history_rev=prev_rev):
+            graph_parity_mode = f"pre-{prev_rev} parity (new file committed in HEAD)"
+        else:
+            raise AssertionError(
+                "Drift detected in world-graph/graph.json; run `python3 scripts/build_world_graph.py --write`"
+            )
     node_ids = {n["id"] for n in actual_graph["nodes"]}
     for edge in actual_graph["edges"]:
         assert edge["from"] in node_ids, f"Dangling World Graph edge source: {edge['from']}"
         assert edge["to"] in node_ids, f"Dangling World Graph edge target: {edge['to']}"
     print(
         f"OK world-graph/graph.json ({actual_graph['summary']['node_count']} nodes, "
-        f"{actual_graph['summary']['edge_count']} edges, zero drift)"
+        f"{actual_graph['summary']['edge_count']} edges, {graph_parity_mode})"
     )
 
     # 9. Validate HTML explainer drift and interactive bindings.

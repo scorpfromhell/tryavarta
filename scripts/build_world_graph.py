@@ -74,12 +74,33 @@ def _discover_artifacts() -> list[str]:
     return sorted(artifacts)
 
 
-def _git_history_index() -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
+def pre_head_history_rev() -> str | None:
+    """Return the commit immediately preceding the tip commit (handles synthetic PR merge commits)."""
+    rev_check = subprocess.run(
+        ["git", "rev-parse", "--verify", "HEAD^2^1"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if rev_check.returncode == 0:
+        return "HEAD^2^1"
+    parent_check = subprocess.run(
+        ["git", "rev-parse", "--verify", "HEAD^1"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if parent_check.returncode == 0:
+        return "HEAD^1"
+    return None
+
+
+def _git_history_index(rev: str = "HEAD") -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
     """Return (commit_sha -> iso_ts, rel_path -> (first_commit_sha, first_iso_ts))."""
     commit_ts: dict[str, str] = {}
     file_first: dict[str, tuple[str, str]] = {}
     res = subprocess.run(
-        ["git", "log", "--reverse", "--format=__C__%H|%cI", "--name-only"],
+        ["git", "log", "--no-merges", "--reverse", "--format=__C__%H|%cI", "--name-only", rev],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
@@ -99,13 +120,13 @@ def _git_history_index() -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
     return commit_ts, file_first
 
 
-def build_graph() -> dict[str, Any]:
+def build_graph(history_rev: str = "HEAD") -> dict[str, Any]:
     adrs = _load_jsonl(REPO_ROOT / "adrs" / "index.jsonl")
     ugts = _load_jsonl(REPO_ROOT / "ugt" / "ledger.jsonl")
     transcripts = _load_jsonl(REPO_ROOT / "transcripts" / "index.jsonl")
     rtm_entries = _load_jsonl(REPO_ROOT / "world-graph" / "rtm.jsonl")
     artifacts = _discover_artifacts()
-    commit_ts, file_first = _git_history_index()
+    commit_ts, file_first = _git_history_index(history_rev)
 
     nodes_map: dict[str, dict[str, Any]] = {}
     edges_set: set[tuple[str, str, str]] = set()
