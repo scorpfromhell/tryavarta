@@ -7,14 +7,14 @@
   <meta name="description" content="Stop letting coding agents grade their own homework. Tryāvarta is a vendor-agnostic, neurosymbolic three-loop architecture separating probabilistic authoring from deterministic signing." />
   <link rel="canonical" href="https://scorpfromhell.github.io/tryavarta/" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Tryāvarta — Enterprise Verification Engineering (RFD v0.0.3)" />
+  <meta property="og:title" content="Tryāvarta — Enterprise Verification Engineering (RFD v0.0.5)" />
   <meta property="og:description" content="A vendor-agnostic, neurosymbolic three-loop architecture separating probabilistic coding agents from deterministic promotion signing." />
   <meta property="og:url" content="https://scorpfromhell.github.io/tryavarta/" />
   <meta property="og:image" content="https://scorpfromhell.github.io/tryavarta/og-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Tryāvarta — Enterprise Verification Engineering (RFD v0.0.3)" />
+  <meta name="twitter:title" content="Tryāvarta — Enterprise Verification Engineering (RFD v0.0.5)" />
   <meta name="twitter:description" content="Stop letting AI coding agents grade their own homework. Open RFD for neurosymbolic verification across CI/CD." />
   <meta name="twitter:image" content="https://scorpfromhell.github.io/tryavarta/og-preview.png" />
   <style>
@@ -1674,7 +1674,7 @@
       <!-- 3I. Measuring Verification & CAPA ROI + Post-v0.0.1 Lessons -->
       <h3 class="sub-heading">3I. Measuring Verification &amp; CAPA ROI (Post-v0.0.1 RFD Lessons)</h3>
       <p style="font-size: 0.94rem; color: var(--text-secondary); margin-bottom: 0.9rem;">
-        Dogfooding Tryāvarta from <code>v0.0.1</code> through <code>v0.0.3</code> surfaced concrete operational refinements now baked into the reference architecture and visible in the <a href="dashboard.html" style="font-weight: 700; color: #0f766e;">Observatory Dashboard</a>:
+        Dogfooding Tryāvarta from <code>v0.0.1</code> through <code>v0.0.5</code> surfaced concrete operational refinements now baked into the reference architecture and visible in the <a href="dashboard.html" style="font-weight: 700; color: #0f766e;">Observatory Dashboard</a>:
       </p>
       <div class="card-grid" style="margin-bottom: 0;">
         <div class="card">
@@ -1704,6 +1704,10 @@
         <div class="card" style="border-top: 3px solid var(--emerald);">
           <h4 style="margin-top:0;">7. Spec Completeness, Boundary Exhaustion &amp; Lean 4 <span class="badge badge-emerald">Pass 2 &middot; Verified in CI</span></h4>
           <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Shadow-Mode experiments inspired by Fowler&rsquo;s Rattle + Lean HTTP/1.1 findings surfaced <code>3</code> missing schema/spec-vacuity checks in <code>verify_repo.py</code> (<code>UGT-TRV-024</code>), <code>3</code> <code>guard_commit.py</code> shell-parser escapes (<code>UGT-TRV-023</code>), and <code>3</code> <code>isDirectSqlPrompt</code> NL routing leaks (<code>UGT-TRV-012</code> reopened). After CAPA remediation, strict <code>exp_a</code> (<code>11/11</code>), <code>exp_b</code> (<code>31/31</code>), Core <code>Lean 4.37.1</code> proofs (<code>TryavartaPolicy.lean</code>), and <code>exp_d</code> (<code>11/11</code>) graduated under <code>ADR-0017</code> Accepted &amp; <code>REQ-022..025</code> (CI run <code>51526261025</code>).</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--emerald);">
+          <h4 style="margin-top:0;">8. Protected <code>main</code>, Pre-<code>HEAD</code> Graph Parity &amp; C# Pilot <span class="badge badge-emerald">v0.0.5 &middot; Verified</span></h4>
+          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Active repository ruleset <code>30502224</code> enforces PR-only merge commits, deletion/force-push protection, and strict CI checks on <code>main</code> (<code>UGT-TRV-011</code>). <code>verify_repo.py</code> now supports exact pre-<code>HEAD</code> World Graph parity for commits introducing new files (<code>UGT-TRV-019</code>). A non-blocking C# <code>pulse-csharp</code> Shadow-Mode pilot (<code>UGT-TRV-025</code>, CI run <code>51803074515</code>) validated incremental brownfield seam verification (<code>TranslateAnnotatedOnly</code>), IL erasure, and spec mutation (<code>27/30 &rarr; 28/30</code>).</p>
         </div>
       </div>
     </section>
@@ -2493,8 +2497,8 @@
             <tr>
               <td><strong>PDD Kit (Proof-Driven Development Kit)</strong><br><span class="mono-tag">githubnext/pdd-kit</span></td>
               <td>Inner Spec / Prover Kit &rarr; Gate 2B Checks</td>
-              <td>Microsoft Research &amp; GitHub Next multi-language verification kit (Lean 4, Verus, LemmaScript TS&rarr;Lean, Pulse C/C#, Gobra, TLA+/Apalache/TLC) with <code>specreview</code>, <strong>SPOTs</strong>, <code>mutate</code>/<code>differential</code>/<code>spec-quality</code> bars (100% non-equivalent kill, 1,000+ inputs or 100+ traces), and <code>trust-gate.mjs</code> <code>// TRUSTED:</code> TCB accounting. <strong>Strict Airlock Rule:</strong> dual cross-family LLM adversaries assist Inner Loop discovery and equivalent-mutant triage only—never Gate 2B promotion authority; file-hash freshness checks are not SCITT/COSE receipts, and Python stays a trusted boundary with tests (<code>v0.0.0</code> research prototype).</td>
-              <td><span class="badge badge-amber">Shadow-Mode Pilot</span><br><span class="mono-tag">MIT</span></td>
+              <td>Microsoft Research &amp; GitHub Next multi-language verification kit (Lean 4, Verus, LemmaScript TS&rarr;Lean, Pulse C/C#, Gobra, TLA+/Apalache/TLC) with <code>specreview</code>, <strong>SPOTs</strong>, <code>mutate</code>/<code>differential</code>/<code>spec-quality</code> bars (100% non-equivalent kill, 1,000+ inputs or 100+ traces), and <code>trust-gate.mjs</code> <code>// TRUSTED:</code> TCB accounting. <strong>C# Pilot Validated (<code>v0.0.18</code>, <code>UGT-TRV-025</code>, CI run <code>51803074515</code>):</strong> <code>19.8s</code> cold install (Sigstore-verified), <code>2m33s</code> cold CI, <code>FormatLegacyAuditLine</code> <code>EXEMPT</code> under <code>[assembly: TranslateAnnotatedOnly]</code>, zero <code>PalLang</code> in Release IL, .NET <code>10.0.115</code> SHA-256 Git workaround, <code>mutate --kind spec</code> <code>27/30 &rarr; 28/30</code>. <strong>Strict Airlock Rule:</strong> dual cross-family LLM adversaries assist Inner Loop discovery and equivalent-mutant triage only—never Gate 2B promotion authority; file-hash freshness checks are not SCITT/COSE receipts, and Python stays a trusted boundary with tests.</td>
+              <td><span class="badge badge-emerald">CI Verified (C# Pilot)</span><br><span class="mono-tag">MIT</span></td>
             </tr>
           </tbody>
         </table>
@@ -2510,7 +2514,7 @@
   </main>
 
   <footer>
-    Tryāvarta (त्र्यावर्तः) &middot; Enterprise Verification Engineering RFD (v0.0.3) &middot; Licensed under Apache-2.0 &middot;
+    Tryāvarta (त्र्यावर्तः) &middot; Enterprise Verification Engineering RFD (v0.0.5) &middot; Licensed under Apache-2.0 &middot;
     <a href="https://github.com/scorpfromhell/tryavarta" target="_blank" rel="noopener noreferrer">GitHub Repo</a> &middot;
     <a href="https://github.com/scorpfromhell/tryavarta/discussions" target="_blank" rel="noopener noreferrer">GitHub Discussions</a> &middot;
     <a href="rfd-summary.md">3-Min Summary</a> &middot;

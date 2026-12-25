@@ -33,12 +33,21 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      - name: Cache pinned PDD Kit proof tools (~/.pdd-kit/tools)
+        id: pdd-tools-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.pdd-kit/tools
+          key: pdd-kit-pulse-csharp-${{ runner.os }}-0.0.18-b569258c-c095e344
+
       - name: Install PDD Kit 0.0.18 (--minimal) & pinned pulse-csharp toolchain
         run: |
           curl -fsSL https://raw.githubusercontent.com/githubnext/pdd-kit/main/scripts/install.sh \
             | bash -s -- --minimal --version 0.0.18
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          "$HOME/.local/bin/pdd-kit" tool pulse-csharp install
+          if [ "${{ steps.pdd-tools-cache.outputs.cache-hit }}" != "true" ]; then
+            "$HOME/.local/bin/pdd-kit" tool pulse-csharp install
+          fi
           "$HOME/.local/bin/pdd-kit" tool pulse-csharp ready
 
       - name: Run palcs, F* & committed trust-gate.mjs

@@ -3,7 +3,7 @@
 **Enterprise Verification Engineering: A Neurosymbolic Three-Loop Architecture**
 
 > **Status:** RFD · Open for Discussion  
-> **Version:** `v0.0.4` (RFD stage)  
+> **Version:** `v0.0.5` (RFD stage)  
 > **License:** Apache-2.0
 
 *Etymology:* From Sanskrit **Tryāvartaḥ** (*tri* "three" + *āvarta* "cycle, returning turn, vortex") — three distinct engineering loops converging around a single shared institutional memory.
@@ -104,7 +104,7 @@ flowchart LR
   * **AEL (`ael.sh`) + KCL (CNCF):** Typed, KCL-backed App World Graph and deterministic drift checks (`ael.lock`).
   * **`agent-trace` (`agent-strace`):** Zero-LLM local session provenance and `cognitive-debt` tracking (strictly left of the Airlock).
   * **Apache Maka (Incubating):** Optional OS-sandboxed Inner Loop runtime host (workstation traces never replace Middle Loop receipts).
-  * **PDD Kit (`githubnext/pdd-kit`):** Multi-language formal verification & spec-quality kit (Lean 4, Verus, LemmaScript, Pulse C/C#, Gobra, TLA+) with SPOTs, mutation/differential gates, and `// TRUSTED:` accounting (`trust-gate.mjs`). **Airlock rule:** cross-family LLM adversaries assist Inner Loop discovery; only deterministic CI checks belong in Gate 2B.
+  * **PDD Kit (`githubnext/pdd-kit`):** Multi-language formal verification & spec-quality kit (Lean 4, Verus, LemmaScript, Pulse C/C#, Gobra, TLA+) with SPOTs, mutation/differential gates, and `// TRUSTED:` accounting (`trust-gate.mjs`). **Validated C# Shadow-Mode Pilot ([`experiments/pdd-kit-csharp-pilot/`](experiments/pdd-kit-csharp-pilot/README.md), CI run [`51803074515`](https://github.com/scorpfromhell/tryavarta/actions/runs/51803074515)):** `19.8s` cold install (Sigstore-verified), `2m33s` cold CI, `FormatLegacyAuditLine` `EXEMPT` under `[assembly: TranslateAnnotatedOnly]`, zero `PalLang` in Release IL, and `mutate --kind spec` `27/30 → 28/30`. **Airlock rule:** cross-family LLM adversaries assist Inner Loop discovery; only deterministic CI checks belong in Gate 2B.
 
 ---
 
@@ -217,7 +217,7 @@ Tryāvarta follows a stage-gated Semantic Versioning plan ([ADR-0008](adrs/ADR-0
 
 | Stage | SemVer | Milestone |
 | :--- | :--- | :--- |
-| **RFD** *(current)* | `0.0.x` (`v0.0.1` → `v0.0.4`) | Open discussion, interactive explainer, 3-minute RFD summary, agent implementation guide, Draft 2020-12 schemas, formal specs, Playwright E2E, CAPA & ROI Observatory, Structural Burden & comprehension tax, `signal_source` DRE isolation, and strict Spec-Vacuity / Boundary / Lean 4.37.1 / Red-Team CI gates |
+| **RFD** *(current)* | `0.0.x` (`v0.0.1` → `v0.0.5`) | Open discussion, interactive explainer, 3-minute RFD summary, agent implementation guide, Draft 2020-12 schemas, formal specs, Playwright E2E, CAPA & ROI Observatory, Structural Burden & comprehension tax, `signal_source` DRE isolation, strict Spec-Vacuity / Boundary / Lean 4.37.1 / Red-Team CI gates, active `main` ruleset (`30502224`), pre-`HEAD` World Graph parity, and C# `pulse-csharp` Shadow-Mode pilot |
 | **RFC** | `0.1.0` (`0.x.y`) | Normative Markdown RFC specs (`MUST`/`SHOULD` invariants), versioned schemas, CI templates |
 | **Formalized** | `1.0.0`+ | Stable framework, policy packs, conformance fixtures, signed release provenance |
 
