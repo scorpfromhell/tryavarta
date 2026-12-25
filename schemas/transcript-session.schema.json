@@ -63,6 +63,7 @@
       "enum": [
         "native_runtime_jsonl",
         "in_session_verbatim",
+        "in_session_summary",
         "manual_verbatim_export"
       ]
     },
@@ -70,7 +71,8 @@
       "type": "string",
       "enum": [
         "full_runtime_events",
-        "user_and_assistant_messages"
+        "user_and_assistant_messages",
+        "user_verbatim_assistant_summary"
       ]
     },
     "native_transcript_available": {
@@ -119,5 +121,61 @@
       "type": "string",
       "minLength": 1
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "capture_mode": {
+            "const": "in_session_summary"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verbatim_scope": {
+            "const": "user_verbatim_assistant_summary"
+          },
+          "native_transcript_available": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verbatim_scope": {
+            "const": "user_verbatim_assistant_summary"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "capture_mode": {
+            "const": "in_session_summary"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "capture_mode": {
+            "const": "native_runtime_jsonl"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verbatim_scope": {
+            "const": "full_runtime_events"
+          },
+          "native_transcript_available": {
+            "const": true
+          }
+        }
+      }
+    }
+  ]
 }

@@ -9,13 +9,14 @@
 
 | Module | Responsibility | Inputs | Outputs / Exit Codes |
 |---|---|---|---|
-| [`scripts/verify_repo.py`](../../scripts/verify_repo.py) | Shared Gate 2A/2B kernel across hooks and CI | Schemas, JSONL ledgers, specs, HTML, hooks | `0` pass, non-zero fail-closed |
-| [`scripts/build_world_graph.py`](../../scripts/build_world_graph.py) | Deterministic World Graph synthesizer & drift detector | `rtm.jsonl`, `adrs/index.jsonl`, `ugt/ledger.jsonl`, `transcripts/index.jsonl`, `specs/` | `world-graph/graph.json` |
+| [`scripts/verify_repo.py`](../../scripts/verify_repo.py) | Shared Gate 2A/2B kernel across hooks and CI (incl. transcript `capture_mode`/`verbatim` parity, pre-`HEAD` World Graph fallback, and single-step SemVer bump) | Schemas, JSONL ledgers, specs, HTML, hooks | `0` pass, non-zero fail-closed |
+| [`scripts/build_world_graph.py`](../../scripts/build_world_graph.py) | Deterministic World Graph synthesizer & drift detector (`--no-merges`, `pre_head_history_rev()`, ignores `bin/`/`obj/`) | `rtm.jsonl`, `adrs/index.jsonl`, `ugt/ledger.jsonl`, `transcripts/index.jsonl`, `specs/` | `world-graph/graph.json` |
 | [`scripts/build_metrics.py`](../../scripts/build_metrics.py) | Deterministic git-history surface & PA exposure extractor | `git log --reverse`, `ugt/ledger.jsonl` | `metrics/change-events.jsonl` |
-| [`scripts/capture_transcript.py`](../../scripts/capture_transcript.py) | Stop-hook transcript capture & secret scanner | Host/in-session messages | `transcripts/sessions/*.jsonl`, `transcripts/index.jsonl` |
+| [`scripts/capture_transcript.py`](../../scripts/capture_transcript.py) | Stop-hook transcript capture & secret scanner (honest `in_session_summary` vs `in_session_verbatim`) | Host/in-session messages | `transcripts/sessions/*.jsonl`, `transcripts/index.jsonl` |
 | [`tests/test_pages_e2e.py`](../../tests/test_pages_e2e.py) | Headless Chromium E2E oracle for static Pages UI | Local HTTP server + `docs/*.html` | `0` pass, assertion failure on errors |
 | [`specs/formal/TryavartaPolicy.lean`](../../specs/formal/TryavartaPolicy.lean) | Independent Lean 4 specification for UGT/CAPA, DRE isolation & PAC-2026 arbitrary-sequence invariants (`ADR-0017`) | Core Lean 4 theorem prover (`v4.37.1` in CI) | Kernel-checked proof exit `0` |
 | [`tests/exp_a_spec_vacuity.py`](../../tests/exp_a_spec_vacuity.py) .. `exp_d_*` | CI-enforced regression & red-team suites (`--strict` in `verify.yml`: Spec-Vacuity `11/11`, Boundary Exhaustion `31/31`, Lean Differential, Contract-Gaming `11/11`) | Repo specs, parsers, hooks, Lean `#eval` | Exit `0` when all guards hold |
+| [`experiments/pdd-kit-csharp-pilot/`](../../experiments/pdd-kit-csharp-pilot/README.md) | Non-blocking C# `pulse-csharp` (`palcs` + F\*) Shadow-Mode pilot with `[assembly: TranslateAnnotatedOnly]` & `.github/pdd-kit/trust-gate.mjs` (`UGT-TRV-025`) | `pdd-kit 0.0.18 --minimal` + `.github/workflows/pdd-kit-shadow.yml` | Report-only; outside `main` ruleset `30502224` |
 | [`docs/dashboard.html`](../../docs/dashboard.html) | Static DuckDB-WASM Observatory + AG-UI/A2UI/WebMCP drawer | `./ugt/ledger.jsonl`, `./metrics/change-events.jsonl`, `./world-graph/*`, `./adrs/*`, `./transcripts/*` | Interactive charts, SQL tables, A2UI cards |
 
 ## 2. Deterministic Counterfactual & ROI Computation

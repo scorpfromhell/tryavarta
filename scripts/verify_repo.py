@@ -325,11 +325,31 @@ def verify(require_jsonschema: bool = False) -> None:
         raw_text = tpath.read_text(encoding="utf-8")
         lines = [line for line in raw_text.splitlines() if line.strip()]
         assert lines, f"Transcript file is empty: {trn['transcript_path']}"
+        parsed_rows: list[dict[str, Any]] = []
         for ln_no, line in enumerate(lines, start=1):
             try:
-                json.loads(line)
+                parsed_rows.append(json.loads(line))
             except json.JSONDecodeError as exc:
                 raise SystemExit(f"Invalid JSONL in {trn['transcript_path']}:{ln_no}: {exc}")
+        # Enforce honest capture_mode / verbatim_scope parity between index.jsonl and session file (UGT-TRV-026).
+        if parsed_rows and parsed_rows[0].get("type") == "session_meta":
+            meta = parsed_rows[0]
+            assert meta.get("capture_mode") == trn["capture_mode"], (
+                f"Transcript {sid}: session_meta capture_mode {meta.get('capture_mode')!r} != index {trn['capture_mode']!r}"
+            )
+            assert meta.get("verbatim_scope") == trn["verbatim_scope"], (
+                f"Transcript {sid}: session_meta verbatim_scope {meta.get('verbatim_scope')!r} != index {trn['verbatim_scope']!r}"
+            )
+        msgs = [r for r in parsed_rows if r.get("type") == "message"]
+        if trn["capture_mode"] == "in_session_summary":
+            asst_msgs = [m for m in msgs if m.get("role") == "assistant"]
+            assert any(m.get("verbatim") is False for m in asst_msgs), (
+                f"Transcript {sid}: in_session_summary requires at least one assistant message with verbatim=false (UGT-TRV-026)"
+            )
+        elif trn["capture_mode"] == "in_session_verbatim":
+            assert all(m.get("verbatim") is not False for m in msgs), (
+                f"Transcript {sid}: in_session_verbatim cannot contain messages with verbatim=false (UGT-TRV-026)"
+            )
         secret_hits = scan_for_secrets(raw_text)
         if secret_hits:
             raise SystemExit(
@@ -345,7 +365,7 @@ def verify(require_jsonschema: bool = False) -> None:
         f"Unindexed or missing transcript files: disk-only={sorted(disk_trn_files - indexed_trn_files)}, "
         f"index-only={sorted(indexed_trn_files - disk_trn_files)}"
     )
-    print(f"OK transcripts/index.jsonl & verbatim files ({len(trn_records)} session(s), secret scan clean)")
+    print(f"OK transcripts/index.jsonl & session files ({len(trn_records)} session(s), mode/verbatim parity & secret scan clean)")
 
     # 5. Validate ADRs (schema, 1:1 file parity, SHA-256, markdown links).
     adr_records = _load_jsonl(REPO_ROOT / "adrs/index.jsonl")
