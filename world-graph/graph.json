@@ -313,7 +313,7 @@
       "type": "artifact",
       "label": "README.md",
       "path": "README.md",
-      "sha256": "f1a089afaebba7a7508c9a8df427dddd0d4788ff7f0d86c13a3d97aaae15cd7d",
+      "sha256": "49341fb18b187963b9cc64bb4e2564b4941e1587f23866d05c855910f2d6ef3b",
       "valid_from_commit": "e657aa5c0e03c8134e56bf71bcd72020d5bbe268f208aeaae9c25c19415c7737",
       "valid_from": "2026-12-22T18:05:02+05:30"
     },
@@ -520,7 +520,7 @@
       "type": "artifact",
       "label": "docs/enterprise_verification_engineering.html",
       "path": "docs/enterprise_verification_engineering.html",
-      "sha256": "5d63bdf966b99d418e10252cea3de82be554e6d6736d99de1288906f2122ddf3",
+      "sha256": "7a3c1ba8e16ee3e0cd287c1a845d0ec8dda6ba9d34825cc19246da537a0a549e",
       "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743",
       "valid_from": "2026-12-22T13:11:14Z"
     },
@@ -538,7 +538,7 @@
       "type": "artifact",
       "label": "docs/rfd-summary.md",
       "path": "docs/rfd-summary.md",
-      "sha256": "9d90892c001deafcbdfd5fca86e214b933f822d8cfab4e0034e0ceb94814ba59",
+      "sha256": "9c308ef53bba86de29204bbf0c1318d570a53e597db878dfdf1959fed00474e2",
       "valid_from_commit": "e3f87484ece707f0b6618a6b730b86c979b1406a6773c6e6eaa5e60f78e88b0b",
       "valid_from": "2026-12-23T09:18:54Z"
     },
@@ -565,7 +565,7 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "2e6752c46034406c0b3c1eec92c6f1eba6e5c592671d8aef0072a5b4664b3c97",
+      "sha256": "c7c78e3789f4ad1c0782c5a1a24065a457fbd3735b7ab74457e0688a301e06e8",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -574,7 +574,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "1e32527e6421429a4e20a87cbb9b30297e5d8ae500c5373faf39adc73871b212",
+      "sha256": "be825261581b13d03d0c9ba1ce0418399684937cdf60bed50aa09a8098f3f274",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -844,7 +844,7 @@
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "5099184d27d77f9a4e67620be6d170009f15c7aab0f095fab8e6537e9dc34cd0",
+      "sha256": "76ac1ffe7856d8b8f2da7fa06b228ee4c3bfb737d27c22722dbcf1434d4e13a0",
       "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78",
       "valid_from": "2026-12-22T14:36:13Z"
     },
@@ -880,7 +880,7 @@
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-24-001.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-24-001.jsonl",
-      "sha256": "04c20a2ea0cdd8e3678f3ee13ac941924abd073ce377f152703c6636c8e63162",
+      "sha256": "6fe61e1fc98c8fd40f005d4551cacf3f57df34af490460b54c135604ac65df0b",
       "valid_from_commit": "d69fb0444be08f2d422ce841f7cc850d36a207f0a3d0a2194af5c7518d5fad99",
       "valid_from": "2026-12-24T05:55:22Z"
     },
@@ -889,7 +889,7 @@
       "type": "artifact",
       "label": "ugt/ledger.jsonl",
       "path": "ugt/ledger.jsonl",
-      "sha256": "21712fe375ec66561c39f30b79761e022c835459dc9cc24dc31e7e1f6927085d",
+      "sha256": "1a87ff2eedd4ae4129289e15a04d23f8c81fe1a1298fdf79f25ea2f136c882cb",
       "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80",
       "valid_from": "2026-12-22T14:02:52Z"
     },
@@ -907,7 +907,7 @@
       "type": "artifact",
       "label": "world-graph/rtm.jsonl",
       "path": "world-graph/rtm.jsonl",
-      "sha256": "2ef27e60ce713a9bfd7a1febad6bcc26a59983c29b11de5ff77f662a9d66e2af",
+      "sha256": "5d0c843dde44fe03e65be4a02f581ca92d0079e81ecc888516532d17b8d4fdac",
       "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78",
       "valid_from": "2026-12-22T14:36:13Z"
     },
@@ -1325,6 +1325,14 @@
       "valid_from": "2026-12-22T14:02:52Z"
     },
     {
+      "id": "git:commit:sha256:ad83d4ed7aec6db7d83653b78610cc95b6d8496e662e5028eeccc45b2eb84780",
+      "type": "commit",
+      "label": "commit ad83d4ed7aec",
+      "sha256": "ad83d4ed7aec6db7d83653b78610cc95b6d8496e662e5028eeccc45b2eb84780",
+      "valid_from_commit": "ad83d4ed7aec6db7d83653b78610cc95b6d8496e662e5028eeccc45b2eb84780",
+      "valid_from": "2026-12-25T13:01:47Z"
+    },
+    {
       "id": "git:commit:sha256:ae711f288ccb49fffc9de3b42f28cd0996fa2a4a19779c9ae142da7bfa924a8f",
       "type": "commit",
       "label": "commit ae711f288ccb",
@@ -1680,7 +1688,7 @@
       "label": "TRN-2026-12-24-001 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-24-001.jsonl",
       "status": "completed",
-      "sha256": "04c20a2ea0cdd8e3678f3ee13ac941924abd073ce377f152703c6636c8e63162",
+      "sha256": "6fe61e1fc98c8fd40f005d4551cacf3f57df34af490460b54c135604ac65df0b",
       "valid_from": "2026-12-24T05:55:22Z",
       "valid_from_commit": "d69fb0444be08f2d422ce841f7cc850d36a207f0a3d0a2194af5c7518d5fad99"
     },
@@ -3837,6 +3845,13 @@
       "to": "transcript:TRN-2026-12-22-001",
       "valid_from": "2026-12-22T14:02:52Z",
       "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "git:commit:sha256:ad83d4ed7aec6db7d83653b78610cc95b6d8496e662e5028eeccc45b2eb84780",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-24-001",
+      "valid_from": "2026-12-25T13:01:47Z",
+      "valid_from_commit": "ad83d4ed7aec6db7d83653b78610cc95b6d8496e662e5028eeccc45b2eb84780"
     },
     {
       "from": "git:commit:sha256:b2d7f5f6e98eb297329451fce24cb927aea1b3d22b980393bec2a6ec488fbca6",
@@ -7067,13 +7082,13 @@
     }
   ],
   "summary": {
-    "node_count": 223,
-    "edge_count": 741,
+    "node_count": 224,
+    "edge_count": 742,
     "nodes_by_type": {
       "adr": 17,
       "artifact": 82,
       "check": 35,
-      "commit": 36,
+      "commit": 37,
       "requirement": 25,
       "transcript": 4,
       "ugt": 24
@@ -7086,7 +7101,7 @@
       "governs": 134,
       "hardened_artifact": 102,
       "implemented_by": 127,
-      "produced_in_session": 32,
+      "produced_in_session": 33,
       "recorded_gap": 27,
       "satisfies": 31,
       "verified_by": 51
