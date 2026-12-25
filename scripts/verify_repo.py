@@ -621,13 +621,32 @@ def verify(require_jsonschema: bool = False) -> None:
         latest_tag = tag_res.stdout.splitlines()[0].strip()
         readme_text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         agents_text = (REPO_ROOT / "agents.md").read_text(encoding="utf-8")
-        assert f"> **Version:** `{latest_tag}`" in readme_text, (
-            f"README.md Version banner is stale; expected {latest_tag!r} (UGT-TRV-014)"
+        banner_match = re.search(r"> \*\*Version:\*\* `(v\d+\.\d+\.\d+)`", readme_text)
+        assert banner_match, "README.md is missing `> **Version:** `vX.Y.Z`` banner (UGT-TRV-014)"
+        readme_tag = banner_match.group(1)
+        latest_match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", latest_tag)
+        if latest_match:
+            lmaj, lmin, lpat = (int(x) for x in latest_match.groups())
+            allowed_tags = {
+                latest_tag,
+                f"v{lmaj}.{lmin}.{lpat + 1}",
+                f"v{lmaj}.{lmin + 1}.0",
+                f"v{lmaj + 1}.0.0",
+            }
+            assert readme_tag in allowed_tags, (
+                f"README.md Version banner is {readme_tag!r}; expected {latest_tag!r} "
+                f"or next SemVer release bump (UGT-TRV-014)"
+            )
+            tag_mode = "matches" if readme_tag == latest_tag else f"prepares next release from {latest_tag}"
+        else:
+            assert readme_tag == latest_tag, (
+                f"README.md Version banner is stale; expected {latest_tag!r} (UGT-TRV-014)"
+            )
+            tag_mode = "matches"
+        assert readme_tag in agents_text, (
+            f"agents.md is missing version tag {readme_tag!r} (UGT-TRV-014)"
         )
-        assert latest_tag in agents_text, (
-            f"agents.md is missing latest release tag {latest_tag!r} (UGT-TRV-014)"
-        )
-        print(f"OK SemVer tag parity ({latest_tag} matches README.md & agents.md)")
+        print(f"OK SemVer tag parity ({readme_tag} {tag_mode} in README.md & agents.md)")
 
     # 14. Fail closed on case-insensitive path collisions across the repo (macOS/Windows safety).
     seen_lower: dict[str, str] = {}

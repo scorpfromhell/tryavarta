@@ -36,6 +36,7 @@
 | `dotnet build -c Release` | Pass (`0 Warning(s), 0 Error(s)`) after setting `<EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>` |
 | `pdd-kit tool pulse-csharp mutate --kind spec` (Run 1) | `27/30` killed (`90%`), 3 survivors: caught missing `voeStatus == 2` (`VoeWaived`) SPOT coverage and 1 redundant `[Ensures("hoursRemaining > 0 \|\| !Result")]` clause |
 | `pdd-kit tool pulse-csharp mutate --kind spec` (Run 2, after adding `WaivedVoeCannotPromote` & `C1WaiverZeroHoursRejected` and dropping redundant clause) | `28/30` killed (`93%`), 2 survivors: `voeStatus <= 2 -> <= 3` (weakened precondition, equivalent on `0..2`) and redundant `tier != 1 \|\| hoursRemaining <= 24 \|\| !Result -> <= 25` |
+| GitHub Actions `ubuntu-latest` (cold, run [`51803074515`](https://github.com/scorpfromhell/tryavarta/actions/runs/51803074515)) | **`pass` in `2m33s`** (`trust account: justified`, `FormatLegacyAuditLine` `EXEMPT`, zero `PalLang` in Release IL, `28/30` spec mutation; `actions/cache@v6` added for `~/.pdd-kit/tools`) |
 
 ## Real-World Findings & Caveats
 
