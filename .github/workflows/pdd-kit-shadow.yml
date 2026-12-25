@@ -1,0 +1,81 @@
+name: PDD Kit C# Shadow-Mode Pilot (Non-Blocking)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "experiments/pdd-kit-csharp-pilot/**"
+      - ".github/pdd-kit/trust-gate.mjs"
+      - ".github/workflows/pdd-kit-shadow.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  pulse-csharp-shadow:
+    name: Shadow-Mode C# Verification (pulse-csharp)
+    runs-on: ubuntu-latest
+    # Strictly non-blocking Shadow-Mode trial (UGT-TRV-025); never listed in main ruleset 30502224.
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Set up .NET 10 SDK (Release build & MSBuild evaluation)
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install PDD Kit 0.0.18 (--minimal) & pinned pulse-csharp toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/githubnext/pdd-kit/main/scripts/install.sh \
+            | bash -s -- --minimal --version 0.0.18
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/pdd-kit" tool pulse-csharp install
+          "$HOME/.local/bin/pdd-kit" tool pulse-csharp ready
+
+      - name: Run palcs, F* & committed trust-gate.mjs
+        run: |
+          tools="$HOME/.pdd-kit/tools"
+          sdk="$tools/dotnet-sdk/10.0.405"
+          d="$tools/pal-csharp/b569258c78f65366a5591f75f82b558d6f3f52db"
+          fs="$tools/fstar/c095e34473bef93c632c80b6db7111b3075626c8"
+          z3="$fs/lib/fstar/z3-5.3.0/bin/z3"
+          w="$(mktemp -d)"
+          trap 'rm -rf "$w"' EXIT
+          mkdir -p "$w/out" "$w/cache"
+          files="experiments/pdd-kit-csharp-pilot/PromotionPolicy.cs experiments/pdd-kit-csharp-pilot/PromotionPolicySpots.cs"
+          DOTNET_ROOT="$sdk" DOTNET_CLI_HOME="$sdk/cli-home" DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
+            "$sdk/dotnet" "$d/palcs/palcs.dll" -o "$w/out" --print-ir $files > "$w/out/palcs.ir" 2>&1
+          for f in "$w"/out/*.fsti "$w"/out/*.fst; do
+            [ -e "$f" ] || continue
+            "$fs/bin/fstar.exe" --smt "$z3" --cache_checked_modules --cache_dir "$w/cache" \
+              --already_cached Prims,FStar,Pulse,Pulse.Main,Pulse.Nolib,Pulse.Class,Pulse.Lib,PulseCore \
+              --include "$d/pulse" --include "$d/pulse/_cache" --include "$w/out" \
+              --report_assumes warn --message_format json "$f" > "$f.messages" 2>&1
+          done
+          node .github/pdd-kit/trust-gate.mjs pulse-csharp \
+            --out "$w/out" --palcs "$d" \
+            --project experiments/pdd-kit-csharp-pilot/Tryavarta.PolicyPilot.csproj \
+            $files
+
+      - name: Check IL erasure & Release build (PAL undefined)
+        run: |
+          pdd-kit tool pulse-csharp il \
+            experiments/pdd-kit-csharp-pilot/PromotionPolicy.cs \
+            experiments/pdd-kit-csharp-pilot/PromotionPolicySpots.cs
+          dotnet build -c Release experiments/pdd-kit-csharp-pilot/Tryavarta.PolicyPilot.csproj --nologo
+
+      - name: Run spec mutation testing (report-only)
+        run: |
+          pdd-kit tool pulse-csharp mutate --kind spec \
+            --work /tmp/pdd-mut-spec --out /tmp/pdd-mut-spec.json --timeout 60 \
+            experiments/pdd-kit-csharp-pilot/PromotionPolicy.cs \
+            experiments/pdd-kit-csharp-pilot/PromotionPolicySpots.cs

@@ -26,7 +26,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GRAPH_PATH = REPO_ROOT / "world-graph" / "graph.json"
 
-IGNORED_DIRS = {".git", "__pycache__", "_site"}
+IGNORED_DIRS = {".git", "__pycache__", "_site", "bin", "obj"}
 IGNORED_FILES = {"world-graph/graph.json"}
 
 

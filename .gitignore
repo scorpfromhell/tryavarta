@@ -1,4 +1,10 @@
+# Ignore Python bytecode and caches
 __pycache__/
 *.py[cod]
+
+# Ignore local Pages staging
 _site/
-.DS_Store
+
+# Ignore .NET build outputs in experiments
+**/bin/
+**/obj/
