@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <!-- .NET 10.0.115 Microsoft.Build.Tasks.Git does not yet support Git SHA-256 (extensions.objectformat=sha256). -->
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- Never define PAL in production/Release builds so [Conditional("PAL")] ghost calls erase cleanly. -->
+    <PalAnnotationsPath Condition="'$(PalAnnotationsPath)' == ''">$(HOME)/.pdd-kit/tools/pal-csharp/b569258c78f65366a5591f75f82b558d6f3f52db/palcs/Pal.Annotations.dll</PalAnnotationsPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Pal.Annotations">
+      <HintPath>$(PalAnnotationsPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>
