@@ -34,6 +34,6 @@ flowchart LR
 
 ## 3. Trust Boundaries & Invariants
 
-1. **Inner → Middle:** Local agents never self-certify. GitHub Actions (`fetch-depth: 0`) re-runs `scripts/verify_repo.py --require-jsonschema` and `tests/test_pages_e2e.py` in a clean runner. Code-coupled contracts remain separated across the Airlock from independent behavioral specifications (`specs/formal/TryavartaPolicy.lean` in Shadow Mode).
+1. **Inner → Middle:** Local agents never self-certify. GitHub Actions (`fetch-depth: 0`) re-runs `scripts/verify_repo.py --require-jsonschema`, `tests/test_pages_e2e.py`, and `--strict` spec-vacuity, boundary, Lean 4 (`specs/formal/TryavartaPolicy.lean`), and red-team suites in a clean runner, keeping code-coupled contracts separated from independent behavioral specifications.
 2. **Middle → Outer:** `pages.yml` (`workflow_run`) only stages `_site/` after `verify.yml` succeeds.
 3. **Honest Absence & Metric Integrity:** Missing evidence sets `honest_absence_flag: true` and `attestation_ref: null`; `status: "promoted"` is blocked until `capa.verification_of_effectiveness.status == "verified"`. Defect KPIs (`DRE %`, `Production Leakage %`, `Repeat-Defect Rate`) count only `internal_defect` and `security_vulnerability` `signal_source` entries, isolating `business_enhancement`, `infra_change`, `external_inspiration`, and `red_team_experiment` work streams.

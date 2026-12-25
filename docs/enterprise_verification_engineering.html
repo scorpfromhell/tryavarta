@@ -1701,9 +1701,9 @@
           <h4 style="margin-top:0;">6. Structural Burden, Comprehension Tax &amp; Hook Seatbelts</h4>
           <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;"><code>verify_repo.py</code> computes Python AST <strong>Structural Burden</strong> (<code>L, D/40, E, C</code>; fail-closed on <code>C &gt; 0</code> cycles) and doc/spec ID parity, while the Observatory surfaces <strong>Input-Token Comprehension Tax</strong> (<code>ADR-0016</code>, <code>REQ-021</code>). Commit hooks reject uncited drift/CI-run fixes, unstaged derived artifacts, and sibling-UGT splits (<code>UGT-TRV-017</code>&ndash;<code>021</code>).</p>
         </div>
-        <div class="card" style="border-top: 3px solid var(--amber);">
-          <h4 style="margin-top:0;">7. Spec Completeness, Boundary Exhaustion &amp; Lean 4 <span class="badge badge-amber">Pass 1 · Shadow Trial</span></h4>
-          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Inspired by Fowler&rsquo;s Rattle + Lean HTTP/1.1 findings (<code>UGT-TRV-022</code>, <code>ADR-0017</code> Proposed, <code>REQ-022..025</code>), Tryāvarta is staging four Shadow-Mode dogfooding experiments: (A) spec-vacuity / rule-deletion probing, (B) parser &amp; NL-vs-SQL boundary exhaustion, (C) standalone Lean 4 arbitrary-sequence proofs, and (D) Inner-Loop contract-gaming red-teaming (awaiting empirical Pass 2 graduation).</p>
+        <div class="card" style="border-top: 3px solid var(--emerald);">
+          <h4 style="margin-top:0;">7. Spec Completeness, Boundary Exhaustion &amp; Lean 4 <span class="badge badge-emerald">Pass 2 &middot; Verified in CI</span></h4>
+          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Shadow-Mode experiments inspired by Fowler&rsquo;s Rattle + Lean HTTP/1.1 findings surfaced <code>3</code> missing schema/spec-vacuity checks in <code>verify_repo.py</code> (<code>UGT-TRV-024</code>), <code>3</code> <code>guard_commit.py</code> shell-parser escapes (<code>UGT-TRV-023</code>), and <code>3</code> <code>isDirectSqlPrompt</code> NL routing leaks (<code>UGT-TRV-012</code> reopened). After CAPA remediation, strict <code>exp_a</code> (<code>11/11</code>), <code>exp_b</code> (<code>31/31</code>), Core <code>Lean 4.37.1</code> proofs (<code>TryavartaPolicy.lean</code>), and <code>exp_d</code> (<code>11/11</code>) graduated under <code>ADR-0017</code> Accepted &amp; <code>REQ-022..025</code> (CI run <code>51526261025</code>).</p>
         </div>
       </div>
     </section>
@@ -2388,7 +2388,7 @@
               <td><strong>Fowler (Dec 2026) &mdash; Rattle + Lean HTTP/1.1</strong></td>
               <td>Double-Loop / Gate 2B</td>
               <td><a href="https://x.com/davidfowl/status/2135806496143561058" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">Experiment</a> pairing Rattle/AnTT implementation proofs with independent Lean specs: removing a spec rule still passed Rattle while Lean exposed two divergent <code>103 Early Hints</code> behaviors, 256-byte <code>LF</code>/<code>CRLF</code> smuggling edges, and arbitrary-length <code>Transfer-Encoding</code> lists</td>
-              <td>Motivates <strong>Two-Layer Behavioral Spec Authority</strong> (3C), spec-vacuity probing, exhaustive boundary matrices, and inductive sequence proofs (<code>UGT-TRV-022</code>, <code>ADR-0017</code>)</td>
+              <td>Promoted <strong>Two-Layer Behavioral Spec Authority</strong> (3C), spec-vacuity &amp; negative schema checks, exhaustive boundary matrices, and Core Lean 4.37.1 sequence proofs in CI via <code>ADR-0017</code> &amp; <code>UGT-TRV-012/022/023/024</code> (run <code>51526261025</code>)</td>
             </tr>
           </tbody>
         </table>
@@ -2487,8 +2487,8 @@
             <tr>
               <td><strong>Rattle / AnTT &amp; Lean 4 (<code>Keal</code> / <code>Anneal</code> / <code>Verus</code>)</strong><br><span class="mono-tag">anthropics/rattle &bull; leanprover/lean4</span></td>
               <td>Inner Proofs &rarr; Gate 2B Independent Spec</td>
-              <td>Proof-carrying code contracts (<code>requires</code>/<code>ensures</code> down to x86-64 MIR in Rattle) paired with independent Lean 4 protocol/sequence theorems. <strong>Strict Airlock Rule:</strong> local proofs remain claimant evidence until Middle Loop kernel re-checking (no <code>sorry</code>/<code>--unproved</code>/axioms) and independent spec-completeness checks pass; Rattle itself is an unaudited research preview.</td>
-              <td><span class="badge badge-amber">Shadow-Mode Trial (Lean 4)</span><br><span class="mono-tag">Apache-2.0</span></td>
+              <td>Proof-carrying code contracts (<code>requires</code>/<code>ensures</code> down to x86-64 MIR in Rattle) paired with independent Lean 4 protocol/sequence theorems. <strong>Strict Airlock Rule:</strong> local proofs remain claimant evidence until Middle Loop kernel re-checking (no <code>sorry</code>/<code>--unproved</code>/axioms) and independent spec-completeness checks pass; Core Lean 4.37.1 proofs run in Tryāvarta CI (<code>TryavartaPolicy.lean</code>), while Rattle remains an unaudited research preview.</td>
+              <td><span class="badge badge-emerald">CI Verified (Lean 4)</span><br><span class="badge badge-amber" style="margin-top:0.25rem;">Pilot (Rattle)</span><br><span class="mono-tag">Apache-2.0</span></td>
             </tr>
           </tbody>
         </table>

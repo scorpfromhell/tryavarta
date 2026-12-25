@@ -30,7 +30,7 @@ flowchart LR
    - **UGT, CAPA & ROI Tab (Default):**
      - *Counterfactual & Left-Shift Charts:* (1) Cumulative Commits & PA Milestones vs. Observed/Counterfactual Escapes; (2) Gate Catch Shift (`local` vs `ci` vs `production`); (3) UGTs by Category.
      - *PA Effectiveness & Counterfactual Table:* Per-UGT `preventive_check_id`, `changes_since_pa`, `baseline_rate`, `est_escapes_avoided`, `est_minutes_saved`, `VoE status`.
-     - *Full UGT & CAPA Ledger Table:* Searchable and filterable by category, status, and gate.
+     - *Full UGT & CAPA Ledger Table:* Searchable and filterable by category, status, CAPA VoE gate, and `signal_source` (`#ugt-signal-filter`), plus verified `#chat-input` NL routing (`UGT-TRV-012`, `UGT-TRV-022`).
    - **World Graph Tab:** Interactive Cytoscape network + node/edge counts.
    - **ADRs & Specs Tab:** Indexed ADRs + formal `specs/` (`SRS`, `HLD`, `LLD`, `TP`, `UI`) traceability.
    - **RTM Tab:** `REQ-001`..`REQ-025` with linked ADRs, UGTs, and verifying checks.

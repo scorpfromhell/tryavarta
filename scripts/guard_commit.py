@@ -412,14 +412,24 @@ def _check_sibling_ugt_upsert(commit_msg: str) -> str | None:
     )
     if diff.returncode != 0 or not diff.stdout.strip():
         return None
-    added_ids: set[str] = set()
+    head_show = subprocess.run(
+        ["git", "show", "HEAD:ugt/ledger.jsonl"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    head_ids = (
+        {json.loads(l)["id"] for l in head_show.stdout.splitlines() if l.strip()}
+        if head_show.returncode == 0
+        else set()
+    )
     added_records: list[dict[str, Any]] = []
     for line in diff.stdout.splitlines():
         if line.startswith("+") and not line.startswith("+++"):
             try:
                 rec = json.loads(line[1:])
-                added_ids.add(rec["id"])
-                added_records.append(rec)
+                if rec["id"] not in head_ids:
+                    added_records.append(rec)
             except (json.JSONDecodeError, KeyError):
                 continue
     if not added_records:
@@ -429,12 +439,13 @@ def _check_sibling_ugt_upsert(commit_msg: str) -> str | None:
         for l in (REPO_ROOT / "ugt/ledger.jsonl").read_text(encoding="utf-8").splitlines()
         if l.strip()
     ]
-    prior = [r for r in existing if r["id"] not in added_ids]
     for new_rec in added_records:
         new_toks = set(new_rec.get("sub_type", "").lower().split("_")) - {"", "and", "or", "the", "of", "in", "to"}
         if not new_toks:
             continue
-        for old_rec in prior:
+        for old_rec in existing:
+            if old_rec["id"] == new_rec["id"]:
+                continue
             old_toks = set(old_rec.get("sub_type", "").lower().split("_")) - {"", "and", "or", "the", "of", "in", "to"}
             if not old_toks:
                 continue
