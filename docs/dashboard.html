@@ -667,6 +667,15 @@
             <option value="pending">pending</option>
             <option value="waived">waived</option>
           </select>
+          <select id="ugt-signal-filter" class="select">
+            <option value="">All Signal Sources</option>
+            <option value="internal_defect">internal_defect</option>
+            <option value="security_vulnerability">security_vulnerability</option>
+            <option value="business_enhancement">business_enhancement</option>
+            <option value="infra_change">infra_change</option>
+            <option value="external_inspiration">external_inspiration</option>
+            <option value="red_team_experiment">red_team_experiment</option>
+          </select>
         </div>
         <div class="split-grid">
           <div class="table-wrap">
@@ -1070,14 +1079,21 @@
     // =========================================================================
     // 4. KPIs, CHARTS, TABLES & WORLD GRAPH
     // =========================================================================
+    const DEFECT_SIGNAL_SOURCES = new Set(["internal_defect", "security_vulnerability"]);
+    function isDefectUgt(rec) {
+      return DEFECT_SIGNAL_SOURCES.has(rec?.signal_source || "internal_defect");
+    }
+
     function computeRoiMetrics() {
-      const totalUgt = STATE.ugt.length || 1;
-      const prodEscapes = STATE.ugt.filter((r) => r.detected_at_gate === "production").length;
-      const preRelease = STATE.ugt.length - prodEscapes;
+      const defectUgts = STATE.ugt.filter(isDefectUgt);
+      const nonDefectCount = STATE.ugt.length - defectUgts.length;
+      const totalUgt = defectUgts.length || 1;
+      const prodEscapes = defectUgts.filter((r) => r.detected_at_gate === "production").length;
+      const preRelease = defectUgts.length - prodEscapes;
       const drePct = (preRelease / totalUgt) * 100;
       const leakagePct = (prodEscapes / totalUgt) * 100;
 
-      const subTypes = STATE.ugt.map((r) => r.sub_type);
+      const subTypes = defectUgts.map((r) => r.sub_type);
       const repeatCount = subTypes.length - new Set(subTypes).size;
       const repeatPct = (repeatCount / totalUgt) * 100;
 
@@ -1090,7 +1106,7 @@
       const paRows = [];
 
       for (const rec of STATE.ugt) {
-        if (rec.status !== "promoted") continue;
+        if (rec.status !== "promoted" || !isDefectUgt(rec)) continue;
         const m = rec.metrics || {};
         const resolvedSha = m.resolved_at_commit || (rec.attestation_ref && rec.attestation_ref.startsWith("git:commit:sha256:") ? rec.attestation_ref.split(":").pop() : null);
         const surfaces = m.affected_surfaces || [];
@@ -1119,7 +1135,8 @@
       }
 
       return {
-        totalUgt: STATE.ugt.length,
+        totalUgt: defectUgts.length,
+        nonDefectCount,
         preRelease,
         prodEscapes,
         drePct,
@@ -1150,10 +1167,11 @@
       document.getElementById("kpi-trn").textContent = String(STATE.transcripts.length);
 
       const roi = computeRoiMetrics();
+      const nonDefNote = roi.nonDefectCount > 0 ? ` (+${roi.nonDefectCount} non-defect)` : "";
       document.getElementById("kpi-dre").textContent = `${roi.drePct.toFixed(1)}%`;
-      document.getElementById("kpi-dre-sub").textContent = `${roi.preRelease}/${roi.totalUgt} caught pre-release`;
+      document.getElementById("kpi-dre-sub").textContent = `${roi.preRelease}/${roi.totalUgt} defects/vulns pre-release${nonDefNote}`;
       document.getElementById("kpi-leakage").textContent = `${roi.leakagePct.toFixed(1)}%`;
-      document.getElementById("kpi-leakage-sub").textContent = `${roi.prodEscapes}/${roi.totalUgt} reached production`;
+      document.getElementById("kpi-leakage-sub").textContent = `${roi.prodEscapes}/${roi.totalUgt} defects/vulns reached prod`;
       document.getElementById("kpi-repeat").textContent = `${roi.repeatPct.toFixed(1)}%`;
       document.getElementById("kpi-repeat-sub").textContent = `${roi.repeatCount}/${roi.totalUgt} repeat sub_types`;
       document.getElementById("kpi-avoided").textContent = `~${roi.totalAvoided.toFixed(1)}`;
@@ -1198,7 +1216,7 @@
         const netCost = netHours * rateHr;
 
         document.getElementById("kpi-agent-hours").textContent = `${agentHours.toFixed(1)}h`;
-        document.getElementById("kpi-agent-sub").textContent = `${totalTurns} turns · ${STATE.ugt.length} UGT rework loops`;
+        document.getElementById("kpi-agent-sub").textContent = `${totalTurns} turns · ${roi.totalUgt} defect rework${roi.nonDefectCount ? ` · ${roi.nonDefectCount} non-defect` : ""}`;
         document.getElementById("kpi-manual-hours").textContent = `~${manualHours.toFixed(0)}h`;
         document.getElementById("kpi-manual-sub").textContent = `${totalLoc.toLocaleString()} LOC @ ${locHr} LOC/hr`;
         document.getElementById("kpi-net-saved").textContent = `~${netHours.toFixed(0)}h ($${Math.round(netCost).toLocaleString()})`;
@@ -1318,11 +1336,12 @@
       });
     }
 
-    function filterUgtRecords({ category = "", status = "", voe_status = "", search = "" } = {}) {
+    function filterUgtRecords({ category = "", status = "", voe_status = "", signal_source = "", search = "" } = {}) {
       const q = search.trim().toLowerCase();
       return STATE.ugt.filter((r) => {
         if (category && r.category !== category) return false;
         if (status && r.status !== status) return false;
+        if (signal_source && (r.signal_source || "internal_defect") !== signal_source) return false;
         const voe = r.capa?.verification_of_effectiveness?.status || "pending";
         if (voe_status && voe !== voe_status) return false;
         if (q) {
@@ -1336,13 +1355,14 @@
     function inspectUgt(rec) {
       const box = document.getElementById("ugt-inspector");
       box.innerHTML = "";
+      const sigSource = rec.signal_source || "internal_defect";
       box.append(
         el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;" }, [
           el("strong", { className: "mono", style: "font-size:0.95rem;", textContent: rec.id }),
           makeBadge(rec.status, rec.status),
         ]),
         el("p", { style: "margin:0.35rem 0;", textContent: rec.summary }),
-        el("div", { className: "mono", style: "color:var(--subtle);margin-bottom:0.5rem;", textContent: `Category: ${rec.category} · Sub-type: ${rec.sub_type} · Loop: ${rec.origin_loop} · Gate: ${rec.detected_at_gate}` })
+        el("div", { className: "mono", style: "color:var(--subtle);margin-bottom:0.5rem;", textContent: `Category: ${rec.category} · Sub-type: ${rec.sub_type} · Signal: ${sigSource} · Loop: ${rec.origin_loop} · Gate: ${rec.detected_at_gate}` })
       );
       if (rec.capa) {
         box.append(
@@ -1368,14 +1388,20 @@
         el("div", { className: "mono", style: "margin-top:0.6rem;word-break:break-all;", textContent: `attestation_ref: ${rec.attestation_ref ?? "null"} (honest_absence=${rec.honest_absence_flag})` }),
         el("div", { className: "mono", style: "margin-top:0.3rem;", textContent: `ADRs: ${(rec.related_adrs || []).join(", ") || "none"}` })
       );
+      if (Array.isArray(rec.external_refs) && rec.external_refs.length > 0) {
+        box.append(
+          el("div", { className: "mono", style: "margin-top:0.3rem;word-break:break-all;", textContent: `External Refs: ${rec.external_refs.join(" · ")}` })
+        );
+      }
     }
 
     function renderUgtTable() {
       const cat = document.getElementById("ugt-cat-filter").value;
       const status = document.getElementById("ugt-status-filter").value;
       const voe = document.getElementById("ugt-voe-filter").value;
+      const sig = document.getElementById("ugt-signal-filter")?.value || "";
       const search = document.getElementById("ugt-search").value;
-      const rows = filterUgtRecords({ category: cat, status, voe_status: voe, search });
+      const rows = filterUgtRecords({ category: cat, status, voe_status: voe, signal_source: sig, search });
 
       const { key, asc } = STATE.ugtSort;
       rows.sort((a, b) => {
@@ -1621,13 +1647,14 @@
       },
       {
         name: "filter_ugt_ledger",
-        description: "Filter UGT records by category, status, CAPA verification_of_effectiveness status, or search text.",
+        description: "Filter UGT records by category, status, CAPA verification_of_effectiveness status, signal_source, or search text.",
         inputSchema: {
           type: "object",
           properties: {
             category: { type: "string" },
             status: { type: "string" },
             voe_status: { type: "string" },
+            signal_source: { type: "string" },
             search: { type: "string" },
           },
         },
@@ -1636,6 +1663,7 @@
           return matches.map((r) => ({
             id: r.id,
             category: r.category,
+            signal_source: r.signal_source || "internal_defect",
             status: r.status,
             voe: r.capa?.verification_of_effectiveness?.status || "pending",
             summary: r.summary,
@@ -1790,10 +1818,21 @@
     }
 
     function isDirectSqlPrompt(p) {
-      return (
-        /^sql:/i.test(p) ||
-        /^(select\s+.+\bfrom\b|with\s+[a-z_][a-z0-9_]*\s+as\s*\(|show\s+(all\s+)?(tables|databases|schemas)\s*;?\s*$|describe\s+[a-z_][a-z0-9_]*\s*;?\s*$)/i.test(p)
-      );
+      const trimmed = p.trim();
+      if (/^sql:/i.test(trimmed)) return true;
+      if (/^show\s+(all\s+)?(tables|databases|schemas)\s*;?\s*$/i.test(trimmed)) return true;
+      if (/^describe\s+(ugt_ledger|adrs_index|rtm|transcripts_index|wg_nodes|wg_edges|change_events|agent_runs)\s*;?\s*$/i.test(trimmed)) return true;
+      if (/^with\s+[a-z_][a-z0-9_]*\s+as\s*\(/i.test(trimmed)) return true;
+      const sel = trimmed.match(/^select\s+(.+?)\s+from\s+([^\s;]+)(.*)$/i);
+      if (!sel) return false;
+      const proj = sel[1].trim();
+      const tbl = sel[2].replace(/["`]/g, "").toLowerCase();
+      const tail = sel[3].trim();
+      const known = new Set(["ugt_ledger", "adrs_index", "rtm", "transcripts_index", "wg_nodes", "wg_edges", "change_events", "agent_runs"]);
+      const knownTbl = known.has(tbl) || /^(information_schema\.|duckdb_)/.test(tbl) || tbl.startsWith("(");
+      const sqlProj = proj === "*" || /[*,().]/.test(proj) || /\b(distinct|as|count|sum|avg|min|max|len)\b/i.test(proj) || /^[a-z_][a-z0-9_]*$/i.test(proj);
+      const sqlTail = !tail || /^(as\s+[a-z_][a-z0-9_]*\s*)?(;|$)/i.test(tail) || /^((as\s+)?[a-z_][a-z0-9_]*\s+)?(where|group\s+by|having|order\s+by|limit|offset|join|inner\s+join|left\s+join|union)\b/i.test(tail);
+      return knownTbl && sqlProj && sqlTail;
     }
 
     async function runLocalPlanner(runId, prompt) {
@@ -2001,7 +2040,7 @@
       });
     });
 
-    ["ugt-search", "ugt-cat-filter", "ugt-status-filter", "ugt-voe-filter"].forEach((id) => {
+    ["ugt-search", "ugt-cat-filter", "ugt-status-filter", "ugt-voe-filter", "ugt-signal-filter"].forEach((id) => {
       document.getElementById(id).addEventListener("input", renderUgtTable);
     });
     document.querySelectorAll("th[data-sort]").forEach((th) => {

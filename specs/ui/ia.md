@@ -24,16 +24,16 @@ flowchart LR
 ## 2. Observatory Progressive Disclosure Hierarchy
 
 1. **Level 1 — Executive ROI & Health Strip (Always Visible):**
-   - Observed Gate Health: `UGT Gaps`, `Promoted`, `CAPA Verified`, `DRE %`, `Production Leakage %`.
+   - Observed Gate Health: `UGT Gaps`, `Promoted`, `CAPA Verified`, `DRE %` (strictly counting `internal_defect` and `security_vulnerability` `signal_source` entries, excluding `business_enhancement`, `infra_change`, `external_inspiration`, and `red_team_experiment`), `Production Leakage %`.
    - Verification & CAPA Benefit: `Est. Escapes Avoided` (with exposed-commits denominator), `Est. Rework Hours Saved`, `Repeat-Defect Rate`.
 2. **Level 2 — Visual Analytical Views (Active Tab):**
    - **UGT, CAPA & ROI Tab (Default):**
      - *Counterfactual & Left-Shift Charts:* (1) Cumulative Commits & PA Milestones vs. Observed/Counterfactual Escapes; (2) Gate Catch Shift (`local` vs `ci` vs `production`); (3) UGTs by Category.
      - *PA Effectiveness & Counterfactual Table:* Per-UGT `preventive_check_id`, `changes_since_pa`, `baseline_rate`, `est_escapes_avoided`, `est_minutes_saved`, `VoE status`.
-     - *Full UGT & CAPA Ledger Table:* Searchable and filterable by category, status, and gate.
+     - *Full UGT & CAPA Ledger Table:* Searchable and filterable by category, status, CAPA VoE gate, and `signal_source` (`#ugt-signal-filter`), plus verified `#chat-input` NL routing (`UGT-TRV-012`, `UGT-TRV-022`).
    - **World Graph Tab:** Interactive Cytoscape network + node/edge counts.
    - **ADRs & Specs Tab:** Indexed ADRs + formal `specs/` (`SRS`, `HLD`, `LLD`, `TP`, `UI`) traceability.
-   - **RTM Tab:** `REQ-001`..`REQ-021` with linked ADRs, UGTs, and verifying checks.
+   - **RTM Tab:** `REQ-001`..`REQ-025` with linked ADRs, UGTs, and verifying checks.
    - **Transcripts Tab:** Verbatim session index and turn counts.
    - **DuckDB SQL Console Tab:** Preloaded queries (including DRE & counterfactual SQL) + freeform read-only SQL over `ugt_ledger`, `change_events`, `adrs_index`, `rtm_entries`, `transcripts_index`.
 3. **Level 3 — Conversational & Tool-Driven Drill-Down (Generative UI Drawer):**

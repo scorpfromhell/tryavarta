@@ -226,6 +226,27 @@
           "minimum": 0
         }
       }
+    },
+    "signal_source": {
+      "type": "string",
+      "enum": [
+        "internal_defect",
+        "security_vulnerability",
+        "business_enhancement",
+        "infra_change",
+        "external_inspiration",
+        "red_team_experiment"
+      ],
+      "description": "Classifies whether a UGT entry is a defect/vulnerability fix (counted in DRE/Leakage/Repeat-Defect denominators) vs. a business enhancement, infrastructure change, external inspiration, or red-team experiment."
+    },
+    "external_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 5
+      },
+      "uniqueItems": true,
+      "description": "Optional reference URLs, papers, or RFC links motivating proactive Outer Loop trials."
     }
   },
   "allOf": [
