@@ -2490,6 +2490,12 @@
               <td>Proof-carrying code contracts (<code>requires</code>/<code>ensures</code> down to x86-64 MIR in Rattle) paired with independent Lean 4 protocol/sequence theorems. <strong>Strict Airlock Rule:</strong> local proofs remain claimant evidence until Middle Loop kernel re-checking (no <code>sorry</code>/<code>--unproved</code>/axioms) and independent spec-completeness checks pass; Core Lean 4.37.1 proofs run in Tryāvarta CI (<code>TryavartaPolicy.lean</code>), while Rattle remains an unaudited research preview.</td>
               <td><span class="badge badge-emerald">CI Verified (Lean 4)</span><br><span class="badge badge-amber" style="margin-top:0.25rem;">Pilot (Rattle)</span><br><span class="mono-tag">Apache-2.0</span></td>
             </tr>
+            <tr>
+              <td><strong>PDD Kit (Proof-Driven Development Kit)</strong><br><span class="mono-tag">githubnext/pdd-kit</span></td>
+              <td>Inner Spec / Prover Kit &rarr; Gate 2B Checks</td>
+              <td>Microsoft Research &amp; GitHub Next multi-language verification kit (Lean 4, Verus, LemmaScript TS&rarr;Lean, Pulse C/C#, Gobra, TLA+/Apalache/TLC) with <code>specreview</code>, <strong>SPOTs</strong>, <code>mutate</code>/<code>differential</code>/<code>spec-quality</code> bars (100% non-equivalent kill, 1,000+ inputs or 100+ traces), and <code>trust-gate.mjs</code> <code>// TRUSTED:</code> TCB accounting. <strong>Strict Airlock Rule:</strong> dual cross-family LLM adversaries assist Inner Loop discovery and equivalent-mutant triage only—never Gate 2B promotion authority; file-hash freshness checks are not SCITT/COSE receipts, and Python stays a trusted boundary with tests (<code>v0.0.0</code> research prototype).</td>
+              <td><span class="badge badge-amber">Shadow-Mode Pilot</span><br><span class="mono-tag">MIT</span></td>
+            </tr>
           </tbody>
         </table>
       </div>
