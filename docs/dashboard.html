@@ -1854,11 +1854,26 @@
       return knownTbl && sqlProj && sqlTail;
     }
 
+    function classifyDashboardIntent(p) {
+      const trimmed = (p || "").trim();
+      if (!trimmed) return { intent: null, confidence: 0, abstain: true, reason: "empty_prompt" };
+      if (isDirectSqlPrompt(trimmed)) return { intent: "sql_direct", confidence: 1, abstain: false, reason: "sql_predicate" };
+      if (/\b(UGT-TRV-[0-9]{3}|ADR-[0-9]{4}|REQ-[0-9]{3}|TRN-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3})\b/i.test(trimmed)) {
+        return { intent: "entity_inspect", confidence: 1, abstain: false, reason: "typed_id_match" };
+      }
+      const lower = trimmed.toLowerCase();
+      if (/\b(promoted|open|ugts?|gaps?|shadow)\b/.test(lower)) return { intent: "ugt_filter", confidence: 0.9, abstain: false, reason: "ugt_keyword" };
+      if (/\b(graph|world)\b/.test(lower)) return { intent: "world_graph", confidence: 0.9, abstain: false, reason: "graph_keyword" };
+      if (/\b(summary|capa|roi|dre|status|leakage)\b/.test(lower)) return { intent: "summary_capa", confidence: 0.9, abstain: false, reason: "summary_keyword" };
+      return { intent: null, confidence: 0, abstain: true, reason: "unmatched_intent_bottom" };
+    }
+
     async function runLocalPlanner(runId, prompt) {
       const p = prompt.trim();
       const lower = p.toLowerCase();
+      const classified = classifyDashboardIntent(p);
 
-      if (isDirectSqlPrompt(p)) {
+      if (classified.intent === "sql_direct") {
         const sql = lower.startsWith("sql:") ? p.slice(4).trim() : p;
         const rows = await callToolWithAgui(runId, "query_sql_readonly", { sql });
         return {
