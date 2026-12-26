@@ -767,7 +767,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "bef0b88329b03ac371e4967c90fc53af87d72beacc72db1f7411b9adc6e0004d",
+      "sha256": "e79fa10a6156dc7cddffea98b160f1842e1fa3fec7894ef88f789266eb9a1230",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -1199,7 +1199,7 @@
       "type": "artifact",
       "label": "ugt/ledger.jsonl",
       "path": "ugt/ledger.jsonl",
-      "sha256": "99a010a2f1ba48d73b5de826f61f2a2baa1e91fd800e458a8b940452f04b73bb",
+      "sha256": "16759329275569bbd95553bbc60d249692c40b21ed500b6bba98157a2ed9469f",
       "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80",
       "valid_from": "2026-12-22T14:02:52Z"
     },
