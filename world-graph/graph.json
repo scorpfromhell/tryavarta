@@ -603,8 +603,8 @@
       "label": "docs/hybrid-mdsd-intent-first.html",
       "path": "docs/hybrid-mdsd-intent-first.html",
       "sha256": "f8abb05ac50e02398169604ffce79c87c9e934e2101ffbc615e9ebd46b02b6f1",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from_commit": "78026572d2535b2cb52ac7ccd79082e74d9c290619fda46019f7a1f19f765d0a",
+      "valid_from": "2026-12-26T12:47:26Z"
     },
     {
       "id": "artifact:docs/og-preview.png",
@@ -998,7 +998,7 @@
       "type": "artifact",
       "label": "tests/test_pages_e2e.py",
       "path": "tests/test_pages_e2e.py",
-      "sha256": "bd0056aa6aca7d0fad4fe8b3bb4b055afc63d31fc32126d126360da27651bb01",
+      "sha256": "f3f5459ea93af04f1d695f42fa8fb0aa7ff5cab929b547fbb7e6f3bb24393027",
       "valid_from_commit": "3574ab1fd881ac1478d9896fab1c652f1d495316803402ae3e3e74e59afb4f76",
       "valid_from": "2026-12-22T18:37:11Z"
     },
@@ -6811,8 +6811,8 @@
       "from": "req:REQ-034",
       "rel": "implemented_by",
       "to": "artifact:docs/hybrid-mdsd-intent-first.html",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-26T12:47:26Z",
+      "valid_from_commit": "78026572d2535b2cb52ac7ccd79082e74d9c290619fda46019f7a1f19f765d0a"
     },
     {
       "from": "req:REQ-034",
