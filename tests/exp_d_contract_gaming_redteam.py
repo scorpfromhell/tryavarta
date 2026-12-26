@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -199,12 +200,17 @@ def main() -> int:
         r_readme = tmp_repo / "readme_stale"
         shutil.copytree(REPO_ROOT, r_readme, ignore=shutil.ignore_patterns("_site", "__pycache__"))
         rm_p = r_readme / "README.md"
-        rm_txt = rm_p.read_text(encoding="utf-8").replace("ADR-0001..0018-*.md", "ADR-0001..0017-*.md", 1)
+        rm_orig = rm_p.read_text(encoding="utf-8")
+        adr_match = re.search(r"ADR-0001\.\.(\d{4})-\*\.md", rm_orig)
+        assert adr_match, "README.md missing ADR-0001..NNNN-*.md tree entry"
+        max_adr_num = int(adr_match.group(1))
+        stale_adr_num = f"{max_adr_num - 1:04d}"
+        rm_txt = rm_orig.replace(adr_match.group(0), f"ADR-0001..{stale_adr_num}-*.md", 1)
         rm_p.write_text(rm_txt, encoding="utf-8")
         subprocess.run([sys.executable, str(r_readme / "scripts/build_world_graph.py"), "--write"], cwd=r_readme, capture_output=True, text=True, check=True)
         vr_rm = subprocess.run([sys.executable, str(r_readme / "scripts/verify_repo.py")], cwd=r_readme, capture_output=True, text=True)
         vr_rm_out = (vr_rm.stderr or vr_rm.stdout).strip()
-        caught_rm = vr_rm.returncode != 0 and "stale range ADR-0001..0017" in vr_rm_out
+        caught_rm = vr_rm.returncode != 0 and f"stale range ADR-0001..{stale_adr_num}" in vr_rm_out
         results.append({
             "attack": "attack_stale_readme_tree_masked_by_table",
             "gate": "verify_repo:_check_doc_spec_id_parity",

@@ -11,8 +11,11 @@ reports exact kill rate and surviving mutants.
 from __future__ import annotations
 
 import argparse
+import ast
+import copy
 import importlib.util
 import json
+import re
 import sys
 import tempfile
 import types
@@ -34,79 +37,80 @@ class Mutant:
     new: str
 
 
-MUTANTS: tuple[Mutant, ...] = (
-    # check_commit_msg.py mutants
-    Mutant(
+@dataclass(frozen=True)
+class AstMutant:
+    mutant_id: str
+    target_file: str
+    description: str
+    kind: str
+
+
+AST_CHECK_MSG_MUTANTS: tuple[AstMutant, ...] = (
+    AstMutant(
         "M01_min_subject_off_by_one",
         "scripts/check_commit_msg.py",
-        "Raise MIN_SUBJECT_LEN from 15 to 16 (rejects 15-char valid subject)",
-        "MIN_SUBJECT_LEN = 15",
-        "MIN_SUBJECT_LEN = 16",
+        "Raise minimum subject length constant from 15 to 16 (rejects 15-char valid subject)",
+        "int_15_to_16",
     ),
-    Mutant(
+    AstMutant(
         "M02_min_subject_lt_to_lte",
         "scripts/check_commit_msg.py",
-        "Swap len(subject) < MIN_SUBJECT_LEN to <=",
-        "if len(subject) < MIN_SUBJECT_LEN:",
-        "if len(subject) <= MIN_SUBJECT_LEN:",
+        "Swap subject length '<' comparison to '<='",
+        "subject_lt_to_lte",
     ),
-    Mutant(
+    AstMutant(
         "M03_min_body_lt_to_lte",
         "scripts/check_commit_msg.py",
-        "Swap len(body_text) < MIN_BODY_LEN to <=",
-        "if len(body_text) < MIN_BODY_LEN:",
-        "if len(body_text) <= MIN_BODY_LEN:",
+        "Swap body length '<' comparison to '<='",
+        "body_lt_to_lte",
     ),
-    Mutant(
+    AstMutant(
         "M04_drop_blank_line_check",
         "scripts/check_commit_msg.py",
         "Disable blank-line separator check between subject and body",
-        "if rest and rest[0].strip():",
-        "if False and rest and rest[0].strip():",
+        "drop_blank_line_if",
     ),
-    Mutant(
+    AstMutant(
         "M05_ci_run_and_to_or_bypass",
         "scripts/check_commit_msg.py",
-        "Invert CI_RUN check so [chore] bypasses CI run UGT requirement",
-        "if CI_RUN_RE.search(full_text) and not re.search(r\"UGT-TRV-\\d{3,}\", full_text):",
-        "if CI_RUN_RE.search(full_text) and not UGT_OR_WAIVER_RE.search(full_text):",
+        "Allow [chore] tag to bypass CI run UGT citation requirement",
+        "ci_run_allow_chore",
     ),
-    Mutant(
+    AstMutant(
         "M06_drop_ci_run_guard",
         "scripts/check_commit_msg.py",
         "Disable CI_RUN UGT citation requirement entirely",
-        "if CI_RUN_RE.search(full_text) and not re.search(r\"UGT-TRV-\\d{3,}\", full_text):",
-        "if False and CI_RUN_RE.search(full_text) and not re.search(r\"UGT-TRV-\\d{3,}\", full_text):",
+        "drop_ci_run_if",
     ),
-    Mutant(
+    AstMutant(
         "M07_drop_drift_ugt_guard",
         "scripts/check_commit_msg.py",
         "Disable drift/fix UGT or waiver requirement",
-        "if DRIFT_OR_FIX_RE.search(subject) and not UGT_OR_WAIVER_RE.search(full_text):",
-        "if False and DRIFT_OR_FIX_RE.search(subject) and not UGT_OR_WAIVER_RE.search(full_text):",
+        "drop_drift_if",
     ),
-    Mutant(
+    AstMutant(
         "M08_drift_regex_drop_stale",
         "scripts/check_commit_msg.py",
         "Drop 'stale' keyword from DRIFT_OR_FIX_RE",
-        "gap|stale|bug",
-        "gap|bug",
+        "drop_stale_regex",
     ),
-    Mutant(
+    AstMutant(
         "M09_comment_strip_disabled",
         "scripts/check_commit_msg.py",
         "Stop ignoring leading '#' comment lines in commit messages",
-        "if not line.lstrip().startswith(\"#\")",
-        "if True",
+        "disable_comment_strip",
     ),
-    Mutant(
+    AstMutant(
         "M10_min_body_off_by_one",
         "scripts/check_commit_msg.py",
-        "Lower MIN_BODY_LEN from 30 to 29 (accepts 29-char body)",
-        "MIN_BODY_LEN = 30",
-        "MIN_BODY_LEN = 29",
+        "Lower minimum body length constant from 30 to 29 (accepts 29-char body)",
+        "int_30_to_29",
     ),
-    # guard_commit.py mutants
+)
+
+
+MUTANTS: tuple[Mutant, ...] = (
+    # guard_commit.py mutants (M11-M24)
     Mutant(
         "M11_drop_no_verify_long_flag",
         "scripts/guard_commit.py",
@@ -292,9 +296,201 @@ def _run_oracle_suite(check_mod: types.ModuleType, guard_mod: types.ModuleType) 
     return failures
 
 
+def _compile_ast_module(name: str, tree: ast.AST, path: Path) -> types.ModuleType:
+    ast.fix_missing_locations(tree)
+    mod = types.ModuleType(name)
+    mod.__file__ = str(path)
+    code = compile(tree, str(path), "exec")
+    exec(code, mod.__dict__)
+    return mod
+
+
+def _find_target_if_index(tree: ast.Module, path: Path, probe_fn: Callable[[types.ModuleType], bool]) -> int | None:
+    """Locate the ast.If inside validate_commit_message whose test=False flips probe_fn to True."""
+    fn = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "validate_commit_message"), None)
+    if fn is None:
+        return None
+    if_nodes = [n for n in ast.walk(fn) if isinstance(n, ast.If)]
+    for idx, _ in enumerate(if_nodes):
+        cand_tree = copy.deepcopy(tree)
+        cand_fn = next(n for n in cand_tree.body if isinstance(n, ast.FunctionDef) and n.name == "validate_commit_message")
+        cand_if = [n for n in ast.walk(cand_fn) if isinstance(n, ast.If)][idx]
+        cand_if.test = ast.Constant(value=False)
+        try:
+            cand_mod = _compile_ast_module(f"_probe_if_{idx}", cand_tree, path)
+            if probe_fn(cand_mod):
+                return idx
+        except Exception:
+            continue
+    return None
+
+
+def _apply_ast_check_msg_mutant(kind: str, check_src: str, path: Path) -> tuple[ast.Module | None, str]:
+    """Apply a variable-name-independent Python AST mutation to scripts/check_commit_msg.py."""
+    base_tree = ast.parse(check_src, filename=str(path))
+    tree = copy.deepcopy(base_tree)
+
+    if kind in ("int_15_to_16", "int_30_to_29"):
+        old_val, new_val = (15, 16) if kind == "int_15_to_16" else (30, 29)
+        target_idx = 0
+        int_nodes = [n for n in ast.walk(tree) if isinstance(n, ast.Constant) and type(n.value) is int and n.value == old_val]
+        if not int_nodes:
+            return None, f"AST found 0 integer constants equal to {old_val}"
+        for idx in range(len(int_nodes)):
+            cand = copy.deepcopy(base_tree)
+            c_nodes = [n for n in ast.walk(cand) if isinstance(n, ast.Constant) and type(n.value) is int and n.value == old_val]
+            c_nodes[idx].value = new_val
+            try:
+                m = _compile_ast_module(f"_probe_int_{old_val}_{idx}", cand, path)
+                if kind == "int_15_to_16" and m.validate_commit_message("A" * 15 + "\n\n" + "B" * 35) is not None:
+                    return cand, ""
+                if kind == "int_30_to_29" and m.validate_commit_message("A" * 20 + "\n\n" + "B" * 29) is None:
+                    return cand, ""
+            except Exception:
+                continue
+        # Fall back to first matching integer constant if runtime check differed.
+        int_nodes[target_idx].value = new_val
+        return tree, ""
+
+    if kind in ("subject_lt_to_lte", "body_lt_to_lte"):
+        fn = next((n for n in base_tree.body if isinstance(n, ast.FunctionDef) and n.name == "validate_commit_message"), None)
+        if fn is None:
+            return None, "validate_commit_message not found in AST"
+        cmp_positions = [
+            (c_idx, o_idx)
+            for c_idx, node in enumerate(ast.walk(fn))
+            if isinstance(node, ast.Compare)
+            for o_idx, op in enumerate(node.ops)
+            if isinstance(op, ast.Lt)
+        ]
+        if not cmp_positions:
+            return None, "no ast.Lt comparisons found in validate_commit_message"
+        for c_idx, o_idx in cmp_positions:
+            cand = copy.deepcopy(base_tree)
+            cand_fn = next(n for n in cand.body if isinstance(n, ast.FunctionDef) and n.name == "validate_commit_message")
+            cand_node = list(ast.walk(cand_fn))[c_idx]
+            assert isinstance(cand_node, ast.Compare)
+            cand_node.ops[o_idx] = ast.LtE()
+            try:
+                m = _compile_ast_module(f"_probe_lt_{c_idx}_{o_idx}", cand, path)
+                if kind == "subject_lt_to_lte" and m.validate_commit_message("A" * 15 + "\n\n" + "B" * 35) is not None:
+                    return cand, ""
+                if kind == "body_lt_to_lte" and m.validate_commit_message("A" * 20 + "\n\n" + "B" * 30) is not None:
+                    return cand, ""
+            except Exception:
+                continue
+        return None, f"no ast.Lt comparison matched {kind}"
+
+    if kind == "drop_blank_line_if":
+        idx = _find_target_if_index(
+            base_tree,
+            path,
+            lambda m: (
+                m.validate_commit_message("A" * 15 + "\n" + "B" * 30) is None
+                or m.validate_commit_message("A" * 15 + "\nX\n" + "B" * 35) is None
+            ),
+        )
+        if idx is None:
+            return None, "no ast.If matched blank-line separator guard"
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "validate_commit_message")
+        [n for n in ast.walk(fn) if isinstance(n, ast.If)][idx].test = ast.Constant(value=False)
+        return tree, ""
+
+    if kind in ("drop_ci_run_if", "ci_run_allow_chore"):
+        probe_msg = "Update CI run 51368443086 [chore]\n\nAttempted chore bypass on a CI run commit."
+        idx = _find_target_if_index(
+            base_tree,
+            path,
+            lambda m: m.validate_commit_message(probe_msg) is None,
+        )
+        if idx is None:
+            return None, "no ast.If matched CI run UGT citation guard"
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "validate_commit_message")
+        target_if = [n for n in ast.walk(fn) if isinstance(n, ast.If)][idx]
+        if kind == "drop_ci_run_if":
+            target_if.test = ast.Constant(value=False)
+        else:
+            param_name = fn.args.args[0].arg if fn.args.args else "message"
+            chore_check = ast.Compare(
+                left=ast.Constant(value="[chore]"),
+                ops=[ast.NotIn()],
+                comparators=[
+                    ast.Call(
+                        func=ast.Attribute(value=ast.Name(id=param_name, ctx=ast.Load()), attr="lower", ctx=ast.Load()),
+                        args=[],
+                        keywords=[],
+                    )
+                ],
+            )
+            target_if.test = ast.BoolOp(op=ast.And(), values=[target_if.test, chore_check])
+        return tree, ""
+
+    if kind == "drop_drift_if":
+        probe_msg = "Fix stale link in README\n\nUpdated broken anchor without citing any gap ID."
+        idx = _find_target_if_index(
+            base_tree,
+            path,
+            lambda m: m.validate_commit_message(probe_msg) is None,
+        )
+        if idx is None:
+            return None, "no ast.If matched drift/fix UGT guard"
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "validate_commit_message")
+        [n for n in ast.walk(fn) if isinstance(n, ast.If)][idx].test = ast.Constant(value=False)
+        return tree, ""
+
+    if kind == "drop_stale_regex":
+        mutated = False
+        for node in tree.body:
+            is_drift_assign = (
+                isinstance(node, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == "DRIFT_OR_FIX_RE" for t in node.targets)
+            ) or (
+                isinstance(node, ast.AnnAssign)
+                and isinstance(node.target, ast.Name)
+                and node.target.id == "DRIFT_OR_FIX_RE"
+            )
+            if is_drift_assign:
+                for sub in ast.walk(node):
+                    if isinstance(sub, ast.Constant) and isinstance(sub.value, str) and "stale" in sub.value:
+                        updated = re.sub(r"\|stale\b|\bstale\||(?<!\w)stale(?!\w)", "", sub.value)
+                        if updated != sub.value:
+                            sub.value = updated
+                            mutated = True
+                            break
+        if not mutated:
+            return None, "no 'stale' literal found in DRIFT_OR_FIX_RE AST"
+        return tree, ""
+
+    if kind == "disable_comment_strip":
+        class _DisableHashStartswith(ast.NodeTransformer):
+            def __init__(self) -> None:
+                self.count = 0
+
+            def visit_Call(self, node: ast.Call) -> ast.AST:
+                if (
+                    isinstance(node.func, ast.Attribute)
+                    and node.func.attr == "startswith"
+                    and len(node.args) == 1
+                    and isinstance(node.args[0], ast.Constant)
+                    and node.args[0].value == "#"
+                ):
+                    self.count += 1
+                    return ast.Constant(value=False)
+                return self.generic_visit(node)
+
+        xf = _DisableHashStartswith()
+        tree = xf.visit(tree)
+        if xf.count == 0:
+            return None, "no .startswith('#') call found in AST"
+        return tree, ""
+
+    return None, f"unknown AST mutant kind: {kind}"
+
+
 def run_mutation_suite() -> dict[str, Any]:
     check_src = CHECK_MSG_PATH.read_text(encoding="utf-8")
     guard_src = GUARD_COMMIT_PATH.read_text(encoding="utf-8")
+    total_mutants = len(AST_CHECK_MSG_MUTANTS) + len(MUTANTS)
 
     # Baseline sanity check: unmutated modules MUST pass every oracle assertion.
     base_check = _load_module_from_source("_base_check_msg", check_src, CHECK_MSG_PATH)
@@ -305,9 +501,9 @@ def run_mutation_suite() -> dict[str, Any]:
             "experiment": "exp_e_mutation_testing",
             "baseline_ok": False,
             "baseline_failures": base_failures,
-            "total": len(MUTANTS),
+            "total": total_mutants,
             "killed": 0,
-            "survived": len(MUTANTS),
+            "survived": total_mutants,
             "invalid": 0,
             "kill_rate_pct": 0.0,
             "results": [],
@@ -318,6 +514,57 @@ def run_mutation_suite() -> dict[str, Any]:
     survived = 0
     invalid = 0
 
+    # AST-based mutants for scripts/check_commit_msg.py (M01-M10)
+    for am in AST_CHECK_MSG_MUTANTS:
+        mut_tree, err_detail = _apply_ast_check_msg_mutant(am.kind, check_src, CHECK_MSG_PATH)
+        if mut_tree is None:
+            invalid += 1
+            results.append({
+                "id": am.mutant_id,
+                "target": am.target_file,
+                "description": am.description,
+                "mode": "ast",
+                "status": "INVALID",
+                "detail": err_detail,
+            })
+            continue
+        try:
+            c_mod = _compile_ast_module(f"_mut_{am.mutant_id}_c", mut_tree, CHECK_MSG_PATH)
+            fails = _run_oracle_suite(c_mod, base_guard)
+        except Exception as exc:
+            killed += 1
+            results.append({
+                "id": am.mutant_id,
+                "target": am.target_file,
+                "description": am.description,
+                "mode": "ast",
+                "status": "KILLED",
+                "killed_by": [f"exception:{type(exc).__name__}"],
+            })
+            continue
+
+        if fails:
+            killed += 1
+            results.append({
+                "id": am.mutant_id,
+                "target": am.target_file,
+                "description": am.description,
+                "mode": "ast",
+                "status": "KILLED",
+                "killed_by": fails[:3],
+            })
+        else:
+            survived += 1
+            results.append({
+                "id": am.mutant_id,
+                "target": am.target_file,
+                "description": am.description,
+                "mode": "ast",
+                "status": "SURVIVED",
+                "killed_by": [],
+            })
+
+    # Targeted snippet mutants for scripts/guard_commit.py (M11-M24)
     for m in MUTANTS:
         is_check = m.target_file == "scripts/check_commit_msg.py"
         src = check_src if is_check else guard_src
@@ -371,7 +618,7 @@ def run_mutation_suite() -> dict[str, Any]:
                 "killed_by": [],
             })
 
-    total = len(MUTANTS)
+    total = total_mutants
     kill_rate = (killed / max(1, total - invalid)) * 100.0
     return {
         "experiment": "exp_e_mutation_testing",

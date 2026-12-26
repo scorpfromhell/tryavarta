@@ -135,6 +135,15 @@
         "type": "string",
         "minLength": 5
       }
+    },
+    "regen_tier": {
+      "type": "string",
+      "enum": [
+        "clean_room_ready",
+        "contract_guarded",
+        "manual"
+      ],
+      "description": "Optional selective regeneration readiness tier (ADR-0019 / REQ-035): clean_room_ready modules carry complete behavioral contracts, held-out CLI probes, and AST-based mutation checks."
     }
   }
 }

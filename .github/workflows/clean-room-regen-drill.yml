@@ -1,0 +1,31 @@
+name: Clean-Room Regeneration Drill (Shadow Mode)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clean-room-drill:
+    name: Verify clean_room_ready Contract, Probes & AST Mutation (Shadow)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full SHA-256 history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Run clean-room contract probes & subprocess CLI exit checks
+        run: python tests/exp_j_clean_room_contract.py --strict
+
+      - name: Run boundary exhaustion, red-team & AST mutation checks
+        run: |
+          python tests/exp_b_boundary_exhaustion.py --strict
+          python tests/exp_d_contract_gaming_redteam.py --strict
+          python tests/exp_e_mutation_testing.py --strict --max-survivors 0
