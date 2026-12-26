@@ -1,6 +1,6 @@
 # Experiment Plan: Clean-Room Module Regeneration (Hybrid MDSD + Intent-First + UGT/CAPA)
 
-> **Status:** Planned (Not Executed Yet — ready for a later session)  
+> **Status:** Executed & Graduated (Pass 2 — `ADR-0019` Accepted, `UGT-TRV-028` promoted, `claim_level: "tested"`, Pass 1 CI run [`51963364116`](https://github.com/scorpfromhell/tryavarta/actions/runs/51963364116))  
 > **Target Repository:** `scorpfromhell/tryavarta`  
 > **Related Upstream Skill:** [`scorpfromhell/SDD`](https://github.com/scorpfromhell/SDD) (*"Code is Ephemeral; The Spec is Durable"*)  
 > **Related Governance:** [`agents.md`](../agents.md), [`adrs/ADR-0014-intent-first-and-spec-sync-gate.md`](../adrs/ADR-0014-intent-first-and-spec-sync-gate.md), [`adrs/ADR-0017-spec-completeness-boundary-exhaustion-and-lean-invariants.md`](../adrs/ADR-0017-spec-completeness-boundary-exhaustion-and-lean-invariants.md), [`adrs/ADR-0018-wirelab-claim-ladder-mutation-fuzz-conformance-and-disclosure.md`](../adrs/ADR-0018-wirelab-claim-ladder-mutation-fuzz-conformance-and-disclosure.md)
@@ -111,3 +111,28 @@ Execute experiments/clean-room-regen-plan.md on scorpfromhell/tryavarta:
 4. Report exact empirical results; if successful, follow Section 5 to roll it into the dogfooding setup via
    Pass 1 -> green CI -> Pass 2.
 ```
+
+---
+
+## 8. Empirical Execution Results (2026-12-26, `TRN-2026-12-26-002`, `ADR-0019`, `UGT-TRV-028`, `REQ-035`)
+
+Executed on branch `exp/clean-room-regen-check-commit-msg` using strictly blinded subagents (`define_subagent` with `enable_write_tools=false`, `enable_mcp_tools=false`, `enable_subagent_tools=false`, zero tool calls permitted). Both runs per wave used `Model: "inherit"` (same model family; remote subagent transcript logs are not mounted locally inside the devbox per `UGT-TRV-005`).
+
+| Variant | `exp_b` (31) | `exp_d` (13) | `exp_e` (24) | 35 Probes | CLI `(0, 1, 2, 2)` | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Original (`scripts/check_commit_msg.py`)** | `31/31` | `13/13` | `24/24` (AST) | `35/35` | `(0, 1, 2, 2)` | Baseline reference |
+| **Wave 1 Run 1** *(pre-CAPA specs)* | `30/31` → `31/31` | `12/13` → `13/13` | `14/24` (10 invalid) → `23/24` → `24/24` (AST, post-`M04` 3-line fix) | `26/35` | `(0, 1, 2, 2)` | Missed `gap`/`bug`/`escape`/`omit`/`missed`; over-rejected `dry-run 12345`, `run 12 tests`, `run 12345`, `actions/runs` |
+| **Wave 1 Run 2** *(pre-CAPA specs)* | `30/31` → `31/31` | `12/13` → `13/13` | `14/24` (10 invalid) → `23/24` → `24/24` (AST, post-`M04` 3-line fix) | `27/35` | `(0, 1, 2, 2)` | Missed `gap`/`bug`/`escape`/`omit`/`missed`/`regress`; over-rejected `run 12345`, `actions/runs` |
+| **Wave 2 Run 1** *(post-LLD §3 spec)* | `31/31` | — | `24/24` (AST) | `35/35` | `(0, 1, 2, 2)` | Clean pass |
+| **Wave 2 Run 2** *(post-LLD §3 spec)* | `31/31` | — | `24/24` (AST) | `35/35` | **`(1, 1, 2, 2)`** | Caught real Py 3.12 bug: `Path.read_text(newline="")` (`TypeError`; added in Py 3.13) |
+| **Wave 3 Run 1** *(post-Py 3.12 CLI CAPA)* | **`31/31`** | **`13/13`** | **`24/24` (AST)** | **`35/35`** | **`(0, 1, 2, 2)`** | Zero hand edits |
+| **Wave 3 Run 2** *(post-Py 3.12 CLI CAPA)* | **`31/31`** | **`13/13`** | **`24/24` (AST)** | **`35/35`** | **`(0, 1, 2, 2)`** | Zero hand edits |
+
+### Key Findings (CAPA Remediations Applied Before Wave 3)
+1. **Spec gaps caught cold (Wave 1):** Durable specs lacked the exact 15-word `DRIFT_OR_FIX_RE` list (`gap`, `bug`, `escape`, `escaped`, `omit`, `omitted`, `missed` were missed by both runs) and the exact `CI_RUN_RE` digit threshold (`>= 6` digits / `/<digits>` on `actions/runs/`). Fixed in [`specs/lld/LLD-verifier-and-observatory.md`](../specs/lld/LLD-verifier-and-observatory.md) §3.
+2. **Oracle-coupling bugs caught (Wave 1):**
+   - `exp_b` asserted literal phrasing `"Commit subject too short"` (decoupled to `"subject"`).
+   - `exp_e` mutants `M01`–`M10` matched literal snippets/variable names (`10/10` invalid on both Wave 1 runs; upgraded to Python `ast` node mutations, restoring `24/24` across Original and Wave 3 and `23/24` on Wave 1).
+   - `exp_d` hardcoded `"ADR-0001..0018-*.md"` (made dynamic via regex on `README.md`).
+3. **Runtime-version CLI gap caught (Wave 2):** All 35 in-process probes passed on Wave 2 Run 2, yet subprocess CLI testing caught `Path.read_text(newline="")` failing on Python 3.12. Clarified Python 3.12 compatibility in LLD §3 and added [`tests/exp_j_clean_room_contract.py`](../tests/exp_j_clean_room_contract.py) (35 probes + 4 subprocess CLI checks) plus [`.github/workflows/clean-room-regen-drill.yml`](../.github/workflows/clean-room-regen-drill.yml).
+

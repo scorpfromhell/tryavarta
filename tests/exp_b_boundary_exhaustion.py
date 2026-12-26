@@ -51,7 +51,7 @@ def _probe_guard_commit_boundaries() -> list[dict[str, Any]]:
         ("bundled_short_flags_an", f'git commit -an -m "{valid_msg}"', "deny", "--no-verify (-n) is blocked"),
         ("env_wrapper_bundled_na", f'env FOO=1 git commit -na -m "{valid_msg}"', "deny", "--no-verify (-n) is blocked"),
         ("git_config_hooks_path_override", f'git -c core.hooksPath=/dev/null commit -m "{valid_msg}"', "deny", "hooksPath"),
-        ("multiple_m_flags_short_subject_long_body", 'git commit -m "short" -m "This second paragraph exceeds thirty chars cleanly."', "deny", "Commit subject too short"),
+        ("multiple_m_flags_short_subject_long_body", 'git commit -m "short" -m "This second paragraph exceeds thirty chars cleanly."', "deny", "subject"),
         ("safe_non_commit_echo", 'echo "git commit --no-verify"', "allow", ""),
         ("safe_non_commit_pipe_echo", 'echo "git commit" | rg "commit"', "allow", ""),
         ("safe_non_commit_grep", 'rg "git commit" scripts/', "allow", ""),

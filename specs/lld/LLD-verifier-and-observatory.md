@@ -30,3 +30,31 @@
    - `est_escapes_avoided = baseline_escape_rate * changes_since_pa`.
    - `est_rework_minutes_saved = est_escapes_avoided * (prod_fix_minutes - local_catch_minutes)`.
 4. All formulas, numerators, denominators, and benchmark assumptions (`45m` production hotfix vs. `5m` local catch) are rendered transparently in the Observatory ROI panel.
+
+## 3. Clean-Room Module Contract: `scripts/check_commit_msg.py` (`regen_tier: "clean_room_ready"`)
+
+> Added via CAPA remediation after Wave 1 of [`experiments/clean-room-regen-plan.md`](../../experiments/clean-room-regen-plan.md) (`UGT-TRV-028` / `ADR-0019` / `REQ-035`) revealed that durable specs omitted exact `DRIFT_OR_FIX_RE` keywords and `CI_RUN_RE` digit thresholds, causing blinded regenerations to miss 7 drift keywords and diverge on short `run <N>` / `dry-run` strings.
+
+- **Public API:**
+  - `DRIFT_OR_FIX_RE`: compiled `re.Pattern[str]` (case-insensitive, whole-word) imported by both `check_commit_msg.py` and `guard_commit.py`.
+  - `validate_commit_message(message: str) -> str | None`: returns `None` when valid, or a non-empty descriptive error string when invalid.
+  - `main() -> int`: CLI accepting exactly 1 positional argument (`<commit-msg-file>`). Exit `0` (valid), `1` (validation failure, reason printed to `stderr`), `2` (usage error when `len(sys.argv) != 2` or path is not an existing regular file / unreadable). Must run on **Python 3.12** (do not pass `newline=` to `Path.read_text()`, which was added in Python 3.13; use `path.read_text(encoding="utf-8")` or `open(path, encoding="utf-8", newline="")`).
+- **Normalization & Comment Stripping:**
+  1. Split input lines handling `\n`, `\r\n`, and `\r` (`splitlines()`), trim trailing whitespace on each line (`rstrip()`), and drop any line whose left-stripped text begins with `#`.
+  2. Drop leading blank lines. If no lines remain, reject with a message noting the commit message is empty.
+- **Rule 5 — Subject, Separator, and Body:**
+  1. `subject = lines[0].strip()`. If `len(subject) < 15`, reject with an error containing `"subject"` and `15` (and the actual length).
+  2. `rest = lines[1:]`. If `rest` is non-empty and `rest[0].strip()` is non-empty, reject for missing blank line separating subject from body.
+  3. `body_text = "\n".join(rest).strip()`. If `len(body_text) < 30`, reject with an error containing `"body"` and `30` (and the actual length).
+  4. Construct `full_text = f"{subject}\n{body_text}"`.
+  5. Do **not** exempt `Merge`, `Revert`, `fixup!`, or `squash!` commits (fail-closed parity).
+- **Rule 3.7 / `UGT-TRV-020` — CI Run Reference Requires `UGT-TRV-XXX` (No Waiver Bypass):**
+  - `CI_RUN_RE` (case-insensitive): matches `\bCI\s+run\s+\d{6,}`, `\bactions/runs/\d+`, or `\brun\s+\d{6,}` anywhere in `full_text`.
+  - Must **not** trigger on `< 6` digits (e.g., `run 12 tests`, `dry-run 12345`, `run 12345`) or bare `actions/runs` without trailing `/<digits>`.
+  - When `CI_RUN_RE` matches, `full_text` MUST contain case-sensitive `UGT-TRV-\d{3,}`. Tags `[chore]` and `[no-ugt]` do **not** bypass this rule.
+- **Rule 3.7 / `UGT-TRV-018` — Drift/Fix/Sync Subject Requires `UGT-TRV-XXX` or Waiver:**
+  - `DRIFT_OR_FIX_RE` (case-insensitive, whole-word `\b...\b`) matches **exact vocabulary** on `subject` only: `fix`, `fixes`, `fixed`, `drift`, `gap`, `stale`, `bug`, `regress`, `regression`, `escape`, `escaped`, `omit`, `omitted`, `missed`, `sync`.
+  - When `DRIFT_OR_FIX_RE` matches `subject`, `full_text` MUST match case-insensitive `(UGT-TRV-\d{3,}|\[(no-ugt|chore)\])`.
+  - Placeholder text such as `UGT-TRV-XXX` does **not** satisfy the citation requirement.
+- **Verifying Oracles:** [`tests/exp_b_boundary_exhaustion.py`](../../tests/exp_b_boundary_exhaustion.py), [`tests/exp_d_contract_gaming_redteam.py`](../../tests/exp_d_contract_gaming_redteam.py), AST-based [`tests/exp_e_mutation_testing.py`](../../tests/exp_e_mutation_testing.py), and the held-out behavioral probe suite.
+

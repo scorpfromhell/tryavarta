@@ -517,16 +517,24 @@ def _check_reopen_preserves_capa_history() -> str | None:
             continue
         old_trig = ((old.get("capa") or {}).get("rca") or {}).get("proximate_trigger")
         cur_trig = ((cur.get("capa") or {}).get("rca") or {}).get("proximate_trigger")
+        old_hashes = old.get("evidence_hashes") or {}
+        cur_hashes = cur.get("evidence_hashes") or {}
         reopened = cur.get("status") != "promoted"
         trigger_replaced = old_trig is not None and cur_trig != old_trig
-        if reopened or trigger_replaced:
+        hashes_changed = bool(old_hashes) and cur_hashes != old_hashes
+        if reopened or trigger_replaced or hashes_changed:
             old_hist = old.get("capa_history") or []
             cur_hist = cur.get("capa_history") or []
             if len(cur_hist) <= len(old_hist):
+                reason = (
+                    "mutated `evidence_hashes`"
+                    if hashes_changed and not (reopened or trigger_replaced)
+                    else "was reopened or had its CAPA RCA replaced"
+                )
                 return (
-                    f"Tryāvarta capa_history PA: promoted {rid} was reopened or had its CAPA RCA replaced "
+                    f"Tryāvarta capa_history PA: promoted {rid} {reason} "
                     f"without appending the prior cycle to `capa_history` (was {len(old_hist)}, got {len(cur_hist)}). "
-                    "Preserve the previous RCA/CA/PA/VoE/attestation_ref in `capa_history` before overwriting `capa`."
+                    "Preserve the previous RCA/CA/PA/VoE/attestation_ref in `capa_history` before overwriting `capa` or re-pinning hashes."
                 )
     return None
 

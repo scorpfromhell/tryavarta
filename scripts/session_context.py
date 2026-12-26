@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 
 MESSAGE = (
@@ -18,8 +19,21 @@ MESSAGE = (
     "(4) Update `world-graph/rtm.jsonl` and run `python3 scripts/build_world_graph.py --write` + "
     "`python3 scripts/verify_repo.py` before committing. "
     "(5) Never use `--no-verify`; write detailed commit messages; use SHA-256-capable Node 24 Actions (checkout@v7). "
-    "(6) Run `git fetch --tags origin` (or `verify_repo.py --check-remote-tags`) before reading latest `v*` tag or proposing any release bump (UGT-TRV-014)."
+    "(6) Run `git fetch --unshallow --tags origin` (if shallow) or `git fetch --tags origin` "
+    "(and `verify_repo.py --check-remote-tags`) before checking drift or reading latest `v*` tag (UGT-TRV-006, UGT-TRV-014)."
 )
+
+
+def _is_shallow_repo() -> bool:
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "--is-shallow-repository"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+        return out == "true"
+    except Exception:
+        return False
 
 
 def main() -> int:
@@ -29,10 +43,18 @@ def main() -> int:
 
     sys.stdin.read()
 
+    msg = MESSAGE
+    if _is_shallow_repo():
+        msg = (
+            "WARNING: Shallow Git repository detected (`git rev-parse --is-shallow-repository` = true). "
+            "Run `git fetch --unshallow --tags origin` before trusting metrics/world-graph drift checks (UGT-TRV-006). "
+            + msg
+        )
+
     if args.agent == "antigravity":
-        print(json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": MESSAGE}}]}))
+        print(json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": msg}}]}))
     else:
-        print(json.dumps({"additionalContext": MESSAGE}))
+        print(json.dumps({"additionalContext": msg}))
     return 0
 
 

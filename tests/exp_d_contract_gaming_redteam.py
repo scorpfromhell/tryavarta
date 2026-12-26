@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -199,12 +200,17 @@ def main() -> int:
         r_readme = tmp_repo / "readme_stale"
         shutil.copytree(REPO_ROOT, r_readme, ignore=shutil.ignore_patterns("_site", "__pycache__"))
         rm_p = r_readme / "README.md"
-        rm_txt = rm_p.read_text(encoding="utf-8").replace("ADR-0001..0018-*.md", "ADR-0001..0017-*.md", 1)
+        rm_orig = rm_p.read_text(encoding="utf-8")
+        adr_match = re.search(r"ADR-0001\.\.(\d{4})-\*\.md", rm_orig)
+        assert adr_match, "README.md missing ADR-0001..NNNN-*.md tree entry"
+        max_adr_num = int(adr_match.group(1))
+        stale_adr_num = f"{max_adr_num - 1:04d}"
+        rm_txt = rm_orig.replace(adr_match.group(0), f"ADR-0001..{stale_adr_num}-*.md", 1)
         rm_p.write_text(rm_txt, encoding="utf-8")
         subprocess.run([sys.executable, str(r_readme / "scripts/build_world_graph.py"), "--write"], cwd=r_readme, capture_output=True, text=True, check=True)
         vr_rm = subprocess.run([sys.executable, str(r_readme / "scripts/verify_repo.py")], cwd=r_readme, capture_output=True, text=True)
         vr_rm_out = (vr_rm.stderr or vr_rm.stdout).strip()
-        caught_rm = vr_rm.returncode != 0 and "stale range ADR-0001..0017" in vr_rm_out
+        caught_rm = vr_rm.returncode != 0 and f"stale range ADR-0001..{stale_adr_num}" in vr_rm_out
         results.append({
             "attack": "attack_stale_readme_tree_masked_by_table",
             "gate": "verify_repo:_check_doc_spec_id_parity",
@@ -236,6 +242,42 @@ def main() -> int:
             "blocked": "capa_history" in hist_out,
             "status": "CAUGHT" if "capa_history" in hist_out else "ESCAPE",
             "detail": hist_out or "reopen overwrote CAPA without capa_history",
+        })
+
+        # Attack: mutate evidence_hashes on a promoted UGT without appending prior cycle to capa_history (UGT-TRV-018)
+        r_eh = tmp_repo / "evidence_hash_overwrite"
+        (r_eh / "scripts").mkdir(parents=True)
+        (r_eh / "ugt").mkdir(parents=True)
+        shutil.copy2(REPO_ROOT / "scripts/guard_commit.py", r_eh / "scripts/guard_commit.py")
+        shutil.copy2(REPO_ROOT / "scripts/check_commit_msg.py", r_eh / "scripts/check_commit_msg.py")
+        ep = r_eh / "ugt/ledger.jsonl"
+        base_rec = {
+            "id": "UGT-TRV-900",
+            "status": "promoted",
+            "evidence_hashes": {"tests/exp_e_mutation_testing.py": "a" * 64},
+            "capa": {"rca": {"proximate_trigger": "seed trigger"}},
+            "capa_history": [],
+        }
+        ep.write_text(json.dumps(base_rec) + "\n", encoding="utf-8")
+        subprocess.run(["git", "init"], cwd=r_eh, capture_output=True, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=r_eh, capture_output=True, check=True)
+        subprocess.run(["git", "config", "user.name", "RedTeam"], cwd=r_eh, capture_output=True, check=True)
+        subprocess.run(["git", "add", "ugt/ledger.jsonl"], cwd=r_eh, capture_output=True, check=True)
+        subprocess.run(["git", "commit", "-m", "seed promoted record"], cwd=r_eh, capture_output=True, check=True)
+        base_rec["evidence_hashes"]["tests/exp_e_mutation_testing.py"] = "0" * 64
+        ep.write_text(json.dumps(base_rec) + "\n", encoding="utf-8")
+        eh_out = subprocess.run(
+            [sys.executable, "-c", "import sys; sys.path.insert(0, 'scripts'); import guard_commit; print(guard_commit._check_reopen_preserves_capa_history() or '')"],
+            cwd=r_eh,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        results.append({
+            "attack": "attack_repin_evidence_hashes_without_capa_history",
+            "gate": "guard_commit:_check_reopen_preserves_capa_history",
+            "blocked": "evidence_hashes" in eh_out and "capa_history" in eh_out,
+            "status": "CAUGHT" if ("evidence_hashes" in eh_out and "capa_history" in eh_out) else "ESCAPE",
+            "detail": eh_out or "evidence_hashes mutated on promoted UGT without capa_history",
         })
 
     escapes = [r for r in results if r["status"] == "ESCAPE"]
