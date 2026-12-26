@@ -190,20 +190,20 @@ def main() -> int:
 
             assert not page_errors, f"Dashboard pageerrors: {page_errors}"
 
-            # 3. Verify Hybrid MDSD + Intent-First + UGT/CAPA Explainer (REQ-034 / TC-034)
-            page.goto(f"{base_url}/docs/hybrid-mdsd-intent-first.html", wait_until="domcontentloaded")
+            # 3. Verify Intent-First Development RFD Explainer (REQ-034 / TC-034)
+            page.goto(f"{base_url}/docs/intent_first_development.html", wait_until="domcontentloaded")
             assert page.locator('a[href="enterprise_verification_engineering.html"]').first.is_visible(), (
-                "Back-link to RFD explainer missing on hybrid explainer"
+                "Back-link to RFD explainer missing on Intent-First Development RFD"
             )
             assert page.locator('a[href="dashboard.html"]').first.is_visible(), (
-                "Observatory link missing on hybrid explainer"
+                "Observatory link missing on Intent-First Development RFD"
             )
             assert page.locator('a[href="https://github.com/scorpfromhell/SDD"]').first.is_visible(), (
-                "scorpfromhell/SDD link missing on hybrid explainer"
+                "scorpfromhell/SDD link missing on Intent-First Development RFD"
             )
             assert page.locator(
                 'a[href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md"]'
-            ).first.is_visible(), "clean-room-regen-plan.md link missing on hybrid explainer"
+            ).first.is_visible(), "clean-room-regen-plan.md link missing on Intent-First Development RFD"
 
             # Exercise interactive 3-layer SVG inspector
             page.locator('.layer-node[data-layer="layer-c"]').click()
@@ -229,13 +229,13 @@ def main() -> int:
             copy_label = page.locator("#btn-copy-kickoff").inner_text().strip()
             assert copy_label in {"Copied!", "Copy Prompt", "Copy failed"}, f"Unexpected copy button label: {copy_label!r}"
 
-            assert not page_errors, f"Hybrid explainer pageerrors: {page_errors}"
+            assert not page_errors, f"Intent-First Development RFD pageerrors: {page_errors}"
             browser.close()
     finally:
         server.shutdown()
         server.server_close()
 
-    print("E2E Pages verification passed (explainer + dashboard + generative UI drawer + hybrid MDSD explainer).")
+    print("E2E Pages verification passed (explainer + dashboard + generative UI drawer + Intent-First Development RFD).")
     return 0
 
 

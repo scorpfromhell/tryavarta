@@ -1,6 +1,6 @@
 # Information Architecture (`ia.md`) — Tryāvarta Static Web Surfaces
 
-**Scope:** [`docs/enterprise_verification_engineering.html`](../../docs/enterprise_verification_engineering.html) (RFD Explainer), [`docs/hybrid-mdsd-intent-first.html`](../../docs/hybrid-mdsd-intent-first.html) (Intent-First Development RFD), and [`docs/dashboard.html`](../../docs/dashboard.html) (Observatory & Generative UI).
+**Scope:** [`docs/enterprise_verification_engineering.html`](../../docs/enterprise_verification_engineering.html) (RFD Explainer), [`docs/intent_first_development.html`](../../docs/intent_first_development.html) (Intent-First Development RFD), and [`docs/dashboard.html`](../../docs/dashboard.html) (Observatory & Generative UI).
 
 ---
 
@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
   Explainer["/index.html (RFD Explainer)"] <-->|"Observatory & AI / Back to RFD"| Observatory["/dashboard.html (Observatory)"]
-  Explainer <-->|"Intent-First Dev RFD"| Hybrid["/hybrid-mdsd-intent-first.html"]
+  Explainer <-->|"Intent-First Dev RFD"| Hybrid["/intent_first_development.html"]
   Hybrid -->|"Upstream Skill"| SDD["scorpfromhell/SDD"]
   Explainer -->|"3-Min Summary"| Summary["/rfd-summary.md"]
   Explainer -->|"Critique RFD / OQ Links"| Discussions["GitHub Discussions"]
