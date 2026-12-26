@@ -140,7 +140,7 @@ tryavarta/
 │   ├── og-preview.png                            # 1200x630 Open Graph social preview card
 │   ├── agent-implementation-guide.md             # Agent-consumable Markdown implementation blueprint
 │   ├── enterprise_verification_engineering.html  # Interactive RFD technical explainer
-│   ├── hybrid-mdsd-intent-first.html             # Hybrid MDSD + Intent-First + UGT/CAPA explainer
+│   ├── hybrid-mdsd-intent-first.html             # Intent-First Development RFD (verbatim, SDD, MDD, graph, UGT+CAPA, loops)
 │   └── dashboard.html                            # DuckDB-WASM Observatory & AG-UI/A2UI/WebMCP chat
 ├── schemas/
 │   ├── ugt-record.schema.json                    # Draft 2020-12 schema for UGT records
@@ -190,7 +190,7 @@ tryavarta/
     └── exp_*.py                                  # Strict exp_a..i suites (vacuity, boundary, Lean 4, red-team, mutation, fuzz, freshness, concurrency)
 ```
 
-To explore the interactive architecture explainer, open `docs/enterprise_verification_engineering.html` directly in any modern browser, or visit the live [RFD Explainer](https://scorpfromhell.github.io/tryavarta/), [Hybrid MDSD + Intent-First Explainer](https://scorpfromhell.github.io/tryavarta/hybrid-mdsd-intent-first.html), and [DuckDB-WASM Observatory](https://scorpfromhell.github.io/tryavarta/dashboard.html) on GitHub Pages. Teams adopting Tryāvarta clean-room in their own projects can start with [`conformance/CLEAN_ROOM_SPEC.md`](conformance/CLEAN_ROOM_SPEC.md) (includes a copy-paste agent prompt and [`conformance/run_conformance.py`](conformance/run_conformance.py)) or the full blueprint in [`docs/agent-implementation-guide.md`](docs/agent-implementation-guide.md).
+To explore the interactive architecture explainer, open `docs/enterprise_verification_engineering.html` directly in any modern browser, or visit the live [RFD Explainer](https://scorpfromhell.github.io/tryavarta/), [Intent-First Development RFD](https://scorpfromhell.github.io/tryavarta/hybrid-mdsd-intent-first.html), and [DuckDB-WASM Observatory](https://scorpfromhell.github.io/tryavarta/dashboard.html) on GitHub Pages. Teams adopting Tryāvarta clean-room in their own projects can start with [`conformance/CLEAN_ROOM_SPEC.md`](conformance/CLEAN_ROOM_SPEC.md) (includes a copy-paste agent prompt and [`conformance/run_conformance.py`](conformance/run_conformance.py)) or the full blueprint in [`docs/agent-implementation-guide.md`](docs/agent-implementation-guide.md).
 
 ---
 

@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hybrid MDSD + Intent-First + UGT/CAPA — Tryāvarta</title>
-  <meta name="description" content="How Tryāvarta combines deterministic Model-Driven Software Development (MDSD) codegen, durable Intent-First specifications (cross-linking scorpfromhell/SDD), and UGT/CAPA scar memory to make bounded modules genuinely regenerable." />
+  <title>Intent-First Development (RFD) — Verbatim Intent, SDD, MDD, World Graph, UGT+CAPA &amp; Verification Loops</title>
+  <meta name="description" content="An open Request for Discussion proposing Intent-First Development: combining verbatim chat capture, Spec-Driven Development (SDD), Model-Driven Development (MDD), a bitemporal App World Graph, UGT+CAPA scar memory, and blind Verification Engineering loops." />
   <link rel="canonical" href="https://scorpfromhell.github.io/tryavarta/hybrid-mdsd-intent-first.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Hybrid MDSD + Intent-First + UGT/CAPA — Tryāvarta" />
-  <meta property="og:description" content="Code is ephemeral. The spec, the independent oracles, and the scar memory are durable. Companion explainer for Tryāvarta's planned clean-room regeneration experiment." />
+  <meta property="og:title" content="Intent-First Development (RFD) — Beyond Vibe Coding and Rigid MDSD" />
+  <meta property="og:description" content="Code is ephemeral. Verbatim intent, specs, independent oracles, and scar memory are durable. Open RFD combining SDD, MDD, App World Graph, UGT+CAPA, and Verification Engineering loops." />
   <meta property="og:url" content="https://scorpfromhell.github.io/tryavarta/hybrid-mdsd-intent-first.html" />
   <meta property="og:image" content="https://scorpfromhell.github.io/tryavarta/og-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Hybrid MDSD + Intent-First + UGT/CAPA — Tryāvarta" />
-  <meta name="twitter:description" content="Three-layer hybrid architecture for practical code ephemerality without rigid UML/DSL codegen." />
+  <meta name="twitter:title" content="Intent-First Development (RFD) — Tryāvarta" />
+  <meta name="twitter:description" content="Open RFD uniting verbatim chat capture, SDD, MDD, App World Graph, UGT+CAPA, and Verification Engineering loops for practical code ephemerality." />
   <meta name="twitter:image" content="https://scorpfromhell.github.io/tryavarta/og-preview.png" />
   <style>
     :root {
@@ -764,15 +764,16 @@
     <div class="nav-inner">
       <a href="enterprise_verification_engineering.html" class="brand">
         <span class="brand-mark">T3</span>
-        <span>Tryāvarta &middot; Hybrid MDSD</span>
+        <span>Intent-First Development &middot; RFD</span>
       </a>
       <div class="nav-links" id="nav-links">
+        <a href="#pillars">6 Pillars</a>
         <a href="#three-layers">3 Layers</a>
-        <a href="#sdd-stack">SDD + Tryāvarta</a>
+        <a href="#sdd-stack">SDD + MDD + Tryāvarta</a>
         <a href="#simulator">Drift Simulator</a>
         <a href="#experiment">Experiment Plan</a>
-        <a href="#kickoff">Kickoff Prompt</a>
-        <a href="enterprise_verification_engineering.html">RFD Explainer</a>
+        <a href="#open-questions">Open Questions</a>
+        <a href="enterprise_verification_engineering.html">Verification RFD</a>
         <a href="dashboard.html">Observatory</a>
         <a href="https://github.com/scorpfromhell/tryavarta/discussions" target="_blank" rel="noopener noreferrer" class="nav-cta">Critique RFD &rarr;</a>
       </div>
@@ -781,56 +782,100 @@
 
   <header class="hero">
     <div class="container">
-      <div class="eyebrow">Tryāvarta Companion Architecture Explainer &middot; REQ-034</div>
-      <h1>Hybrid MDSD + Intent-First + UGT/CAPA</h1>
+      <div class="eyebrow">Open Request for Discussion (RFD) &middot; Companion to Tryāvarta &middot; REQ-034</div>
+      <h1>Intent-First Development</h1>
       <p class="hero-sub">
-        <strong>Code is ephemeral. The spec, the independent oracles, and the scar memory are durable.</strong>
-        Rather than forcing every business rule into rigid UML/DSL code generators, this hybrid splits a repository into three distinct layers so AI coding agents can regenerate bounded modules safely—and fail closed whenever a spec is incomplete.
+        <strong>Code is ephemeral. Verbatim intent, specs, independent oracles, and scar memory are durable.</strong>
+        Intent-First Development unites <strong>verbatim chat capture</strong>, <strong>Spec-Driven Development (SDD)</strong>, <strong>Model-Driven Development (MDD/MDSD)</strong>, a bitemporal <strong>App World Graph</strong>, <strong>UGT + CAPA</strong> institutional memory, and blind <strong>Verification Engineering loops</strong>—allowing teams to regenerate bounded modules safely without forcing every business rule into rigid UML/DSL code generators.
       </p>
 
       <div class="status-strip" role="note">
         <div>
           <strong>Honest Claim Status (<code>claim_level: "specified"</code>):</strong>
-          The clean-room regeneration experiment documented here is <strong>planned, not yet executed</strong>.
-          Nothing on this page claims empirical regeneration parity yet. See the full protocol in
+          This RFD is open for public practitioner critique. The clean-room module regeneration experiment described below is <strong>planned, not yet executed</strong>, and nothing on this page claims empirical regeneration parity yet. See the full protocol in
           <a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer"><code>experiments/clean-room-regen-plan.md</code></a>.
         </div>
       </div>
 
       <div class="hero-actions">
         <a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Read Experiment Plan on GitHub</a>
-        <a href="https://github.com/scorpfromhell/SDD" target="_blank" rel="noopener noreferrer" class="btn">Upstream Skill: scorpfromhell/SDD</a>
+        <a href="https://github.com/scorpfromhell/SDD" target="_blank" rel="noopener noreferrer" class="btn">Companion Skill: scorpfromhell/SDD</a>
         <a href="https://github.com/scorpfromhell/tryavarta/blob/main/conformance/CLEAN_ROOM_SPEC.md" target="_blank" rel="noopener noreferrer" class="btn">Clean-Room Adoption Spec</a>
+        <a href="https://github.com/scorpfromhell/tryavarta/discussions" target="_blank" rel="noopener noreferrer" class="btn">Critique in Discussions</a>
       </div>
 
       <div class="grid-3">
         <article class="card">
-          <span class="card-meta meta-neutral">Pure MDSD</span>
+          <span class="card-meta meta-neutral">Pure MDD / MDSD</span>
           <h3>Zero Drift Inside the DSL</h3>
           <p>UML, Xtext, or codegen compilers guarantee deterministic output from models—but every messy enterprise edge case, legacy seam, or browser quirk hits DSL rigidity and high maintenance tax.</p>
         </article>
         <article class="card">
           <span class="card-meta meta-amber">Unbounded Agentic Coding</span>
           <h3>Fast Authoring, Silent Drift</h3>
-          <p>Regenerating code straight from chat prompts makes writing cheap, yet lets agents forget prior bugs, skip invariants, overclaim completion, and silently diverge from specs and architecture graphs.</p>
+          <p>Regenerating code straight from ephemeral chat prompts makes writing cheap, yet lets agents forget prior bugs, skip invariants, overclaim completion, and silently diverge from specs and architecture graphs.</p>
         </article>
         <article class="card">
-          <span class="card-meta meta-teal">Tryāvarta Hybrid (A + B + C)</span>
+          <span class="card-meta meta-teal">Intent-First Development (A + B + C)</span>
           <h3>Selective Ephemerality + Blind Oracles</h3>
-          <p>Use pure deterministic codegen for derived graphs and metrics (Layer A), keep durable specs and independent checks locked across an Airlock (Layer B), and regenerate bounded code modules cold (Layer C).</p>
+          <p>Preserve original intent and specs across an Airlock (Layer B), use deterministic MDD compilation for derived graphs and metrics (Layer A), and regenerate bounded code modules cold against independent checks (Layer C).</p>
         </article>
       </div>
     </div>
   </header>
 
   <main>
+    <!-- SECTION 0: The 6 Pillars of Intent-First Development -->
+    <section class="band" id="pillars">
+      <div class="container">
+        <div class="sec-kicker">Definition &amp; Scope</div>
+        <h2>What Comprises Intent-First Development</h2>
+        <p class="sec-lead">
+          Rather than treating any single practice as a silver bullet, Intent-First Development composes six established disciplines around a shared trust boundary—capturing <em>why</em> a change exists before code is written and turning every failure into durable memory.
+        </p>
+
+        <div class="grid-3">
+          <article class="card">
+            <span class="card-meta meta-blue">1 &middot; Provenance</span>
+            <h3>Verbatim Chat &amp; Prompt Capture</h3>
+            <p>Archives original discussions, design trade-offs, and agent prompts before they are distilled into requirements—tagging summaries honestly (<code>verbatim: false</code> / <code>in_session_summary</code>) whenever a runtime lacks native transcript export.</p>
+          </article>
+          <article class="card">
+            <span class="card-meta meta-blue">2 &middot; Contracts</span>
+            <h3>Spec-Driven Development (SDD)</h3>
+            <p>Translates raw intent into structured IEEE/ISO <code>BRD &rarr; SRS &rarr; LLD</code> specifications, EARS requirements, and JSON Schemas before coding begins (e.g., <a href="https://github.com/scorpfromhell/SDD" target="_blank" rel="noopener noreferrer"><code>scorpfromhell/SDD</code></a>).</p>
+          </article>
+          <article class="card">
+            <span class="card-meta meta-teal">3 &middot; Determinism</span>
+            <h3>Model-Driven Development (MDD)</h3>
+            <p>Uses zero-LLM deterministic compilers wherever the model and output schema are fully formal—generating derived graphs, exposure metrics, and parity tables with strict <code>--check</code> verification.</p>
+          </article>
+          <article class="card">
+            <span class="card-meta meta-indigo">4 &middot; Traceability</span>
+            <h3>Bitemporal App World Graph</h3>
+            <p>Links transcripts, requirements, ADRs, UGT records, code artifacts, tests, and SHA-256 commits in one queryable graph with bitemporal timestamps so drift between intent and code is detectable mechanically.</p>
+          </article>
+          <article class="card">
+            <span class="card-meta meta-amber">5 &middot; Scar Memory</span>
+            <h3>UGT + CAPA</h3>
+            <p>Tracks defects, security vulnerabilities, enhancements, and experiments in an append-only Unified Gap Tracker (<code>signal_source</code>-isolated so defect metrics stay honest), closing failures with Corrective &amp; Preventive Actions and <code>capa_history</code>.</p>
+          </article>
+          <article class="card">
+            <span class="card-meta meta-emerald">6 &middot; Trust Separation</span>
+            <h3>Verification Engineering Loops</h3>
+            <p>Separates probabilistic Inner-Loop authoring from deterministic Middle-Loop oracles (E2E, mutation, fuzz, formal proofs, conformance) and Outer-Loop compounding governance—no agent grades its own homework.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- SECTION 1: Interactive 3-Layer Explorer -->
     <section class="band" id="three-layers">
       <div class="container">
         <div class="sec-kicker">Architecture Model</div>
-        <h2>Explore the Three-Layer Hybrid Control Plane</h2>
+        <h2>How the Three Layers Operationalize Intent-First Development</h2>
         <p class="sec-lead">
-          Select any layer or boundary gate in the diagram to inspect its exact repository artifacts, drift guarantee, regeneration cost, and what happens when something breaks.
+          Select any layer or boundary gate in the diagram to inspect its exact reference-implementation artifacts, drift guarantee, regeneration cost, and failure handling.
         </p>
 
         <div class="diagram-shell">
@@ -961,23 +1006,23 @@
     <section class="band" id="sdd-stack">
       <div class="container">
         <div class="sec-kicker">Ecosystem Fit</div>
-        <h2>How <code>scorpfromhell/SDD</code> Complements Tryāvarta</h2>
+        <h2>How SDD, MDD, and Tryāvarta Compose</h2>
         <p class="sec-lead">
-          Your existing <a href="https://github.com/scorpfromhell/SDD" target="_blank" rel="noopener noreferrer"><strong>SDD</strong></a> repository focuses on <strong>Inner-Loop authoring</strong> (<em>"Code is Ephemeral; The Spec is Durable"</em>). Tryāvarta wraps it with <strong>Middle-Loop blind verification</strong> and <strong>Outer-Loop institutional scar memory</strong>—no duplicate repo required.
+          The companion <a href="https://github.com/scorpfromhell/SDD" target="_blank" rel="noopener noreferrer"><strong>SDD</strong></a> repository focuses on <strong>Inner-Loop authoring</strong> (<em>"Code is Ephemeral; The Spec is Durable"</em>). Tryāvarta wraps it with <strong>deterministic MDD compilation</strong>, <strong>Middle-Loop blind verification</strong>, and <strong>Outer-Loop institutional scar memory</strong>—completing the Intent-First Development stack.
         </p>
 
         <div class="grid-2" style="margin-bottom: 1.25rem;">
           <div class="card" style="border-top: 3px solid var(--blue);">
             <span class="card-meta meta-blue">Upstream Authoring Skill</span>
             <h3><code>scorpfromhell/SDD</code> (Inner Loop)</h3>
-            <p style="margin-bottom: 0.65rem;">Lightweight 3-file skill (<code>skill.md</code>, <code>README.md</code>, Apache-2.0) built to stop agents from coding off vague Agile stories.</p>
+            <p style="margin-bottom: 0.65rem;">Lightweight 3-file skill (<code>skill.md</code>, <code>README.md</code>, Apache-2.0) built to prevent agents from coding off vague user stories.</p>
             <p><strong>Owns:</strong> IEEE/ISO BRD &rarr; SRS &rarr; LLD phase gates, high-fidelity prompt blueprints, and upfront traceability trackers (<code>rtm_tracker.csv</code>, <code>spec_code_map.csv</code>, <code>AUDIT_TRAIL.md</code>, <code>CHANGELOG.md</code>).</p>
           </div>
           <div class="card" style="border-top: 3px solid var(--teal);">
             <span class="card-meta meta-teal">Verification &amp; Memory Plane</span>
             <h3><code>scorpfromhell/tryavarta</code> (Middle + Outer Loop)</h3>
             <p style="margin-bottom: 0.65rem;">Vendor-agnostic verification architecture ensuring no agent grades its own homework across CI, proofs, and future sessions.</p>
-            <p><strong>Adds:</strong> Append-only JSONL ledgers (<code>ugt/ledger.jsonl</code> + <code>capa_history</code>), deterministic World Graph compilation, pinned SHA-256 <code>evidence_hashes</code>, Lean 4 / mutation / fuzz / conformance oracles, and honest <code>claim_level</code> reporting.</p>
+            <p><strong>Adds:</strong> Verbatim chat capture, append-only JSONL ledgers (<code>ugt/ledger.jsonl</code> + <code>capa_history</code>), deterministic MDD World Graph compilation, pinned SHA-256 <code>evidence_hashes</code>, Lean 4 / mutation / fuzz / conformance oracles, and honest <code>claim_level</code> reporting.</p>
           </div>
         </div>
 
@@ -986,9 +1031,9 @@
             <thead>
               <tr>
                 <th>Dimension</th>
-                <th>Pure MDSD (UML / DSL)</th>
+                <th>Pure MDD / MDSD (UML / DSL)</th>
                 <th>SDD Alone (<code>skill.md</code>)</th>
-                <th>SDD + Tryāvarta Hybrid</th>
+                <th>Intent-First Development (Tryāvarta)</th>
               </tr>
             </thead>
             <tbody>
@@ -1040,7 +1085,7 @@
         <div class="sec-kicker">Interactive Walkthrough</div>
         <h2>Trace How Five Failure Modes Fail Closed</h2>
         <p class="sec-lead">
-          Switch scenarios to watch how the hybrid handles clean regeneration versus real failure modes drawn from Tryāvarta's own history and the planned clean-room experiment.
+          Switch scenarios to watch how Intent-First Development handles clean regeneration versus real failure modes drawn from Tryāvarta's own history and the planned clean-room experiment.
         </p>
 
         <div class="tab-bar" role="tablist" aria-label="Drift and regeneration scenarios">
@@ -1147,11 +1192,45 @@
         </div>
       </div>
     </section>
+    <!-- SECTION 6: Open Questions for Public RFD Critique -->
+    <section class="band" id="open-questions">
+      <div class="container">
+        <div class="sec-kicker">Open for Critique</div>
+        <h2>Open Questions for Broader Discussion</h2>
+        <p class="sec-lead">
+          No EARS specs, ADR templates, or pull requests are required to challenge these trade-offs. Practitioners are invited to push back on any assumption below in
+          <a href="https://github.com/scorpfromhell/tryavarta/discussions" target="_blank" rel="noopener noreferrer"><strong>GitHub Discussions</strong></a>.
+        </p>
+
+        <div class="grid-2">
+          <article class="card">
+            <span class="card-meta meta-blue">1 &middot; Transcript Provenance</span>
+            <h3>Signal vs. Noise &amp; Privacy in Verbatim Capture</h3>
+            <p>Where does preserving full chat transcripts stop paying back in audit value compared to privacy, PII redaction, and repository bloat—especially across regulated enterprise teams?</p>
+          </article>
+          <article class="card">
+            <span class="card-meta meta-indigo">2 &middot; Ephemerality Boundary</span>
+            <h3>Which Modules Truly Belong in Layer C?</h3>
+            <p>Small pure-logic modules look regenerable on paper, whereas stateful I/O and legacy seams resist cold rewrites. What objective criteria should mark code as <code>clean_room_ready</code>?</p>
+          </article>
+          <article class="card">
+            <span class="card-meta meta-teal">3 &middot; MDD vs. LLM Regeneration</span>
+            <h3>Where Does Deterministic Compilation Still Win?</h3>
+            <p>Outside derived graphs and metrics, when is writing a small schema compiler or codegen template cheaper and safer than maintaining an LLM regeneration prompt + blind oracle suite?</p>
+          </article>
+          <article class="card">
+            <span class="card-meta meta-amber">4 &middot; Cross-Language Oracles</span>
+            <h3>How Should AST Mutation Testing Generalize?</h3>
+            <p>Exact-string mutation checks break when regenerated code reformats cleanly. How lightly can polyglot AST mutation harnesses be deployed without turning Layer B into heavy tooling?</p>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
-    Tryāvarta (त्र्यावर्तः) &middot; Hybrid MDSD + Intent-First + UGT/CAPA Explainer (<code>REQ-034</code>) &middot; Licensed under Apache-2.0 &middot;
-    <a href="enterprise_verification_engineering.html">RFD Explainer</a> &middot;
+    Tryāvarta (त्र्यावर्तः) &middot; Intent-First Development RFD (<code>REQ-034</code>) &middot; Licensed under Apache-2.0 &middot;
+    <a href="enterprise_verification_engineering.html">Verification RFD</a> &middot;
     <a href="dashboard.html">Observatory</a> &middot;
     <a href="rfd-summary.md">3-Min Summary</a> &middot;
     <a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer">Experiment Plan</a> &middot;
@@ -1210,7 +1289,7 @@
           badge: "Outer Loop · Scar Memory",
           badgeClass: "meta-amber",
           title: "CAPA Feedback: Fix the Spec, Not the Patch",
-          desc: "When a cold regeneration fails a behavioral check despite following the spec pack, that proves the spec or oracle was incomplete. Rather than hand-patching generated output, we harden Layer B and regenerate again.",
+          desc: "When a cold regeneration fails a behavioral check despite following the spec pack, that proves the spec or oracle was incomplete. Rather than hand-patching generated output, maintainers harden Layer B and regenerate again.",
           files: "<code>ugt/ledger.jsonl</code> (append-only <code>capa_history</code>), <code>specs/srs/</code>, <code>specs/tp/</code>, and AST-based mutation upgrades.",
           drift: "<code>guard_commit._check_reopen_preserves_capa_history</code> blocks rewriting promoted history without archiving the prior cycle.",
           regen: "Every resolved ambiguity makes the next clean-room regeneration safer across every agent and model family.",
