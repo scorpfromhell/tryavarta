@@ -115,6 +115,26 @@
         "type": "string",
         "minLength": 5
       }
+    },
+    "claim_level": {
+      "type": "string",
+      "enum": [
+        "specified",
+        "implemented",
+        "tested",
+        "model_checked",
+        "proved",
+        "connected",
+        "independently_verified"
+      ]
+    },
+    "remaining_assumptions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 5
+      }
     }
   }
 }

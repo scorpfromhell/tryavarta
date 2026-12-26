@@ -77,6 +77,13 @@ REQUIRED_FILES = (
     "tests/exp_b_boundary_exhaustion.py",
     "tests/exp_c_lean_differential.py",
     "tests/exp_d_contract_gaming_redteam.py",
+    "SECURITY.md",
+    "conformance/README.md",
+    "conformance/run_conformance.py",
+    "tests/exp_e_mutation_testing.py",
+    "tests/exp_f_cross_runtime_fuzz.py",
+    "tests/exp_g_evidence_freshness.py",
+    "tests/exp_i_concurrency_model.py",
 )
 
 
@@ -416,6 +423,20 @@ def verify(require_jsonschema: bool = False) -> None:
             assert voe["status"] == "verified" and isinstance(voe["evidence_ref"], str), (
                 f"UGT {uid} is promoted with CAPA but verification_of_effectiveness is not verified with evidence_ref"
             )
+        ev_hashes = ugt.get("evidence_hashes")
+        if isinstance(ev_hashes, dict):
+            for rel, digest in ev_hashes.items():
+                assert isinstance(digest, str) and re.match(r"^[0-9a-f]{64}$", digest), (
+                    f"UGT {uid}: evidence_hashes[{rel}] must be a 64-hex SHA-256 digest"
+                )
+                target = (REPO_ROOT / rel).resolve()
+                target.relative_to(REPO_ROOT.resolve())
+                assert target.is_file(), f"UGT {uid}: evidence_hashes target missing: {rel}"
+                actual_sha = _sha256_file(target)
+                assert actual_sha == digest, (
+                    f"UGT {uid}: PA evidence_hashes drift (oracle rot) on {rel}: "
+                    f"expected {digest[:12]}..., got {actual_sha[:12]}..."
+                )
     print(f"OK ugt/ledger.jsonl ({len(ugt_records)} unique records)")
 
     # 7. Cross-reference integrity across Transcripts, ADRs, UGT, and RTM.

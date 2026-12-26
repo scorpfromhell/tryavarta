@@ -49,6 +49,14 @@ jobs:
           python tests/exp_c_lean_differential.py --require-lean --strict
           python tests/exp_d_contract_gaming_redteam.py --strict
 
+      - name: Run Mutation, Cross-Runtime Fuzz, Evidence Freshness, Conformance & Concurrency Gates (ADR-0018)
+        run: |
+          python tests/exp_e_mutation_testing.py --strict --max-survivors 0
+          python tests/exp_f_cross_runtime_fuzz.py --seed 1 --cases 4000 --strict
+          python tests/exp_g_evidence_freshness.py --strict
+          python conformance/run_conformance.py --repo . --strict
+          python tests/exp_i_concurrency_model.py --strict
+
       - name: Enforce linked session transcript on PRs (UGT-TRV-011 PA)
         if: github.event_name == 'pull_request'
         env:
