@@ -758,7 +758,7 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "480cc5aeaef6b88b9fa5ab48fd3fb59a33ca0c78a97d4fafa73f140d95e02c36",
+      "sha256": "ccadd846695e9290446dd2613f89c369f98befc03b5249bc74edf7c691e561b6",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -767,7 +767,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "e79fa10a6156dc7cddffea98b160f1842e1fa3fec7894ef88f789266eb9a1230",
+      "sha256": "d4841e411a2be0bde5cc3a6ca43c125ded9475798745dc31e0f01a1616525297",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
