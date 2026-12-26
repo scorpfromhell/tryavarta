@@ -355,9 +355,27 @@ def main() -> int:
                 args.agent,
                 "Tryāvarta Rule 7: ugt/ledger.jsonl is modified; cite the updated UGT-TRV-XXX ID(s) in the commit message.",
             )
-        drift_err = _check_drift_commit_updates_ledger(msg, ledger_dirty=ledger_dirty)
+        capa_touched = _ledger_diff_touches_capa() if ledger_dirty else False
+        drift_err = _check_drift_commit_updates_ledger(msg, ledger_dirty=ledger_dirty, capa_touched=capa_touched)
         if drift_err:
             return _emit(args.agent, drift_err)
+
+    for script_name in ("scripts/build_metrics.py", "scripts/build_agent_runs.py"):
+        mres = subprocess.run(
+            [sys.executable, str(REPO_ROOT / script_name), "--check", "--strict-exact"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        if mres.returncode != 0:
+            mdetail = (mres.stderr or mres.stdout).strip().splitlines()[-1:] or ["exact metrics drift"]
+            return _emit(
+                args.agent,
+                f"Tryāvarta UGT-TRV-019 PA: {mdetail[0]}. "
+                "Run `python3 scripts/build_metrics.py --write && python3 scripts/build_agent_runs.py --write && python3 scripts/build_world_graph.py --write` "
+                "and stage all derived artifacts atomically before committing.",
+            )
 
     result = subprocess.run(
         [sys.executable, str(REPO_ROOT / "scripts/verify_repo.py")],
@@ -467,10 +485,50 @@ def _check_sibling_ugt_upsert(commit_msg: str) -> str | None:
     return None
 
 
-def _check_drift_commit_updates_ledger(commit_msg: str, *, ledger_dirty: bool) -> str | None:
-    """UGT-TRV-018 reopened PA: a drift/fix/sync commit without [no-ugt]/[chore] must actually modify ugt/ledger.jsonl."""
-    if ledger_dirty:
-        return None
+def _ledger_diff_touches_capa() -> bool:
+    """Return True iff ugt/ledger.jsonl diff adds a new defect/CAPA record or mutates capa/capa_history."""
+    head_show = subprocess.run(
+        ["git", "show", "HEAD:ugt/ledger.jsonl"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if head_show.returncode != 0:
+        return True
+    head_by_id = {
+        rec["id"]: rec
+        for line in head_show.stdout.splitlines()
+        if line.strip()
+        for rec in (json.loads(line),)
+    }
+    cur_path = REPO_ROOT / "ugt/ledger.jsonl"
+    if not cur_path.is_file():
+        return False
+    for line in cur_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        cur = json.loads(line)
+        rid = cur.get("id")
+        old = head_by_id.get(rid)
+        if old is None:
+            if cur.get("capa"):
+                return True
+            continue
+        if cur.get("capa") != old.get("capa"):
+            return True
+        if (cur.get("capa_history") or []) != (old.get("capa_history") or []):
+            return True
+    return False
+
+
+def _check_drift_commit_updates_ledger(
+    commit_msg: str,
+    *,
+    ledger_dirty: bool,
+    capa_touched: bool | None = None,
+) -> str | None:
+    """UGT-TRV-018 Cycle 3 PA: a drift/fix/sync commit without [no-ugt]/[chore] must mutate capa/capa_history."""
+    effective_capa = ledger_dirty if capa_touched is None else capa_touched
     lines = [line.rstrip() for line in commit_msg.splitlines() if not line.lstrip().startswith("#")]
     while lines and not lines[0].strip():
         lines.pop(0)
@@ -481,11 +539,19 @@ def _check_drift_commit_updates_ledger(commit_msg: str, *, ledger_dirty: bool) -
         return None
     if re.search(r"\[(no-ugt|chore)\]", commit_msg, re.IGNORECASE):
         return None
-    return (
-        "Tryāvarta Rule 7 / UGT-TRV-018 PA: drift/fix/sync commit cites no waiver ([no-ugt]/[chore]) "
-        "and does not modify ugt/ledger.jsonl. Reopen the matching UGT record in place with CAPA "
-        "(do not merely cite an unrelated/closed UGT-TRV-XXX ID in the commit body)."
-    )
+    if not ledger_dirty:
+        return (
+            "Tryāvarta Rule 7 / UGT-TRV-018 PA: drift/fix/sync commit cites no waiver ([no-ugt]/[chore]) "
+            "and does not modify ugt/ledger.jsonl. Reopen the matching UGT record in place with CAPA "
+            "(do not merely cite an unrelated/closed UGT-TRV-XXX ID in the commit body)."
+        )
+    if not effective_capa:
+        return (
+            "Tryāvarta Rule 7 / UGT-TRV-018 PA: drift/fix/sync commit modified ugt/ledger.jsonl without "
+            "updating `capa` or `capa_history` (editing `remaining_assumptions` on an unrelated/external_inspiration "
+            "record does not trigger CAPA). Reopen the matching defect UGT in place with CAPA + `capa_history`."
+        )
+    return None
 
 
 def _check_reopen_preserves_capa_history() -> str | None:

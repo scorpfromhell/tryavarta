@@ -2352,10 +2352,10 @@
               <td>Implemented via the Shared Enterprise UGT nexus</td>
             </tr>
             <tr>
-              <td><strong>cognition (WorldGraph &amp; KADP)</strong></td>
+              <td><strong><code>cognition</code> — WorldGraph &amp; KADP (Mohan &amp; Derbinsky, Dec 2026)</strong></td>
               <td>Neurosymbolic Control</td>
-              <td>Symbolic[Neural] state machines &amp; typed World Graphs</td>
-              <td>Keeps non-deterministic LLM text out of control flow</td>
+              <td><a href="https://arxiv.org/abs/2612.15388" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;"><code>arXiv:2612.15388</code></a>: <code>Symbolic[Neural]</code> KADP (<code>P = &empty;</code> exceptions, rank ties), directed typed World Graph snapshots <code>&sigma;(W)</code> &amp; <code>(F<sup>&minus;</sup>, F<sup>+</sup>)</code> deltas, constrained transduction (<code>interpret<sub>T</sub></code> / <code>describe</code> / <code>&perp;</code>), and BFS unsolvability proofs. PHI Safe Harbor (50 spans, 30 traps): <strong>80/80</strong> vs. <strong>16/80</strong> on outside-text rules; local 20B + rules beat <code>Sonnet 5.5</code> LLM-only on every run (<code>49.8</code> vs. <code>47.6</code>); <code>6/1000</code> errors were transduction, <code>0/1000</code> rules.</td>
+              <td><strong>Shadow-Mode (<code>ADR-0021</code> Proposed / <code>UGT-TRV-030</code>):</strong> <code>scripts/cognition_contracts.py</code>, typed edge <code>attrs</code> &amp; <code>--snapshot</code>/<code>--diff-rev</code>, <code>capa.rca.error_layer</code>, <code>classifyDashboardIntent()</code>, blocking <code>exp_l_cognition_contracts.py</code> (6 traps &times; 5 trials, Wilson CI, <code>review_load</code>). <em>Caveats:</em> ~3&times; sequential-transduction latency; probabilistic transduction; small synthetic 240-word packet.</td>
             </tr>
             <tr>
               <td><strong>HumanLean</strong></td>
@@ -2411,6 +2411,52 @@
               <td>Discussion (<a href="https://x.com/simas_ch/status/2136808951538999702" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">X post</a>) arguing specs-as-source-of-truth work best with deterministic MDSD codegen; paired with <a href="https://github.com/scorpfromhell/SDD" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;"><code>scorpfromhell/SDD</code></a> and <a href="intent_first_development.html" style="text-decoration: underline;"><code>intent_first_development.html</code></a></td>
               <td>Promoted via <code>ADR-0019</code> Accepted &amp; <code>UGT-TRV-028</code> (run <code>51964328926</code>): 3-wave blinded regeneration of <code>scripts/check_commit_msg.py</code> (Wave 3 <code>100%</code> parity: <code>exp_b</code> <code>31/31</code>, <code>exp_d</code> <code>14/14</code>, AST <code>exp_e</code> <code>24/24</code>, <code>exp_j</code> <code>39/39</code>, CLI <code>(0,1,2,2)</code>), <code>regen_tier: "clean_room_ready"</code>, <code>guard_commit.py</code> <code>evidence_hashes</code> <code>capa_history</code> lock, <code>clean-room-regen-drill.yml</code>, plus Pilot #2 (<code>ADR-0020</code> / <code>UGT-TRV-029</code>, run <code>51972372108</code>) regenerating <code>scripts/session_context.py</code> (Wave 1 <code>9/14</code>, <code>10/14</code> &rarr; Wave 2 <code>14/14</code>, <code>14/14</code>, blocking <code>exp_k</code> <code>14/14</code>)</td>
             </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- B2b. cognition Appendix A Unification & D1-D4 Adoption-Archetype Component Matrix -->
+      <h3 class="sub-heading">B2b. <code>cognition</code> Unification (Appendix A) &amp; Adoption-Archetype Component Matrix (D1&ndash;D4)</h3>
+      <p class="text-muted" style="font-size:0.9rem; margin-bottom:0.75rem;">
+        Adapted from <a href="https://arxiv.org/abs/2612.15388" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;"><code>arXiv:2612.15388</code></a> (Appendix A &amp; Fig. 3). <code>cognition</code> assumes domain rules are authored once; Tryāvarta governs how rules are elicited, verified for completeness, regenerated, and hardened via UGT + CAPA.
+      </p>
+      <div class="table-wrap" style="margin-bottom:1rem;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Decision Paradigm (Appendix A)</th>
+              <th>KADP Restriction <code>K = &lang;S, &epsilon;, &tau;, O, &rho;&rang;</code></th>
+              <th>Tryāvarta Control-Plane Analogue</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Finite State Machine</strong></td><td>Fixed states; deterministic <code>&phi;<sub>o</sub></code>; trivial <code>&rho;</code></td><td>UGT lifecycle (<code>signal_capture &rarr; promoted</code>), CI gate states</td></tr>
+            <tr><td><strong>Stateful Graph Workflow</strong></td><td>Pre-wired transitions over shared typed state</td><td>Three-Loop pipeline &amp; bitemporal World Graph updates</td></tr>
+            <tr><td><strong>ReAct / Coding Agent</strong></td><td>LLM picks next operator implicitly (unconstrained <code>O</code>)</td><td>Inner Loop untrusted claimant (left of the Airlock)</td></tr>
+            <tr><td><strong>RL / Learned Ranking</strong></td><td>Fixed operators; learned evaluator <code>&rho;(o, s)</code></td><td>Outer Loop risk-weighted HOTL audit prioritization</td></tr>
+            <tr><td><strong>Model-Based Planning</strong></td><td>Snapshot state, preconditions, cost, frontier search</td><td><code>plan_from_snapshot()</code> BFS &amp; unsolvability proofs (<code>REQ-040</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap" style="margin-bottom:1.5rem;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Adoption Archetype (D1&ndash;D4)</th>
+              <th>World Graph <code>&sigma;(W)</code></th>
+              <th>Transduction <code>interpret<sub>T</sub></code></th>
+              <th>KADP / Hooks</th>
+              <th>Snapshot Deltas <code>(F<sup>&minus;</sup>, F<sup>+</sup>)</code></th>
+              <th>Planner / Lean / BFS</th>
+              <th>UGT + CAPA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Greenfield Microservice</strong></td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>Optional</td><td>Optional</td><td>&#10003;</td></tr>
+            <tr><td><strong>Brownfield Legacy Monolith</strong></td><td>&#10003; (seams)</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003; (parity)</td><td>&#10003;</td></tr>
+            <tr><td><strong>Enterprise SaaS / Low-Code</strong></td><td>&#10003; (metadata)</td><td>&#10003;</td><td>Gate 2A</td><td>&#10003;</td><td>Optional</td><td>&#10003;</td></tr>
+            <tr><td><strong>Regulated Health / Finance</strong></td><td>&#10003;</td><td>&#10003; (<code>&perp;</code> escalate)</td><td>&#10003; (<code>P = &empty;</code>)</td><td>&#10003;</td><td>&#10003; (proofs)</td><td>&#10003;</td></tr>
+            <tr><td><strong>Clean-Room Module Regen</strong></td><td>&#10003; (RTM)</td><td>Specs &rarr; Code</td><td><code>&lang;C<sub>o</sub>, in<sub>o</sub>, out<sub>o</sub>&rang;</code></td><td>&#10003;</td><td>AST + BFS</td><td>&#10003;</td></tr>
           </tbody>
         </table>
       </div>
