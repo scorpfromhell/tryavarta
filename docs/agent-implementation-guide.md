@@ -1,6 +1,6 @@
 # Tryāvarta Implementation Guide for Coding Agents
 
-> **Lifecycle Status:** `RFD (0.0.5)` — Reference Adoption Blueprint *(Non-Normative until RFC `0.1.0`)*.  
+> **Lifecycle Status:** `RFD (0.0.6)` — Reference Adoption Blueprint *(Non-Normative until RFC `0.1.0`)*.  
 > Coding agents can follow this guide **today** to bootstrap the Three-Loop Verification Architecture in any repository without waiting for the `0.1.0` RFC or `1.0.0` Formalized stage.
 
 ---

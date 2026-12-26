@@ -3,7 +3,7 @@
 **Enterprise Verification Engineering: A Neurosymbolic Three-Loop Architecture**
 
 > **Status:** RFD · Open for Discussion  
-> **Version:** `v0.0.5` (RFD stage)  
+> **Version:** `v0.0.6` (RFD stage)  
 > **License:** Apache-2.0
 
 *Etymology:* From Sanskrit **Tryāvartaḥ** (*tri* "three" + *āvarta* "cycle, returning turn, vortex") — three distinct engineering loops converging around a single shared institutional memory.
@@ -222,7 +222,7 @@ Tryāvarta follows a stage-gated Semantic Versioning plan ([ADR-0008](adrs/ADR-0
 
 | Stage | SemVer | Milestone |
 | :--- | :--- | :--- |
-| **RFD** *(current)* | `0.0.x` (`v0.0.1` → `v0.0.5`) | Open discussion, interactive explainer, 3-minute RFD summary, agent implementation guide, Draft 2020-12 schemas, formal specs, Playwright E2E, CAPA & ROI Observatory, Structural Burden & comprehension tax, `signal_source` DRE isolation, strict Spec-Vacuity / Boundary / Lean 4.37.1 / Red-Team CI gates, active `main` ruleset (`30502224`), pre-`HEAD` World Graph parity, and C# `pulse-csharp` Shadow-Mode pilot |
+| **RFD** *(current)* | `0.0.x` (`v0.0.1` → `v0.0.6`) | Open discussion, interactive explainer, 3-minute RFD summary, agent implementation guide, Draft 2020-12 schemas, formal specs, Playwright E2E, CAPA & ROI Observatory, Structural Burden & comprehension tax, `signal_source` DRE isolation, strict Spec-Vacuity / Boundary / Lean 4.37.1 / Red-Team CI gates, active `main` ruleset (`30502224`), pre-`HEAD` World Graph parity, C# `pulse-csharp` Shadow-Mode pilot, transcript honesty (`UGT-TRV-026`), clean-room `wirelab` verification pack (`ADR-0018`, `exp_e..i`, `conformance/`), `SECURITY.md`, and full `claim_level` backfill |
 | **RFC** | `0.1.0` (`0.x.y`) | Normative Markdown RFC specs (`MUST`/`SHOULD` invariants), versioned schemas, CI templates |
 | **Formalized** | `1.0.0`+ | Stable framework, policy packs, conformance fixtures, signed release provenance |
 

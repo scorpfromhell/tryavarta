@@ -106,7 +106,7 @@ Before committing **any** change:
 - Remember: **repo-level hooks are seatbelts, not locks.** Protected CI ([`.github/workflows/verify.yml`](.github/workflows/verify.yml)) and human PR review enforce promotion authority across the Neurosymbolic Airlock.
 
 ### 9. Versioning & Release Plan (SemVer)
-- **RFD stage (current):** `0.0.x` (initial release `v0.0.1`, current `v0.0.5`).
+- **RFD stage (current):** `0.0.x` (initial release `v0.0.1`, current `v0.0.6`). Always run `git fetch --tags origin` (or `python3 scripts/verify_repo.py --check-remote-tags`) before checking the latest `v*` tag or proposing a release bump (`UGT-TRV-014`).
 - **RFC stage:** `0.1.0` (`0.x.y`) once normative RFC specs start.
 - **Formalized stage:** `1.0.0`+ when schemas and framework are formalized.
 - See [`adrs/ADR-0008-semver-release-lifecycle.md`](adrs/ADR-0008-semver-release-lifecycle.md).
