@@ -3,7 +3,7 @@
 > Template: **MADR 4.0 Minimal** ([adr.github.io/madr](https://adr.github.io/madr/)) + Tryāvarta World Graph metadata.  
 > Accepted ADRs are **immutable**; supersede via a new ADR with `supersedes` / `superseded_by` in [`adrs/index.jsonl`](index.jsonl).
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-26
 - **Decision Makers:** scorpfromhell (repo maintainer), Antigravity (Inner Loop agent)
 - **Session:** `TRN-2026-12-26-002`
@@ -36,15 +36,15 @@ We need to empirically test whether a bounded module can be deleted and regenera
 
 ## Decision Outcome
 
-Chosen option: **"Empirical clean-room regeneration + CAPA spec tightening + AST mutation upgrade"** (currently **Proposed** until both blinded regenerations and CI verification complete).
+Chosen option: **"Empirical clean-room regeneration + CAPA spec tightening + AST mutation upgrade"** (**Accepted** after Wave 3 `100%` blinded parity and green Pass 1 CI run [`51963364116`](https://github.com/scorpfromhell/tryavarta/actions/runs/51963364116)).
 
 ### Consequences
 
-* **Good:** Exposes undocumented behavior in durable specs and surfaces brittle snippet coupling in mutation tests.
-* **Neutral / Trade-off:** Adds explicit behavioral specification overhead in `specs/` for modules tagged `regen_tier: "clean_room_ready"`.
-* **Bad / Follow-up:** Any behavioral failure or snippet-coupling finding discovered during the experiment must be tracked honestly in `ugt/ledger.jsonl` and resolved before graduation.
+* **Good:** Exposed 7 missing `DRIFT_OR_FIX_RE` keywords, `CI_RUN_RE` boundary ambiguity, a Python 3.12 `Path.read_text(newline=...)` bug caught by subprocess CLI checks, and 3 oracle-coupling issues (`exp_b`, `exp_d`, `exp_e` `M01`–`M10`), resolving all in specs/oracles prior to Wave 3 (`31/31`, `13/13`, `24/24` AST, `35/35` probes, CLI `(0,1,2,2)` on both runs).
+* **Neutral / Trade-off:** Adds explicit behavioral specification overhead in `specs/lld/` for modules tagged `regen_tier: "clean_room_ready"`.
+* **Bad / Follow-up:** Both runs per wave used the same model family (`inherit`); remote subagent transcript logs are not mounted locally (`UGT-TRV-005`). Generalization beyond bounded stdlib modules remains untested.
 
 ## Confirmation
 
-* **Verifying Oracle(s):** [`tests/exp_b_boundary_exhaustion.py`](../tests/exp_b_boundary_exhaustion.py), [`tests/exp_d_contract_gaming_redteam.py`](../tests/exp_d_contract_gaming_redteam.py), [`tests/exp_e_mutation_testing.py`](../tests/exp_e_mutation_testing.py), held-out adversarial probes, `REQ-035`, `TC-035`.
-* **CI Evidence:** Pending Pass 1 -> green CI -> Pass 2 graduation (`UGT-TRV-028` remains `shadow_trial` with `honest_absence_flag: true` and `claim_level: "specified"`).
+* **Verifying Oracle(s):** [`tests/exp_b_boundary_exhaustion.py`](../tests/exp_b_boundary_exhaustion.py), [`tests/exp_d_contract_gaming_redteam.py`](../tests/exp_d_contract_gaming_redteam.py), AST-based [`tests/exp_e_mutation_testing.py`](../tests/exp_e_mutation_testing.py), [`tests/exp_j_clean_room_contract.py`](../tests/exp_j_clean_room_contract.py), `REQ-035`, `TC-035`.
+* **CI Evidence:** Pass 1 commit `9689163ca23e0f250b6713277bd43a316a93569dd83948c04a44791c4553f341`, GitHub Actions run [`51963364116`](https://github.com/scorpfromhell/tryavarta/actions/runs/51963364116) (`pass`, 1m13s). `UGT-TRV-028` promoted at `claim_level: "tested"`.

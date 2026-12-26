@@ -1,6 +1,6 @@
 # Experiment Plan: Clean-Room Module Regeneration (Hybrid MDSD + Intent-First + UGT/CAPA)
 
-> **Status:** Executed (Pass 1 PR open — Wave 1 → CAPA → Wave 2 → Python 3.12 CLI CAPA → Wave 3 `100%` pass)  
+> **Status:** Executed & Graduated (Pass 2 — `ADR-0019` Accepted, `UGT-TRV-028` promoted, `claim_level: "tested"`, Pass 1 CI run [`51963364116`](https://github.com/scorpfromhell/tryavarta/actions/runs/51963364116))  
 > **Target Repository:** `scorpfromhell/tryavarta`  
 > **Related Upstream Skill:** [`scorpfromhell/SDD`](https://github.com/scorpfromhell/SDD) (*"Code is Ephemeral; The Spec is Durable"*)  
 > **Related Governance:** [`agents.md`](../agents.md), [`adrs/ADR-0014-intent-first-and-spec-sync-gate.md`](../adrs/ADR-0014-intent-first-and-spec-sync-gate.md), [`adrs/ADR-0017-spec-completeness-boundary-exhaustion-and-lean-invariants.md`](../adrs/ADR-0017-spec-completeness-boundary-exhaustion-and-lean-invariants.md), [`adrs/ADR-0018-wirelab-claim-ladder-mutation-fuzz-conformance-and-disclosure.md`](../adrs/ADR-0018-wirelab-claim-ladder-mutation-fuzz-conformance-and-disclosure.md)

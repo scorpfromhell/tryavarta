@@ -791,8 +791,8 @@
 
       <div class="status-strip" role="note">
         <div>
-          <strong>Honest Claim Status (<code>claim_level: "specified"</code>):</strong>
-          This RFD is open for public practitioner critique. The clean-room module regeneration experiment described below is <strong>planned, not yet executed</strong>, and nothing on this page claims empirical regeneration parity yet. See the full protocol in
+          <strong>Honest Claim Status (<code>claim_level: "tested"</code>):</strong>
+          The clean-room regeneration experiment on <code>scripts/check_commit_msg.py</code> (<code>ADR-0019</code> Accepted, <code>UGT-TRV-028</code> promoted, <code>REQ-035</code>, CI run <a href="https://github.com/scorpfromhell/tryavarta/actions/runs/51963364116" target="_blank" rel="noopener noreferrer"><code>51963364116</code></a>) has <strong>executed across 3 blinded waves</strong>: Wave 1 surfaced 7 missing <code>DRIFT_OR_FIX_RE</code> keywords, <code>CI_RUN_RE</code> boundary ambiguity, and 3 oracle-coupling issues (<code>exp_b</code>, <code>exp_d</code>, <code>exp_e</code> <code>M01</code>–<code>M10</code>); Wave 2 caught a Python 3.12 <code>Path.read_text(newline=)</code> CLI bug via subprocess testing; after CAPA spec tightening &amp; AST mutation upgrade, both Wave 3 runs passed <code>31/31</code> <code>exp_b</code>, <code>13/13</code> <code>exp_d</code>, <code>24/24</code> AST <code>exp_e</code>, <code>35/35</code> probes, and CLI <code>(0,1,2,2)</code> with zero hand edits. <em>Scope limit: same model family (<code>inherit</code>), one bounded stdlib module, not <code>independently_verified</code>.</em> See full results in
           <a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer"><code>experiments/clean-room-regen-plan.md</code></a>.
         </div>
       </div>
