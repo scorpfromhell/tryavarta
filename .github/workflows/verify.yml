@@ -73,7 +73,7 @@ jobs:
             exit 1
           fi
 
-      - name: Enforce Spec-Sync Gate on PRs (REQ-019 / ADR-0014)
+      - name: Enforce Spec-Sync Gate on PRs (REQ-019 / REQ-031 / ADR-0014)
         if: github.event_name == 'pull_request'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -85,6 +85,9 @@ jobs:
           if printf '%s\n' "$CHANGED" | grep -qE '^(docs|scripts|schemas|tests)/'; then
             if printf '%s\n' "$CHANGED" | grep -qE '^(specs/|adrs/|world-graph/rtm\.jsonl$)'; then
               echo "OK PR touches code/docs/schemas/tests alongside specs/, adrs/, or world-graph/rtm.jsonl"
+            elif printf '%s\n' "$CHANGED" | grep -qE '^schemas/'; then
+              echo "ERROR PR modifies schemas/ without updating specs/, adrs/, or world-graph/rtm.jsonl ([chore]/[no-spec] waivers cannot bypass schema changes; see UGT-TRV-015 / REQ-031)." >&2
+              exit 1
             elif printf '%s %s' "$PR_TITLE" "$PR_BODY" | grep -qiE '\[(no-spec|chore)\]'; then
               echo "OK PR explicitly declares [no-spec] or [chore] waiver"
             else

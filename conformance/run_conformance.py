@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Tryāvarta Portable Conformance Runner (ADR-0018 / REQ-029).
+"""Tryāvarta Portable Conformance Runner (ADR-0018 / REQ-029 / REQ-032).
 
-Zero-dependency standalone runner any adopter repository can execute to verify
-governance artifacts, honest-absence invariants, CAPA VoE closure rules, transcript
-honesty, and discriminating negative controls proving checks fail for the right reason.
+Zero-dependency standalone runner any adopter repository (any language/stack) can
+execute to verify governance artifacts, honest-absence invariants, CAPA VoE closure
+rules, transcript honesty, live PA `evidence_hashes` freshness, and 5 discriminating
+negative controls proving checks fail for the right reason.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -24,8 +27,24 @@ REQUIRED_PATHS = (
     "world-graph/rtm.jsonl",
     "adrs/index.jsonl",
     "transcripts/index.jsonl",
-    "scripts/verify_repo.py",
 )
+
+POLYGLOT_VERIFIER_CANDIDATES = (
+    "scripts/verify_repo.py",
+    "scripts/verify.sh",
+    "scripts/verify.ts",
+    "scripts/verify.mjs",
+    "scripts/verify.go",
+    "scripts/verify.rs",
+    "scripts/verify.ps1",
+    "Makefile",
+)
+
+HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _read_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -34,16 +53,30 @@ def _read_jsonl(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def check_conformance(repo: Path) -> list[str]:
+def _resolve_verifier(repo: Path, verifier_path: str | None) -> str | None:
+    if verifier_path:
+        return verifier_path if (repo / verifier_path).is_file() else None
+    for candidate in POLYGLOT_VERIFIER_CANDIDATES:
+        if (repo / candidate).is_file():
+            return candidate
+    return None
+
+
+def check_conformance(repo: Path, *, verifier_path: str | None = None) -> list[str]:
     """Return list of conformance violations for `repo` (empty == conformant)."""
     errors: list[str] = []
     for rel in REQUIRED_PATHS:
         if not (repo / rel).is_file():
             errors.append(f"missing_artifact:{rel}")
 
+    if _resolve_verifier(repo, verifier_path) is None:
+        expected = verifier_path or f"one of {', '.join(POLYGLOT_VERIFIER_CANDIDATES)}"
+        errors.append(f"missing_verifier:{expected}")
+
     ledger_path = repo / "ugt" / "ledger.jsonl"
     if ledger_path.is_file():
         seen_ids: set[str] = set()
+        repo_root = repo.resolve()
         for idx, rec in enumerate(_read_jsonl(ledger_path), start=1):
             rid = rec.get("id", f"line-{idx}")
             if rid in seen_ids:
@@ -61,6 +94,24 @@ def check_conformance(repo: Path) -> list[str]:
             else:
                 if honest_abs is not True or att is not None:
                     errors.append(f"open_record_fabricated_attestation:{rid}")
+
+            ev_hashes = rec.get("evidence_hashes")
+            if isinstance(ev_hashes, dict):
+                for rel, digest in ev_hashes.items():
+                    if not isinstance(digest, str) or not HEX64_RE.match(digest):
+                        errors.append(f"invalid_evidence_hash_format:{rid}:{rel}")
+                        continue
+                    target = (repo / rel).resolve()
+                    try:
+                        target.relative_to(repo_root)
+                    except ValueError:
+                        errors.append(f"evidence_hash_path_escape:{rid}:{rel}")
+                        continue
+                    if not target.is_file():
+                        errors.append(f"evidence_hash_target_missing:{rid}:{rel}")
+                        continue
+                    if _sha256_file(target) != digest:
+                        errors.append(f"evidence_hash_oracle_rot:{rid}:{rel}")
 
     trn_path = repo / "transcripts" / "index.jsonl"
     if trn_path.is_file():
@@ -83,12 +134,18 @@ def _run_negative_controls() -> list[dict[str, Any]]:
             p = base / rel
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text("{}\n", encoding="utf-8")
+        verifier = base / "scripts" / "verify.sh"
+        verifier.parent.mkdir(parents=True, exist_ok=True)
+        verifier.write_text("#!/usr/bin/env sh\nexit 0\n", encoding="utf-8")
+        verifier_sha = _sha256_file(verifier)
+
         (base / "ugt" / "ledger.jsonl").write_text(
             json.dumps({
                 "id": "UGT-CTRL-001",
                 "status": "promoted",
                 "honest_absence_flag": False,
                 "attestation_ref": "git:commit:sha256:" + "0" * 64,
+                "evidence_hashes": {"scripts/verify.sh": verifier_sha},
                 "capa": {"verification_of_effectiveness": {"status": "verified", "evidence_ref": "ci:run:123"}},
             }) + "\n",
             encoding="utf-8",
@@ -102,6 +159,7 @@ def _run_negative_controls() -> list[dict[str, Any]]:
             }) + "\n",
             encoding="utf-8",
         )
+        # Positive baseline uses a non-Python verifier (scripts/verify.sh) proving polyglot auto-detection!
         pos_errs = check_conformance(base)
         controls.append({"control": "positive_baseline", "passed": len(pos_errs) == 0, "errors": pos_errs})
 
@@ -144,18 +202,31 @@ def _run_negative_controls() -> list[dict[str, Any]]:
             "errors": e3,
         })
 
+        # Neg 4: 1-line edit to a pinned evidence_hashes check (oracle rot)
+        n4 = Path(td) / "neg_evidence_hash_oracle_rot"
+        shutil.copytree(base, n4)
+        (n4 / "scripts" / "verify.sh").write_text("#!/usr/bin/env sh\nexit 0  # weakened\n", encoding="utf-8")
+        e4 = check_conformance(n4)
+        controls.append({
+            "control": "neg_evidence_hash_oracle_rot",
+            "passed": any("evidence_hash_oracle_rot" in e for e in e4),
+            "errors": e4,
+        })
+
     return controls
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Tryāvarta portable conformance runner")
+    parser = argparse.ArgumentParser(description="Tryāvarta portable conformance runner (polyglot)")
     parser.add_argument("--repo", default=".", help="Path to repository root to check")
+    parser.add_argument("--verifier-path", default=None, help="Optional repo-relative path to your stack's verifier (auto-detects Python/Shell/TS/Go/Rust/PS1/Makefile)")
     parser.add_argument("--json", action="store_true", help="Emit JSON summary")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on any violation or failed control")
     args = parser.parse_args()
 
     repo = Path(args.repo).resolve()
-    violations = check_conformance(repo)
+    detected_verifier = _resolve_verifier(repo, args.verifier_path)
+    violations = check_conformance(repo, verifier_path=args.verifier_path)
     controls = _run_negative_controls()
     all_controls_ok = all(c["passed"] for c in controls)
     passed = (len(violations) == 0) and all_controls_ok
@@ -163,6 +234,7 @@ def main() -> int:
     summary = {
         "runner": "conformance/run_conformance.py",
         "repo": str(repo),
+        "verifier": detected_verifier,
         "violations": violations,
         "controls": controls,
         "passed": passed,
@@ -170,8 +242,8 @@ def main() -> int:
     if args.json:
         print(json.dumps(summary, indent=2))
     else:
-        print("=== Tryāvarta Portable Conformance Kit (ADR-0018 / REQ-029) ===")
-        print(f"Target: {repo.name} | Violations: {len(violations)} | Controls: {sum(c['passed'] for c in controls)}/{len(controls)}")
+        print("=== Tryāvarta Portable Conformance Kit (ADR-0018 / REQ-029 / REQ-032) ===")
+        print(f"Target: {repo.name} | Verifier: {detected_verifier or 'MISSING'} | Violations: {len(violations)} | Controls: {sum(c['passed'] for c in controls)}/{len(controls)}")
         for v in violations:
             print(f"  VIOLATION: {v}")
         for c in controls:
