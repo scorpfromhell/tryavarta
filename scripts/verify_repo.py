@@ -572,6 +572,18 @@ def verify(require_jsonschema: bool = False, check_remote_tags: bool = False) ->
     ce_records = _load_jsonl(REPO_ROOT / "metrics/change-events.jsonl")
     for idx, ce in enumerate(ce_records, start=1):
         validate_ce(ce, f"metrics/change-events.jsonl:{idx}")
+    shallow_res = subprocess.run(
+        ["git", "rev-parse", "--is-shallow-repository"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if shallow_res.returncode == 0 and shallow_res.stdout.strip() == "true":
+        print(
+            "WARN Shallow Git repository detected; run `git fetch --unshallow --tags origin` "
+            "so metrics/world-graph history matches CI fetch-depth: 0 (UGT-TRV-006)",
+            file=sys.stderr,
+        )
     ce_res = subprocess.run(
         [sys.executable, str(REPO_ROOT / "scripts/build_metrics.py"), "--check"],
         cwd=REPO_ROOT,
@@ -830,6 +842,10 @@ def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr
         assert found_adr == adr_num, (
             f"README.md contains stale range ADR-0001..{found_adr} (expected ADR-0001..{adr_num}; UGT-TRV-017)"
         )
+    exp_d_text = (REPO_ROOT / "tests/exp_d_contract_gaming_redteam.py").read_text(encoding="utf-8")
+    assert not re.search(r"ADR-0001\.\.\d{4}", exp_d_text), (
+        "tests/exp_d_contract_gaming_redteam.py must not hardcode ADR-0001..NNNN ranges; compute max ADR dynamically (UGT-TRV-017)"
+    )
     assert max_ugt in readme_text, (
         f"README.md lags behind {max_ugt} (UGT-TRV-017)"
     )

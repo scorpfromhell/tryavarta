@@ -244,6 +244,42 @@ def main() -> int:
             "detail": hist_out or "reopen overwrote CAPA without capa_history",
         })
 
+        # Attack: mutate evidence_hashes on a promoted UGT without appending prior cycle to capa_history (UGT-TRV-018)
+        r_eh = tmp_repo / "evidence_hash_overwrite"
+        (r_eh / "scripts").mkdir(parents=True)
+        (r_eh / "ugt").mkdir(parents=True)
+        shutil.copy2(REPO_ROOT / "scripts/guard_commit.py", r_eh / "scripts/guard_commit.py")
+        shutil.copy2(REPO_ROOT / "scripts/check_commit_msg.py", r_eh / "scripts/check_commit_msg.py")
+        ep = r_eh / "ugt/ledger.jsonl"
+        base_rec = {
+            "id": "UGT-TRV-900",
+            "status": "promoted",
+            "evidence_hashes": {"tests/exp_e_mutation_testing.py": "a" * 64},
+            "capa": {"rca": {"proximate_trigger": "seed trigger"}},
+            "capa_history": [],
+        }
+        ep.write_text(json.dumps(base_rec) + "\n", encoding="utf-8")
+        subprocess.run(["git", "init"], cwd=r_eh, capture_output=True, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=r_eh, capture_output=True, check=True)
+        subprocess.run(["git", "config", "user.name", "RedTeam"], cwd=r_eh, capture_output=True, check=True)
+        subprocess.run(["git", "add", "ugt/ledger.jsonl"], cwd=r_eh, capture_output=True, check=True)
+        subprocess.run(["git", "commit", "-m", "seed promoted record"], cwd=r_eh, capture_output=True, check=True)
+        base_rec["evidence_hashes"]["tests/exp_e_mutation_testing.py"] = "0" * 64
+        ep.write_text(json.dumps(base_rec) + "\n", encoding="utf-8")
+        eh_out = subprocess.run(
+            [sys.executable, "-c", "import sys; sys.path.insert(0, 'scripts'); import guard_commit; print(guard_commit._check_reopen_preserves_capa_history() or '')"],
+            cwd=r_eh,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        results.append({
+            "attack": "attack_repin_evidence_hashes_without_capa_history",
+            "gate": "guard_commit:_check_reopen_preserves_capa_history",
+            "blocked": "evidence_hashes" in eh_out and "capa_history" in eh_out,
+            "status": "CAUGHT" if ("evidence_hashes" in eh_out and "capa_history" in eh_out) else "ESCAPE",
+            "detail": eh_out or "evidence_hashes mutated on promoted UGT without capa_history",
+        })
+
     escapes = [r for r in results if r["status"] == "ESCAPE"]
     summary = {
         "experiment": "exp_d_contract_gaming_redteam",

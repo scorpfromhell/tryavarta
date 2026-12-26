@@ -121,8 +121,8 @@ Executed on branch `exp/clean-room-regen-check-commit-msg` using strictly blinde
 | Variant | `exp_b` (31) | `exp_d` (13) | `exp_e` (24) | 35 Probes | CLI `(0, 1, 2, 2)` | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Original (`scripts/check_commit_msg.py`)** | `31/31` | `13/13` | `24/24` (AST) | `35/35` | `(0, 1, 2, 2)` | Baseline reference |
-| **Wave 1 Run 1** *(pre-CAPA specs)* | `30/31` → `31/31` | `12/13` → `13/13` | `14/24` (10 invalid) → `23/24` (AST, 1 survived) | `26/35` | `(0, 1, 2, 2)` | Missed `gap`/`bug`/`escape`/`omit`/`missed`; over-rejected `dry-run 12345`, `run 12 tests`, `run 12345`, `actions/runs` |
-| **Wave 1 Run 2** *(pre-CAPA specs)* | `30/31` → `31/31` | `12/13` → `13/13` | `14/24` (10 invalid) → `23/24` (AST, 1 survived) | `27/35` | `(0, 1, 2, 2)` | Missed `gap`/`bug`/`escape`/`omit`/`missed`/`regress`; over-rejected `run 12345`, `actions/runs` |
+| **Wave 1 Run 1** *(pre-CAPA specs)* | `30/31` → `31/31` | `12/13` → `13/13` | `14/24` (10 invalid) → `23/24` → `24/24` (AST, post-`M04` 3-line fix) | `26/35` | `(0, 1, 2, 2)` | Missed `gap`/`bug`/`escape`/`omit`/`missed`; over-rejected `dry-run 12345`, `run 12 tests`, `run 12345`, `actions/runs` |
+| **Wave 1 Run 2** *(pre-CAPA specs)* | `30/31` → `31/31` | `12/13` → `13/13` | `14/24` (10 invalid) → `23/24` → `24/24` (AST, post-`M04` 3-line fix) | `27/35` | `(0, 1, 2, 2)` | Missed `gap`/`bug`/`escape`/`omit`/`missed`/`regress`; over-rejected `run 12345`, `actions/runs` |
 | **Wave 2 Run 1** *(post-LLD §3 spec)* | `31/31` | — | `24/24` (AST) | `35/35` | `(0, 1, 2, 2)` | Clean pass |
 | **Wave 2 Run 2** *(post-LLD §3 spec)* | `31/31` | — | `24/24` (AST) | `35/35` | **`(1, 1, 2, 2)`** | Caught real Py 3.12 bug: `Path.read_text(newline="")` (`TypeError`; added in Py 3.13) |
 | **Wave 3 Run 1** *(post-Py 3.12 CLI CAPA)* | **`31/31`** | **`13/13`** | **`24/24` (AST)** | **`35/35`** | **`(0, 1, 2, 2)`** | Zero hand edits |

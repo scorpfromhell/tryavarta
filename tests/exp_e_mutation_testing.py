@@ -240,6 +240,7 @@ def _run_oracle_suite(check_mod: types.ModuleType, guard_mod: types.ModuleType) 
     expect("reject_14_char_subj", v(f"{subj_14}\n\n{body_30}") is not None)
     expect("reject_29_char_body", v(f"{subj_15}\n\n{body_29}") is not None)
     expect("reject_missing_blank_line", v(f"{subj_15}\n{body_30}") is not None)
+    expect("reject_missing_blank_line_3line", v(f"{subj_15}\nX\n{'B' * 35}") is not None)
     expect("ignore_leading_comment", v(f"# comment\n{subj_15}\n\n{body_30}") is None)
     expect(
         "reject_ci_run_chore_bypass",
