@@ -41,7 +41,7 @@ REQUIRED_FILES = (
     "world-graph/graph.json",
     "docs/enterprise_verification_engineering.html",
     "docs/dashboard.html",
-    "docs/hybrid-mdsd-intent-first.html",
+    "docs/intent_first_development.html",
     "docs/agent-implementation-guide.md",
     "docs/rfd-summary.md",
     "docs/og-preview.png",
@@ -555,16 +555,16 @@ def verify(require_jsonschema: bool = False, check_remote_tags: bool = False) ->
     )
     og_bytes = (REPO_ROOT / "docs/og-preview.png").read_bytes()
     assert og_bytes.startswith(b"\x89PNG\r\n\x1a\n") and len(og_bytes) > 1000, "Invalid or empty docs/og-preview.png"
-    hybrid_html = (REPO_ROOT / "docs/hybrid-mdsd-intent-first.html").read_text(encoding="utf-8")
-    assert hybrid_html.count("<script") == hybrid_html.count("</script>") > 0, "Unbalanced <script> tags in docs/hybrid-mdsd-intent-first.html"
-    assert hybrid_html.count("<svg") == hybrid_html.count("</svg>") > 0, "Unbalanced <svg> tags in docs/hybrid-mdsd-intent-first.html"
-    assert not scan_for_secrets(hybrid_html), "Secret pattern detected in docs/hybrid-mdsd-intent-first.html"
+    hybrid_html = (REPO_ROOT / "docs/intent_first_development.html").read_text(encoding="utf-8")
+    assert hybrid_html.count("<script") == hybrid_html.count("</script>") > 0, "Unbalanced <script> tags in docs/intent_first_development.html"
+    assert hybrid_html.count("<svg") == hybrid_html.count("</svg>") > 0, "Unbalanced <svg> tags in docs/intent_first_development.html"
+    assert not scan_for_secrets(hybrid_html), "Secret pattern detected in docs/intent_first_development.html"
     for og_tag in ('property="og:title"', 'property="og:description"', 'property="og:image"', 'name="twitter:card"'):
-        assert og_tag in hybrid_html, f"Missing {og_tag} metadata in docs/hybrid-mdsd-intent-first.html"
+        assert og_tag in hybrid_html, f"Missing {og_tag} metadata in docs/intent_first_development.html"
     for marker in ("https://github.com/scorpfromhell/SDD", "experiments/clean-room-regen-plan.md", "https://github.com/scorpfromhell/tryavarta/discussions"):
-        assert marker in hybrid_html, f"Missing {marker} link in docs/hybrid-mdsd-intent-first.html"
+        assert marker in hybrid_html, f"Missing {marker} link in docs/intent_first_development.html"
     for target in re.findall(r'data-copy-target="([^"]+)"', hybrid_html):
-        assert f'id="{target}"' in hybrid_html, f"Missing copy target id in hybrid-mdsd-intent-first.html: {target}"
+        assert f'id="{target}"' in hybrid_html, f"Missing copy target id in intent_first_development.html: {target}"
     print("OK HTML dashboard & discovery checks (balanced scripts, secret scan clean, WebMCP registry, SQL routing, ROI, Kellogg, OG preview, hybrid explainer)")
 
     # 10. Validate metrics/change-events.jsonl & metrics/agent-runs.jsonl schema & parity.
