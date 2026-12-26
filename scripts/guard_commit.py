@@ -22,7 +22,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-from check_commit_msg import validate_commit_message  # noqa: E402
+from check_commit_msg import DRIFT_OR_FIX_RE, validate_commit_message  # noqa: E402
 
 
 def _emit(agent: str, deny_reason: str | None) -> int:
@@ -349,11 +349,15 @@ def main() -> int:
             capture_output=True,
             text=True,
         )
-        if st.returncode == 0 and st.stdout.strip() and not re.search(r"UGT-TRV-\d{3,}", msg):
+        ledger_dirty = st.returncode == 0 and bool(st.stdout.strip())
+        if ledger_dirty and not re.search(r"UGT-TRV-\d{3,}", msg):
             return _emit(
                 args.agent,
                 "Tryāvarta Rule 7: ugt/ledger.jsonl is modified; cite the updated UGT-TRV-XXX ID(s) in the commit message.",
             )
+        drift_err = _check_drift_commit_updates_ledger(msg, ledger_dirty=ledger_dirty)
+        if drift_err:
+            return _emit(args.agent, drift_err)
 
     result = subprocess.run(
         [sys.executable, str(REPO_ROOT / "scripts/verify_repo.py")],
@@ -457,6 +461,27 @@ def _check_sibling_ugt_upsert(commit_msg: str) -> str | None:
                     "Update the existing UGT record in place instead, or add [new-ugt-distinct] to the commit message."
                 )
     return None
+
+
+def _check_drift_commit_updates_ledger(commit_msg: str, *, ledger_dirty: bool) -> str | None:
+    """UGT-TRV-018 reopened PA: a drift/fix/sync commit without [no-ugt]/[chore] must actually modify ugt/ledger.jsonl."""
+    if ledger_dirty:
+        return None
+    lines = [line.rstrip() for line in commit_msg.splitlines() if not line.lstrip().startswith("#")]
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    if not lines:
+        return None
+    subject = lines[0].strip()
+    if not DRIFT_OR_FIX_RE.search(subject):
+        return None
+    if re.search(r"\[(no-ugt|chore)\]", commit_msg, re.IGNORECASE):
+        return None
+    return (
+        "Tryāvarta Rule 7 / UGT-TRV-018 PA: drift/fix/sync commit cites no waiver ([no-ugt]/[chore]) "
+        "and does not modify ugt/ledger.jsonl. Reopen the matching UGT record in place with CAPA "
+        "(do not merely cite an unrelated/closed UGT-TRV-XXX ID in the commit body)."
+    )
 
 
 if __name__ == "__main__":

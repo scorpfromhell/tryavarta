@@ -769,7 +769,7 @@ def _check_schema_completeness_and_spec_vacuity(
 
 
 def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr: str, max_ugt: str) -> None:
-    """Preventive Action for UGT-TRV-017/018: fail closed if docs/specs lag behind latest REQ/TC/ADR/UGT IDs."""
+    """Preventive Action for UGT-TRV-017/018: fail closed if ANY doc/spec/tree range or bridge rule drifts."""
     req_num = max_req.split("-")[1]
     adr_num = max_adr.split("-")[1]
     readme_text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
@@ -779,9 +779,43 @@ def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr
     assert max_adr in readme_text or f"ADR-0001..{adr_num}" in readme_text, (
         f"README.md lags behind {max_adr} (UGT-TRV-017)"
     )
+    for found_req in re.findall(r"REQ-001\.\.(\d{3})", readme_text):
+        assert found_req == req_num, (
+            f"README.md contains stale range REQ-001..{found_req} (expected REQ-001..{req_num}; UGT-TRV-017)"
+        )
+    for found_adr in re.findall(r"ADR-0001\.\.(\d{4})", readme_text):
+        assert found_adr == adr_num, (
+            f"README.md contains stale range ADR-0001..{found_adr} (expected ADR-0001..{adr_num}; UGT-TRV-017)"
+        )
     assert max_ugt in readme_text, (
         f"README.md lags behind {max_ugt} (UGT-TRV-017)"
     )
+    for marker in ("SECURITY.md", "conformance/", "CLEAN_ROOM_SPEC.md"):
+        assert marker in readme_text, f"README.md missing {marker} reference (UGT-TRV-017)"
+
+    contrib_text = (REPO_ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    for marker in ("SECURITY.md", "CLEAN_ROOM_SPEC.md"):
+        assert marker in contrib_text, f"CONTRIBUTING.md missing {marker} reference (UGT-TRV-017)"
+
+    hld_text = (REPO_ROOT / "specs/hld/HLD-tryavarta.md").read_text(encoding="utf-8")
+    for marker in ("SECURITY.md", "claim_level", "evidence_hashes"):
+        assert marker in hld_text, f"specs/hld/HLD-tryavarta.md missing {marker} reference (UGT-TRV-017)"
+
+    for bridge_rel in (".github/copilot-instructions.md", ".agents/rules/tryavarta.md"):
+        bridge_text = (REPO_ROOT / bridge_rel).read_text(encoding="utf-8")
+        assert "SECURITY.md" in bridge_text, (
+            f"{bridge_rel} missing SECURITY.md embargo override (UGT-TRV-017)"
+        )
+        assert "in_session_summary" in bridge_text, (
+            f"{bridge_rel} missing in_session_summary transcript honesty rule (UGT-TRV-017 / UGT-TRV-026)"
+        )
+
+    explainer_text = (REPO_ROOT / "docs/enterprise_verification_engineering.html").read_text(encoding="utf-8")
+    for marker in ("SECURITY.md", "CLEAN_ROOM_SPEC.md"):
+        assert marker in explainer_text, (
+            f"docs/enterprise_verification_engineering.html missing {marker} link (UGT-TRV-017)"
+        )
+
     srs_text = (REPO_ROOT / "specs/srs/SRS-tryavarta.md").read_text(encoding="utf-8")
     assert f"canonical {n_reqs} requirements" in srs_text and max_req in srs_text, (
         f"specs/srs/SRS-tryavarta.md lags behind {n_reqs} / {max_req} (UGT-TRV-017)"
@@ -796,7 +830,10 @@ def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr
     assert "Structural Burden" in guide_text and "Comprehension Tax" in guide_text, (
         "docs/agent-implementation-guide.md is missing Structural Burden / Comprehension Tax guidance (UGT-TRV-017)"
     )
-    print(f"OK Doc & spec ID/count parity ({n_reqs} REQs, {max_req}, {max_tc}, {max_adr}, {max_ugt}; UGT-TRV-017 PA)")
+    assert "CLEAN_ROOM_SPEC.md" in guide_text, (
+        "docs/agent-implementation-guide.md missing CLEAN_ROOM_SPEC.md link (UGT-TRV-017)"
+    )
+    print(f"OK Doc & spec ID/count parity ({n_reqs} REQs, {max_req}, {max_tc}, {max_adr}, {max_ugt}; all README ranges & bridge rules; UGT-TRV-017 PA)")
 
 
 def _check_python_structural_burden() -> None:

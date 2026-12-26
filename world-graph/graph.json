@@ -548,7 +548,9 @@
       "type": "artifact",
       "label": "conformance/CLEAN_ROOM_SPEC.md",
       "path": "conformance/CLEAN_ROOM_SPEC.md",
-      "sha256": "9e41aaee88275e357e328dc86513872dd7e75b241699867cdaee9e03c97ffab7"
+      "sha256": "9e41aaee88275e357e328dc86513872dd7e75b241699867cdaee9e03c97ffab7",
+      "valid_from_commit": "037635c390699c9a1fcb74fb1d482b4e135db2eb6cc06ed1398a103f4148441a",
+      "valid_from": "2026-12-26T05:00:32Z"
     },
     {
       "id": "artifact:conformance/README.md",
@@ -672,7 +674,7 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "45bf84e7456e064f13a3cf77d71faf965f5f2681e5c79d801cfd47925b41a10b",
+      "sha256": "6abd43bfc4189631fb2f5718e8944fc7ef5628f8c5d6a59fc8c0a795e9f18cf3",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -681,7 +683,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "47aab4fe0573d9e40b064df52ce85d2416d5d7626020a0a138071efdf3fffbde",
+      "sha256": "63c2090ccfc5034b938a56d893b139ff1c93fb2e2e1015ea859738b7ac9e6d13",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -798,7 +800,7 @@
       "type": "artifact",
       "label": "scripts/guard_commit.py",
       "path": "scripts/guard_commit.py",
-      "sha256": "407eaf059eb68c89d1d6d7cb332f24d4457932fda1b3d526cd90e2e7f2ce93b9",
+      "sha256": "d52d869f97cbc73249ba33e46ddb10db9b598fc8d34a7ce66354fc95ec3c9ad1",
       "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80",
       "valid_from": "2026-12-22T14:02:52Z"
     },
@@ -816,7 +818,7 @@
       "type": "artifact",
       "label": "scripts/verify_repo.py",
       "path": "scripts/verify_repo.py",
-      "sha256": "cf72f73db23df5e5db9140ed02910486ee266e97338355f54db01d8c36c9aadf",
+      "sha256": "eed06339fd8616aea34cc19a6ce3a6a2217e781dfa395a64e835251588a0629d",
       "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80",
       "valid_from": "2026-12-22T14:02:52Z"
     },
@@ -933,7 +935,7 @@
       "type": "artifact",
       "label": "tests/exp_d_contract_gaming_redteam.py",
       "path": "tests/exp_d_contract_gaming_redteam.py",
-      "sha256": "1754080ca1bbe8f1b99150204fc2feccbfe8e971c53749c6a0d60bffc4015135",
+      "sha256": "c7414dddcbc9da2edb38d64d5d81e380c5200d5b29e2e5ec37ab561839d8da33",
       "valid_from_commit": "d69fb0444be08f2d422ce841f7cc850d36a207f0a3d0a2194af5c7518d5fad99",
       "valid_from": "2026-12-24T05:55:22Z"
     },
@@ -987,7 +989,7 @@
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "fd30f5067de1a74d134796ce4c7d00207bf3625484383f61faacdefc935686db",
+      "sha256": "26ff2f139586f6bc1b1bb4859c730da35868db848b5989c3a5b4471b5548d1a4",
       "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78",
       "valid_from": "2026-12-22T14:36:13Z"
     },
@@ -1041,7 +1043,7 @@
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-26-001.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-26-001.jsonl",
-      "sha256": "ddc9d02e86bd278febcc52e23dd7629156ffacf0075fd3215d0ed8c43749fa19",
+      "sha256": "0392f406248683464519f44fdd3906cb53a74d8c92f91ba8e6c3f4b23f6be8bf",
       "valid_from_commit": "c1267e04f626175a818459a05585d044e040d45b244fc3b538a06b3967ca8b1c",
       "valid_from": "2026-12-26T04:36:41Z"
     },
@@ -1050,7 +1052,7 @@
       "type": "artifact",
       "label": "ugt/ledger.jsonl",
       "path": "ugt/ledger.jsonl",
-      "sha256": "d14fea990c1a30e940b8a54571d9c51725811d12f6f48820cdcf627a95846b61",
+      "sha256": "0baf06bb7b54f6132feccd461f91443cb00b22622682ce142758d965b7f137b6",
       "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80",
       "valid_from": "2026-12-22T14:02:52Z"
     },
@@ -1460,14 +1462,6 @@
       "sha256": "493f3fb2acdc328efc68a213855e5cf1bf30b216dd9e1669745af66a68c0b251",
       "valid_from_commit": "493f3fb2acdc328efc68a213855e5cf1bf30b216dd9e1669745af66a68c0b251",
       "valid_from": "2026-12-23T09:19:48Z"
-    },
-    {
-      "id": "git:commit:sha256:495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95",
-      "type": "commit",
-      "label": "commit 495530775d07",
-      "sha256": "495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95",
-      "valid_from_commit": "495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95",
-      "valid_from": "2026-12-23T15:25:42Z"
     },
     {
       "id": "git:commit:sha256:4aa2167e7b554c9a9c8108f6190f0ccb7321b9b658b71b8eeeeeb4beb6d8762a",
@@ -2029,7 +2023,7 @@
       "label": "TRN-2026-12-26-001 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-26-001.jsonl",
       "status": "completed",
-      "sha256": "ddc9d02e86bd278febcc52e23dd7629156ffacf0075fd3215d0ed8c43749fa19",
+      "sha256": "0392f406248683464519f44fdd3906cb53a74d8c92f91ba8e6c3f4b23f6be8bf",
       "valid_from": "2026-12-26T04:36:41Z",
       "valid_from_commit": "c1267e04f626175a818459a05585d044e040d45b244fc3b538a06b3967ca8b1c"
     },
@@ -2165,7 +2159,7 @@
       "id": "ugt:UGT-TRV-017",
       "type": "ugt",
       "label": "UGT-TRV-017 [harness_verification_gap/spec_doc_range_and_count_drift]",
-      "status": "promoted",
+      "status": "shadow_trial",
       "valid_from": "2026-12-22T13:11:14Z",
       "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
     },
@@ -2173,7 +2167,7 @@
       "id": "ugt:UGT-TRV-018",
       "type": "ugt",
       "label": "UGT-TRV-018 [harness_verification_gap/unprompted_ugt_capa_self_trigger_missed]",
-      "status": "promoted",
+      "status": "shadow_trial",
       "valid_from": "2026-12-22T13:11:14Z",
       "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
     },
@@ -4089,6 +4083,13 @@
       "from": "adr:ADR-0017",
       "rel": "satisfies",
       "to": "req:REQ-025",
+      "valid_from": "2026-12-22T13:11:14Z",
+      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+    },
+    {
+      "from": "adr:ADR-0018",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-017",
       "valid_from": "2026-12-22T13:11:14Z",
       "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
     },
@@ -7182,6 +7183,20 @@
     {
       "from": "transcript:TRN-2026-12-26-001",
       "rel": "recorded_gap",
+      "to": "ugt:UGT-TRV-017",
+      "valid_from": "2026-12-26T04:36:41Z",
+      "valid_from_commit": "c1267e04f626175a818459a05585d044e040d45b244fc3b538a06b3967ca8b1c"
+    },
+    {
+      "from": "transcript:TRN-2026-12-26-001",
+      "rel": "recorded_gap",
+      "to": "ugt:UGT-TRV-018",
+      "valid_from": "2026-12-26T04:36:41Z",
+      "valid_from_commit": "c1267e04f626175a818459a05585d044e040d45b244fc3b538a06b3967ca8b1c"
+    },
+    {
+      "from": "transcript:TRN-2026-12-26-001",
+      "rel": "recorded_gap",
       "to": "ugt:UGT-TRV-027",
       "valid_from": "2026-12-26T04:36:41Z",
       "valid_from_commit": "c1267e04f626175a818459a05585d044e040d45b244fc3b538a06b3967ca8b1c"
@@ -7699,10 +7714,24 @@
     },
     {
       "from": "ugt:UGT-TRV-017",
-      "rel": "attested_by",
-      "to": "git:commit:sha256:495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95",
-      "valid_from": "2026-12-23T15:25:42Z",
-      "valid_from_commit": "495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95"
+      "rel": "hardened_artifact",
+      "to": "artifact:.agents/rules/tryavarta.md",
+      "valid_from": "2026-12-22T14:36:13Z",
+      "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78"
+    },
+    {
+      "from": "ugt:UGT-TRV-017",
+      "rel": "hardened_artifact",
+      "to": "artifact:.github/copilot-instructions.md",
+      "valid_from": "2026-12-22T14:02:52Z",
+      "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "ugt:UGT-TRV-017",
+      "rel": "hardened_artifact",
+      "to": "artifact:CONTRIBUTING.md",
+      "valid_from": "2026-12-22T19:20:34Z",
+      "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1"
     },
     {
       "from": "ugt:UGT-TRV-017",
@@ -7710,6 +7739,13 @@
       "to": "artifact:README.md",
       "valid_from": "2026-12-22T18:05:02+05:30",
       "valid_from_commit": "e657aa5c0e03c8134e56bf71bcd72020d5bbe268f208aeaae9c25c19415c7737"
+    },
+    {
+      "from": "ugt:UGT-TRV-017",
+      "rel": "hardened_artifact",
+      "to": "artifact:conformance/CLEAN_ROOM_SPEC.md",
+      "valid_from": "2026-12-26T05:00:32Z",
+      "valid_from_commit": "037635c390699c9a1fcb74fb1d482b4e135db2eb6cc06ed1398a103f4148441a"
     },
     {
       "from": "ugt:UGT-TRV-017",
@@ -7724,6 +7760,13 @@
       "to": "artifact:scripts/verify_repo.py",
       "valid_from": "2026-12-22T14:02:52Z",
       "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "ugt:UGT-TRV-017",
+      "rel": "hardened_artifact",
+      "to": "artifact:specs/hld/HLD-tryavarta.md",
+      "valid_from": "2026-12-22T19:01:34Z",
+      "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc"
     },
     {
       "from": "ugt:UGT-TRV-017",
@@ -7745,13 +7788,6 @@
       "to": "artifact:specs/ui/ia.md",
       "valid_from": "2026-12-22T19:01:34Z",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc"
-    },
-    {
-      "from": "ugt:UGT-TRV-018",
-      "rel": "attested_by",
-      "to": "git:commit:sha256:495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95",
-      "valid_from": "2026-12-23T15:25:42Z",
-      "valid_from_commit": "495530775d0721363ff4444ff02895c7c8e953139e1a91b184b77856ae7c1e95"
     },
     {
       "from": "ugt:UGT-TRV-018",
@@ -7794,6 +7830,13 @@
       "to": "artifact:scripts/verify_repo.py",
       "valid_from": "2026-12-22T14:02:52Z",
       "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "ugt:UGT-TRV-018",
+      "rel": "hardened_artifact",
+      "to": "artifact:tests/exp_d_contract_gaming_redteam.py",
+      "valid_from": "2026-12-24T05:55:22Z",
+      "valid_from_commit": "d69fb0444be08f2d422ce841f7cc850d36a207f0a3d0a2194af5c7518d5fad99"
     },
     {
       "from": "ugt:UGT-TRV-018",
@@ -8266,27 +8309,27 @@
     }
   ],
   "summary": {
-    "node_count": 268,
-    "edge_count": 859,
+    "node_count": 267,
+    "edge_count": 866,
     "nodes_by_type": {
       "adr": 18,
       "artifact": 99,
       "check": 43,
-      "commit": 45,
+      "commit": 44,
       "requirement": 30,
       "transcript": 6,
       "ugt": 27
     },
     "edges_by_rel": {
-      "addresses": 139,
-      "attested_by": 47,
+      "addresses": 140,
+      "attested_by": 45,
       "decided": 57,
       "documented_in": 24,
       "governs": 152,
-      "hardened_artifact": 128,
+      "hardened_artifact": 134,
       "implemented_by": 144,
       "produced_in_session": 41,
-      "recorded_gap": 32,
+      "recorded_gap": 34,
       "satisfies": 36,
       "verified_by": 59
     }
