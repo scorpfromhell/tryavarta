@@ -13,8 +13,8 @@
 | **Middle Loop Static & Schema** | GitHub Actions `ubuntu-latest` (`verify.yml`, `fetch-depth: 0`) | Push or PR to `main` | `python scripts/verify_repo.py --require-jsonschema` exits `0` |
 | **Middle Loop Browser E2E** | Headless Chromium via Playwright (`tests/test_pages_e2e.py`) | Local HTTP server serving repo | Zero `pageerror`, zero SQL/chat `Error:` lines, KPI & ROI elements populated |
 | **Formal, Boundary & Red-Team CI Gates** | GitHub Actions `verify.yml` running `tests/exp_*.py --strict` + Lean `v4.37.1` (`specs/formal/TryavartaPolicy.lean`) | Promoted under `ADR-0017`, `UGT-TRV-012/022/023/024` | Zero findings/escapes (`exp_a` 11/11, `exp_b` 31/31, `exp_c --require-lean`, `exp_d` 11/11) |
-| **Mutation, Fuzz, Freshness, Conformance & Concurrency CI Gates** | GitHub Actions `verify.yml` running `tests/exp_e..i --strict` + `conformance/run_conformance.py --strict` | Promoted under `ADR-0018` Accepted, `UGT-TRV-027` (`REQ-026..032`) | `exp_e` 24/24 killed, `exp_f` 4,000 cases / 0 mismatches, `exp_g` + `verify_repo.py` hashes, `conformance` 5/5 (polyglot + oracle rot), `exp_i` 51 states / 0 violations, `exp_d` 14/14 |
+| **Mutation, Fuzz, Freshness, Conformance & Concurrency CI Gates** | GitHub Actions `verify.yml` running `tests/exp_e..i --strict` + `conformance/run_conformance.py --strict` | Promoted under `ADR-0018` Accepted, `UGT-TRV-027` (`REQ-026..033`) | `exp_e` 24/24 killed, `exp_f` 4,000 cases / 0 mismatches, `exp_g` + `verify_repo.py` hashes, `conformance` 6/6 (polyglot, oracle rot, RTM links), `exp_i` 51 states / 0 violations, `exp_d` 14/14 |
 
 ## 2. Verification Oracles & Traceability
 
-Every `REQ-001`..`REQ-032` in [`../srs/requirements.ears.jsonl`](../srs/requirements.ears.jsonl) is bound 1:1 to `TC-001`..`TC-032` in [`test-cases.jsonl`](test-cases.jsonl). CI blocks any orphan requirement or untested requirement.
+Every `REQ-001`..`REQ-033` in [`../srs/requirements.ears.jsonl`](../srs/requirements.ears.jsonl) is bound 1:1 to `TC-001`..`TC-033` in [`test-cases.jsonl`](test-cases.jsonl). CI blocks any orphan requirement or untested requirement.

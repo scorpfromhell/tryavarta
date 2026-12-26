@@ -33,7 +33,7 @@ flowchart LR
      - *Full UGT & CAPA Ledger Table:* Searchable and filterable by category, status, CAPA VoE gate, and `signal_source` (`#ugt-signal-filter`), plus verified `#chat-input` NL routing (`UGT-TRV-012`, `UGT-TRV-022`).
    - **World Graph Tab:** Interactive Cytoscape network + node/edge counts.
    - **ADRs & Specs Tab:** Indexed ADRs + formal `specs/` (`SRS`, `HLD`, `LLD`, `TP`, `UI`) traceability.
-   - **RTM Tab:** `REQ-001`..`REQ-032` with linked ADRs, UGTs, and verifying checks.
+   - **RTM Tab:** `REQ-001`..`REQ-033` with linked ADRs, UGTs, and verifying checks.
    - **Transcripts Tab:** Verbatim session index and turn counts.
    - **DuckDB SQL Console Tab:** Preloaded queries (including DRE & counterfactual SQL) + freeform read-only SQL over `ugt_ledger`, `change_events`, `adrs_index`, `rtm_entries`, `transcripts_index`.
 3. **Level 3 — Conversational & Tool-Driven Drill-Down (Generative UI Drawer):**

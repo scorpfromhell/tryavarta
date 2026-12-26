@@ -24,13 +24,14 @@
 
 ---
 
-## 2. Five Normative Invariants (Language-Agnostic)
+## 2. Six Normative Invariants (Language-Agnostic)
 
 1. **Honest Absence:** Open/unverified UGT records MUST set `"honest_absence_flag": true` and `"attestation_ref": null`. Promoted records MUST set `"honest_absence_flag": false` and a real verifiable `"attestation_ref"` (e.g., `"git:commit:sha256:<64-hex>"`). Never fabricate receipts.
 2. **CAPA Closure & `capa_history`:** No UGT record may set `"status": "promoted"` unless `capa.verification_of_effectiveness.status == "verified"` with a non-empty `evidence_ref`. Reopening a promoted record updates it in place (no duplicate sibling IDs) **and** appends the prior cycle to `capa_history` before overwriting `capa`.
 3. **Defect Metric Isolation (`signal_source`):** Compute DRE %, Leakage %, and Repeat-Defect Rate **only** over `internal_defect` and `security_vulnerability` — never `business_enhancement`, `infra_change`, `external_inspiration`, or `red_team_experiment`.
 4. **Honest Transcript Provenance:** Never mark summarized assistant responses `verbatim: true`. Without native logs, use `capture_mode: "in_session_summary"`, `verbatim_scope: "user_verbatim_assistant_summary"`, and `native_transcript_available: false`.
 5. **Claim Ladder & Oracle-Rot Detection:** Label promoted items honestly with `claim_level` (`specified` → `implemented` → `tested` → `model_checked` → `proved` → `connected` → `independently_verified`), explicit `remaining_assumptions`, and SHA-256 `evidence_hashes` so even a 1-line check edit fails CI.
+6. **Intent–Spec–Code–Graph Sync (Anti-Drift):** Write `REQ-*` (`proposed`) and/or `ADR-*` **before** editing code or schemas. Enforce a CI **Spec-Sync Gate** rejecting code/schema PRs that omit `specs/`, `adrs/`, or `world-graph/rtm.jsonl` updates (forbidding `[chore]`/`[no-spec]` waivers on `schemas/`). Validate that every `rtm.jsonl` `implementing_artifacts` path, `adr_ids`, and `ugt_ids` link resolves cleanly — and treat any compiled graph (`world-graph/graph.json`) as a **zero-drift generated artifact**, never hand-edited.
 
 ---
 
@@ -58,7 +59,7 @@
 
 ---
 
-## 4. Five Discriminating Controls (Verified 5/5 by `run_conformance.py`)
+## 4. Six Discriminating Controls (Verified 6/6 by `run_conformance.py`)
 
 Run these against mutated temp copies (never your live repo) to prove your verifier fails for the **right reason**:
 
@@ -67,6 +68,7 @@ Run these against mutated temp copies (never your live repo) to prove your verif
 3. **Unverified promotion:** `promoted` UGT with `verification_of_effectiveness.status: "pending"` MUST fail.
 4. **Transcript honesty lie:** `in_session_summary` claiming `native_transcript_available: true` MUST fail.
 5. **Oracle rot (`evidence_hashes`):** 1-line edit to a check file pinned in `evidence_hashes` MUST fail.
+6. **Dangling RTM link:** `world-graph/rtm.jsonl` referencing a missing `implementing_artifacts` path MUST fail.
 
 *(Tier 2 upgrades once Tier 1 is green: targeted mutation testing on your commit/policy guard, cross-runtime differential fuzzing if logic spans 2+ languages, and a bounded concurrency check on leases/waivers.)*
 
@@ -87,8 +89,8 @@ Implement a clean-room version of the Tryāvarta Three-Loop dogfooding setup in 
    isolation, CAPA, append-only capa_history), world-graph/rtm.jsonl, adrs/index.jsonl, transcripts/index.jsonl
    (honest capture_mode/verbatim_scope), and ONE shared verifier matching our stack (e.g., scripts/verify_repo.py,
    scripts/verify.sh, scripts/verify.ts, scripts/verify.go, scripts/verify.rs, or Makefile).
-3. Enforce all 5 invariants from §2 and prove your verifier passes §4's 5 controls (including a 1-line edit to a
-   pinned evidence_hashes check failing closed).
+3. Enforce all 6 invariants from §2 (including a CI Spec-Sync Gate blocking [chore]/[no-spec] waivers on schemas/
+   and validating RTM links) and prove your verifier passes §4's 6 controls (including oracle rot and dangling RTM).
 4. Wire the verifier as a required PR check in CI, run it locally, and cite exact output. If available, also run:
    python3 /path/to/tryavarta/conformance/run_conformance.py --repo . --verifier-path <your-verifier> --strict
    Never fabricate receipts, hashes, or passing checks.

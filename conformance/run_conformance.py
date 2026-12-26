@@ -73,15 +73,22 @@ def check_conformance(repo: Path, *, verifier_path: str | None = None) -> list[s
         expected = verifier_path or f"one of {', '.join(POLYGLOT_VERIFIER_CANDIDATES)}"
         errors.append(f"missing_verifier:{expected}")
 
+    adr_ids: set[str] = set()
+    adr_path = repo / "adrs" / "index.jsonl"
+    if adr_path.is_file():
+        for rec in _read_jsonl(adr_path):
+            if isinstance(rec.get("id"), str):
+                adr_ids.add(rec["id"])
+
+    ugt_ids: set[str] = set()
     ledger_path = repo / "ugt" / "ledger.jsonl"
+    repo_root = repo.resolve()
     if ledger_path.is_file():
-        seen_ids: set[str] = set()
-        repo_root = repo.resolve()
         for idx, rec in enumerate(_read_jsonl(ledger_path), start=1):
             rid = rec.get("id", f"line-{idx}")
-            if rid in seen_ids:
+            if rid in ugt_ids:
                 errors.append(f"duplicate_ugt_id:{rid}")
-            seen_ids.add(rid)
+            ugt_ids.add(rid)
             status = rec.get("status")
             honest_abs = rec.get("honest_absence_flag")
             att = rec.get("attestation_ref")
@@ -113,6 +120,30 @@ def check_conformance(repo: Path, *, verifier_path: str | None = None) -> list[s
                     if _sha256_file(target) != digest:
                         errors.append(f"evidence_hash_oracle_rot:{rid}:{rel}")
 
+    rtm_path = repo / "world-graph" / "rtm.jsonl"
+    if rtm_path.is_file():
+        seen_req_ids: set[str] = set()
+        for idx, req in enumerate(_read_jsonl(rtm_path), start=1):
+            req_id = req.get("id", f"line-{idx}")
+            if req_id in seen_req_ids:
+                errors.append(f"duplicate_rtm_id:{req_id}")
+            seen_req_ids.add(req_id)
+            for art in req.get("implementing_artifacts") or []:
+                target = (repo / art).resolve()
+                try:
+                    target.relative_to(repo_root)
+                except ValueError:
+                    errors.append(f"rtm_artifact_path_escape:{req_id}:{art}")
+                    continue
+                if not target.exists():
+                    errors.append(f"rtm_dangling_artifact:{req_id}:{art}")
+            for aid in req.get("adr_ids") or []:
+                if adr_ids and aid not in adr_ids:
+                    errors.append(f"rtm_dangling_adr:{req_id}:{aid}")
+            for uid in req.get("ugt_ids") or []:
+                if ugt_ids and uid not in ugt_ids:
+                    errors.append(f"rtm_dangling_ugt:{req_id}:{uid}")
+
     trn_path = repo / "transcripts" / "index.jsonl"
     if trn_path.is_file():
         for rec in _read_jsonl(trn_path):
@@ -139,6 +170,19 @@ def _run_negative_controls() -> list[dict[str, Any]]:
         verifier.write_text("#!/usr/bin/env sh\nexit 0\n", encoding="utf-8")
         verifier_sha = _sha256_file(verifier)
 
+        (base / "adrs" / "index.jsonl").write_text(
+            json.dumps({"id": "ADR-CTRL-001", "status": "accepted"}) + "\n",
+            encoding="utf-8",
+        )
+        (base / "world-graph" / "rtm.jsonl").write_text(
+            json.dumps({
+                "id": "REQ-CTRL-001",
+                "implementing_artifacts": ["scripts/verify.sh"],
+                "adr_ids": ["ADR-CTRL-001"],
+                "ugt_ids": ["UGT-CTRL-001"],
+            }) + "\n",
+            encoding="utf-8",
+        )
         (base / "ugt" / "ledger.jsonl").write_text(
             json.dumps({
                 "id": "UGT-CTRL-001",
@@ -211,6 +255,19 @@ def _run_negative_controls() -> list[dict[str, Any]]:
             "control": "neg_evidence_hash_oracle_rot",
             "passed": any("evidence_hash_oracle_rot" in e for e in e4),
             "errors": e4,
+        })
+
+        # Neg 5: dangling implementing_artifacts path in world-graph/rtm.jsonl
+        n5 = Path(td) / "neg_rtm_dangling_artifact"
+        shutil.copytree(base, n5)
+        r5 = json.loads((n5 / "world-graph" / "rtm.jsonl").read_text(encoding="utf-8"))
+        r5["implementing_artifacts"] = ["scripts/does_not_exist.sh"]
+        (n5 / "world-graph" / "rtm.jsonl").write_text(json.dumps(r5) + "\n", encoding="utf-8")
+        e5 = check_conformance(n5)
+        controls.append({
+            "control": "neg_rtm_dangling_artifact",
+            "passed": any("rtm_dangling_artifact" in e for e in e5),
+            "errors": e5,
         })
 
     return controls
