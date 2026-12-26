@@ -4,13 +4,15 @@ Zero-dependency conformance runner ([`run_conformance.py`](run_conformance.py)) 
 
 ## What It Checks
 
-1. **Required Governance Artifacts:** `agents.md`, `SECURITY.md`, `schemas/ugt-record.schema.json`, `ugt/ledger.jsonl`, `world-graph/rtm.jsonl`, `adrs/index.jsonl`, `transcripts/index.jsonl`, and `scripts/verify_repo.py`.
-2. **Honest Absence & CAPA Promotion Integrity:** Every `promoted` UGT record has `honest_absence_flag: false`, a non-null `attestation_ref`, and `capa.verification_of_effectiveness.status == "verified"` with a non-null `evidence_ref`. Every open/shadow UGT record has `honest_absence_flag: true` and `attestation_ref: null`.
+1. **Required Governance Artifacts:** `agents.md`, `SECURITY.md`, `schemas/ugt-record.schema.json`, `ugt/ledger.jsonl`, `world-graph/rtm.jsonl`, `adrs/index.jsonl`, `transcripts/index.jsonl`, plus a **polyglot shared verifier** (`scripts/verify_repo.py`, `scripts/verify.sh`, `scripts/verify.ts`, `scripts/verify.mjs`, `scripts/verify.go`, `scripts/verify.rs`, `scripts/verify.ps1`, `Makefile`, or explicit `--verifier-path`).
+2. **Honest Absence, CAPA Closure & `evidence_hashes` Freshness:** Every `promoted` UGT record has `honest_absence_flag: false`, a non-null `attestation_ref`, and `capa.verification_of_effectiveness.status == "verified"` with a non-null `evidence_ref`. Open/shadow records have `honest_absence_flag: true` and `attestation_ref: null`. Any pinned `evidence_hashes` SHA-256 digests are verified against disk.
 3. **Transcript Honesty (`UGT-TRV-026`):** Entries declaring `capture_mode: "in_session_summary"` declare `verbatim_scope: "user_verbatim_assistant_summary"` and `native_transcript_available: false`.
-4. **Discriminating Negative Controls (temp copy only — never mutates target repo):**
-   - Mutates a copy to forge a `promoted` UGT with `honest_absence_flag: true` -> **must fail**.
-   - Mutates a copy to forge a `promoted` UGT with `pending` VoE -> **must fail**.
-   - Mutates a copy to forge an `in_session_summary` transcript falsely claiming `native_transcript_available: true` -> **must fail**.
+4. **Discriminating Controls (`5/5`, temp copy only — never mutates target repo):**
+   - Positive baseline using non-Python `scripts/verify.sh` (proving polyglot auto-detection) -> **must pass**.
+   - Forged `promoted` UGT with `honest_absence_flag: true` -> **must fail**.
+   - Forged `promoted` UGT with `pending` VoE -> **must fail**.
+   - Forged `in_session_summary` transcript claiming `native_transcript_available: true` -> **must fail**.
+   - 1-line edit to a check file pinned in `evidence_hashes` (oracle rot) -> **must fail**.
 
 ## Clean-Room Adoption & Usage
 
@@ -20,6 +22,7 @@ Implementing this dogfooding setup in your own repository (in any language)? Sta
 # Self-check this repository
 python3 conformance/run_conformance.py --repo . --strict
 
-# Check your own clean-room implementation in another repository
+# Check your own clean-room implementation in another repository (any stack)
 python3 /path/to/tryavarta/conformance/run_conformance.py --repo /path/to/your-repo --strict
+python3 /path/to/tryavarta/conformance/run_conformance.py --repo /path/to/your-repo --verifier-path cmd/verify/main.go --strict
 ```

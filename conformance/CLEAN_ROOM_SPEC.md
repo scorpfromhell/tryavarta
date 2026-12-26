@@ -1,77 +1,95 @@
 # Clean-Room Adoption Spec — Tryāvarta Dogfooding Setup
 
-> **Purpose:** Everything a team or coding agent needs to implement a **clean-room** version of Tryāvarta's Three-Loop dogfooding setup in *any* repository (Python, TypeScript, Go, Rust, C#, Java, etc.) in ~10 minutes — without copying Tryāvarta's scripts.  
-> **Verify any implementation:** Run [`run_conformance.py`](run_conformance.py) from this directory against your own repo:
+> **For humans & coding agents alike:** Read this 2-minute contract, or paste the prompt in **§5** into *any* coding agent inside *any* repo (Python, TypeScript, Go, Rust, C#, Java, Shell) — zero copied files required.  
+> **Check conformance (polyglot):**
 > ```bash
 > python3 /path/to/tryavarta/conformance/run_conformance.py --repo /path/to/your-repo --strict
+> # Optional custom verifier path: --verifier-path cmd/verify/main.go
 > ```
 
 ---
 
-## 1. Minimum Viable File Contract (8 Files)
-
-Every conformant repo provides these 8 repo-relative artifacts (using whatever language/CI fits your stack):
+## 1. Minimum Viable File Contract (8 Artifacts)
 
 | Path | Role |
 | :--- | :--- |
-| `agents.md` | Lowercase repository contract (avoid colliding `AGENTS.md` on macOS/Windows). Declares: no `--no-verify`, honest absence, Intent-First specs, and multi-agent lease expiry (`Expires: YYYY-MM-DDTHH:MMZ`). |
-| `SECURITY.md` | Embargoed-finding stop rule **overriding** immediate public gap logging when a finding is an undisclosed security vulnerability. |
-| `schemas/ugt-record.schema.json` | Machine-readable schema defining UGT records (Draft 2020-12 recommended). |
-| `ugt/ledger.jsonl` | Append-only gap & Intent-First tracker with `signal_source` isolation (`internal_defect`, `security_vulnerability` vs. non-defect streams) and CAPA fields. |
-| `world-graph/rtm.jsonl` | Requirement Traceability Matrix linking `REQ-*` IDs → code/specs → ADRs/UGTs → verifying checks. |
+| `agents.md` | Lowercase repo contract (avoid `AGENTS.md` collisions on macOS/Windows). States: no `--no-verify`, honest absence, Intent-First specs, `Expires: YYYY-MM-DDTHH:MMZ` multi-agent leases, and `git fetch --tags origin` before reading release tags. |
+| `SECURITY.md` | Embargoed-finding stop rule **overriding** immediate public gap logging for undisclosed security vulnerabilities. |
+| `schemas/ugt-record.schema.json` | Machine-readable schema for UGT records (Draft 2020-12 recommended). |
+| `ugt/ledger.jsonl` | Append-only gap & Intent-First ledger with `signal_source` isolation, CAPA fields, and append-only `capa_history`. |
+| `world-graph/rtm.jsonl` | Requirement Traceability Matrix linking `REQ-*` → code/specs → ADRs/UGTs → verifying checks. |
 | `adrs/index.jsonl` | 1:1 SHA-256 index of Architecture Decision Records (`accepted` ADRs immutable). |
-| `transcripts/index.jsonl` | Index of session logs with honest `capture_mode` (`native_runtime_jsonl`, `in_session_verbatim`, or `in_session_summary`) and secret scanning. |
-| `scripts/verify_repo.py` | Single shared verifier run identically in local hooks and CI (fail closed, zero LLM-as-a-Judge promotion authority). |
+| `transcripts/index.jsonl` | Session-log index with honest `capture_mode` (`native_runtime_jsonl`, `in_session_verbatim`, or `in_session_summary`) and secret scanning. |
+| **Shared verifier** | One deterministic command run identically in local hooks and CI (auto-detected: `scripts/verify_repo.py`, `scripts/verify.sh`, `verify.ts`, `verify.mjs`, `verify.go`, `verify.rs`, `verify.ps1`, `Makefile`, or pass `--verifier-path`). Zero LLM-as-a-Judge promotion authority. |
 
 ---
 
-## 2. Normative Invariants (Language-Agnostic)
+## 2. Five Normative Invariants (Language-Agnostic)
 
-Re-implement these 5 invariants in your own verifier:
-
-1. **Honest Absence:** Open/unverified UGT records MUST set `"honest_absence_flag": true` and `"attestation_ref": null`. Promoted records MUST set `"honest_absence_flag": false` and a real, verifiable `"attestation_ref"` (e.g., `"git:commit:sha256:<64-hex>"` or your VCS/CI URI). Never fabricate receipts.
-2. **CAPA Closure Gate & Reopen History:** No UGT record may set `"status": "promoted"` unless `capa.verification_of_effectiveness.status == "verified"` with a non-empty `evidence_ref`. Reopening a promoted record for the same root cause updates it in place (no duplicate sibling IDs) **and** appends the prior cycle (RCA/CA/PA/VoE/`attestation_ref`/`reopened_reason`) to `capa_history` before overwriting `capa`.
-3. **Defect Metric Isolation (`signal_source`):** Compute DRE %, Production Leakage %, and Repeat-Defect Rate **only** over `internal_defect` and `security_vulnerability` records — never let `business_enhancement`, `infra_change`, `external_inspiration`, or `red_team_experiment` entries distort defect metrics.
-4. **Honest Transcript Provenance:** Never label summarized assistant responses `verbatim: true`. If native runtime logs are unavailable, use `capture_mode: "in_session_summary"`, `verbatim_scope: "user_verbatim_assistant_summary"`, and `native_transcript_available: false`.
-5. **Claim Ladder & Oracle-Rot Detection (Optional, Recommended):** Annotate promoted records with an honest `claim_level` (`specified` → `implemented` → `tested` → `model_checked` → `proved` → `connected` → `independently_verified`), explicit `remaining_assumptions`, and SHA-256 `evidence_hashes` for your preventive checks so silent 1-line test weakening fails CI.
+1. **Honest Absence:** Open/unverified UGT records MUST set `"honest_absence_flag": true` and `"attestation_ref": null`. Promoted records MUST set `"honest_absence_flag": false` and a real verifiable `"attestation_ref"` (e.g., `"git:commit:sha256:<64-hex>"`). Never fabricate receipts.
+2. **CAPA Closure & `capa_history`:** No UGT record may set `"status": "promoted"` unless `capa.verification_of_effectiveness.status == "verified"` with a non-empty `evidence_ref`. Reopening a promoted record updates it in place (no duplicate sibling IDs) **and** appends the prior cycle to `capa_history` before overwriting `capa`.
+3. **Defect Metric Isolation (`signal_source`):** Compute DRE %, Leakage %, and Repeat-Defect Rate **only** over `internal_defect` and `security_vulnerability` — never `business_enhancement`, `infra_change`, `external_inspiration`, or `red_team_experiment`.
+4. **Honest Transcript Provenance:** Never mark summarized assistant responses `verbatim: true`. Without native logs, use `capture_mode: "in_session_summary"`, `verbatim_scope: "user_verbatim_assistant_summary"`, and `native_transcript_available: false`.
+5. **Claim Ladder & Oracle-Rot Detection:** Label promoted items honestly with `claim_level` (`specified` → `implemented` → `tested` → `model_checked` → `proved` → `connected` → `independently_verified`), explicit `remaining_assumptions`, and SHA-256 `evidence_hashes` so even a 1-line check edit fails CI.
 
 ---
 
-## 3. Minimal JSONL Starter Shapes (Examples Only)
+## 3. Minimal JSONL Starter Shapes (1 Line Per Entry)
 
-**`ugt/ledger.jsonl` (1 line per record):**
+**`ugt/ledger.jsonl`** *(includes optional `capa_history` shape for reopened items)*:
 ```json
-{"id":"UGT-001","status":"shadow_trial","signal_source":"external_inspiration","honest_absence_flag":true,"attestation_ref":null,"claim_level":"specified","remaining_assumptions":["Initial bootstrap; CI run pending."],"capa":{"rca":{"proximate_trigger":"Bootstrap","systemic_root_cause":"No deterministic agent gate","escaped_gate":"none"},"corrective_action":"Add verifier","preventive_action":"Run verifier in CI","verification_of_effectiveness":{"status":"pending","evidence_ref":null}}}
+{"id":"UGT-001","status":"shadow_trial","signal_source":"external_inspiration","honest_absence_flag":true,"attestation_ref":null,"claim_level":"specified","remaining_assumptions":["Bootstrap pending CI."],"evidence_hashes":{"scripts/verify.sh":"<64-hex-sha256>"},"capa":{"rca":{"proximate_trigger":"Bootstrap","systemic_root_cause":"No shared gate","escaped_gate":"none"},"corrective_action":"Add verifier","preventive_action":"Run verifier in CI","verification_of_effectiveness":{"status":"pending","evidence_ref":null}},"capa_history":[]}
 ```
 
-**`transcripts/index.jsonl` (1 line per session):**
+**`world-graph/rtm.jsonl`:**
+```json
+{"id":"REQ-001","title":"Run deterministic verifier in CI","status":"partial","lifecycle_state":"proposed","claim_level":"specified","remaining_assumptions":["CI wiring pending."],"implementing_artifacts":["scripts/verify.sh"],"adr_ids":["ADR-0001"],"ugt_ids":["UGT-001"],"verifying_checks":["ci:verify"]}
+```
+
+**`adrs/index.jsonl`:**
+```json
+{"id":"ADR-0001","title":"Adopt Three-Loop verification","status":"proposed","file":"adrs/ADR-0001-three-loop.md","file_sha256":"<64-hex-sha256>"}
+```
+
+**`transcripts/index.jsonl`:**
 ```json
 {"session_id":"TRN-2026-01-01-001","capture_mode":"in_session_summary","verbatim_scope":"user_verbatim_assistant_summary","native_transcript_available":false,"status":"completed"}
 ```
 
 ---
 
-## 4. Required Discriminating Negative Controls
+## 4. Five Discriminating Controls (Verified 5/5 by `run_conformance.py`)
 
-Before trusting your verifier, prove it **fails for the right reason** on mutated temp copies (never mutate your live repo):
+Run these against mutated temp copies (never your live repo) to prove your verifier fails for the **right reason**:
 
-1. **Forged Honest Absence:** A `promoted` UGT record with `honest_absence_flag: true` MUST fail.
-2. **Unverified Promotion:** A `promoted` UGT record with `verification_of_effectiveness.status: "pending"` MUST fail.
-3. **Transcript Honesty Lie:** An `in_session_summary` entry claiming `native_transcript_available: true` MUST fail.
-4. **Silent PA Weakening (Oracle Rot):** Editing 1 byte of a check file pinned in `evidence_hashes` MUST fail.
+1. **Positive baseline:** Valid polyglot repo (even with non-Python `scripts/verify.sh`) passes cleanly.
+2. **Forged honest absence:** `promoted` UGT with `honest_absence_flag: true` MUST fail.
+3. **Unverified promotion:** `promoted` UGT with `verification_of_effectiveness.status: "pending"` MUST fail.
+4. **Transcript honesty lie:** `in_session_summary` claiming `native_transcript_available: true` MUST fail.
+5. **Oracle rot (`evidence_hashes`):** 1-line edit to a check file pinned in `evidence_hashes` MUST fail.
 
-*(Recommended Tier 2 upgrades once Tier 1 is green in CI: targeted mutation testing on your guard script, cross-runtime differential fuzzing if policy logic spans 2+ languages, and a bounded concurrency check on your lease/waiver rules.)*
+*(Tier 2 upgrades once Tier 1 is green: targeted mutation testing on your commit/policy guard, cross-runtime differential fuzzing if logic spans 2+ languages, and a bounded concurrency check on leases/waivers.)*
 
 ---
 
-## 5. Copy-Paste Coding-Agent Bootstrap Prompt
+## 5. Standalone Coding-Agent Bootstrap Prompt (Any Agent, Any Stack)
 
-Paste this directly into Claude Code, GitHub Copilot, Codex, Cursor, or Antigravity inside **your own repository**:
+Copy and paste this single block into Claude Code, GitHub Copilot, Codex, Cursor, or Antigravity inside **your own repository**:
 
 ```text
 Implement a clean-room version of the Tryāvarta Three-Loop dogfooding setup in this repo:
-1. Read this spec (or docs/agent-implementation-guide.md) as a behavioral contract only — write idiomatic code for our stack (no copied files).
-2. Create the 8 minimal artifacts: lowercase agents.md (no --no-verify, honest absence, Intent-First specs, multi-agent Expires: UTC leases), SECURITY.md (embargoed-finding stop rule overriding public UGT logging), schemas/ugt-record.schema.json, ugt/ledger.jsonl (with signal_source DRE isolation and CAPA), world-graph/rtm.jsonl, adrs/index.jsonl, transcripts/index.jsonl (honest capture_mode/verbatim_scope), and scripts/verify_repo.py (or our stack's equivalent wired identically into local hooks and CI).
-3. Add discriminating negative controls proving your verifier rejects: (a) promoted UGT with honest_absence_flag=true, (b) promoted UGT with pending VoE, (c) in_session_summary claiming native_transcript_available=true, and (d) a 1-line edit to any pinned evidence_hashes check.
-4. Wire the verifier as a required CI check on PRs, run it locally, and cite exact output. Never fabricate receipts, hashes, or passing checks.
+1. Fetch and read https://raw.githubusercontent.com/scorpfromhell/tryavarta/main/conformance/CLEAN_ROOM_SPEC.md
+   (optional deeper blueprint: https://raw.githubusercontent.com/scorpfromhell/tryavarta/main/docs/agent-implementation-guide.md)
+   as a behavioral contract only — write idiomatic code for our stack (no copied files).
+2. Create the 8 minimal artifacts: lowercase agents.md (no --no-verify, honest absence, Intent-First specs,
+   multi-agent Expires: UTC leases, git fetch --tags origin before release checks), SECURITY.md (embargoed-finding
+   stop rule overriding public UGT logging), schemas/ugt-record.schema.json, ugt/ledger.jsonl (signal_source DRE
+   isolation, CAPA, append-only capa_history), world-graph/rtm.jsonl, adrs/index.jsonl, transcripts/index.jsonl
+   (honest capture_mode/verbatim_scope), and ONE shared verifier matching our stack (e.g., scripts/verify_repo.py,
+   scripts/verify.sh, scripts/verify.ts, scripts/verify.go, scripts/verify.rs, or Makefile).
+3. Enforce all 5 invariants from §2 and prove your verifier passes §4's 5 controls (including a 1-line edit to a
+   pinned evidence_hashes check failing closed).
+4. Wire the verifier as a required PR check in CI, run it locally, and cite exact output. If available, also run:
+   python3 /path/to/tryavarta/conformance/run_conformance.py --repo . --verifier-path <your-verifier> --strict
+   Never fabricate receipts, hashes, or passing checks.
 ```
