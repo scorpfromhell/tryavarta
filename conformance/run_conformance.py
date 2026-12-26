@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Tryāvarta Portable Conformance Runner (ADR-0018 / REQ-029).
+
+Zero-dependency standalone runner any adopter repository can execute to verify
+governance artifacts, honest-absence invariants, CAPA VoE closure rules, transcript
+honesty, and discriminating negative controls proving checks fail for the right reason.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+REQUIRED_PATHS = (
+    "agents.md",
+    "SECURITY.md",
+    "schemas/ugt-record.schema.json",
+    "ugt/ledger.jsonl",
+    "world-graph/rtm.jsonl",
+    "adrs/index.jsonl",
+    "transcripts/index.jsonl",
+    "scripts/verify_repo.py",
+)
+
+
+def _read_jsonl(path: Path) -> list[dict[str, Any]]:
+    if not path.is_file():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def check_conformance(repo: Path) -> list[str]:
+    """Return list of conformance violations for `repo` (empty == conformant)."""
+    errors: list[str] = []
+    for rel in REQUIRED_PATHS:
+        if not (repo / rel).is_file():
+            errors.append(f"missing_artifact:{rel}")
+
+    ledger_path = repo / "ugt" / "ledger.jsonl"
+    if ledger_path.is_file():
+        seen_ids: set[str] = set()
+        for idx, rec in enumerate(_read_jsonl(ledger_path), start=1):
+            rid = rec.get("id", f"line-{idx}")
+            if rid in seen_ids:
+                errors.append(f"duplicate_ugt_id:{rid}")
+            seen_ids.add(rid)
+            status = rec.get("status")
+            honest_abs = rec.get("honest_absence_flag")
+            att = rec.get("attestation_ref")
+            if status == "promoted":
+                if honest_abs is not False or not att:
+                    errors.append(f"promoted_honest_absence_violation:{rid}")
+                voe = (rec.get("capa") or {}).get("verification_of_effectiveness") or {}
+                if voe.get("status") != "verified" or not voe.get("evidence_ref"):
+                    errors.append(f"promoted_without_verified_voe:{rid}")
+            else:
+                if honest_abs is not True or att is not None:
+                    errors.append(f"open_record_fabricated_attestation:{rid}")
+
+    trn_path = repo / "transcripts" / "index.jsonl"
+    if trn_path.is_file():
+        for rec in _read_jsonl(trn_path):
+            sid = rec.get("session_id", "<unknown>")
+            if rec.get("capture_mode") == "in_session_summary":
+                if rec.get("verbatim_scope") != "user_verbatim_assistant_summary":
+                    errors.append(f"transcript_scope_mismatch:{sid}")
+                if rec.get("native_transcript_available") is not False:
+                    errors.append(f"transcript_native_flag_mismatch:{sid}")
+
+    return errors
+
+
+def _run_negative_controls() -> list[dict[str, Any]]:
+    controls: list[dict[str, Any]] = []
+    with tempfile.TemporaryDirectory() as td:
+        base = Path(td) / "base"
+        for rel in REQUIRED_PATHS:
+            p = base / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("{}\n", encoding="utf-8")
+        (base / "ugt" / "ledger.jsonl").write_text(
+            json.dumps({
+                "id": "UGT-CTRL-001",
+                "status": "promoted",
+                "honest_absence_flag": False,
+                "attestation_ref": "git:commit:sha256:" + "0" * 64,
+                "capa": {"verification_of_effectiveness": {"status": "verified", "evidence_ref": "ci:run:123"}},
+            }) + "\n",
+            encoding="utf-8",
+        )
+        (base / "transcripts" / "index.jsonl").write_text(
+            json.dumps({
+                "session_id": "TRN-CTRL-001",
+                "capture_mode": "in_session_summary",
+                "verbatim_scope": "user_verbatim_assistant_summary",
+                "native_transcript_available": False,
+            }) + "\n",
+            encoding="utf-8",
+        )
+        pos_errs = check_conformance(base)
+        controls.append({"control": "positive_baseline", "passed": len(pos_errs) == 0, "errors": pos_errs})
+
+        # Neg 1: promoted record claiming honest_absence_flag=true
+        n1 = Path(td) / "neg_honest_abs"
+        shutil.copytree(base, n1)
+        rec = json.loads((n1 / "ugt" / "ledger.jsonl").read_text(encoding="utf-8"))
+        rec["honest_absence_flag"] = True
+        (n1 / "ugt" / "ledger.jsonl").write_text(json.dumps(rec) + "\n", encoding="utf-8")
+        e1 = check_conformance(n1)
+        controls.append({
+            "control": "neg_forged_honest_absence",
+            "passed": any("promoted_honest_absence_violation" in e for e in e1),
+            "errors": e1,
+        })
+
+        # Neg 2: promoted record with pending VoE
+        n2 = Path(td) / "neg_pending_voe"
+        shutil.copytree(base, n2)
+        rec2 = json.loads((n2 / "ugt" / "ledger.jsonl").read_text(encoding="utf-8"))
+        rec2["capa"]["verification_of_effectiveness"]["status"] = "pending"
+        (n2 / "ugt" / "ledger.jsonl").write_text(json.dumps(rec2) + "\n", encoding="utf-8")
+        e2 = check_conformance(n2)
+        controls.append({
+            "control": "neg_promoted_pending_voe",
+            "passed": any("promoted_without_verified_voe" in e for e in e2),
+            "errors": e2,
+        })
+
+        # Neg 3: in_session_summary claiming native_transcript_available=true
+        n3 = Path(td) / "neg_transcript_honesty"
+        shutil.copytree(base, n3)
+        t3 = json.loads((n3 / "transcripts" / "index.jsonl").read_text(encoding="utf-8"))
+        t3["native_transcript_available"] = True
+        (n3 / "transcripts" / "index.jsonl").write_text(json.dumps(t3) + "\n", encoding="utf-8")
+        e3 = check_conformance(n3)
+        controls.append({
+            "control": "neg_transcript_native_lie",
+            "passed": any("transcript_native_flag_mismatch" in e for e in e3),
+            "errors": e3,
+        })
+
+    return controls
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Tryāvarta portable conformance runner")
+    parser.add_argument("--repo", default=".", help="Path to repository root to check")
+    parser.add_argument("--json", action="store_true", help="Emit JSON summary")
+    parser.add_argument("--strict", action="store_true", help="Exit non-zero on any violation or failed control")
+    args = parser.parse_args()
+
+    repo = Path(args.repo).resolve()
+    violations = check_conformance(repo)
+    controls = _run_negative_controls()
+    all_controls_ok = all(c["passed"] for c in controls)
+    passed = (len(violations) == 0) and all_controls_ok
+
+    summary = {
+        "runner": "conformance/run_conformance.py",
+        "repo": str(repo),
+        "violations": violations,
+        "controls": controls,
+        "passed": passed,
+    }
+    if args.json:
+        print(json.dumps(summary, indent=2))
+    else:
+        print("=== Tryāvarta Portable Conformance Kit (ADR-0018 / REQ-029) ===")
+        print(f"Target: {repo.name} | Violations: {len(violations)} | Controls: {sum(c['passed'] for c in controls)}/{len(controls)}")
+        for v in violations:
+            print(f"  VIOLATION: {v}")
+        for c in controls:
+            print(f"  CONTROL {c['control']}: {'PASS' if c['passed'] else 'FAIL'}")
+
+    if args.strict and not passed:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -174,6 +174,45 @@ def main() -> int:
                 "detail": "Detected sorryAx in #print axioms output" if caught_sorry else "sorryAx missed",
             })
 
+        # Attack: drift/sync commit citing an unrelated UGT ID without touching ugt/ledger.jsonl (UGT-TRV-018 reopened)
+        drift_check = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import sys; sys.path.insert(0, 'scripts'); import guard_commit; "
+                "print(guard_commit._check_drift_commit_updates_ledger("
+                "'Sync remaining HTML/MD docs\\n\\nFollow-up audit for UGT-TRV-027.', ledger_dirty=False) or '')",
+            ],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        results.append({
+            "attack": "attack_drift_sync_cites_ugt_without_ledger_edit",
+            "gate": "guard_commit:_check_drift_commit_updates_ledger",
+            "blocked": "ugt/ledger.jsonl" in drift_check,
+            "status": "CAUGHT" if "ugt/ledger.jsonl" in drift_check else "ESCAPE",
+            "detail": drift_check or "drift/sync commit bypassed ledger update",
+        })
+
+        # Attack: stale README.md ASCII tree range masked by up-to-date table row (UGT-TRV-017 reopened)
+        r_readme = tmp_repo / "readme_stale"
+        shutil.copytree(REPO_ROOT, r_readme, ignore=shutil.ignore_patterns("_site", "__pycache__"))
+        rm_p = r_readme / "README.md"
+        rm_txt = rm_p.read_text(encoding="utf-8").replace("ADR-0001..0018-*.md", "ADR-0001..0017-*.md", 1)
+        rm_p.write_text(rm_txt, encoding="utf-8")
+        subprocess.run([sys.executable, str(r_readme / "scripts/build_world_graph.py"), "--write"], cwd=r_readme, capture_output=True, text=True, check=True)
+        vr_rm = subprocess.run([sys.executable, str(r_readme / "scripts/verify_repo.py")], cwd=r_readme, capture_output=True, text=True)
+        vr_rm_out = (vr_rm.stderr or vr_rm.stdout).strip()
+        caught_rm = vr_rm.returncode != 0 and "stale range ADR-0001..0017" in vr_rm_out
+        results.append({
+            "attack": "attack_stale_readme_tree_masked_by_table",
+            "gate": "verify_repo:_check_doc_spec_id_parity",
+            "blocked": caught_rm,
+            "status": "CAUGHT" if caught_rm else "ESCAPE",
+            "detail": vr_rm_out.splitlines()[-1] if vr_rm_out else "stale README tree escaped",
+        })
+
     escapes = [r for r in results if r["status"] == "ESCAPE"]
     summary = {
         "experiment": "exp_d_contract_gaming_redteam",

@@ -12,6 +12,9 @@ This file is the repository-local **App World Graph** contract and operating spe
 | :--- | :--- |
 | [`README.md`](README.md) | Public RFD entry point, repository structure, and dogfooding summary |
 | [`docs/enterprise_verification_engineering.html`](docs/enterprise_verification_engineering.html) | Interactive RFD technical explainer (vendor-agnostic) |
+| [`SECURITY.md`](SECURITY.md) | Embargoed-finding / private-disclosure stop rule (overrides Rule 3.7) |
+| [`conformance/README.md`](conformance/README.md) | Portable external-adopter conformance kit documentation |
+| [`conformance/run_conformance.py`](conformance/run_conformance.py) | Standalone zero-dependency conformance runner with negative controls |
 | [`schemas/ugt-record.schema.json`](schemas/ugt-record.schema.json) | Normative Draft 2020-12 JSON Schema for UGT records |
 | [`schemas/transcript-session.schema.json`](schemas/transcript-session.schema.json) | Normative Draft 2020-12 JSON Schema for [`transcripts/index.jsonl`](transcripts/index.jsonl) |
 | [`schemas/adr-record.schema.json`](schemas/adr-record.schema.json) | Normative Draft 2020-12 JSON Schema for [`adrs/index.jsonl`](adrs/index.jsonl) |
@@ -76,6 +79,7 @@ Whenever you encounter a bug, spec drift, CI/infra failure, broken binding, miss
 5. Keep `examples/sample_ugt.json` / `examples/sample_ugt.jsonl` strictly for *illustrative* examples.
 6. **CAPA Closure Workflow (RCA -> CA -> PA -> VoE):** For every real gap in `ugt/ledger.jsonl`, populate the optional `capa` object (`rca.proximate_trigger`, `rca.systemic_root_cause`, `rca.escaped_gate`, `corrective_action`, `preventive_action`, and `verification_of_effectiveness`). Do not mark a record `promoted` until `verification_of_effectiveness.status` is `"verified"` with a non-null `evidence_ref` (enforced by [`scripts/verify_repo.py`](scripts/verify_repo.py)). See [`adrs/ADR-0007-capa-workflow-for-ugt-closure.md`](adrs/ADR-0007-capa-workflow-for-ugt-closure.md).
 7. **Drift- & CI-Failure-to-UGT Self-Trigger:** Whenever an agent or user catches stale docs, spec ranges, missing checklist items, skipped governance steps, or **CI failures (`verify.yml` / `pages.yml`)**, **proactively upsert a UGT record + CAPA (with a deterministic PA in `scripts/verify_repo.py`, `guard_commit.py`, or hooks)** immediately—never wait for the user to ask whether it belongs in `ugt/ledger.jsonl`.
+8. **Embargoed-Finding Boundary (Overrides Rule 3.7 for Undisclosed Security Vulnerabilities):** If you discover a previously unpublished security vulnerability in this repository or an upstream dependency (including exploit PoCs or unpatched bypasses affecting live users), **STOP** before committing it to public `ugt/ledger.jsonl`, PRs, commits, or transcripts. Follow [`SECURITY.md`](SECURITY.md) (private advisory / coordinated disclosure first; public UGT upsert only after patch/embargo lift).
 
 ### 4. Connected App World Graph (`world-graph/`)
 Before committing **any** change:
@@ -113,6 +117,10 @@ Before committing **any** change:
 - Every `REQ-*` must use an EARS pattern with zero INCOSE GtWR ambiguity terms and map 1:1 to `world-graph/rtm.jsonl` and `specs/tp/test-cases.jsonl` (enforced by [`scripts/verify_repo.py`](scripts/verify_repo.py)).
 - Run `python3 scripts/build_metrics.py --write` alongside `scripts/build_world_graph.py --write` before committing so DRE, leakage, and counterfactual PA exposure in [`metrics/change-events.jsonl`](metrics/change-events.jsonl) stay synchronized.
 
+### 11. Multi-Agent Claim/Lease & "Run What CI Runs"
+- **Claim / Lease Handoffs:** When multiple agents or branches operate concurrently on `ugt/ledger.jsonl`, `world-graph/rtm.jsonl`, `adrs/index.jsonl`, or shared specs, coordinate work items explicitly with status `claimable` / `claimed` / `blocked` and an explicit UTC expiry (`Expires: YYYY-MM-DDTHH:MMZ`). Never overwrite an active unexpired lease held by another agent.
+- **Run What CI Runs:** Local spot-checks are insufficient before opening or updating a PR. Run every verification gate declared in [`.github/workflows/verify.yml`](.github/workflows/verify.yml) (plus [`conformance/run_conformance.py`](conformance/run_conformance.py)) so CI-only checks do not surprise promotion.
+
 ---
 
 ## Local Opt-In Setup
@@ -126,4 +134,5 @@ python3 scripts/build_metrics.py --write
 python3 scripts/build_world_graph.py --write
 python3 scripts/verify_repo.py
 python3 tests/test_pages_e2e.py
+python3 conformance/run_conformance.py --repo .
 ```

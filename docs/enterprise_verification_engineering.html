@@ -1709,6 +1709,10 @@
           <h4 style="margin-top:0;">8. Protected <code>main</code>, Pre-<code>HEAD</code> Graph Parity &amp; C# Pilot <span class="badge badge-emerald">v0.0.5 &middot; Verified</span></h4>
           <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Active repository ruleset <code>30502224</code> enforces PR-only merge commits, deletion/force-push protection, and strict CI checks on <code>main</code> (<code>UGT-TRV-011</code>). <code>verify_repo.py</code> now supports exact pre-<code>HEAD</code> World Graph parity for commits introducing new files (<code>UGT-TRV-019</code>). A non-blocking C# <code>pulse-csharp</code> Shadow-Mode pilot (<code>UGT-TRV-025</code>, CI run <code>51803074515</code>) validated incremental brownfield seam verification (<code>TranslateAnnotatedOnly</code>), IL erasure, and spec mutation (<code>27/30 &rarr; 28/30</code>).</p>
         </div>
+        <div class="card" style="border-top: 3px solid var(--emerald);">
+          <h4 style="margin-top:0;">9. Claim Ladder, Mutation, Fuzz, Conformance &amp; Embargo <span class="badge badge-emerald">Pass 2 &middot; Verified in CI</span></h4>
+          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Clean-room adaptations inspired by <code>davidfowl/wirelab</code> (no code copied; no license declared, not accepting contributions) graduated under <code>ADR-0018</code> Accepted &amp; <code>UGT-TRV-027</code> (<code>REQ-026..030</code>, CI run <code>51897700782</code>): <code>SECURITY.md</code> embargo boundary, 7-level <code>claim_level</code> + pinned PA <code>evidence_hashes</code> (<code>exp_g</code> + native <code>verify_repo.py</code>), mutation testing (<code>exp_e</code>: <code>23/24 &rarr; 24/24</code> after fixing <code>M08</code> oracle masking), live JS/Python/Lean fuzzing (<code>exp_f</code>: <code>4,000</code> UGT + <code>4,000</code> SQL + <code>30</code> ROI batches, <code>0</code> mismatches), portable <code>conformance/run_conformance.py</code> (<code>4/4</code> controls), and concurrency modeling (<code>exp_i</code>: <code>51</code> states, <code>0</code> violations after fixing waiver-expiry-after-promotion).</p>
+        </div>
       </div>
     </section>
 
@@ -2394,6 +2398,12 @@
               <td><a href="https://x.com/davidfowl/status/2135806496143561058" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">Experiment</a> pairing Rattle/AnTT implementation proofs with independent Lean specs: removing a spec rule still passed Rattle while Lean exposed two divergent <code>103 Early Hints</code> behaviors, 256-byte <code>LF</code>/<code>CRLF</code> smuggling edges, and arbitrary-length <code>Transfer-Encoding</code> lists</td>
               <td>Promoted <strong>Two-Layer Behavioral Spec Authority</strong> (3C), spec-vacuity &amp; negative schema checks, exhaustive boundary matrices, and Core Lean 4.37.1 sequence proofs in CI via <code>ADR-0017</code> &amp; <code>UGT-TRV-012/022/023/024</code> (run <code>51526261025</code>)</td>
             </tr>
+            <tr>
+              <td><strong><code>davidfowl/wirelab</code> (Dec 2026) &mdash; Clean-Room Study</strong></td>
+              <td>Gate 2B, Disclosure &amp; Multi-Agent</td>
+              <td>Public <a href="https://github.com/davidfowl/wirelab" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">repository</a> (no license declared; explicitly not accepting contributions &mdash; zero code copied): 7-level claim ladder (<code>Specified</code>..<code>Independently verified</code>), discriminating negative controls, systematic mutation (<code>mutate.py</code>), <code>source_sha256</code> index freshness, differential fuzzing, portable <code>conformance/</code> kit, bounded TLC models, and embargoed-finding stop rule</td>
+              <td>Promoted in CI via <code>ADR-0018</code> Accepted &amp; <code>UGT-TRV-027</code> (run <code>51897700782</code>): <code>SECURITY.md</code>, multi-agent claim/lease rules, <code>exp_e</code> mutation (<code>24/24</code>), <code>exp_f</code> JS/Python/Lean fuzzing (<code>4,000</code> cases, <code>0</code> mismatches), <code>exp_g</code> claim ladder &amp; pinned PA hashes, <code>conformance/run_conformance.py</code> (<code>4/4</code>), and <code>exp_i</code> concurrency model (<code>51</code> states, <code>0</code> violations)</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -2518,6 +2528,8 @@
     <a href="https://github.com/scorpfromhell/tryavarta" target="_blank" rel="noopener noreferrer">GitHub Repo</a> &middot;
     <a href="https://github.com/scorpfromhell/tryavarta/discussions" target="_blank" rel="noopener noreferrer">GitHub Discussions</a> &middot;
     <a href="rfd-summary.md">3-Min Summary</a> &middot;
+    <a href="https://github.com/scorpfromhell/tryavarta/blob/main/conformance/CLEAN_ROOM_SPEC.md" target="_blank" rel="noopener noreferrer">Clean-Room Kit</a> &middot;
+    <a href="https://github.com/scorpfromhell/tryavarta/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a> &middot;
     <a href="https://github.com/scorpfromhell/tryavarta/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing</a>
   </footer>
 

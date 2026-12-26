@@ -247,6 +247,36 @@
       },
       "uniqueItems": true,
       "description": "Optional reference URLs, papers, or RFC links motivating proactive Outer Loop trials."
+    },
+    "claim_level": {
+      "type": "string",
+      "enum": [
+        "specified",
+        "implemented",
+        "tested",
+        "model_checked",
+        "proved",
+        "connected",
+        "independently_verified"
+      ],
+      "description": "Highest verified claim scope attained (inspired by wirelab's 7-level evidence ladder; non-overlapping with binary status)."
+    },
+    "remaining_assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 5
+      },
+      "uniqueItems": true,
+      "description": "Explicit boundary assumptions and unverified layers still outside this record's checks or proofs."
+    },
+    "evidence_hashes": {
+      "type": "object",
+      "description": "Optional map of repo-relative preventive-check or artifact paths to SHA-256 digests recorded at VoE time to detect oracle rot.",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
     }
   },
   "allOf": [
