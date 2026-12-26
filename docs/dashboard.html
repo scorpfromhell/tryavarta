@@ -784,6 +784,7 @@
                 <th>Title</th>
                 <th>Source Section</th>
                 <th>Status</th>
+                <th>Regen Tier</th>
                 <th>ADRs</th>
                 <th>UGTs</th>
               </tr>
@@ -1384,6 +1385,23 @@
           ])
         );
       }
+      if (Array.isArray(rec.capa_history) && rec.capa_history.length > 0) {
+        box.append(
+          el("div", { style: "margin-top:0.5rem;" }, [
+            el("strong", { textContent: `CAPA History (${rec.capa_history.length} prior cycle${rec.capa_history.length === 1 ? "" : "s"}):` }),
+            el("ul", { style: "margin:0.25rem 0 0;padding-left:1.1rem;font-size:0.84rem;" },
+              rec.capa_history.map((h) =>
+                el("li", {}, [
+                  el("strong", { textContent: `Cycle ${h.cycle}: ` }),
+                  h.reopened_reason || "Reopened in place",
+                  " ",
+                  el("span", { className: "mono", style: "color:var(--subtle);", textContent: `(${h.verification_of_effectiveness?.status || "unknown"})` }),
+                ])
+              )
+            ),
+          ])
+        );
+      }
       box.append(
         el("div", { className: "mono", style: "margin-top:0.6rem;word-break:break-all;", textContent: `attestation_ref: ${rec.attestation_ref ?? "null"} (honest_absence=${rec.honest_absence_flag})` }),
         el("div", { className: "mono", style: "margin-top:0.3rem;", textContent: `ADRs: ${(rec.related_adrs || []).join(", ") || "none"}` })
@@ -1453,6 +1471,7 @@
           el("td", { textContent: r.title }),
           el("td", { textContent: r.source_section }),
           el("td", {}, makeBadge(r.status, r.status)),
+          el("td", {}, r.regen_tier ? makeBadge(r.regen_tier, r.regen_tier === "clean_room_ready" ? "verified" : "pending") : el("span", { className: "mono", style: "color:var(--subtle);", textContent: "-" })),
           el("td", { className: "mono", textContent: (r.adr_ids || []).join(", ") }),
           el("td", { className: "mono", textContent: (r.ugt_ids || []).join(", ") || "-" }),
         ]));

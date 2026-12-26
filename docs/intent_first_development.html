@@ -792,7 +792,7 @@
       <div class="status-strip" role="note">
         <div>
           <strong>Honest Claim Status (<code>claim_level: "tested"</code>):</strong>
-          The clean-room regeneration experiment on <code>scripts/check_commit_msg.py</code> (<code>ADR-0019</code> Accepted, <code>UGT-TRV-028</code> promoted, <code>REQ-035</code>, CI run <a href="https://github.com/scorpfromhell/tryavarta/actions/runs/51963364116" target="_blank" rel="noopener noreferrer"><code>51963364116</code></a>) has <strong>executed across 3 blinded waves</strong>: Wave 1 surfaced 7 missing <code>DRIFT_OR_FIX_RE</code> keywords, <code>CI_RUN_RE</code> boundary ambiguity, and 3 oracle-coupling issues (<code>exp_b</code>, <code>exp_d</code>, <code>exp_e</code> <code>M01</code>–<code>M10</code>); Wave 2 caught a Python 3.12 <code>Path.read_text(newline=)</code> CLI bug via subprocess testing; after CAPA spec tightening &amp; AST mutation upgrade, both Wave 3 runs passed <code>31/31</code> <code>exp_b</code>, <code>13/13</code> <code>exp_d</code>, <code>24/24</code> AST <code>exp_e</code>, <code>35/35</code> probes, and CLI <code>(0,1,2,2)</code> with zero hand edits. <em>Scope limit: same model family (<code>inherit</code>), one bounded stdlib module, not <code>independently_verified</code>.</em> See full results in
+          The clean-room regeneration experiment on <code>scripts/check_commit_msg.py</code> (<code>ADR-0019</code> Accepted, <code>UGT-TRV-028</code> promoted, <code>REQ-035</code>, CI run <a href="https://github.com/scorpfromhell/tryavarta/actions/runs/51964328926" target="_blank" rel="noopener noreferrer"><code>51964328926</code></a>) has <strong>executed across 3 blinded waves</strong>: Wave 1 surfaced 7 missing <code>DRIFT_OR_FIX_RE</code> keywords, <code>CI_RUN_RE</code> boundary ambiguity, and 3 oracle-coupling bugs (<code>exp_b</code>, <code>exp_d</code>, <code>exp_e</code> <code>M01</code>–<code>M10</code> + <code>M04</code> 2-line masking); Wave 2 caught a Python 3.12 <code>Path.read_text(newline=)</code> CLI bug via subprocess testing; audit caught local shallow-clone drift (<code>UGT-TRV-006</code>) and silent <code>evidence_hashes</code> re-pinning (<code>UGT-TRV-018</code>). After CAPA hardening &amp; AST mutation upgrade, both Wave 3 runs passed <code>31/31</code> <code>exp_b</code>, <code>14/14</code> <code>exp_d</code>, <code>24/24</code> AST <code>exp_e</code> (Wave 1 too post-<code>M04</code>), <code>10</code> pinned hashes, <code>35/35</code> probes, and CLI <code>(0,1,2,2)</code> with zero hand edits. <em>Scope limit: same model family (<code>inherit</code>), one bounded stdlib module, not <code>independently_verified</code>.</em> See full results in
           <a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer"><code>experiments/clean-room-regen-plan.md</code></a>.
         </div>
       </div>
@@ -1118,21 +1118,106 @@
       </div>
     </section>
 
-    <!-- SECTION 4: Clean-Room Experiment Blueprint -->
+    <!-- SECTION 4: Clean-Room Experiment Results -->
     <section class="band" id="experiment">
       <div class="container">
-        <div class="sec-kicker">Planned Validation</div>
-        <h2>Clean-Room Experiment Blueprint: <code>scripts/check_commit_msg.py</code></h2>
+        <div class="sec-kicker">Executed Validation &middot; ADR-0019 &middot; UGT-TRV-028</div>
+        <h2>Clean-Room Experiment Results: <code>scripts/check_commit_msg.py</code></h2>
         <p class="sec-lead">
-          Before claiming any bounded module is safely regenerable, Tryāvarta tests the hypothesis cold on a 78-line, zero-dependency governance module with two independent regeneration runs.
+          Tested cold on a 78-line, zero-dependency governance module across <strong>3 blinded waves &times; 2 independent runs</strong> (<code>define_subagent</code> with write/MCP/subagent tools disabled; <code>Model: "inherit"</code>). Every failure was triaged as a Layer B spec/oracle gap via UGT/CAPA before regenerating — zero hand edits to generated code.
         </p>
+
+        <div class="card" style="margin-bottom: 1.2rem; overflow-x: auto;">
+          <span class="card-meta meta-emerald">Empirical Matrix &middot; CI run 51964328926</span>
+          <h3>Wave 1 &rarr; Wave 2 &rarr; Wave 3 Verification Scorecard</h3>
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.7rem;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border); text-align: left;">
+                <th style="padding: 0.45rem 0.5rem;">Variant</th>
+                <th style="padding: 0.45rem 0.5rem;"><code>exp_b</code></th>
+                <th style="padding: 0.45rem 0.5rem;"><code>exp_d</code></th>
+                <th style="padding: 0.45rem 0.5rem;"><code>exp_e</code> (24)</th>
+                <th style="padding: 0.45rem 0.5rem;">35 Probes</th>
+                <th style="padding: 0.45rem 0.5rem;">CLI <code>(0,1,2,2)</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 0.45rem 0.5rem;"><strong>Original</strong></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>31/31</code></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>14/14</code></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>24/24</code> (AST)</td>
+                <td style="padding: 0.45rem 0.5rem;"><code>35/35</code></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>(0,1,2,2)</code></td>
+              </tr>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 0.45rem 0.5rem;">Wave 1 Run 1 <em>(pre-CAPA)</em></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>30/31 &rarr; 31/31</code></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>12/13 &rarr; 13/13</code></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>14/24 &rarr; 23/24 &rarr; 24/24</code></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>26/35</code></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>(0,1,2,2)</code></td>
+              </tr>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 0.45rem 0.5rem;">Wave 1 Run 2 <em>(pre-CAPA)</em></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>30/31 &rarr; 31/31</code></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>12/13 &rarr; 13/13</code></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>14/24 &rarr; 23/24 &rarr; 24/24</code></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>27/35</code></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>(0,1,2,2)</code></td>
+              </tr>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 0.45rem 0.5rem;">Wave 2 Run 1 <em>(post-LLD &sect;3)</em></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>31/31</code></td>
+                <td style="padding: 0.45rem 0.5rem;">&mdash;</td>
+                <td style="padding: 0.45rem 0.5rem;"><code>24/24</code> (AST)</td>
+                <td style="padding: 0.45rem 0.5rem;"><code>35/35</code></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>(0,1,2,2)</code></td>
+              </tr>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 0.45rem 0.5rem;">Wave 2 Run 2 <em>(post-LLD &sect;3)</em></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>31/31</code></td>
+                <td style="padding: 0.45rem 0.5rem;">&mdash;</td>
+                <td style="padding: 0.45rem 0.5rem;"><code>24/24</code> (AST)</td>
+                <td style="padding: 0.45rem 0.5rem;"><code>35/35</code></td>
+                <td style="padding: 0.45rem 0.5rem;"><strong><code>(1,1,2,2)</code></strong></td>
+              </tr>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 0.45rem 0.5rem;"><strong>Wave 3 Run 1</strong> <em>(post-Py 3.12 CAPA)</em></td>
+                <td style="padding: 0.45rem 0.5rem;"><strong><code>31/31</code></strong></td>
+                <td style="padding: 0.45rem 0.5rem;"><strong><code>14/14</code></strong></td>
+                <td style="padding: 0.45rem 0.5rem;"><strong><code>24/24</code> (AST)</strong></td>
+                <td style="padding: 0.45rem 0.5rem;"><strong><code>35/35</code></strong></td>
+                <td style="padding: 0.45rem 0.5rem;"><strong><code>(0,1,2,2)</code></strong></td>
+              </tr>
+              <tr>
+                <td style="padding: 0.45rem 0.5rem;"><strong>Wave 3 Run 2</strong> <em>(post-Py 3.12 CAPA)</em></td>
+                <td style="padding: 0.45rem 0.5rem;"><strong><code>31/31</code></strong></td>
+                <td style="padding: 0.45rem 0.5rem;"><strong><code>14/14</code></strong></td>
+                <td style="padding: 0.45rem 0.5rem;"><strong><code>24/24</code> (AST)</strong></td>
+                <td style="padding: 0.45rem 0.5rem;"><strong><code>35/35</code></strong></td>
+                <td style="padding: 0.45rem 0.5rem;"><strong><code>(0,1,2,2)</code></strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.2rem;">
+          <span class="card-meta meta-amber">What Actually Broke (4 Empirical Lessons)</span>
+          <ul class="check-list">
+            <li><strong>1. Underspecified regex &amp; boundary contracts:</strong> Both Wave 1 runs missed 7 <code>DRIFT_OR_FIX_RE</code> keywords (<code>gap</code>, <code>bug</code>, <code>escape</code>, <code>escaped</code>, <code>omit</code>, <code>omitted</code>, <code>missed</code>) and diverged on short <code>run &lt;N&gt;</code> / <code>dry-run</code> strings until <code>LLD</code> &sect;3 made the contract explicit.</li>
+            <li><strong>2. Runtime-version CLI bugs invisible to imports:</strong> All 35 in-process probes passed on Wave 2 Run 2, yet subprocess testing caught <code>Path.read_text(newline="")</code> raising <code>TypeError</code> on Python 3.12 (keyword added in 3.13).</li>
+            <li><strong>3. Oracle coupling &amp; masking:</strong> <code>exp_b</code> asserted literal <code>"Commit subject too short"</code>, <code>exp_d</code> hardcoded <code>ADR-0001..0018-*.md</code>, <code>exp_e</code> matched literal variable names (<code>10/10</code> invalid), and <code>M04</code> masked on 2-line inputs until upgraded to AST + 3-line probes (<code>24/24</code> even on Wave 1).</li>
+            <li><strong>4. Meta-governance drift &amp; shallow clones:</strong> A local shallow clone caused false drift (<code>UGT-TRV-006</code>), and re-pinning <code>evidence_hashes</code> initially bypassed <code>capa_history</code> — now blocked by <code>guard_commit.py</code> + <code>exp_d</code>'s 14th attack (<code>UGT-TRV-018</code>).</li>
+          </ul>
+        </div>
 
         <div class="grid-2" style="margin-bottom: 1.2rem;">
           <div class="card">
             <span class="card-meta meta-emerald">Allowed Context Pack</span>
             <h3>What the Regenerating Agent Sees</h3>
             <ul class="check-list allow">
-              <li>Relevant <code>REQ-*</code> &amp; <code>TC-*</code> entries in <code>specs/srs/</code> and <code>specs/tp/</code></li>
+              <li>Relevant <code>REQ-*</code>, <code>TC-*</code>, and <code>specs/lld/</code> §3 contracts</li>
               <li><code>UGT-TRV-018</code>, <code>UGT-TRV-020</code>, and any <code>capa_history</code> entries</li>
               <li>Summary of <code>agents.md</code> Rule 5 &amp; Rule 3.7</li>
               <li>Public interface contract: <code>validate_commit_message(message: str) -&gt; str | None</code>, <code>DRIFT_OR_FIX_RE</code>, and CLI exit codes <code>0</code> / <code>1</code> / <code>2</code></li>
@@ -1144,7 +1229,7 @@
             <ul class="check-list forbid">
               <li>Existing <code>scripts/check_commit_msg.py</code> implementation source</li>
               <li><code>git log</code> / <code>git show</code> history on <code>check_commit_msg.py</code></li>
-              <li>Test implementation source (<code>exp_b</code>, <code>exp_d</code>, <code>exp_e</code>) — executed <em>only</em> afterward as the blind Middle Loop verifier</li>
+              <li>Test implementation source (<code>exp_b</code>, <code>exp_d</code>, <code>exp_e</code>, <code>exp_j</code>) — executed <em>only</em> afterward as the blind Middle Loop verifier</li>
               <li>Hand-patching regenerated code when a behavioral gate fails</li>
             </ul>
           </div>
@@ -1153,11 +1238,11 @@
         <div class="card">
           <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
             <div>
-              <h3 style="margin-bottom: 0.2rem;">Decision Branch After Running the Experiment</h3>
+              <h3 style="margin-bottom: 0.2rem;">Decision Branch (Outcome: Passed &amp; Shipped)</h3>
               <p style="font-size: 0.87rem;">Both outcomes produce durable, published evidence—including honest deferral if spec-only regeneration breaks down.</p>
             </div>
             <div class="tab-bar" style="margin-bottom: 0;">
-              <button type="button" class="tab-btn active" id="toggle-pass" data-outcome="pass">If It Passes (Section 5 Rollout)</button>
+              <button type="button" class="tab-btn active" id="toggle-pass" data-outcome="pass">Passed (Section 5 Shipped)</button>
               <button type="button" class="tab-btn" id="toggle-fail" data-outcome="fail">If It Fails (Honest Deferral)</button>
             </div>
           </div>
@@ -1166,13 +1251,13 @@
       </div>
     </section>
 
-    <!-- SECTION 5: Copyable Next-Session Kickoff Prompt -->
+    <!-- SECTION 5: Reproducible Kickoff Prompt -->
     <section class="band" id="kickoff">
       <div class="container">
-        <div class="sec-kicker">Ready for a Fresh Session</div>
+        <div class="sec-kicker">Reproduce or Adapt</div>
         <h2>Copy-Paste Kickoff Prompt</h2>
         <p class="sec-lead">
-          Matches Section 7 of <a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer"><code>experiments/clean-room-regen-plan.md</code></a>. Run it in a clean session to execute the blinded experiment and trigger Pass 1 &rarr; green CI &rarr; Pass 2 if it succeeds.
+          Matches Section 7 of <a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer"><code>experiments/clean-room-regen-plan.md</code></a>. Re-run this drill yourself (or adapt it to a second candidate such as <code>scripts/session_context.py</code>) with cross-family models to test generalization.
         </p>
 
         <div class="code-shell">
@@ -1223,6 +1308,11 @@
             <h3>How Should AST Mutation Testing Generalize?</h3>
             <p>Exact-string mutation checks break when regenerated code reformats cleanly. How lightly can polyglot AST mutation harnesses be deployed without turning Layer B into heavy tooling?</p>
           </article>
+          <article class="card">
+            <span class="card-meta meta-emerald">5 &middot; Runtime &amp; Environment Parity</span>
+            <h3>How Do Drills Catch Runtime-Version &amp; Clone Drift?</h3>
+            <p>Wave 2 caught a Python 3.13 kwarg (<code>Path.read_text(newline=)</code>) on 3.12 only via subprocess CLI tests, and devbox startup arrived as a shallow clone. What lightweight matrix keeps local drills faithful to CI and production runtimes?</p>
+          </article>
         </div>
       </div>
     </section>
@@ -1263,7 +1353,7 @@
           files: "Pilot target: <code>scripts/check_commit_msg.py</code> (78 lines, stdlib only). Future candidate: <code>scripts/session_context.py</code>.",
           drift: "Every regeneration is verified cold in a temp repo copy against independent Layer B oracles before anything touches <code>main</code>.",
           regen: "High ephemerality candidate—2 independent cold runs test determinism vs. hidden spec ambiguity.",
-          note: "Only modules with explicit contracts and blind tests earn <code>regen_tier: \"clean_room_ready\"</code> if the experiment passes."
+          note: "Pilot <code>scripts/check_commit_msg.py</code> earned <code>regen_tier: \"clean_room_ready\"</code> after Wave 3 passed 100% (<code>ADR-0019</code> Accepted, CI run <code>51964328926</code>)."
         },
         "layer-a": {
           badge: "Layer A · Pure MDSD",
@@ -1280,8 +1370,8 @@
           badgeClass: "meta-emerald",
           title: "Independent Verification Oracles",
           desc: "Runs strictly right of the Neurosymbolic Airlock with zero authoring bias. Probabilistic generators never see test source during clean-room generation and never hold merge or signing authority.",
-          files: "<code>exp_a</code>–<code>exp_i</code>, <code>specs/formal/TryavartaPolicy.lean</code>, <code>tests/test_pages_e2e.py</code>, <code>conformance/run_conformance.py</code> (6/6 controls).",
-          drift: "<code>exp_g</code> + <code>verify_repo.py</code> pin SHA-256 <code>evidence_hashes</code> so silently edited checks fail closed.",
+          files: "<code>exp_a</code>–<code>exp_j</code>, <code>specs/formal/TryavartaPolicy.lean</code>, <code>tests/test_pages_e2e.py</code>, <code>conformance/run_conformance.py</code> (6/6 controls).",
+          drift: "<code>exp_g</code> + <code>verify_repo.py</code> pin SHA-256 <code>evidence_hashes</code> (10 hashes) and <code>guard_commit.py</code> blocks silent re-pinning without <code>capa_history</code>.",
           regen: "Oracles are updated deliberately via spec/CAPA PRs—never relaxed just to make a regenerated module pass.",
           note: "Protected <code>main</code> ruleset <code>30502224</code> requires PR-only merge commits and passing CI."
         },
@@ -1374,18 +1464,18 @@
           ]
         },
         "snippet-coupling": {
-          badge: "Oracle Coupling Finding",
+          badge: "Fixed via AST Upgrade",
           badgeClass: "meta-amber",
-          title: "Behaviorally equivalent code breaks exact-string mutation tests",
-          desc: "If the regenerated script formats a regex or variable name differently while keeping identical behavior, current string-replacement mutants in exp_e report a mismatch even though the code is correct.",
-          ref: "experiments/clean-room-regen-plan.md §3 & §5.3",
-          fix: "Log as a brittle-mutant-coupling CAPA item and upgrade exp_e to Python AST-based mutations (re-pinning SHA-256 in UGT-TRV-027).",
+          title: "Behaviorally equivalent code broke exact-string mutation tests",
+          desc: "In Wave 1, both clean-room runs passed exp_b and exp_d behaviorally yet broke 10/10 exact-string mutants in exp_e (plus M04 2-line masking). Upgrading M01–M10 to Python AST mutations and adding a 3-line probe restored 24/24 killed across Original, Wave 1, and Wave 3.",
+          ref: "experiments/clean-room-regen-plan.md §8 & UGT-TRV-027",
+          fix: "Shipped: exp_e M01–M10 now mutate Python AST nodes (0 invalid, 24/24 killed) with evidence_hashes re-pinned under archived capa_history.",
           stages: [
             { num: "Stage 1", title: "Spec Pack", body: "Specifies behavior, not internal variable names.", state: "state-ok" },
             { num: "Stage 2", title: "Blinded Build", body: "Agent writes clean, idiomatic equivalent code.", state: "state-ok" },
-            { num: "Stage 3", title: "Layer B Oracles", body: "exp_b & exp_d pass; exp_e string patch fails to match.", state: "state-warn" },
-            { num: "Stage 4", title: "Verdict", body: "Oracle coupling gap—not a code correctness defect.", state: "state-warn" },
-            { num: "Stage 5", title: "Action", body: "Upgrade exp_e to AST node mutations & re-pin hash.", state: "state-warn" }
+            { num: "Stage 3", title: "Layer B Oracles", body: "Wave 1: exp_e string match hit 10/10 invalid.", state: "state-warn" },
+            { num: "Stage 4", title: "Verdict", body: "Oracle coupling gap—fixed via AST mutation.", state: "state-warn" },
+            { num: "Stage 5", title: "Action", body: "24/24 killed (0 invalid) & hash re-pinned.", state: "state-ok" }
           ]
         },
         "dangling-rtm": {
@@ -1440,11 +1530,11 @@
 
       var OUTCOMES = {
         "pass": [
-          "<strong>1. Tag regenerable modules:</strong> Add optional <code>regen_tier: \"clean_room_ready\"</code> to <code>world-graph/rtm.jsonl</code> (schema change triggers Intent-First <code>REQ-*</code> + Schema Spec-Sync).",
-          "<strong>2. Non-blocking periodic drill:</strong> Add <code>.github/workflows/clean-room-regen-drill.yml</code> (<code>workflow_dispatch</code>, Shadow Mode first—never blocking PRs until calibrated).",
-          "<strong>3. AST-based mutation upgrade:</strong> Replace exact string snippets in <code>tests/exp_e_mutation_testing.py</code> with Python <code>ast</code> node mutations if coupling surfaced, then re-pin its SHA-256 hash in <code>UGT-TRV-027</code>.",
-          "<strong>4. Optional Tier 3 spec note:</strong> Add Selective Regeneration guidance to <code>conformance/CLEAN_ROOM_SPEC.md</code> showing how <code>scorpfromhell/SDD</code> pairs with Tryāvarta's executable oracles.",
-          "<strong>5. Pass 1 &rarr; Green CI &rarr; Pass 2:</strong> Promote <code>ADR-0019</code> and the experiment UGT with real CI run URLs and honest <code>claim_level</code> (<code>tested</code> or <code>connected</code>, never <code>independently_verified</code>)."
+          "<strong>1. Tagged regenerable modules (shipped):</strong> Added optional <code>regen_tier: \"clean_room_ready\"</code> in <code>schemas/rtm-entry.schema.json</code> and tagged <code>REQ-004</code> &amp; <code>REQ-035</code> in <code>world-graph/rtm.jsonl</code>.",
+          "<strong>2. Blocking contract + non-blocking drill (shipped):</strong> Added <code>tests/exp_j_clean_room_contract.py</code> (<code>39/39</code>, blocking in <code>verify.yml</code>) and <code>.github/workflows/clean-room-regen-drill.yml</code> (<code>workflow_dispatch</code> Shadow Mode).",
+          "<strong>3. AST-based mutation upgrade (shipped):</strong> Upgraded <code>M01</code>–<code>M10</code> in <code>tests/exp_e_mutation_testing.py</code> to Python <code>ast</code> node mutations + fixed <code>M04</code> 2-line masking (<code>24/24</code> killed, <code>0</code> invalid across Original, Wave 1, and Wave 3).",
+          "<strong>4. Optional Tier 3 spec note (shipped):</strong> Added Selective Regeneration guidance (incl. subprocess runtime parity &amp; <code>evidence_hashes</code> <code>capa_history</code> lock) to <code>conformance/CLEAN_ROOM_SPEC.md</code>.",
+          "<strong>5. Pass 1 &rarr; Green CI &rarr; Pass 2 (shipped):</strong> Graduated <code>ADR-0019</code> (Accepted) and <code>UGT-TRV-028</code> (<code>promoted</code>, <code>claim_level: \"tested\"</code>) via CI run <code>51964328926</code>."
         ],
         "fail": [
           "<strong>1. Publish exact failure modes:</strong> Record which invariant the spec omitted, where two independent runs diverged, and which oracle proved brittle or incomplete.",

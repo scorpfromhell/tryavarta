@@ -72,7 +72,7 @@ Run these against mutated temp copies (never your live repo) to prove your verif
 
 *(Tier 2 upgrades once Tier 1 is green: targeted mutation testing on your commit/policy guard, cross-runtime differential fuzzing if logic spans 2+ languages, and a bounded concurrency check on leases/waivers.)*
 
-*(Tier 3 — Selective Clean-Room Regeneration, optional: inspired by [`scorpfromhell/SDD`](https://github.com/scorpfromhell/SDD) and empirically validated in [`experiments/clean-room-regen-plan.md`](../experiments/clean-room-regen-plan.md) / `ADR-0019` / `UGT-TRV-028`. Tag small pure-logic modules `regen_tier: "clean_room_ready"` in `world-graph/rtm.jsonl`, specify exact regex/boundary/CLI/runtime-version contracts in durable specs + `capa_history`, test via subprocess CLI + AST-based mutation testing instead of snippet matching, and triage regeneration failures as spec/oracle gaps before regenerating.)*
+*(Tier 3 — Selective Clean-Room Regeneration, optional: inspired by [`scorpfromhell/SDD`](https://github.com/scorpfromhell/SDD) and empirically validated in [`experiments/clean-room-regen-plan.md`](../experiments/clean-room-regen-plan.md) / `ADR-0019` / `UGT-TRV-028`. Tag small pure-logic modules `regen_tier: "clean_room_ready"` in `world-graph/rtm.jsonl`, specify exact regex/boundary/CLI/runtime-version contracts in durable specs + `capa_history`, test via **subprocess CLI on the exact target runtime version** (catching runtime-only bugs such as Python 3.13's `Path.read_text(newline=)` on 3.12) plus AST-based mutation testing instead of snippet matching, block silent `evidence_hashes` re-pinning on promoted records without `capa_history`, and triage regeneration failures as spec/oracle gaps before regenerating.)*
 
 ---
 

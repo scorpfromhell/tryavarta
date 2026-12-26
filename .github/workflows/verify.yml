@@ -56,6 +56,7 @@ jobs:
           python tests/exp_g_evidence_freshness.py --strict
           python conformance/run_conformance.py --repo . --strict
           python tests/exp_i_concurrency_model.py --strict
+          python tests/exp_j_clean_room_contract.py --strict
 
       - name: Enforce linked session transcript on PRs (UGT-TRV-011 PA)
         if: github.event_name == 'pull_request'

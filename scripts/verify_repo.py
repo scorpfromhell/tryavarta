@@ -846,6 +846,15 @@ def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr
     assert not re.search(r"ADR-0001\.\.\d{4}", exp_d_text), (
         "tests/exp_d_contract_gaming_redteam.py must not hardcode ADR-0001..NNNN ranges; compute max ADR dynamically (UGT-TRV-017)"
     )
+    ugt_rows = _load_jsonl(REPO_ROOT / "ugt/ledger.jsonl")
+    n_pinned_hashes = sum(len(r.get("evidence_hashes") or {}) for r in ugt_rows)
+    assert f"`{n_pinned_hashes}` pinned hashes" in readme_text, (
+        f"README.md pinned hashes count lags behind live ugt/ledger.jsonl ({n_pinned_hashes}; UGT-TRV-017)"
+    )
+    tp_jsonl_text = (REPO_ROOT / "specs/tp/test-cases.jsonl").read_text(encoding="utf-8")
+    assert f"{n_pinned_hashes} pinned PA hashes" in tp_jsonl_text, (
+        f"specs/tp/test-cases.jsonl (TC-028) pinned PA hashes count lags behind live ugt/ledger.jsonl ({n_pinned_hashes}; UGT-TRV-017)"
+    )
     assert max_ugt in readme_text, (
         f"README.md lags behind {max_ugt} (UGT-TRV-017)"
     )
