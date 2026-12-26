@@ -8,6 +8,11 @@
   4. PAC-2026 non-compensating gate algebra over arbitrary CheckOutcome lists
   5. Uniqueness / determinism theorem (Fowler 1/3 dual-behavior witness prevention)
   6. Deliberate incomplete-spec counterexample demonstrating Fowler 1/3 ambiguity
+  7. Snapshot delta round-trip, disjointness, and identity (σ' = (σ \ F-) ∪ F+, REQ-037)
+  8. KADP P = ∅ uncovered exception, global-min selection, and tie-freedom (REQ-039)
+  9. Acyclic CompoundOperator in_o allow-list isolation (REQ-039)
+  10. Constrained language transduction soundness and low-confidence abstention (REQ-038)
+  11. General invariant-barrier unsolvability and promotion unsolvability without verified VoE (REQ-040)
 -/
 
 namespace TryavartaPolicy
@@ -249,6 +254,251 @@ theorem incomplete_spec_admits_divergent_behaviors :
   · constructor <;> intro h <;> simp at h
   · decide
 
+-- 5. Cognition (arXiv:2612.15388) Invariants (ADR-0021 / REQ-037..040)
+
+-- 5a. Snapshot Delta Round-Trip & Disjointness: σ' = (σ \ F-) ∪ F+
+abbrev FactSet (α : Type) := α -> Prop
+
+def applyDelta {α : Type} (s fMinus fPlus : FactSet α) : FactSet α :=
+  fun x => (s x /\ ¬ fMinus x) \/ fPlus x
+
+theorem snapshot_delta_round_trip {α : Type} (s s' : FactSet α) :
+    ∀ x : α,
+      applyDelta s (fun y => s y /\ ¬ s' y) (fun y => s' y /\ ¬ s y) x ↔ s' x := by
+  intro x
+  unfold applyDelta
+  constructor
+  · intro h
+    cases h with
+    | inl hl =>
+      by_cases hs' : s' x
+      · exact hs'
+      · exact False.elim (hl.2 ⟨hl.1, hs'⟩)
+    | inr hr => exact hr.1
+  · intro hs'
+    by_cases hs : s x
+    · left
+      exact ⟨hs, fun hc => hc.2 hs'⟩
+    · right
+      exact ⟨hs', hs⟩
+
+theorem snapshot_delta_disjoint {α : Type} (s s' : FactSet α) :
+    ∀ x : α, ¬ ((s x /\ ¬ s' x) /\ (s' x /\ ¬ s x)) := by
+  intro x h
+  exact h.1.2 h.2.1
+
+theorem snapshot_delta_identity {α : Type} (s : FactSet α) :
+    ∀ x : α, applyDelta s (fun _ => False) (fun _ => False) x ↔ s x := by
+  intro x
+  simp [applyDelta]
+
+-- 5b. KADP Selection Soundness, P = ∅ Uncovered Exception, and Tie-Freedom
+inductive KadpOutcome where
+  | uncovered
+  | policyTie (ops : List Nat)
+  | selected (op : Nat)
+  deriving DecidableEq, Repr
+
+def minScoreAux : Nat -> List (Nat × Nat) -> Nat
+  | acc, [] => acc
+  | acc, (_, r) :: rest => minScoreAux (min acc r) rest
+
+def selectKadp (scored : List (Nat × Nat)) : KadpOutcome :=
+  match scored with
+  | [] => .uncovered
+  | (_, r0) :: rest =>
+    let best := minScoreAux r0 rest
+    let tied := scored.filterMap (fun p => if p.2 == best then some p.1 else none)
+    match tied with
+    | [] => .uncovered
+    | [op] => .selected op
+    | ops => .policyTie ops
+
+theorem minScoreAux_le_acc (acc : Nat) (xs : List (Nat × Nat)) :
+    minScoreAux acc xs ≤ acc := by
+  induction xs generalizing acc with
+  | nil => exact Nat.le_refl acc
+  | cons p rest ih =>
+    simp only [minScoreAux]
+    exact Nat.le_trans (ih (min acc p.2)) (Nat.min_le_left acc p.2)
+
+theorem minScoreAux_le_mem (acc : Nat) (xs : List (Nat × Nat)) (p : Nat × Nat)
+    (hp : p ∈ xs) : minScoreAux acc xs ≤ p.2 := by
+  induction xs generalizing acc with
+  | nil => cases hp
+  | cons q rest ih =>
+    simp only [minScoreAux]
+    cases hp with
+    | head =>
+      exact Nat.le_trans (minScoreAux_le_acc (min acc p.2) rest) (Nat.min_le_right acc p.2)
+    | tail _ hmem =>
+      exact ih (min acc q.2) hmem
+
+theorem kadp_empty_is_uncovered :
+    selectKadp [] = .uncovered := rfl
+
+theorem kadp_selected_in_min_ops (op0 r0 : Nat) (rest : List (Nat × Nat)) (op : Nat)
+    (h : selectKadp ((op0, r0) :: rest) = .selected op) :
+    ((op0, r0) :: rest).filterMap (fun p => if p.2 == minScoreAux r0 rest then some p.1 else none) = [op] := by
+  unfold selectKadp at h
+  simp only [] at h
+  split at h
+  · cases h
+  · next o heq =>
+    cases h
+    exact heq
+  · cases h
+
+theorem kadp_selected_achieves_global_min (op0 r0 : Nat) (rest : List (Nat × Nat)) (op : Nat)
+    (h : selectKadp ((op0, r0) :: rest) = .selected op) :
+    (op, minScoreAux r0 rest) ∈ (op0, r0) :: rest /\
+    ∀ q ∈ (op0, r0) :: rest, minScoreAux r0 rest ≤ q.2 := by
+  have hmin : ((op0, r0) :: rest).filterMap (fun p => if p.2 == minScoreAux r0 rest then some p.1 else none) = [op] :=
+    kadp_selected_in_min_ops op0 r0 rest op h
+  have hmem : op ∈ ((op0, r0) :: rest).filterMap (fun p => if p.2 == minScoreAux r0 rest then some p.1 else none) := by
+    rw [hmin]
+    exact List.mem_cons_self ..
+  rw [List.mem_filterMap] at hmem
+  rcases hmem with ⟨⟨k, r⟩, hkmem, hres⟩
+  simp only [] at hres
+  split at hres
+  · next hbeq =>
+    cases hres
+    have hr : r = minScoreAux r0 rest := beq_iff_eq.mp hbeq
+    subst hr
+    refine ⟨hkmem, ?_⟩
+    intro q hq
+    cases hq with
+    | head => exact minScoreAux_le_acc r0 rest
+    | tail _ hqrest => exact minScoreAux_le_mem r0 rest q hqrest
+  · cases hres
+
+theorem kadp_tie_has_at_least_two (op0 r0 : Nat) (rest : List (Nat × Nat)) (ops : List Nat)
+    (h : selectKadp ((op0, r0) :: rest) = .policyTie ops) :
+    2 ≤ ops.length := by
+  simp only [selectKadp, beq_iff_eq] at h
+  generalize ((op0, r0) :: rest).filterMap (fun p => if p.2 = minScoreAux r0 rest then some p.1 else none) = tied at h
+  match tied with
+  | [] => cases h
+  | [_] => cases h
+  | _ :: _ :: _ =>
+    cases h
+    simp
+
+-- 5c. Acyclic CompoundOperator in_o Allow-List Isolation
+def projectInputs {α : Type} [DecidableEq α]
+    (allowed forbidden parentKeys : List α) : List α :=
+  parentKeys.filter (fun k => decide (k ∈ allowed /\ k ∉ forbidden))
+
+theorem compound_input_no_forbidden_leak {α : Type} [DecidableEq α]
+    (allowed forbidden parentKeys : List α) (k : α)
+    (hk : k ∈ projectInputs allowed forbidden parentKeys) :
+    k ∈ allowed /\ k ∉ forbidden /\ k ∈ parentKeys := by
+  unfold projectInputs at hk
+  simp only [List.mem_filter, decide_eq_true_eq] at hk
+  exact ⟨hk.2.1, hk.2.2, hk.1⟩
+
+-- 5d. Constrained Language Transduction Soundness & Low-Confidence Abstention (⊥)
+def interpretOption {α : Type} [DecidableEq α]
+    (allowed : List α) (candidate : Option α) : Option α :=
+  match candidate with
+  | none => none
+  | some x => if x ∈ allowed then some x else none
+
+def thresholdAccept {α : Type} (conf threshold : Nat) (cand : Option α) : Option α :=
+  if conf ≥ threshold then cand else none
+
+theorem transduce_sound {α : Type} [DecidableEq α]
+    (allowed : List α) (cand : Option α) (x : α)
+    (h : interpretOption allowed cand = some x) :
+    x ∈ allowed := by
+  cases cand with
+  | none => cases h
+  | some y =>
+    simp only [interpretOption] at h
+    split at h
+    · next hy =>
+      cases h
+      exact hy
+    · cases h
+
+theorem transduce_low_conf_abstains {α : Type}
+    (conf threshold : Nat) (cand : Option α)
+    (hlow : conf < threshold) :
+    thresholdAccept conf threshold cand = none := by
+  have hnot : ¬ (conf ≥ threshold) := Nat.not_le_of_lt hlow
+  simp [thresholdAccept, hnot]
+
+-- 5e. Unsolvability Soundness (General Invariant Barrier & Promotion Without Verified VoE)
+inductive Reachable {S : Type} (step : S -> S -> Prop) : S -> S -> Prop where
+  | refl (s : S) : Reachable step s s
+  | tail {s1 s2 s3 : S} : Reachable step s1 s2 -> step s2 s3 -> Reachable step s1 s3
+
+theorem unsolvable_by_invariant {S : Type}
+    (step : S -> S -> Prop) (inv goal : S -> Prop) (s0 : S)
+    (hinit : inv s0)
+    (hpres : ∀ s s', inv s -> step s s' -> inv s')
+    (hdisj : ∀ s, inv s -> ¬ goal s) :
+    ∀ s, Reachable step s0 s -> ¬ goal s := by
+  have hreach_inv : ∀ s, Reachable step s0 s -> inv s := by
+    intro s hr
+    induction hr with
+    | refl => exact hinit
+    | tail _ hstep ih => exact hpres _ _ ih hstep
+  intro s hr
+  exact hdisj s (hreach_inv s hr)
+
+def isVoeVerification : UgtEvent -> Bool
+  | .recordVerifiedVoe true => true
+  | _ => false
+
+theorem stepUgt_without_voe_stays_unpromoted (s : UgtState) (ev : UgtEvent)
+    (hno : isVoeVerification ev = false)
+    (hun : s.status ≠ .promoted /\ s.voe ≠ .verified) :
+    (stepUgt s ev).status ≠ .promoted /\ (stepUgt s ev).voe ≠ .verified := by
+  rcases hun with ⟨hstat, hvoe⟩
+  cases ev with
+  | advanceProposal =>
+    simp only [stepUgt]
+    split
+    · exact ⟨by simp, hvoe⟩
+    · exact ⟨hstat, hvoe⟩
+  | enterShadowTrial =>
+    simp only [stepUgt]
+    split
+    · exact ⟨by simp, hvoe⟩
+    · exact ⟨hstat, hvoe⟩
+  | recordVerifiedVoe hasEv =>
+    cases hasEv with
+    | true => simp [isVoeVerification] at hno
+    | false =>
+      simp only [stepUgt]
+      exact ⟨hstat, hvoe⟩
+  | promote hasAtt =>
+    simp only [stepUgt]
+    have hf : (s.voe == .verified) = false := by
+      cases hv : s.voe <;> simp_all
+    simp [hf, hstat, hvoe]
+  | reopenShadow =>
+    simp [stepUgt]
+  | ciFailure =>
+    simp [stepUgt]
+
+theorem promotion_unsolvable_without_verified_voe (evs : List UgtEvent)
+    (hno : ∀ e ∈ evs, isVoeVerification e = false) :
+    ∀ s : UgtState, s.status ≠ .promoted /\ s.voe ≠ .verified ->
+      (applyEvents s evs).status ≠ .promoted := by
+  induction evs with
+  | nil =>
+    intro s hs
+    exact hs.1
+  | cons e rest ih =>
+    intro s hs
+    have he : isVoeVerification e = false := hno e (List.mem_cons_self ..)
+    have hrest : ∀ x ∈ rest, isVoeVerification x = false :=
+      fun x hx => hno x (List.mem_cons_of_mem e hx)
+    exact ih hrest (stepUgt s e) (stepUgt_without_voe_stays_unpromoted s e he hs)
+
 -- Differential evaluation helper for Python Experiment C
 #eval [
   evalGate [.pass, .pass],
@@ -256,9 +506,27 @@ theorem incomplete_spec_admits_divergent_behaviors :
   evalGate [.pass, .fail, .cannotVerify]
 ]
 
+#eval [
+  reprStr (selectKadp []),
+  reprStr (selectKadp [(1, 2), (2, 1)]),
+  reprStr (selectKadp [(1, 1), (2, 1)])
+]
+
 #print axioms promoted_after_arbitrary_events
 #print axioms non_defect_preserves_dre_counts
 #print axioms gate_verdict_unique
 #print axioms incomplete_spec_admits_divergent_behaviors
+#print axioms snapshot_delta_round_trip
+#print axioms snapshot_delta_disjoint
+#print axioms snapshot_delta_identity
+#print axioms kadp_empty_is_uncovered
+#print axioms kadp_selected_in_min_ops
+#print axioms kadp_selected_achieves_global_min
+#print axioms kadp_tie_has_at_least_two
+#print axioms compound_input_no_forbidden_leak
+#print axioms transduce_sound
+#print axioms transduce_low_conf_abstains
+#print axioms unsolvable_by_invariant
+#print axioms promotion_unsolvable_without_verified_voe
 
 end TryavartaPolicy
