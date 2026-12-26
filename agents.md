@@ -121,10 +121,10 @@ Before committing **any** change:
 - **Claim / Lease Handoffs:** When multiple agents or branches operate concurrently on `ugt/ledger.jsonl`, `world-graph/rtm.jsonl`, `adrs/index.jsonl`, or shared specs, coordinate work items explicitly with status `claimable` / `claimed` / `blocked` and an explicit UTC expiry (`Expires: YYYY-MM-DDTHH:MMZ`). Never overwrite an active unexpired lease held by another agent.
 - **Run What CI Runs:** Local spot-checks are insufficient before opening or updating a PR. Run every verification gate declared in [`.github/workflows/verify.yml`](.github/workflows/verify.yml) (plus [`conformance/run_conformance.py`](conformance/run_conformance.py)) so CI-only checks do not surprise promotion.
 
-### 12. Regenerable-Module Contract Pattern (`clean_room_ready`, `ADR-0019` / `REQ-035`)
-- Small pure-logic modules tagged `"regen_tier": "clean_room_ready"` in [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) (pilot: [`scripts/check_commit_msg.py`](scripts/check_commit_msg.py); future candidate: `scripts/session_context.py`) MUST maintain:
-  1. Complete behavioral specs (exact regex vocabularies, numeric thresholds, error contracts, target Python version, and CLI exit codes) in `specs/lld/` (see [`specs/lld/LLD-verifier-and-observatory.md`](specs/lld/LLD-verifier-and-observatory.md) §3).
-  2. Behavioral (not literal-phrasing) boundary/red-team checks, AST-based mutation checks (never tied to variable names or line formatting), and subprocess CLI exit-code checks (`tests/exp_j_clean_room_contract.py`).
+### 12. Regenerable-Module Contract Pattern (`clean_room_ready`, `ADR-0019` / `REQ-035`, `ADR-0020` / `REQ-036`)
+- Small bounded modules tagged `"regen_tier": "clean_room_ready"` in [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) (Pilot #1: [`scripts/check_commit_msg.py`](scripts/check_commit_msg.py); Pilot #2: [`scripts/session_context.py`](scripts/session_context.py)) MUST maintain:
+  1. Complete behavioral specs (exact regex vocabularies, numeric thresholds, JSON output envelopes, error/fallback contracts, locale/encoding safety, target Python version, and CLI exit codes) in `specs/lld/` (see [`specs/lld/LLD-verifier-and-observatory.md`](specs/lld/LLD-verifier-and-observatory.md) §3 and §4).
+  2. Behavioral (not literal-phrasing) boundary/red-team checks, AST-based mutation checks (never tied to variable names or line formatting), and subprocess CLI exit-code checks ([`tests/exp_j_clean_room_contract.py`](tests/exp_j_clean_room_contract.py), [`tests/exp_k_session_context_contract.py`](tests/exp_k_session_context_contract.py)).
   3. On any clean-room regeneration failure, triage the gap as a **spec/oracle defect via UGT/CAPA first** — never hand-patch generated output. Periodic/manual non-blocking verification runs via [`.github/workflows/clean-room-regen-drill.yml`](.github/workflows/clean-room-regen-drill.yml).
 
 ---

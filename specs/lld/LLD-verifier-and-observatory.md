@@ -58,3 +58,33 @@
   - Placeholder text such as `UGT-TRV-XXX` does **not** satisfy the citation requirement.
 - **Verifying Oracles:** [`tests/exp_b_boundary_exhaustion.py`](../../tests/exp_b_boundary_exhaustion.py), [`tests/exp_d_contract_gaming_redteam.py`](../../tests/exp_d_contract_gaming_redteam.py), AST-based [`tests/exp_e_mutation_testing.py`](../../tests/exp_e_mutation_testing.py), and the held-out behavioral probe suite.
 
+## 4. Clean-Room Module Contract: `scripts/session_context.py` (`regen_tier: "clean_room_ready"`)
+
+> Added via CAPA remediation after Wave 1 of Pilot #2 (`UGT-TRV-029` / `ADR-0020` / `REQ-036`) revealed that durable specs omitted the Antigravity/Copilot JSON output envelopes, process-`cwd` shallow-repo detection semantics, shallow warning placement, and ASCII-safe JSON serialization (`ensure_ascii=True`), causing Wave 1 Run 1 to score `9/14` (guessing `hookSpecificOutput`, appending warning, crashing with `UnicodeEncodeError` under `LC_ALL=C`) and Wave 1 Run 2 to score `10/14` (guessing `hookSpecificOutput`, checking script parent instead of process `cwd`).
+
+- **Public Interface & CLI:**
+  - Python 3.12 standard library only, zero external dependencies.
+  - Hook invocations:
+    - Antigravity (`.agents/hooks.json`, `SessionStart`, timeout 10s): `python3 ../scripts/session_context.py --agent antigravity`
+    - GitHub Copilot (`.github/hooks/tryavarta-hooks.json`, `sessionStart`, timeoutSec 10): `python3 scripts/session_context.py --agent copilot`
+  - Uses `argparse` requiring `--agent` with choices `("antigravity", "copilot")`. Missing or invalid `--agent` MUST exit `2`.
+  - Reads and drains `stdin` unconditionally (ignoring empty, non-JSON, or arbitrary payloads without error) and exits `0` on success. Do not fail on missing/nonexistent payload fields such as `cwd`.
+- **JSON Output Envelopes (ASCII-Safe):**
+  - Serialize output to `stdout` using `json.dumps(...)` with default `ensure_ascii=True` so non-ASCII characters (e.g., `Tryāvarta`) never raise `UnicodeEncodeError` under `LC_ALL=C` / ASCII stdout locales.
+  - `--agent antigravity` MUST emit exact shape:
+    `{"injectSteps": [{"systemMessage": {"systemMessage": "<msg>"}}]}`
+  - `--agent copilot` MUST emit exact shape:
+    `{"additionalContext": "<msg>"}`
+- **Shallow-Repository Guard (`_is_shallow_repo()`, `UGT-TRV-006`):**
+  - Runs `git rev-parse --is-shallow-repository` in the **process current working directory** (`cwd` NOT overridden to `Path(__file__).parent.parent`, so callers and isolated test repos control target repo via `cwd`).
+  - Returns `True` **only** when the command succeeds (`returncode == 0`) and trimmed stdout equals `"true"`. On any non-zero exit, missing `git` binary, `OSError`, or subprocess error/timeout, fail gracefully and return `False` (script still exits `0` with valid JSON and no shallow warning).
+  - When `True`, **prepend** a shallow-clone warning containing `"WARNING"`, `"shallow"`, and `"git fetch --unshallow --tags origin"` **before** the main `"Tryāvarta ..."` reminder message. When `False`, omit any `"WARNING"` / shallow-clone prefix.
+- **Required Dogfooding Reminder Markers (`agents.md`):**
+  - The main message MUST contain `"Tryāvarta"` and cover all 6 rules with these exact literal markers:
+    1. `transcripts/sessions/`, `transcripts/index.jsonl`, `capture_transcript.py`
+    2. `adrs/ADR-XXXX`
+    3. `ugt/ledger.jsonl`, `honest_absence_flag`, `attestation_ref`
+    4. `build_world_graph.py --write`, `verify_repo.py`
+    5. `--no-verify`, `checkout@v7`
+    6. `git fetch --unshallow --tags origin`, `git fetch --tags origin`, `--check-remote-tags`, `UGT-TRV-006`, `UGT-TRV-014`
+- **Verifying Oracle:** [`tests/exp_k_session_context_contract.py`](../../tests/exp_k_session_context_contract.py) (`14/14` subprocess CLI checks including `cwd`-scoped git shim, missing/error `git`, and `LC_ALL=C` / ASCII locale safety).
