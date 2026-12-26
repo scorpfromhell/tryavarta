@@ -1,6 +1,6 @@
 # Information Architecture (`ia.md`) — Tryāvarta Static Web Surfaces
 
-**Scope:** [`docs/enterprise_verification_engineering.html`](../../docs/enterprise_verification_engineering.html) (RFD Explainer) and [`docs/dashboard.html`](../../docs/dashboard.html) (Observatory & Generative UI).
+**Scope:** [`docs/enterprise_verification_engineering.html`](../../docs/enterprise_verification_engineering.html) (RFD Explainer), [`docs/hybrid-mdsd-intent-first.html`](../../docs/hybrid-mdsd-intent-first.html) (Hybrid MDSD + Intent-First + UGT/CAPA Explainer), and [`docs/dashboard.html`](../../docs/dashboard.html) (Observatory & Generative UI).
 
 ---
 
@@ -9,6 +9,8 @@
 ```mermaid
 flowchart LR
   Explainer["/index.html (RFD Explainer)"] <-->|"Observatory & AI / Back to RFD"| Observatory["/dashboard.html (Observatory)"]
+  Explainer <-->|"Hybrid MDSD Explainer"| Hybrid["/hybrid-mdsd-intent-first.html"]
+  Hybrid -->|"Upstream Skill"| SDD["scorpfromhell/SDD"]
   Explainer -->|"3-Min Summary"| Summary["/rfd-summary.md"]
   Explainer -->|"Critique RFD / OQ Links"| Discussions["GitHub Discussions"]
   Observatory -->|"Critique RFD"| Discussions
@@ -33,7 +35,7 @@ flowchart LR
      - *Full UGT & CAPA Ledger Table:* Searchable and filterable by category, status, CAPA VoE gate, and `signal_source` (`#ugt-signal-filter`), plus verified `#chat-input` NL routing (`UGT-TRV-012`, `UGT-TRV-022`).
    - **World Graph Tab:** Interactive Cytoscape network + node/edge counts.
    - **ADRs & Specs Tab:** Indexed ADRs + formal `specs/` (`SRS`, `HLD`, `LLD`, `TP`, `UI`) traceability.
-   - **RTM Tab:** `REQ-001`..`REQ-033` with linked ADRs, UGTs, and verifying checks.
+   - **RTM Tab:** `REQ-001`..`REQ-034` with linked ADRs, UGTs, and verifying checks.
    - **Transcripts Tab:** Verbatim session index and turn counts.
    - **DuckDB SQL Console Tab:** Preloaded queries (including DRE & counterfactual SQL) + freeform read-only SQL over `ugt_ledger`, `change_events`, `adrs_index`, `rtm_entries`, `transcripts_index`.
 3. **Level 3 — Conversational & Tool-Driven Drill-Down (Generative UI Drawer):**

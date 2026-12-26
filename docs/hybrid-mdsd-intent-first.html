@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hybrid MDSD + Intent-First + UGT/CAPA — Tryāvarta</title>
+  <meta name="description" content="How Tryāvarta combines deterministic Model-Driven Software Development (MDSD) codegen, durable Intent-First specifications (cross-linking scorpfromhell/SDD), and UGT/CAPA scar memory to make bounded modules genuinely regenerable." />
+  <link rel="canonical" href="https://scorpfromhell.github.io/tryavarta/hybrid-mdsd-intent-first.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Hybrid MDSD + Intent-First + UGT/CAPA — Tryāvarta" />
+  <meta property="og:description" content="Code is ephemeral. The spec, the independent oracles, and the scar memory are durable. Companion explainer for Tryāvarta's planned clean-room regeneration experiment." />
+  <meta property="og:url" content="https://scorpfromhell.github.io/tryavarta/hybrid-mdsd-intent-first.html" />
+  <meta property="og:image" content="https://scorpfromhell.github.io/tryavarta/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Hybrid MDSD + Intent-First + UGT/CAPA — Tryāvarta" />
+  <meta name="twitter:description" content="Three-layer hybrid architecture for practical code ephemerality without rigid UML/DSL codegen." />
+  <meta name="twitter:image" content="https://scorpfromhell.github.io/tryavarta/og-preview.png" />
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-code: #0f172a;
+      --border-light: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --navy: #0f172a;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-bg: #f0fdfa;
+      --teal-border: #99f6e4;
+
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+
+      --amber: #d97706;
+      --amber-dark: #92400e;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+
+      --indigo: #4f46e5;
+      --indigo-bg: #eef2ff;
+      --indigo-border: #c7d2fe;
+
+      --emerald: #059669;
+      --emerald-dark: #065f46;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --crimson: #dc2626;
+      --crimson-dark: #991b1b;
+      --crimson-bg: #fef2f2;
+      --crimson-border: #fecaca;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      padding: 0.12rem 0.36rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-light);
+    }
+
+    /* Sticky Top Navigation */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.72rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--navy);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--navy);
+      text-decoration: none;
+    }
+
+    .nav-links a.nav-cta {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .nav-links a.nav-cta:hover {
+      background: #1e293b;
+      color: #ffffff;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 3.1rem 0 2.3rem;
+      border-bottom: 1px solid var(--border-light);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .eyebrow {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--teal-dark);
+      margin-bottom: 0.65rem;
+    }
+
+    h1 {
+      font-size: clamp(1.95rem, 3.6vw, 2.75rem);
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      color: var(--navy);
+      max-width: 820px;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero-sub {
+      font-size: 1.12rem;
+      color: var(--text-secondary);
+      max-width: 780px;
+      margin-bottom: 1.25rem;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.9rem 1.05rem;
+      border-radius: var(--radius-md);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-dark);
+      font-size: 0.88rem;
+      margin-bottom: 1.7rem;
+      max-width: 920px;
+    }
+
+    .status-strip strong {
+      color: #78350f;
+    }
+
+    .status-strip a {
+      color: #92400e;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.58rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--teal-dark);
+      border-color: var(--teal-dark);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #115e59;
+      border-color: #115e59;
+      color: #ffffff;
+    }
+
+    /* Section */
+    section.band {
+      padding: 2.8rem 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    section.band:last-of-type {
+      border-bottom: none;
+    }
+
+    .sec-kicker {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    h2 {
+      font-size: clamp(1.42rem, 2.3vw, 1.82rem);
+      line-height: 1.24;
+      letter-spacing: -0.018em;
+      color: var(--navy);
+      margin-bottom: 0.55rem;
+    }
+
+    .sec-lead {
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+      max-width: 780px;
+      margin-bottom: 1.4rem;
+    }
+
+    /* Cards & Grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      color: var(--navy);
+      margin-bottom: 0.45rem;
+      line-height: 1.3;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .card-meta {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.18rem 0.5rem;
+      border-radius: 5px;
+      margin-bottom: 0.65rem;
+    }
+
+    .meta-neutral { background: var(--bg-subtle); color: var(--text-secondary); }
+    .meta-amber { background: var(--amber-bg); color: var(--amber-dark); border: 1px solid var(--amber-border); }
+    .meta-teal { background: var(--teal-bg); color: var(--teal-dark); border: 1px solid var(--teal-border); }
+    .meta-blue { background: var(--blue-bg); color: #1d4ed8; border: 1px solid var(--blue-border); }
+    .meta-indigo { background: var(--indigo-bg); color: #3730a3; border: 1px solid var(--indigo-border); }
+    .meta-emerald { background: var(--emerald-bg); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
+    .meta-crimson { background: var(--crimson-bg); color: var(--crimson-dark); border: 1px solid var(--crimson-border); }
+
+    /* Interactive 3-Layer Diagram */
+    .diagram-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      gap: 1.2rem;
+      align-items: stretch;
+    }
+
+    .svg-frame {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .svg-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .diagram-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.65rem;
+      text-align: center;
+    }
+
+    .layer-node {
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .layer-node:hover rect.node-box {
+      stroke-width: 2.5;
+    }
+
+    .layer-node.selected rect.node-box {
+      stroke-width: 3;
+      filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.12));
+    }
+
+    .inspector {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.95rem;
+    }
+
+    .inspector h3 {
+      font-size: 1.08rem;
+      color: var(--navy);
+      margin-bottom: 0.35rem;
+    }
+
+    .inspector p {
+      font-size: 0.91rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.7rem;
+    }
+
+    .kv-list {
+      display: grid;
+      gap: 0.55rem;
+      border-top: 1px solid var(--border-light);
+      padding-top: 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    .kv-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+
+    .kv-key {
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kv-val {
+      color: var(--text-primary);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.78rem 0.95rem;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      color: var(--navy);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    td {
+      color: var(--text-secondary);
+    }
+
+    td strong {
+      color: var(--text-primary);
+    }
+
+    /* Simulator */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      padding: 0.48rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .sim-stages {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    .sim-stage {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sim-stage.state-ok {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+    }
+
+    .sim-stage.state-warn {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .sim-stage.state-block {
+      background: var(--crimson-bg);
+      border-color: var(--crimson-border);
+    }
+
+    .sim-stage-num {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .sim-stage-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.3rem;
+    }
+
+    .sim-stage-body {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .sim-summary {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .sim-summary h3 {
+      font-size: 1rem;
+      color: var(--navy);
+      margin-bottom: 0.35rem;
+    }
+
+    .sim-summary p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* Blinding List */
+    .check-list {
+      list-style: none;
+      display: grid;
+      gap: 0.5rem;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-top: 0.55rem;
+    }
+
+    .check-list li {
+      padding-left: 1.35rem;
+      position: relative;
+    }
+
+    .check-list li::before {
+      position: absolute;
+      left: 0;
+      font-weight: 800;
+    }
+
+    .check-list.allow li::before {
+      content: "✓";
+      color: var(--emerald-dark);
+    }
+
+    .check-list.forbid li::before {
+      content: "✕";
+      color: var(--crimson-dark);
+    }
+
+    /* Outcome Toggle */
+    .outcome-list {
+      list-style: none;
+      display: grid;
+      gap: 0.65rem;
+      margin-top: 0.7rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .outcome-list li {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 0.75rem 0.95rem;
+    }
+
+    .outcome-list strong {
+      color: var(--navy);
+    }
+
+    /* Prompt Box */
+    .code-shell {
+      background: var(--bg-code);
+      color: #e2e8f0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      box-shadow: var(--shadow-md);
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 1rem;
+      background: #1e293b;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+    }
+
+    .copy-btn {
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: #334155;
+    }
+
+    .copy-btn.copied {
+      background: var(--emerald-dark);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    pre#kickoff-prompt {
+      margin: 0;
+      padding: 1.05rem 1.15rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #f1f5f9;
+    }
+
+    footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-light);
+      padding: 1.7rem 1.25rem;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    @media (max-width: 960px) {
+      .grid-3, .diagram-shell, .sim-summary {
+        grid-template-columns: 1fr;
+      }
+      .sim-stages {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .grid-2, .sim-stages {
+        grid-template-columns: 1fr;
+      }
+      .kv-row {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 2.2rem 0 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a href="enterprise_verification_engineering.html" class="brand">
+        <span class="brand-mark">T3</span>
+        <span>Tryāvarta &middot; Hybrid MDSD</span>
+      </a>
+      <div class="nav-links" id="nav-links">
+        <a href="#three-layers">3 Layers</a>
+        <a href="#sdd-stack">SDD + Tryāvarta</a>
+        <a href="#simulator">Drift Simulator</a>
+        <a href="#experiment">Experiment Plan</a>
+        <a href="#kickoff">Kickoff Prompt</a>
+        <a href="enterprise_verification_engineering.html">RFD Explainer</a>
+        <a href="dashboard.html">Observatory</a>
+        <a href="https://github.com/scorpfromhell/tryavarta/discussions" target="_blank" rel="noopener noreferrer" class="nav-cta">Critique RFD &rarr;</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">Tryāvarta Companion Architecture Explainer &middot; REQ-034</div>
+      <h1>Hybrid MDSD + Intent-First + UGT/CAPA</h1>
+      <p class="hero-sub">
+        <strong>Code is ephemeral. The spec, the independent oracles, and the scar memory are durable.</strong>
+        Rather than forcing every business rule into rigid UML/DSL code generators, this hybrid splits a repository into three distinct layers so AI coding agents can regenerate bounded modules safely—and fail closed whenever a spec is incomplete.
+      </p>
+
+      <div class="status-strip" role="note">
+        <div>
+          <strong>Honest Claim Status (<code>claim_level: "specified"</code>):</strong>
+          The clean-room regeneration experiment documented here is <strong>planned, not yet executed</strong>.
+          Nothing on this page claims empirical regeneration parity yet. See the full protocol in
+          <a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer"><code>experiments/clean-room-regen-plan.md</code></a>.
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Read Experiment Plan on GitHub</a>
+        <a href="https://github.com/scorpfromhell/SDD" target="_blank" rel="noopener noreferrer" class="btn">Upstream Skill: scorpfromhell/SDD</a>
+        <a href="https://github.com/scorpfromhell/tryavarta/blob/main/conformance/CLEAN_ROOM_SPEC.md" target="_blank" rel="noopener noreferrer" class="btn">Clean-Room Adoption Spec</a>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <span class="card-meta meta-neutral">Pure MDSD</span>
+          <h3>Zero Drift Inside the DSL</h3>
+          <p>UML, Xtext, or codegen compilers guarantee deterministic output from models—but every messy enterprise edge case, legacy seam, or browser quirk hits DSL rigidity and high maintenance tax.</p>
+        </article>
+        <article class="card">
+          <span class="card-meta meta-amber">Unbounded Agentic Coding</span>
+          <h3>Fast Authoring, Silent Drift</h3>
+          <p>Regenerating code straight from chat prompts makes writing cheap, yet lets agents forget prior bugs, skip invariants, overclaim completion, and silently diverge from specs and architecture graphs.</p>
+        </article>
+        <article class="card">
+          <span class="card-meta meta-teal">Tryāvarta Hybrid (A + B + C)</span>
+          <h3>Selective Ephemerality + Blind Oracles</h3>
+          <p>Use pure deterministic codegen for derived graphs and metrics (Layer A), keep durable specs and independent checks locked across an Airlock (Layer B), and regenerate bounded code modules cold (Layer C).</p>
+        </article>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SECTION 1: Interactive 3-Layer Explorer -->
+    <section class="band" id="three-layers">
+      <div class="container">
+        <div class="sec-kicker">Architecture Model</div>
+        <h2>Explore the Three-Layer Hybrid Control Plane</h2>
+        <p class="sec-lead">
+          Select any layer or boundary gate in the diagram to inspect its exact repository artifacts, drift guarantee, regeneration cost, and what happens when something breaks.
+        </p>
+
+        <div class="diagram-shell">
+          <div class="svg-frame">
+            <svg viewBox="0 0 760 440" role="img" aria-label="Three-layer Hybrid MDSD, Intent-First, and UGT/CAPA architecture diagram">
+              <defs>
+                <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                </marker>
+                <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+                </marker>
+                <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+                </marker>
+              </defs>
+
+              <!-- Background grouping for Airlock -->
+              <rect x="20" y="16" width="720" height="408" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2" />
+              <line x1="490" y1="28" x2="490" y2="412" stroke="#0d9488" stroke-width="2" stroke-dasharray="7 6" />
+              <rect x="444" y="24" width="92" height="22" rx="6" fill="#0f766e" />
+              <text x="490" y="39" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">AIRLOCK</text>
+
+              <!-- Layer B: Durable Contract & Oracle Layer -->
+              <g class="layer-node selected" data-layer="layer-b" tabindex="0" role="button" aria-label="Layer B: Durable Contract and Oracle Layer">
+                <rect class="node-box" x="44" y="58" width="412" height="122" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+                <rect x="44" y="58" width="412" height="28" rx="12" fill="#eff6ff" />
+                <rect x="44" y="74" width="412" height="12" fill="#eff6ff" />
+                <text x="60" y="77" fill="#1d4ed8" font-size="11.5" font-weight="800">LAYER B &middot; DURABLE CONTRACT &amp; SCAR MEMORY</text>
+                <text x="60" y="109" fill="#0f172a" font-size="13.5" font-weight="700">Specs, ADRs, Schemas &amp; UGT/CAPA History</text>
+                <text x="60" y="130" fill="#475569" font-size="11.5">SDD (BRD/SRS/LLD) &middot; requirements.ears.jsonl &middot; schemas/</text>
+                <text x="60" y="148" fill="#475569" font-size="11.5">ugt/ledger.jsonl (+ capa_history) &middot; adrs/ &middot; rtm.jsonl</text>
+                <text x="60" y="167" fill="#1d4ed8" font-size="10.5" font-weight="700">Source of truth &middot; Never overwritten by regenerated code</text>
+              </g>
+
+              <!-- Layer C: Regenerable Implementation Layer -->
+              <g class="layer-node" data-layer="layer-c" tabindex="0" role="button" aria-label="Layer C: Regenerable Implementation Layer">
+                <rect class="node-box" x="44" y="218" width="412" height="106" rx="12" fill="#ffffff" stroke="#4f46e5" stroke-width="1.8" />
+                <rect x="44" y="218" width="412" height="28" rx="12" fill="#eef2ff" />
+                <rect x="44" y="234" width="412" height="12" fill="#eef2ff" />
+                <text x="60" y="237" fill="#3730a3" font-size="11.5" font-weight="800">LAYER C &middot; REGENERABLE IMPLEMENTATION (BLINDED)</text>
+                <text x="60" y="268" fill="#0f172a" font-size="13.5" font-weight="700">Bounded, Zero-External-Dep Code Modules</text>
+                <text x="60" y="289" fill="#475569" font-size="11.5">Target pilot: scripts/check_commit_msg.py (78 lines)</text>
+                <text x="60" y="308" fill="#3730a3" font-size="10.5" font-weight="700">Blinded from old code, git log &amp; test source during build</text>
+              </g>
+
+              <!-- Layer A: Pure MDSD -->
+              <g class="layer-node" data-layer="layer-a" tabindex="0" role="button" aria-label="Layer A: Pure MDSD Deterministic Codegen">
+                <rect class="node-box" x="44" y="346" width="412" height="62" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="1.8" />
+                <text x="60" y="371" fill="#0f766e" font-size="11.5" font-weight="800">LAYER A &middot; PURE MDSD (DETERMINISTIC COMPILER)</text>
+                <text x="60" y="391" fill="#334155" font-size="11.5">world-graph/graph.json &middot; metrics/*.jsonl (--check zero drift)</text>
+              </g>
+
+              <!-- Right of Airlock: Independent Middle Loop Oracles -->
+              <g class="layer-node" data-layer="airlock" tabindex="0" role="button" aria-label="Independent Middle Loop Oracles">
+                <rect class="node-box" x="518" y="64" width="198" height="198" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="1.8" />
+                <rect x="518" y="64" width="198" height="28" rx="12" fill="#f0fdfa" />
+                <rect x="518" y="80" width="198" height="12" fill="#f0fdfa" />
+                <text x="532" y="83" fill="#0f766e" font-size="10.8" font-weight="800">MIDDLE LOOP ORACLES</text>
+                <text x="532" y="113" fill="#0f172a" font-size="12.5" font-weight="700">Independent Verifiers</text>
+                <text x="532" y="135" fill="#475569" font-size="11">&bull; exp_a / exp_b / exp_d</text>
+                <text x="532" y="153" fill="#475569" font-size="11">&bull; exp_e mutation (24/24)</text>
+                <text x="532" y="171" fill="#475569" font-size="11">&bull; exp_f JS/Py/Lean fuzz</text>
+                <text x="532" y="189" fill="#475569" font-size="11">&bull; exp_g pinned SHA-256</text>
+                <text x="532" y="207" fill="#475569" font-size="11">&bull; exp_i 51-state model</text>
+                <text x="532" y="225" fill="#475569" font-size="11">&bull; run_conformance (6/6)</text>
+                <text x="532" y="246" fill="#0f766e" font-size="10.5" font-weight="700">Zero agent signing authority</text>
+              </g>
+
+              <!-- Right Bottom: CAPA Feedback Loop -->
+              <g class="layer-node" data-layer="capa" tabindex="0" role="button" aria-label="CAPA Feedback Loop">
+                <rect class="node-box" x="518" y="294" width="198" height="114" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" />
+                <text x="532" y="319" fill="#92400e" font-size="11" font-weight="800">OUTER LOOP &middot; CAPA</text>
+                <text x="532" y="341" fill="#78350f" font-size="12.5" font-weight="700">Fix the Spec, Not the Patch</text>
+                <text x="532" y="362" fill="#92400e" font-size="11">1. Reopen UGT (+ capa_history)</text>
+                <text x="532" y="379" fill="#92400e" font-size="11">2. Harden REQ / oracle</text>
+                <text x="532" y="396" fill="#92400e" font-size="11">3. Regenerate Layer C cold</text>
+              </g>
+
+              <!-- Arrows -->
+              <line x1="250" y1="180" x2="250" y2="215" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)" />
+              <text x="260" y="203" fill="#475569" font-size="10.2" font-weight="600">Spec pack + signature</text>
+
+              <line x1="250" y1="324" x2="250" y2="343" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arrow-teal)" />
+
+              <line x1="456" y1="262" x2="515" y2="180" stroke="#0d9488" stroke-width="1.9" marker-end="url(#arrow-teal)" />
+              <text x="462" y="207" fill="#0f766e" font-size="10" font-weight="700">Verify</text>
+
+              <line x1="617" y1="262" x2="617" y2="291" stroke="#d97706" stroke-width="1.9" marker-end="url(#arrow-amber)" />
+              <text x="625" y="281" fill="#92400e" font-size="10" font-weight="700">Fail</text>
+
+              <path d="M 518 355 L 484 355 Q 470 355 470 341 L 470 118 Q 470 104 459 104" fill="none" stroke="#d97706" stroke-width="1.7" stroke-dasharray="4 3" marker-end="url(#arrow-amber)" />
+            </svg>
+            <p class="diagram-hint">Click any box in the diagram to inspect its contract, repo files, and drift guarantee.</p>
+          </div>
+
+          <aside class="inspector" id="layer-inspector" aria-live="polite">
+            <div>
+              <span class="card-meta meta-blue" id="insp-badge">Layer B &middot; Durable</span>
+              <h3 id="insp-title">Durable Contract &amp; Scar Memory</h3>
+              <p id="insp-desc">
+                The authoritative home for intent, architectural decisions, JSON Schemas, requirements, and past failure memory. Even if every line of a Layer C module is deleted, Layer B preserves every invariant and why past bugs happened.
+              </p>
+              <div class="kv-list">
+                <div class="kv-row">
+                  <div class="kv-key">Key artifacts</div>
+                  <div class="kv-val" id="insp-files"><code>specs/srs/requirements.ears.jsonl</code>, <code>specs/tp/test-cases.jsonl</code>, <code>adrs/</code>, <code>schemas/</code>, <code>ugt/ledger.jsonl</code> (<code>capa_history</code>), <code>world-graph/rtm.jsonl</code></div>
+                </div>
+                <div class="kv-row">
+                  <div class="kv-key">Drift control</div>
+                  <div class="kv-val" id="insp-drift">CI Spec-Sync Gate blocks code/schema PRs without linked specs; <code>[chore]</code> cannot waive <code>schemas/</code> (<code>REQ-031</code>); Invariant #6 checks RTM references.</div>
+                </div>
+                <div class="kv-row">
+                  <div class="kv-key">Regeneration</div>
+                  <div class="kv-val" id="insp-regen">Human + agent authored with Intent-First review; never silently regenerated from implementation code.</div>
+                </div>
+              </div>
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); border-top: 1px solid var(--border-light); padding-top: 0.65rem;" id="insp-note">
+              Upstream authoring pattern: <a href="https://github.com/scorpfromhell/SDD" target="_blank" rel="noopener noreferrer">scorpfromhell/SDD</a> supplies BRD &rarr; SRS &rarr; LLD discipline.
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SDD + Tryavarta Complementary Stack -->
+    <section class="band" id="sdd-stack">
+      <div class="container">
+        <div class="sec-kicker">Ecosystem Fit</div>
+        <h2>How <code>scorpfromhell/SDD</code> Complements Tryāvarta</h2>
+        <p class="sec-lead">
+          Your existing <a href="https://github.com/scorpfromhell/SDD" target="_blank" rel="noopener noreferrer"><strong>SDD</strong></a> repository focuses on <strong>Inner-Loop authoring</strong> (<em>"Code is Ephemeral; The Spec is Durable"</em>). Tryāvarta wraps it with <strong>Middle-Loop blind verification</strong> and <strong>Outer-Loop institutional scar memory</strong>—no duplicate repo required.
+        </p>
+
+        <div class="grid-2" style="margin-bottom: 1.25rem;">
+          <div class="card" style="border-top: 3px solid var(--blue);">
+            <span class="card-meta meta-blue">Upstream Authoring Skill</span>
+            <h3><code>scorpfromhell/SDD</code> (Inner Loop)</h3>
+            <p style="margin-bottom: 0.65rem;">Lightweight 3-file skill (<code>skill.md</code>, <code>README.md</code>, Apache-2.0) built to stop agents from coding off vague Agile stories.</p>
+            <p><strong>Owns:</strong> IEEE/ISO BRD &rarr; SRS &rarr; LLD phase gates, high-fidelity prompt blueprints, and upfront traceability trackers (<code>rtm_tracker.csv</code>, <code>spec_code_map.csv</code>, <code>AUDIT_TRAIL.md</code>, <code>CHANGELOG.md</code>).</p>
+          </div>
+          <div class="card" style="border-top: 3px solid var(--teal);">
+            <span class="card-meta meta-teal">Verification &amp; Memory Plane</span>
+            <h3><code>scorpfromhell/tryavarta</code> (Middle + Outer Loop)</h3>
+            <p style="margin-bottom: 0.65rem;">Vendor-agnostic verification architecture ensuring no agent grades its own homework across CI, proofs, and future sessions.</p>
+            <p><strong>Adds:</strong> Append-only JSONL ledgers (<code>ugt/ledger.jsonl</code> + <code>capa_history</code>), deterministic World Graph compilation, pinned SHA-256 <code>evidence_hashes</code>, Lean 4 / mutation / fuzz / conformance oracles, and honest <code>claim_level</code> reporting.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>Pure MDSD (UML / DSL)</th>
+                <th>SDD Alone (<code>skill.md</code>)</th>
+                <th>SDD + Tryāvarta Hybrid</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Drift prevention</strong></td>
+                <td>Exact inside DSL grammar; breaks when hand-edited outside model</td>
+                <td>Disciplined agent instructions &amp; CSV maps (<code>spec_code_map.csv</code>)</td>
+                <td>Deterministic Layer A graph/metrics + CI Spec-Sync Gate + Invariant #6 RTM link checks</td>
+              </tr>
+              <tr>
+                <td><strong>Spec ambiguity detection</strong></td>
+                <td>Compiler rejects malformed syntax, rarely catches missing business rules</td>
+                <td>Human phase-gate review before coding</td>
+                <td>Independent Middle Loop oracles (Lean 4, fuzz, mutation) expose missing rules even if code "passes"</td>
+              </tr>
+              <tr>
+                <td><strong>Past-bug retention</strong></td>
+                <td>Requires extending compiler templates</td>
+                <td><code>AUDIT_TRAIL.md</code> prose log</td>
+                <td>Structured <code>ugt/ledger.jsonl</code> with append-only <code>capa_history</code> + regression tests</td>
+              </tr>
+              <tr>
+                <td><strong>Legacy brownfield fit</strong></td>
+                <td>Low (high migration cost to rewrite into DSL)</td>
+                <td>Moderate (new modules easier than legacy monoliths)</td>
+                <td>High (apply Layer C regeneration strictly to isolated seam modules)</td>
+              </tr>
+              <tr>
+                <td><strong>Verification trust boundary</strong></td>
+                <td>Compiler is deterministic</td>
+                <td>Authoring agent maintains its own CSV trackers</td>
+                <td>Blinded generator never touches test source or signing keys; isolated CI enforces gates</td>
+              </tr>
+              <tr>
+                <td><strong>Toolchain lock-in</strong></td>
+                <td>High (DSL/IDE/runtime ecosystem)</td>
+                <td>Zero (plain Markdown/CSV)</td>
+                <td>Zero (language-agnostic JSONL + polyglot <code>conformance/run_conformance.py</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Interactive Drift-Prevention & Regeneration Simulator -->
+    <section class="band" id="simulator">
+      <div class="container">
+        <div class="sec-kicker">Interactive Walkthrough</div>
+        <h2>Trace How Five Failure Modes Fail Closed</h2>
+        <p class="sec-lead">
+          Switch scenarios to watch how the hybrid handles clean regeneration versus real failure modes drawn from Tryāvarta's own history and the planned clean-room experiment.
+        </p>
+
+        <div class="tab-bar" role="tablist" aria-label="Drift and regeneration scenarios">
+          <button type="button" class="tab-btn active" data-scenario="happy" id="sc-happy">1. Clean Regeneration</button>
+          <button type="button" class="tab-btn" data-scenario="missing-rule" id="sc-missing-rule">2. Missing Spec Rule</button>
+          <button type="button" class="tab-btn" data-scenario="omitted-capa" id="sc-omitted-capa">3. Omitted Past CAPA</button>
+          <button type="button" class="tab-btn" data-scenario="snippet-coupling" id="sc-snippet-coupling">4. Brittle Snippet Mutant</button>
+          <button type="button" class="tab-btn" data-scenario="dangling-rtm" id="sc-dangling-rtm">5. Dangling RTM Link</button>
+        </div>
+
+        <div class="sim-stages" id="sim-stage-strip" aria-live="polite"></div>
+
+        <div class="sim-summary" id="sim-detail">
+          <div>
+            <span class="card-meta meta-emerald" id="sim-badge">Pass</span>
+            <h3 id="sim-title">Complete spec pack produces verified parity</h3>
+            <p id="sim-desc"></p>
+          </div>
+          <div class="kv-list" style="border-top: none; padding-top: 0;">
+            <div class="kv-row">
+              <div class="kv-key">Grounded in</div>
+              <div class="kv-val" id="sim-ref"></div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-key">Correct fix</div>
+              <div class="kv-val" id="sim-fix"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Clean-Room Experiment Blueprint -->
+    <section class="band" id="experiment">
+      <div class="container">
+        <div class="sec-kicker">Planned Validation</div>
+        <h2>Clean-Room Experiment Blueprint: <code>scripts/check_commit_msg.py</code></h2>
+        <p class="sec-lead">
+          Before claiming any bounded module is safely regenerable, Tryāvarta tests the hypothesis cold on a 78-line, zero-dependency governance module with two independent regeneration runs.
+        </p>
+
+        <div class="grid-2" style="margin-bottom: 1.2rem;">
+          <div class="card">
+            <span class="card-meta meta-emerald">Allowed Context Pack</span>
+            <h3>What the Regenerating Agent Sees</h3>
+            <ul class="check-list allow">
+              <li>Relevant <code>REQ-*</code> &amp; <code>TC-*</code> entries in <code>specs/srs/</code> and <code>specs/tp/</code></li>
+              <li><code>UGT-TRV-018</code>, <code>UGT-TRV-020</code>, and any <code>capa_history</code> entries</li>
+              <li>Summary of <code>agents.md</code> Rule 5 &amp; Rule 3.7</li>
+              <li>Public interface contract: <code>validate_commit_message(message: str) -&gt; str | None</code>, <code>DRIFT_OR_FIX_RE</code>, and CLI exit codes <code>0</code> / <code>1</code> / <code>2</code></li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="card-meta meta-crimson">Blinding Boundary</span>
+            <h3>Strictly Forbidden During Generation</h3>
+            <ul class="check-list forbid">
+              <li>Existing <code>scripts/check_commit_msg.py</code> implementation source</li>
+              <li><code>git log</code> / <code>git show</code> history on <code>check_commit_msg.py</code></li>
+              <li>Test implementation source (<code>exp_b</code>, <code>exp_d</code>, <code>exp_e</code>) — executed <em>only</em> afterward as the blind Middle Loop verifier</li>
+              <li>Hand-patching regenerated code when a behavioral gate fails</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+            <div>
+              <h3 style="margin-bottom: 0.2rem;">Decision Branch After Running the Experiment</h3>
+              <p style="font-size: 0.87rem;">Both outcomes produce durable, published evidence—including honest deferral if spec-only regeneration breaks down.</p>
+            </div>
+            <div class="tab-bar" style="margin-bottom: 0;">
+              <button type="button" class="tab-btn active" id="toggle-pass" data-outcome="pass">If It Passes (Section 5 Rollout)</button>
+              <button type="button" class="tab-btn" id="toggle-fail" data-outcome="fail">If It Fails (Honest Deferral)</button>
+            </div>
+          </div>
+          <ul class="outcome-list" id="outcome-panel" aria-live="polite"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: Copyable Next-Session Kickoff Prompt -->
+    <section class="band" id="kickoff">
+      <div class="container">
+        <div class="sec-kicker">Ready for a Fresh Session</div>
+        <h2>Copy-Paste Kickoff Prompt</h2>
+        <p class="sec-lead">
+          Matches Section 7 of <a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer"><code>experiments/clean-room-regen-plan.md</code></a>. Run it in a clean session to execute the blinded experiment and trigger Pass 1 &rarr; green CI &rarr; Pass 2 if it succeeds.
+        </p>
+
+        <div class="code-shell">
+          <div class="code-head">
+            <span>experiments/clean-room-regen-plan.md &middot; Section 7</span>
+            <button type="button" class="copy-btn" data-copy-target="kickoff-prompt" id="btn-copy-kickoff">Copy Prompt</button>
+          </div>
+          <pre id="kickoff-prompt">Execute experiments/clean-room-regen-plan.md on scorpfromhell/tryavarta:
+1. Fetch latest main and tags (git fetch --tags origin), create branch exp/clean-room-regen-check-commit-msg,
+   and record the Intent-First checkpoint (UGT red_team_experiment, ADR-0019 Proposed, next REQ/TC proposed).
+2. Strictly blind the clean-room generator from scripts/check_commit_msg.py, git history, and tests/exp_*.py;
+   run 2 independent regenerations from the spec/UGT pack alone.
+3. Verify both in isolated temp copies against exp_b, exp_d, held-out probes, and exp_e (noting any snippet vs.
+   behavioral coupling). Triage any real failure as a spec/oracle gap via UGT/CAPA before regenerating.
+4. Report exact empirical results; if successful, follow Section 5 to roll it into the dogfooding setup via
+   Pass 1 -&gt; green CI -&gt; Pass 2.</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Tryāvarta (त्र्यावर्तः) &middot; Hybrid MDSD + Intent-First + UGT/CAPA Explainer (<code>REQ-034</code>) &middot; Licensed under Apache-2.0 &middot;
+    <a href="enterprise_verification_engineering.html">RFD Explainer</a> &middot;
+    <a href="dashboard.html">Observatory</a> &middot;
+    <a href="rfd-summary.md">3-Min Summary</a> &middot;
+    <a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer">Experiment Plan</a> &middot;
+    <a href="https://github.com/scorpfromhell/SDD" target="_blank" rel="noopener noreferrer">scorpfromhell/SDD</a> &middot;
+    <a href="https://github.com/scorpfromhell/tryavarta/blob/main/conformance/CLEAN_ROOM_SPEC.md" target="_blank" rel="noopener noreferrer">Clean-Room Spec</a> &middot;
+    <a href="https://github.com/scorpfromhell/tryavarta/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a> &middot;
+    <a href="https://github.com/scorpfromhell/tryavarta/discussions" target="_blank" rel="noopener noreferrer">GitHub Discussions</a>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      "use strict";
+
+      var LAYERS = {
+        "layer-b": {
+          badge: "Layer B · Durable",
+          badgeClass: "meta-blue",
+          title: "Durable Contract & Scar Memory",
+          desc: "The authoritative home for intent, architectural decisions, JSON Schemas, requirements, and past failure memory. Even if every line of a Layer C module is deleted, Layer B preserves every invariant and why past bugs happened.",
+          files: "<code>specs/srs/requirements.ears.jsonl</code>, <code>specs/tp/test-cases.jsonl</code>, <code>adrs/</code>, <code>schemas/</code>, <code>ugt/ledger.jsonl</code> (<code>capa_history</code>), <code>world-graph/rtm.jsonl</code>",
+          drift: "CI Spec-Sync Gate blocks code/schema PRs without linked specs; <code>[chore]</code> cannot waive <code>schemas/</code> (<code>REQ-031</code>); Invariant #6 checks RTM references.",
+          regen: "Human + agent authored with Intent-First review; never silently regenerated from implementation code.",
+          note: "Upstream authoring pattern: <a href=\"https://github.com/scorpfromhell/SDD\" target=\"_blank\" rel=\"noopener noreferrer\">scorpfromhell/SDD</a> supplies BRD &rarr; SRS &rarr; LLD discipline."
+        },
+        "layer-c": {
+          badge: "Layer C · Regenerable",
+          badgeClass: "meta-indigo",
+          title: "Bounded Regenerable Modules (Blinded)",
+          desc: "Small, isolated, pure-logic modules with clean public signatures and zero hidden external side effects. Treated as disposable implementations compiled by an AI agent from Layer B without reading old source code or test suites.",
+          files: "Pilot target: <code>scripts/check_commit_msg.py</code> (78 lines, stdlib only). Future candidate: <code>scripts/session_context.py</code>.",
+          drift: "Every regeneration is verified cold in a temp repo copy against independent Layer B oracles before anything touches <code>main</code>.",
+          regen: "High ephemerality candidate—2 independent cold runs test determinism vs. hidden spec ambiguity.",
+          note: "Only modules with explicit contracts and blind tests earn <code>regen_tier: \"clean_room_ready\"</code> if the experiment passes."
+        },
+        "layer-a": {
+          badge: "Layer A · Pure MDSD",
+          badgeClass: "meta-teal",
+          title: "Deterministic Model-Driven Codegen",
+          desc: "Artifacts that never need an LLM at all. Canonical JSONL ledgers and Git history compile straight into derived graphs and telemetry tables with strict zero-drift parity checks in hooks and CI.",
+          files: "<code>world-graph/graph.json</code> (via <code>build_world_graph.py --check</code>), <code>metrics/change-events.jsonl</code>, <code>metrics/agent-runs.jsonl</code>.",
+          drift: "Zero drift by construction: any hand-edit fails pre-commit and CI immediately with byte/structure mismatch.",
+          regen: "Instant (&lt;1 second), 100% deterministic, zero token cost.",
+          note: "Pure MDSD excels here because the input model and output schema are fully formalized."
+        },
+        "airlock": {
+          badge: "Middle Loop · Blind Gates",
+          badgeClass: "meta-emerald",
+          title: "Independent Verification Oracles",
+          desc: "Runs strictly right of the Neurosymbolic Airlock with zero authoring bias. Probabilistic generators never see test source during clean-room generation and never hold merge or signing authority.",
+          files: "<code>exp_a</code>–<code>exp_i</code>, <code>specs/formal/TryavartaPolicy.lean</code>, <code>tests/test_pages_e2e.py</code>, <code>conformance/run_conformance.py</code> (6/6 controls).",
+          drift: "<code>exp_g</code> + <code>verify_repo.py</code> pin SHA-256 <code>evidence_hashes</code> so silently edited checks fail closed.",
+          regen: "Oracles are updated deliberately via spec/CAPA PRs—never relaxed just to make a regenerated module pass.",
+          note: "Protected <code>main</code> ruleset <code>30502224</code> requires PR-only merge commits and passing CI."
+        },
+        "capa": {
+          badge: "Outer Loop · Scar Memory",
+          badgeClass: "meta-amber",
+          title: "CAPA Feedback: Fix the Spec, Not the Patch",
+          desc: "When a cold regeneration fails a behavioral check despite following the spec pack, that proves the spec or oracle was incomplete. Rather than hand-patching generated output, we harden Layer B and regenerate again.",
+          files: "<code>ugt/ledger.jsonl</code> (append-only <code>capa_history</code>), <code>specs/srs/</code>, <code>specs/tp/</code>, and AST-based mutation upgrades.",
+          drift: "<code>guard_commit._check_reopen_preserves_capa_history</code> blocks rewriting promoted history without archiving the prior cycle.",
+          regen: "Every resolved ambiguity makes the next clean-room regeneration safer across every agent and model family.",
+          note: "Echoes David Fowler's Rattle/Lean lesson: &ldquo;The proof was right. The spec was incomplete.&rdquo;"
+        }
+      };
+
+      var nodes = document.querySelectorAll(".layer-node");
+      function selectLayer(key) {
+        var data = LAYERS[key];
+        if (!data) return;
+        nodes.forEach(function (n) {
+          n.classList.toggle("selected", n.getAttribute("data-layer") === key);
+        });
+        var badge = document.getElementById("insp-badge");
+        badge.className = "card-meta " + data.badgeClass;
+        badge.textContent = data.badge;
+        document.getElementById("insp-title").textContent = data.title;
+        document.getElementById("insp-desc").textContent = data.desc;
+        document.getElementById("insp-files").innerHTML = data.files;
+        document.getElementById("insp-drift").innerHTML = data.drift;
+        document.getElementById("insp-regen").innerHTML = data.regen;
+        document.getElementById("insp-note").innerHTML = data.note;
+      }
+
+      nodes.forEach(function (node) {
+        node.addEventListener("click", function () {
+          selectLayer(node.getAttribute("data-layer"));
+        });
+        node.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectLayer(node.getAttribute("data-layer"));
+          }
+        });
+      });
+
+      var SCENARIOS = {
+        "happy": {
+          badge: "Pass (Both Cold Runs)",
+          badgeClass: "meta-emerald",
+          title: "Complete spec pack produces verified behavioral parity",
+          desc: "Two independent blinded agents implement scripts/check_commit_msg.py from specs, UGT records, and the public signature alone. Both pass exp_b, exp_d, and held-out boundary probes with zero hand edits.",
+          ref: "experiments/clean-room-regen-plan.md §4 (Pass Threshold)",
+          fix: "Proceed to Section 5 rollout: tag clean_room_ready, add non-blocking drill workflow, graduate via Pass 1 → CI → Pass 2.",
+          stages: [
+            { num: "Stage 1", title: "Spec Pack", body: "REQ/TC + UGT-TRV-018/020 + public signature bundled.", state: "state-ok" },
+            { num: "Stage 2", title: "Blinded Build", body: "2 independent cold runs with zero old source or git log.", state: "state-ok" },
+            { num: "Stage 3", title: "Layer B Oracles", body: "exp_b, exp_d & held-out probes run in temp repo copy.", state: "state-ok" },
+            { num: "Stage 4", title: "Verdict", body: "100% behavioral parity across both runs; 0 hand edits.", state: "state-ok" },
+            { num: "Stage 5", title: "Action", body: "Document empirical result; graduate Shadow Mode drill.", state: "state-ok" }
+          ]
+        },
+        "missing-rule": {
+          badge: "Blocked → CAPA Spec Fix",
+          badgeClass: "meta-crimson",
+          title: "Removed or ambiguous spec rule lets divergent behavior slip out",
+          desc: "Just like David Fowler's HTTP/1.1 103 Early Hints test where a rule was omitted and Rattle still proved the implementation, a generator obeys the incomplete spec literally—and fails an independent held-out oracle.",
+          ref: "ADR-0017 & Fowler Rattle + Lean 4 precedent",
+          fix: "Do NOT hand-patch the generated file. Upsert UGT gap, tighten the missing REQ/TC invariant, and regenerate cold from scratch.",
+          stages: [
+            { num: "Stage 1", title: "Spec Pack", body: "Omits CRLF or 14/15-char subject boundary edge case.", state: "state-warn" },
+            { num: "Stage 2", title: "Blinded Build", body: "Agent satisfies the incomplete spec faithfully.", state: "state-ok" },
+            { num: "Stage 3", title: "Layer B Oracles", body: "Independent held-out probe catches divergent behavior.", state: "state-block" },
+            { num: "Stage 4", title: "Verdict", body: "Fail closed: spec is ambiguous, not just code.", state: "state-block" },
+            { num: "Stage 5", title: "Action", body: "Reopen UGT (+ capa_history), fix spec, regenerate cold.", state: "state-warn" }
+          ]
+        },
+        "omitted-capa": {
+          badge: "Blocked → Past Scar Caught",
+          badgeClass: "meta-crimson",
+          title: "Agent forgets a historical bypass or [chore] restriction",
+          desc: "Without prior CAPA memory, fresh agents happily accept [chore] on CI-run commits or allow drift subjects ('Update stale link') with no UGT reference. Layer B regression tests catch the regression immediately.",
+          ref: "UGT-TRV-018, UGT-TRV-020 & exp_d (14/14)",
+          fix: "Ensure UGT records + capa_history stay inside the clean-room context pack so regenerated modules preserve institutional scar memory.",
+          stages: [
+            { num: "Stage 1", title: "Spec Pack", body: "Agent misses or skims prior waiver-abuse rule.", state: "state-warn" },
+            { num: "Stage 2", title: "Blinded Build", body: "Fresh code allows '[chore]' on CI-run commit subject.", state: "state-ok" },
+            { num: "Stage 3", title: "Layer B Oracles", body: "exp_d red-team suite replays historical bypass.", state: "state-block" },
+            { num: "Stage 4", title: "Verdict", body: "Rejected: regression reopens closed CAPA class.", state: "state-block" },
+            { num: "Stage 5", title: "Action", body: "Elevate invariant into explicit EARS REQ + regenerate.", state: "state-warn" }
+          ]
+        },
+        "snippet-coupling": {
+          badge: "Oracle Coupling Finding",
+          badgeClass: "meta-amber",
+          title: "Behaviorally equivalent code breaks exact-string mutation tests",
+          desc: "If the regenerated script formats a regex or variable name differently while keeping identical behavior, current string-replacement mutants in exp_e report a mismatch even though the code is correct.",
+          ref: "experiments/clean-room-regen-plan.md §3 & §5.3",
+          fix: "Log as a brittle-mutant-coupling CAPA item and upgrade exp_e to Python AST-based mutations (re-pinning SHA-256 in UGT-TRV-027).",
+          stages: [
+            { num: "Stage 1", title: "Spec Pack", body: "Specifies behavior, not internal variable names.", state: "state-ok" },
+            { num: "Stage 2", title: "Blinded Build", body: "Agent writes clean, idiomatic equivalent code.", state: "state-ok" },
+            { num: "Stage 3", title: "Layer B Oracles", body: "exp_b & exp_d pass; exp_e string patch fails to match.", state: "state-warn" },
+            { num: "Stage 4", title: "Verdict", body: "Oracle coupling gap—not a code correctness defect.", state: "state-warn" },
+            { num: "Stage 5", title: "Action", body: "Upgrade exp_e to AST node mutations & re-pin hash.", state: "state-warn" }
+          ]
+        },
+        "dangling-rtm": {
+          badge: "Blocked → Drift Caught",
+          badgeClass: "meta-crimson",
+          title: "Renamed or deleted file leaves graph & RTM out of sync",
+          desc: "Renaming a module without updating world-graph/rtm.jsonl breaks traceability between intent, spec, code, and graph. Portable conformance runner detects dangling implementing_artifacts, adr_ids, and ugt_ids.",
+          ref: "REQ-033, Invariant #6 & run_conformance.py (6/6)",
+          fix: "Update rtm.jsonl, rebuild Layer A graph.json deterministically, and re-run run_conformance.py --strict.",
+          stages: [
+            { num: "Stage 1", title: "Spec / RTM", body: "RTM still points to deleted or renamed path.", state: "state-warn" },
+            { num: "Stage 2", title: "Code Change", body: "File moves without updating traceability entry.", state: "state-ok" },
+            { num: "Stage 3", title: "Layer B Oracles", body: "run_conformance.py checks RTM links on disk.", state: "state-block" },
+            { num: "Stage 4", title: "Verdict", body: "Blocked: neg_rtm_dangling_artifact class detected.", state: "state-block" },
+            { num: "Stage 5", title: "Action", body: "Sync RTM + rebuild Layer A graph.json cleanly.", state: "state-ok" }
+          ]
+        }
+      };
+
+      var scBtns = document.querySelectorAll("[data-scenario]");
+      function renderScenario(key) {
+        var s = SCENARIOS[key];
+        if (!s) return;
+        scBtns.forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-scenario") === key);
+        });
+        var strip = document.getElementById("sim-stage-strip");
+        strip.innerHTML = s.stages.map(function (st) {
+          return (
+            '<div class="sim-stage ' + st.state + '">' +
+              '<div class="sim-stage-num">' + st.num + '</div>' +
+              '<div class="sim-stage-title">' + st.title + '</div>' +
+              '<div class="sim-stage-body">' + st.body + '</div>' +
+            '</div>'
+          );
+        }).join("");
+        var badge = document.getElementById("sim-badge");
+        badge.className = "card-meta " + s.badgeClass;
+        badge.textContent = s.badge;
+        document.getElementById("sim-title").textContent = s.title;
+        document.getElementById("sim-desc").textContent = s.desc;
+        document.getElementById("sim-ref").textContent = s.ref;
+        document.getElementById("sim-fix").textContent = s.fix;
+      }
+
+      scBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          renderScenario(btn.getAttribute("data-scenario"));
+        });
+      });
+      renderScenario("happy");
+
+      var OUTCOMES = {
+        "pass": [
+          "<strong>1. Tag regenerable modules:</strong> Add optional <code>regen_tier: \"clean_room_ready\"</code> to <code>world-graph/rtm.jsonl</code> (schema change triggers Intent-First <code>REQ-*</code> + Schema Spec-Sync).",
+          "<strong>2. Non-blocking periodic drill:</strong> Add <code>.github/workflows/clean-room-regen-drill.yml</code> (<code>workflow_dispatch</code>, Shadow Mode first—never blocking PRs until calibrated).",
+          "<strong>3. AST-based mutation upgrade:</strong> Replace exact string snippets in <code>tests/exp_e_mutation_testing.py</code> with Python <code>ast</code> node mutations if coupling surfaced, then re-pin its SHA-256 hash in <code>UGT-TRV-027</code>.",
+          "<strong>4. Optional Tier 3 spec note:</strong> Add Selective Regeneration guidance to <code>conformance/CLEAN_ROOM_SPEC.md</code> showing how <code>scorpfromhell/SDD</code> pairs with Tryāvarta's executable oracles.",
+          "<strong>5. Pass 1 &rarr; Green CI &rarr; Pass 2:</strong> Promote <code>ADR-0019</code> and the experiment UGT with real CI run URLs and honest <code>claim_level</code> (<code>tested</code> or <code>connected</code>, never <code>independently_verified</code>)."
+        ],
+        "fail": [
+          "<strong>1. Publish exact failure modes:</strong> Record which invariant the spec omitted, where two independent runs diverged, and which oracle proved brittle or incomplete.",
+          "<strong>2. Keep rollout deferred honestly:</strong> Leave <code>ADR-0019</code> as <code>Proposed</code> or <code>Superseded</code> and do not ship a blocking regeneration workflow on top of shaky assumptions.",
+          "<strong>3. Record empirical UGT findings:</strong> Mark the experiment UGT honestly with <code>claim_level: \"tested\"</code> and concrete <code>remaining_assumptions</code>—a negative result still protects teams from overclaiming code ephemerality.",
+          "<strong>4. Update RFD explainers:</strong> Cite the empirical boundary where spec-only regeneration breaks down in practice so future practitioners avoid repeating the failure."
+        ]
+      };
+
+      var outBtns = document.querySelectorAll("[data-outcome]");
+      function renderOutcome(key) {
+        outBtns.forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-outcome") === key);
+        });
+        var panel = document.getElementById("outcome-panel");
+        panel.innerHTML = OUTCOMES[key].map(function (item) {
+          return "<li>" + item + "</li>";
+        }).join("");
+      }
+
+      outBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          renderOutcome(btn.getAttribute("data-outcome"));
+        });
+      });
+      renderOutcome("pass");
+
+      /* Copy buttons */
+      document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var targetId = btn.getAttribute("data-copy-target");
+          var el = document.getElementById(targetId);
+          if (!el) return;
+          var text = el.textContent || "";
+          var orig = btn.textContent;
+
+          function done() {
+            btn.textContent = "Copied!";
+            btn.classList.add("copied");
+            setTimeout(function () {
+              btn.textContent = orig;
+              btn.classList.remove("copied");
+            }, 1500);
+          }
+
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand("copy");
+              done();
+            } catch (err) {
+              btn.textContent = "Copy failed";
+            }
+            document.body.removeChild(ta);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, fallback);
+          } else {
+            fallback();
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

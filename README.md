@@ -140,6 +140,7 @@ tryavarta/
 │   ├── og-preview.png                            # 1200x630 Open Graph social preview card
 │   ├── agent-implementation-guide.md             # Agent-consumable Markdown implementation blueprint
 │   ├── enterprise_verification_engineering.html  # Interactive RFD technical explainer
+│   ├── hybrid-mdsd-intent-first.html             # Hybrid MDSD + Intent-First + UGT/CAPA explainer
 │   └── dashboard.html                            # DuckDB-WASM Observatory & AG-UI/A2UI/WebMCP chat
 ├── schemas/
 │   ├── ugt-record.schema.json                    # Draft 2020-12 schema for UGT records
@@ -158,7 +159,7 @@ tryavarta/
 │   └── sessions/
 │       └── TRN-2026-12-*.jsonl                   # Verbatim session transcripts
 ├── world-graph/
-│   ├── rtm.jsonl                                 # Requirement Traceability Matrix + BABOK v3 RLM (REQ-001..033)
+│   ├── rtm.jsonl                                 # Requirement Traceability Matrix + BABOK v3 RLM (REQ-001..034)
 │   └── graph.json                                # Deterministic App World Graph
 ├── examples/
 │   ├── sample_ugt.json                           # Illustrative UGT records (JSON array)
@@ -189,7 +190,7 @@ tryavarta/
     └── exp_*.py                                  # Strict exp_a..i suites (vacuity, boundary, Lean 4, red-team, mutation, fuzz, freshness, concurrency)
 ```
 
-To explore the interactive architecture explainer, open `docs/enterprise_verification_engineering.html` directly in any modern browser, or visit the live [RFD Explainer](https://scorpfromhell.github.io/tryavarta/) and [DuckDB-WASM Observatory](https://scorpfromhell.github.io/tryavarta/dashboard.html) on GitHub Pages. Teams adopting Tryāvarta clean-room in their own projects can start with [`conformance/CLEAN_ROOM_SPEC.md`](conformance/CLEAN_ROOM_SPEC.md) (includes a copy-paste agent prompt and [`conformance/run_conformance.py`](conformance/run_conformance.py)) or the full blueprint in [`docs/agent-implementation-guide.md`](docs/agent-implementation-guide.md).
+To explore the interactive architecture explainer, open `docs/enterprise_verification_engineering.html` directly in any modern browser, or visit the live [RFD Explainer](https://scorpfromhell.github.io/tryavarta/), [Hybrid MDSD + Intent-First Explainer](https://scorpfromhell.github.io/tryavarta/hybrid-mdsd-intent-first.html), and [DuckDB-WASM Observatory](https://scorpfromhell.github.io/tryavarta/dashboard.html) on GitHub Pages. Teams adopting Tryāvarta clean-room in their own projects can start with [`conformance/CLEAN_ROOM_SPEC.md`](conformance/CLEAN_ROOM_SPEC.md) (includes a copy-paste agent prompt and [`conformance/run_conformance.py`](conformance/run_conformance.py)) or the full blueprint in [`docs/agent-implementation-guide.md`](docs/agent-implementation-guide.md).
 
 ---
 
@@ -200,7 +201,7 @@ Even at the RFD stage, this repository practices a lightweight version of the ar
 | RFD Concept | How It Is Dogfooded Here |
 | :--- | :--- |
 | **Inner Loop App World Graph & Hooks** | [`agents.md`](agents.md), [`.agents/rules/tryavarta.md`](.agents/rules/tryavarta.md), and [`.github/copilot-instructions.md`](.github/copilot-instructions.md) define the repo contract. Lifecycle hooks in [`.agents/hooks.json`](.agents/hooks.json) (Antigravity) and [`.github/hooks/tryavarta-hooks.json`](.github/hooks/tryavarta-hooks.json) (GitHub Copilot) inject rules at session start, block `--no-verify` (including shell chaining, bundled `-n` flags, and `core.hooksPath` overrides per `UGT-TRV-023`), enforce detailed commit messages (requiring `UGT-TRV-*` on drift/CI-run fixes), block unstaged derived artifacts (`world-graph/graph.json`, `metrics/*.jsonl`), guard against sibling UGT duplicates, archive transcripts on stop, and run [`scripts/verify_repo.py`](scripts/verify_repo.py). Humans can opt in locally via `git config core.hooksPath .githooks`. |
-| **Connected App World Graph & BABOK v3 RLM** | [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) and [`world-graph/graph.json`](world-graph/graph.json) (compiled deterministically by [`scripts/build_world_graph.py`](scripts/build_world_graph.py)) connect every repository artifact, requirement (`REQ-001`–`REQ-033` with BABOK v3 lifecycle metadata), ADR, UGT gap, verbatim transcript, SHA-256 commit, and verifier check with bitemporal `valid_from*`/`valid_to*` timestamps and zero-drift checking ([ADR-0013](adrs/ADR-0013-bitemporal-world-graph-and-evolution-replay.md)). |
+| **Connected App World Graph & BABOK v3 RLM** | [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) and [`world-graph/graph.json`](world-graph/graph.json) (compiled deterministically by [`scripts/build_world_graph.py`](scripts/build_world_graph.py)) connect every repository artifact, requirement (`REQ-001`–`REQ-034` with BABOK v3 lifecycle metadata), ADR, UGT gap, verbatim transcript, SHA-256 commit, and verifier check with bitemporal `valid_from*`/`valid_to*` timestamps and zero-drift checking ([ADR-0013](adrs/ADR-0013-bitemporal-world-graph-and-evolution-replay.md)). |
 | **Formal Specs & Intent-First Gate** | [`specs/srs/`](specs/srs/SRS-tryavarta.md), [`specs/hld/`](specs/hld/HLD-tryavarta.md), [`specs/lld/`](specs/lld/LLD-verifier-and-observatory.md), [`specs/tp/`](specs/tp/TP-tryavarta.md), and [`specs/ui/`](specs/ui/design.md) enforce **EARS + INCOSE GtWR** linting, semantic non-vacuity anchors (`UGT-TRV-024`), and 1:1 `SRS ↔ RTM ↔ TP` traceability. **Intent-First Checkpointing** writes `REQ-*` (`proposed`) and `ADR-*` before code edits, backed by a deterministic **Spec-Sync Gate** (`[no-spec]` / `[chore]` escape hatch) in [`.github/workflows/verify.yml`](.github/workflows/verify.yml) and [`.githooks/pre-commit`](.githooks/pre-commit) ([ADR-0014](adrs/ADR-0014-intent-first-and-spec-sync-gate.md)). |
 | **Verbatim Chat Transcripts** | Every agent session is indexed in [`transcripts/index.jsonl`](transcripts/index.jsonl) pointing to verbatim JSONL under `transcripts/sessions/` with exact `transcript_sha256` verification, fail-closed secret scanning via [`scripts/capture_transcript.py`](scripts/capture_transcript.py), honest `in_session_summary` vs `in_session_verbatim` parity (`UGT-TRV-026`), and a **PR transcript-presence gate** in CI (`UGT-TRV-011`). |
 | **Architecture Decision Records (MADR 4.0)** | Significant architectural and governance choices live in `adrs/ADR-0001..0018-*.md` and [`adrs/index.jsonl`](adrs/index.jsonl), tied bidirectionally to sessions, UGT records, commits, and governed files. New ADRs (`ADR-0012+`) use [`adrs/adr-template.md`](adrs/adr-template.md) (**MADR 4.0 Minimal**: `Considered Options` + `Confirmation`). |
