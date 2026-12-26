@@ -13,7 +13,7 @@ This SRS defines the verifiable requirements for the Tryāvarta RFD repository, 
 
 | BABOK v3 Tier | Scope in Tryāvarta | Requirement IDs |
 |---|---|---|
-| **Stakeholder** | Executive & engineering visibility into defect removal, leakage, counterfactual CAPA ROI, agent blueprint, and low-friction RFD feedback surfaces. | `REQ-014`, `REQ-016`, `REQ-017`, `REQ-020` |
+| **Stakeholder** | Executive & engineering visibility into defect removal, leakage, counterfactual CAPA ROI, agent blueprint, low-friction RFD feedback surfaces, and the hybrid MDSD + Intent-First + UGT/CAPA explainer (`REQ-034`). | `REQ-014`, `REQ-016`, `REQ-017`, `REQ-020`, `REQ-034` |
 | **Solution (Functional & Non-Functional)** | RFD explainer, UGT schema & CAPA gate, shared verifier, Inner Loop hooks, transcripts, ADRs, World Graph, Observatory, E2E browser tests, formal specs, bitemporal replay, Spec-Sync gate, Structural Burden / comprehension tax diagnostics, strict spec-completeness/boundary/Lean 4/red-team CI gates, CI-verified mutation testing, cross-runtime fuzzing, 7-level claim ladder & PA freshness, portable conformance kit, embargo/concurrency policy (`ADR-0018`), and `capa_history` / schema spec-sync (`REQ-031`). | `REQ-001`, `REQ-002`, `REQ-004`, `REQ-005`, `REQ-006`, `REQ-007`, `REQ-008`, `REQ-010`, `REQ-012`, `REQ-013`, `REQ-015`, `REQ-018`, `REQ-019`, `REQ-021`, `REQ-022`, `REQ-023`, `REQ-024`, `REQ-025`, `REQ-026`, `REQ-027`, `REQ-028`, `REQ-029`, `REQ-030`, `REQ-031` |
 | **Transition** | SHA-256 GitHub Actions compatibility, automated Pages publishing, stage-gated SemVer release progression (`0.0.x` → `0.1.0` → `1.0.0`), and polyglot clean-room adoption spec/runner with RTM drift checks (`REQ-032`, `REQ-033`). | `REQ-003`, `REQ-009`, `REQ-011`, `REQ-032`, `REQ-033` |
 
@@ -27,4 +27,4 @@ Every requirement in [`requirements.ears.jsonl`](requirements.ears.jsonl) MUST:
 
 ## 4. Requirements Summary
 
-See [`requirements.ears.jsonl`](requirements.ears.jsonl) for the canonical 33 requirements (`REQ-001` through `REQ-033`) and [`../tp/TP-tryavarta.md`](../tp/TP-tryavarta.md) for their verification oracles.
+See [`requirements.ears.jsonl`](requirements.ears.jsonl) for the canonical 34 requirements (`REQ-001` through `REQ-034`) and [`../tp/TP-tryavarta.md`](../tp/TP-tryavarta.md) for their verification oracles.

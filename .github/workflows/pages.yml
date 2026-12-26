@@ -33,6 +33,7 @@ jobs:
           cp docs/enterprise_verification_engineering.html _site/enterprise_verification_engineering.html
           cp docs/enterprise_verification_engineering.html _site/index.html
           cp docs/dashboard.html _site/dashboard.html
+          cp docs/hybrid-mdsd-intent-first.html _site/hybrid-mdsd-intent-first.html
           cp docs/agent-implementation-guide.md _site/agent-implementation-guide.md
           cp docs/rfd-summary.md _site/rfd-summary.md
           cp docs/og-preview.png _site/og-preview.png

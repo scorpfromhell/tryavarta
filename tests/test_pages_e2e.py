@@ -189,12 +189,53 @@ def main() -> int:
                     assert not sql_errors, f"SQL console error:\n{sql_errors}"
 
             assert not page_errors, f"Dashboard pageerrors: {page_errors}"
+
+            # 3. Verify Hybrid MDSD + Intent-First + UGT/CAPA Explainer (REQ-034 / TC-034)
+            page.goto(f"{base_url}/docs/hybrid-mdsd-intent-first.html", wait_until="domcontentloaded")
+            assert page.locator('a[href="enterprise_verification_engineering.html"]').first.is_visible(), (
+                "Back-link to RFD explainer missing on hybrid explainer"
+            )
+            assert page.locator('a[href="dashboard.html"]').first.is_visible(), (
+                "Observatory link missing on hybrid explainer"
+            )
+            assert page.locator('a[href="https://github.com/scorpfromhell/SDD"]').first.is_visible(), (
+                "scorpfromhell/SDD link missing on hybrid explainer"
+            )
+            assert page.locator(
+                'a[href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md"]'
+            ).first.is_visible(), "clean-room-regen-plan.md link missing on hybrid explainer"
+
+            # Exercise interactive 3-layer SVG inspector
+            page.locator('.layer-node[data-layer="layer-c"]').click()
+            assert "regenerable" in page.locator("#insp-badge").inner_text().lower(), "Layer C inspector failed to update"
+            page.locator('.layer-node[data-layer="capa"]').click()
+            assert "capa" in page.locator("#insp-title").inner_text().lower(), "CAPA inspector failed to update"
+
+            # Exercise drift/regeneration scenario simulator
+            page.locator("#sc-missing-rule").click()
+            assert "incomplete spec" in page.locator("#sim-desc").inner_text().lower(), "Missing-rule scenario failed to render"
+            page.locator("#sc-dangling-rtm").click()
+            assert page.locator("#sim-stage-strip .sim-stage").count() == 5, "Expected 5 simulator stage cards"
+
+            # Exercise pass/fail outcome rollout toggle
+            page.locator("#toggle-fail").click()
+            assert "deferred honestly" in page.locator("#outcome-panel").inner_text().lower(), "Fail outcome toggle failed"
+            page.locator("#toggle-pass").click()
+            assert "clean_room_ready" in page.locator("#outcome-panel").inner_text(), "Pass outcome toggle failed"
+
+            # Exercise copy prompt control
+            page.locator("#btn-copy-kickoff").click()
+            page.wait_for_timeout(150)
+            copy_label = page.locator("#btn-copy-kickoff").inner_text().strip()
+            assert copy_label in {"Copied!", "Copy Prompt", "Copy failed"}, f"Unexpected copy button label: {copy_label!r}"
+
+            assert not page_errors, f"Hybrid explainer pageerrors: {page_errors}"
             browser.close()
     finally:
         server.shutdown()
         server.server_close()
 
-    print("E2E Pages verification passed (explainer + dashboard + generative UI drawer).")
+    print("E2E Pages verification passed (explainer + dashboard + generative UI drawer + hybrid MDSD explainer).")
     return 0
 
 
