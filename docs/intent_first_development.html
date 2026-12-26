@@ -1251,29 +1251,35 @@
       </div>
     </section>
 
-    <!-- SECTION 5: Reproducible Kickoff Prompt -->
+    <!-- SECTION 5: Reusable Clean-Room Drill Template -->
     <section class="band" id="kickoff">
       <div class="container">
         <div class="sec-kicker">Reproduce or Adapt</div>
-        <h2>Copy-Paste Kickoff Prompt</h2>
+        <h2>Reusable Clean-Room Drill Prompt</h2>
         <p class="sec-lead">
-          Matches Section 7 of <a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer"><code>experiments/clean-room-regen-plan.md</code></a>. Re-run this drill yourself (or adapt it to a second candidate such as <code>scripts/session_context.py</code>) with cross-family models to test generalization.
+          Adapted from the completed pilot (<a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer"><code>experiments/clean-room-regen-plan.md</code></a> &middot; historical §7 preserved there). Paste this into a fresh session to re-test <code>scripts/check_commit_msg.py</code> with cross-family models or drill a new <code>regen_tier: "clean_room_ready"</code> candidate such as <code>scripts/session_context.py</code>.
         </p>
 
         <div class="code-shell">
           <div class="code-head">
-            <span>experiments/clean-room-regen-plan.md &middot; Section 7</span>
+            <span>Reusable Clean-Room Regeneration Template (ADR-0019)</span>
             <button type="button" class="copy-btn" data-copy-target="kickoff-prompt" id="btn-copy-kickoff">Copy Prompt</button>
           </div>
-          <pre id="kickoff-prompt">Execute experiments/clean-room-regen-plan.md on scorpfromhell/tryavarta:
-1. Fetch latest main and tags (git fetch --tags origin), create branch exp/clean-room-regen-check-commit-msg,
-   and record the Intent-First checkpoint (UGT red_team_experiment, ADR-0019 Proposed, next REQ/TC proposed).
-2. Strictly blind the clean-room generator from scripts/check_commit_msg.py, git history, and tests/exp_*.py;
-   run 2 independent regenerations from the spec/UGT pack alone.
-3. Verify both in isolated temp copies against exp_b, exp_d, held-out probes, and exp_e (noting any snippet vs.
-   behavioral coupling). Triage any real failure as a spec/oracle gap via UGT/CAPA before regenerating.
-4. Report exact empirical results; if successful, follow Section 5 to roll it into the dogfooding setup via
-   Pass 1 -&gt; green CI -&gt; Pass 2.</pre>
+          <pre id="kickoff-prompt">Run a clean-room regeneration drill on &lt;repo&gt; for &lt;target-module&gt; (regen_tier: "clean_room_ready"):
+1. Ensure full Git history and tags (`git fetch --unshallow --tags origin` if shallow, else `git fetch --tags origin`).
+   Create a branch `exp/clean-room-regen-&lt;module&gt;` and record an Intent-First checkpoint (UGT `red_team_experiment`
+   in `shadow_trial` with `honest_absence_flag: true`, next Proposed ADR if needed, and next proposed REQ/TC).
+2. Strictly blind the clean-room generator(s) from `&lt;target-module&gt;`, Git history on that file, and test source code.
+   Run at least 2 independent cold regenerations (ideally cross-family models) from durable specs, relevant UGT/CAPA
+   records (`capa_history`), and the public interface signature alone — including target runtime version constraints.
+3. Verify every candidate in isolated temp copies with zero hand edits against:
+   - Behavioral boundary and red-team suites (never literal error-phrasing assertions)
+   - AST-based mutation testing (never exact snippet/variable-name replacement)
+   - Held-out adversarial probes + subprocess CLI exit-code checks on the exact target runtime version
+4. Triage every real failure as a spec/oracle gap via UGT/CAPA first (`capa_history` preserved when reopening or
+   re-pinning `evidence_hashes` on any promoted record), tighten Layer B specs/oracles, and regenerate cold.
+5. Report exact empirical results (including model diversity and blinding limits) and roll out any passing changes
+   via Pass 1 -&gt; green CI -&gt; Pass 2.</pre>
         </div>
       </div>
     </section>

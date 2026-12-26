@@ -630,7 +630,7 @@
       "type": "artifact",
       "label": "docs/intent_first_development.html",
       "path": "docs/intent_first_development.html",
-      "sha256": "36f220f80caaf2f4e2fe1b3a0589c789408bb333da9a6b9e52a31d20fac34709",
+      "sha256": "cae81414ddf80c2c5e14f30c48799446360a1c52291d6da936649260cd04de6c",
       "valid_from_commit": "baaabeb7613fc813a794903fdabb23d14133892a68067dc2f79cd5771507ae6d",
       "valid_from": "2026-12-26T13:47:19Z"
     },
@@ -720,7 +720,7 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "7d455496cd3983d6afb86d860d356335412889d7b7841ce178c3b5a125455a9e",
+      "sha256": "09223395c51c3453b56059363592a898ddb4c296d9d144a2ae848ec30418a1d7",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -729,7 +729,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "5ccc719ba04cf981a0357f962d40469f12812e5a11bf6a39f661a88f75fee312",
+      "sha256": "29ce557151dbf4cb5a96bcee90c3f1c1f6b58d21b2e9a399f24d2158d712fbbd",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -1044,7 +1044,7 @@
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "a67d638a9ffe9258199172f9de826ccf98de9662628799208e5ed3a1bf4bfe46",
+      "sha256": "0962c02e6b0f3ca6062439519f0c7cc53185bcc45c9e7630474a03562747af93",
       "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78",
       "valid_from": "2026-12-22T14:36:13Z"
     },
@@ -1107,7 +1107,7 @@
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-26-002.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-26-002.jsonl",
-      "sha256": "a4bfe71345f63b9dd625a6e8da7520f284191d54d0e13d2ade8358ac41dd0df4",
+      "sha256": "172bc718893d63965ebc22ee9723b0459db2b5ffb887a3e44be9ae151f9087f9",
       "valid_from_commit": "d3c7af4ce82c6004e78f4460ea6244593bb5415e661ee9d6e6355e2411c03e6c",
       "valid_from": "2026-12-26T14:37:32Z"
     },
@@ -2208,7 +2208,7 @@
       "label": "TRN-2026-12-26-002 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-26-002.jsonl",
       "status": "completed",
-      "sha256": "a4bfe71345f63b9dd625a6e8da7520f284191d54d0e13d2ade8358ac41dd0df4",
+      "sha256": "172bc718893d63965ebc22ee9723b0459db2b5ffb887a3e44be9ae151f9087f9",
       "valid_from": "2026-12-26T14:37:32Z",
       "valid_from_commit": "d3c7af4ce82c6004e78f4460ea6244593bb5415e661ee9d6e6355e2411c03e6c"
     },
