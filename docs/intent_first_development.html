@@ -1202,6 +1202,47 @@
           </table>
         </div>
 
+        <div class="card" style="margin-bottom: 1.2rem; overflow-x: auto;">
+          <span class="card-meta meta-emerald">Pilot #2 Completed &middot; <code>scripts/session_context.py</code> (<code>ADR-0020</code> / <code>UGT-TRV-029</code>)</span>
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 0.55rem;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border); text-align: left;">
+                <th style="padding: 0.45rem 0.5rem;">Run</th>
+                <th style="padding: 0.45rem 0.5rem;"><code>exp_k</code> (14 CLI Checks)</th>
+                <th style="padding: 0.45rem 0.5rem;">Key Empirical Finding</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 0.45rem 0.5rem;">Original (<code>session_context.py</code>)</td>
+                <td style="padding: 0.45rem 0.5rem;"><code>14/14</code></td>
+                <td style="padding: 0.45rem 0.5rem;">Baseline reference</td>
+              </tr>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 0.45rem 0.5rem;">Wave 1 Run 1 <em>(pre-LLD &sect;4)</em></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>9/14</code></td>
+                <td style="padding: 0.45rem 0.5rem;">Guessed <code>hookSpecificOutput</code>, appended warning, crashed on <code>LC_ALL=C</code> (<code>ensure_ascii=False</code>)</td>
+              </tr>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 0.45rem 0.5rem;">Wave 1 Run 2 <em>(pre-LLD &sect;4)</em></td>
+                <td style="padding: 0.45rem 0.5rem;"><code>10/14</code></td>
+                <td style="padding: 0.45rem 0.5rem;">Guessed <code>hookSpecificOutput</code>, checked <code>Path(__file__).parent.parent</code> instead of process <code>cwd</code></td>
+              </tr>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 0.45rem 0.5rem;"><strong>Wave 2 Run 1</strong> <em>(LLD &sect;4 alone)</em></td>
+                <td style="padding: 0.45rem 0.5rem;"><strong><code>14/14</code></strong></td>
+                <td style="padding: 0.45rem 0.5rem;">Zero hand edits; CI run <code>51972372108</code> green</td>
+              </tr>
+              <tr>
+                <td style="padding: 0.45rem 0.5rem;"><strong>Wave 2 Run 2</strong> <em>(LLD &sect;4 alone)</em></td>
+                <td style="padding: 0.45rem 0.5rem;"><strong><code>14/14</code></strong></td>
+                <td style="padding: 0.45rem 0.5rem;">Zero hand edits; adds 5s timeout &amp; binary stdin drain</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.6rem; margin-bottom: 0;">Honest scope: orchestrator viewed <code>session_context.py</code> in an earlier turn while all 4 regenerating subagents stayed 100% blind (zero tool calls); same model family (<code>inherit</code>).</p>
+        </div>
+
         <div class="card" style="margin-bottom: 1.2rem;">
           <span class="card-meta meta-amber">What Actually Broke (4 Empirical Lessons)</span>
           <ul class="check-list">
@@ -1257,7 +1298,7 @@
         <div class="sec-kicker">Reproduce or Adapt</div>
         <h2>Reusable Clean-Room Drill Prompt</h2>
         <p class="sec-lead">
-          Adapted from the completed pilot (<a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer"><code>experiments/clean-room-regen-plan.md</code></a> &middot; historical §7 preserved there). Paste this into a fresh session to re-test <code>scripts/check_commit_msg.py</code> with cross-family models or drill a new <code>regen_tier: "clean_room_ready"</code> candidate such as <code>scripts/session_context.py</code>.
+          Adapted from the completed pilot (<a href="https://github.com/scorpfromhell/tryavarta/blob/main/experiments/clean-room-regen-plan.md" target="_blank" rel="noopener noreferrer"><code>experiments/clean-room-regen-plan.md</code></a> &middot; historical §7 preserved there). Paste this into a fresh session to re-test <code>scripts/check_commit_msg.py</code> with cross-family models or re-test <code>scripts/session_context.py</code> (completed Pilot #2) or drill a new <code>regen_tier: "clean_room_ready"</code> candidate.
         </p>
 
         <div class="code-shell">
@@ -1356,10 +1397,10 @@
           badgeClass: "meta-indigo",
           title: "Bounded Regenerable Modules (Blinded)",
           desc: "Small, isolated, pure-logic modules with clean public signatures and zero hidden external side effects. Treated as disposable implementations compiled by an AI agent from Layer B without reading old source code or test suites.",
-          files: "Pilot target: <code>scripts/check_commit_msg.py</code> (78 lines, stdlib only). Future candidate: <code>scripts/session_context.py</code>.",
+          files: "Completed pilots: <code>scripts/check_commit_msg.py</code> (<code>ADR-0019</code>) &amp; <code>scripts/session_context.py</code> (<code>ADR-0020</code>, stdlib only).",
           drift: "Every regeneration is verified cold in a temp repo copy against independent Layer B oracles before anything touches <code>main</code>.",
           regen: "High ephemerality candidate—2 independent cold runs test determinism vs. hidden spec ambiguity.",
-          note: "Pilot <code>scripts/check_commit_msg.py</code> earned <code>regen_tier: \"clean_room_ready\"</code> after Wave 3 passed 100% (<code>ADR-0019</code> Accepted, CI run <code>51964328926</code>)."
+          note: "Both <code>scripts/check_commit_msg.py</code> (<code>ADR-0019</code>, run <code>51964328926</code>) and <code>scripts/session_context.py</code> (<code>ADR-0020</code>, run <code>51972372108</code>) earned <code>regen_tier: \"clean_room_ready\"</code>."
         },
         "layer-a": {
           badge: "Layer A · Pure MDSD",
