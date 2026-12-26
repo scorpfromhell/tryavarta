@@ -70,7 +70,7 @@ Whenever a chat session introduces or revises an architectural, schema, governan
 Whenever you encounter a bug, spec drift, CI/infra failure, broken binding, missing documentation, or recurring friction:
 1. Check [`ugt/ledger.jsonl`](ugt/ledger.jsonl) for an existing record covering the same root cause.
 2. **Upsert (no duplicate IDs or sibling root-cause splits):**
-   - Update an existing matching `id` in place (advancing `status`: `signal_capture` -> `proposal_review` -> `shadow_trial` -> `promoted`, updating `outer_loop_fix`, `attestation_ref`, `session_ids`, `related_adrs`, `related_artifacts`). **Even if a matching record is already `promoted`, if a new failure exposes an incomplete Preventive Action for the same systemic root cause, reopen and update that existing record in place (`status: "shadow_trial"`) rather than inserting a sibling ID.**
+   - Update an existing matching `id` in place (advancing `status`: `signal_capture` -> `proposal_review` -> `shadow_trial` -> `promoted`, updating `outer_loop_fix`, `attestation_ref`, `session_ids`, `related_adrs`, `related_artifacts`). **Even if a matching record is already `promoted`, if a new failure exposes an incomplete Preventive Action for the same systemic root cause, reopen and update that existing record in place (`status: "shadow_trial"`) rather than inserting a sibling ID — and append the prior cycle (RCA/CA/PA/VoE/`attestation_ref`/`reopened_reason`) to `capa_history` before overwriting `capa` (enforced by [`scripts/guard_commit.py`](scripts/guard_commit.py)).**
    - Otherwise append the next sequential ID (`UGT-TRV-007`, ...) with `app_id: "APP-TRYAVARTA-REPO"`.
 3. Use one of the 7 schema categories (`architecture_design_gap`, `ui_design_fidelity_gap`, `data_contract_gap`, `harness_verification_gap`, `pipeline_infra_gap`, `security_compliance_gap`, `brownfield_undocumented_behavior`).
 4. **Honest Absence Rule — Never Fabricate Receipts:**
@@ -106,7 +106,7 @@ Before committing **any** change:
 - Remember: **repo-level hooks are seatbelts, not locks.** Protected CI ([`.github/workflows/verify.yml`](.github/workflows/verify.yml)) and human PR review enforce promotion authority across the Neurosymbolic Airlock.
 
 ### 9. Versioning & Release Plan (SemVer)
-- **RFD stage (current):** `0.0.x` (initial release `v0.0.1`, current `v0.0.5`).
+- **RFD stage (current):** `0.0.x` (initial release `v0.0.1`, current `v0.0.6`). Always run `git fetch --tags origin` (or `python3 scripts/verify_repo.py --check-remote-tags`) before checking the latest `v*` tag or proposing a release bump (`UGT-TRV-014`).
 - **RFC stage:** `0.1.0` (`0.x.y`) once normative RFC specs start.
 - **Formalized stage:** `1.0.0`+ when schemas and framework are formalized.
 - See [`adrs/ADR-0008-semver-release-lifecycle.md`](adrs/ADR-0008-semver-release-lifecycle.md).

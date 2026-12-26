@@ -273,7 +273,7 @@ def _check_hook_configs() -> None:
     print(f"OK .github/hooks/tryavarta-hooks.json ({len(hooks_obj)} event(s))")
 
 
-def verify(require_jsonschema: bool = False) -> None:
+def verify(require_jsonschema: bool = False, check_remote_tags: bool = False) -> None:
     # 1. Honest absence: fail closed if any required file is missing.
     for rel in REQUIRED_FILES:
         if not (REPO_ROOT / rel).is_file():
@@ -688,7 +688,39 @@ def verify(require_jsonschema: bool = False) -> None:
         assert readme_tag in agents_text, (
             f"agents.md is missing version tag {readme_tag!r} (UGT-TRV-014)"
         )
-        print(f"OK SemVer tag parity ({readme_tag} {tag_mode} in README.md & agents.md)")
+        rfd_summary_text = (REPO_ROOT / "docs/rfd-summary.md").read_text(encoding="utf-8")
+        assert readme_tag in rfd_summary_text, (
+            f"docs/rfd-summary.md is missing version tag {readme_tag!r} (UGT-TRV-014)"
+        )
+        guide_ver_text = (REPO_ROOT / "docs/agent-implementation-guide.md").read_text(encoding="utf-8")
+        assert readme_tag[1:] in guide_ver_text, (
+            f"docs/agent-implementation-guide.md is missing version {readme_tag[1:]!r} (UGT-TRV-014)"
+        )
+        html_ver_text = (REPO_ROOT / "docs/enterprise_verification_engineering.html").read_text(encoding="utf-8")
+        assert f"RFD {readme_tag}" in html_ver_text, (
+            f"docs/enterprise_verification_engineering.html is missing 'RFD {readme_tag}' (UGT-TRV-014)"
+        )
+        if check_remote_tags:
+            rem_res = subprocess.run(
+                ["git", "ls-remote", "--tags", "origin", "refs/tags/v*"],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                timeout=15,
+            )
+            assert rem_res.returncode == 0, f"git ls-remote --tags origin failed: {rem_res.stderr.strip()}"
+            local_tags = {t.strip() for t in tag_res.stdout.splitlines() if t.strip()}
+            remote_tags = set()
+            for line in rem_res.stdout.splitlines():
+                parts = line.split()
+                if len(parts) == 2 and parts[1].startswith("refs/tags/") and not parts[1].endswith("^{}"):
+                    remote_tags.add(parts[1].removeprefix("refs/tags/"))
+            missing_locally = sorted(remote_tags - local_tags)
+            assert not missing_locally, (
+                f"Local tags are stale! Missing remote tag(s) {missing_locally}; run `git fetch --tags origin` (UGT-TRV-014)"
+            )
+        remote_note = ", remote tags synced" if check_remote_tags else ""
+        print(f"OK SemVer tag parity ({readme_tag} {tag_mode} in README.md, agents.md, rfd-summary.md, guide & explainer{remote_note})")
 
     # 14. Fail closed on case-insensitive path collisions across the repo (macOS/Windows safety).
     seen_lower: dict[str, str] = {}
@@ -958,8 +990,13 @@ def main() -> int:
         action="store_true",
         help="Fail closed if the jsonschema package is not installed.",
     )
+    parser.add_argument(
+        "--check-remote-tags",
+        action="store_true",
+        help="Fail closed if local v* git tags lag behind origin (UGT-TRV-014).",
+    )
     args = parser.parse_args()
-    verify(require_jsonschema=args.require_jsonschema)
+    verify(require_jsonschema=args.require_jsonschema, check_remote_tags=args.check_remote_tags)
     return 0
 
 

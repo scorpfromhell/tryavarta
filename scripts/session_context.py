@@ -17,7 +17,8 @@ MESSAGE = (
     "honest_absence_flag=true + attestation_ref=null when unverified). "
     "(4) Update `world-graph/rtm.jsonl` and run `python3 scripts/build_world_graph.py --write` + "
     "`python3 scripts/verify_repo.py` before committing. "
-    "(5) Never use `--no-verify`; write detailed commit messages; use SHA-256-capable Node 24 Actions (checkout@v7)."
+    "(5) Never use `--no-verify`; write detailed commit messages; use SHA-256-capable Node 24 Actions (checkout@v7). "
+    "(6) Run `git fetch --tags origin` (or `verify_repo.py --check-remote-tags`) before reading latest `v*` tag or proposing any release bump (UGT-TRV-014)."
 )
 
 
