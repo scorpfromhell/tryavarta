@@ -22,7 +22,9 @@ jobs:
           python-version: "3.12"
 
       - name: Run clean-room contract probes & subprocess CLI exit checks
-        run: python tests/exp_j_clean_room_contract.py --strict
+        run: |
+          python tests/exp_j_clean_room_contract.py --strict
+          python tests/exp_k_session_context_contract.py --strict
 
       - name: Run boundary exhaustion, red-team & AST mutation checks
         run: |
