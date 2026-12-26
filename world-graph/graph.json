@@ -634,6 +634,13 @@
       "valid_from": "2026-12-22T13:26:29Z"
     },
     {
+      "id": "artifact:experiments/clean-room-regen-plan.md",
+      "type": "artifact",
+      "label": "experiments/clean-room-regen-plan.md",
+      "path": "experiments/clean-room-regen-plan.md",
+      "sha256": "e01ced4b9d7d5599628dff4e9dc6c154868dca2d0407387c386fa4abff733acf"
+    },
+    {
       "id": "artifact:experiments/pdd-kit-csharp-pilot/PromotionPolicy.cs",
       "type": "artifact",
       "label": "experiments/pdd-kit-csharp-pilot/PromotionPolicy.cs",
@@ -674,7 +681,7 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "ea61c6693d628084f3eed8369950fa66650c821835ee716c090892f76cdf2b03",
+      "sha256": "0b4073fe6a19fb46ec5be88a52aa6fe6001dd1996cf2bf969a52ff8231a7fe0e",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -683,7 +690,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "75da4e45a2ba6be400c65132dd79374ccbea278cc670ad69dbf701488088a8a8",
+      "sha256": "8fef9a04c5e62be69d341b753442ca653bf2b95915b245ac4db547b30e87e910",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -989,7 +996,7 @@
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "fb6b86120ff7fd99b0c5b6391a5d15ff88484b9e6678fbb1f93c4fd94864ada7",
+      "sha256": "7af71adba831ca7ab560932f3ee4a8433ced642c50618a435fadfb89e9ba8205",
       "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78",
       "valid_from": "2026-12-22T14:36:13Z"
     },
@@ -1043,7 +1050,7 @@
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-26-001.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-26-001.jsonl",
-      "sha256": "8e389407804ed2d66f88455d965349a9ccde816bb3d82122ac67712a7b3a703a",
+      "sha256": "696a80518e89a8d24e52693e52db0ca4f5406e4c55642713d861fde32c8bd7d7",
       "valid_from_commit": "c1267e04f626175a818459a05585d044e040d45b244fc3b538a06b3967ca8b1c",
       "valid_from": "2026-12-26T04:36:41Z"
     },
@@ -2079,7 +2086,7 @@
       "label": "TRN-2026-12-26-001 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-26-001.jsonl",
       "status": "completed",
-      "sha256": "8e389407804ed2d66f88455d965349a9ccde816bb3d82122ac67712a7b3a703a",
+      "sha256": "696a80518e89a8d24e52693e52db0ca4f5406e4c55642713d861fde32c8bd7d7",
       "valid_from": "2026-12-26T04:36:41Z",
       "valid_from_commit": "c1267e04f626175a818459a05585d044e040d45b244fc3b538a06b3967ca8b1c"
     },
@@ -8645,11 +8652,11 @@
     }
   ],
   "summary": {
-    "node_count": 274,
+    "node_count": 275,
     "edge_count": 906,
     "nodes_by_type": {
       "adr": 18,
-      "artifact": 99,
+      "artifact": 100,
       "check": 43,
       "commit": 48,
       "requirement": 33,
