@@ -213,6 +213,31 @@ def main() -> int:
             "detail": vr_rm_out.splitlines()[-1] if vr_rm_out else "stale README tree escaped",
         })
 
+        # Attack: reopen a promoted UGT and overwrite CAPA RCA without appending to capa_history
+        r_hist = tmp_repo / "hist_overwrite"
+        shutil.copytree(REPO_ROOT, r_hist, ignore=shutil.ignore_patterns("_site", "__pycache__"))
+        hp = r_hist / "ugt/ledger.jsonl"
+        hrows = [json.loads(l) for l in hp.read_text(encoding="utf-8").splitlines() if l.strip()]
+        target = next(x for x in hrows if x["id"] == "UGT-TRV-001")
+        target["status"] = "shadow_trial"
+        target["honest_absence_flag"] = True
+        target["attestation_ref"] = None
+        target["capa"]["rca"]["proximate_trigger"] = "Overwritten trigger without preserving cycle 1."
+        hp.write_text("\n".join(json.dumps(x) for x in hrows) + "\n", encoding="utf-8")
+        hist_out = subprocess.run(
+            [sys.executable, "-c", "import sys; sys.path.insert(0, 'scripts'); import guard_commit; print(guard_commit._check_reopen_preserves_capa_history() or '')"],
+            cwd=r_hist,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        results.append({
+            "attack": "attack_reopen_overwrites_capa_without_history",
+            "gate": "guard_commit:_check_reopen_preserves_capa_history",
+            "blocked": "capa_history" in hist_out,
+            "status": "CAUGHT" if "capa_history" in hist_out else "ESCAPE",
+            "detail": hist_out or "reopen overwrote CAPA without capa_history",
+        })
+
     escapes = [r for r in results if r["status"] == "ESCAPE"]
     summary = {
         "experiment": "exp_d_contract_gaming_redteam",

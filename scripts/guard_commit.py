@@ -401,6 +401,10 @@ def main() -> int:
     if sib_err:
         return _emit(args.agent, sib_err)
 
+    hist_err = _check_reopen_preserves_capa_history()
+    if hist_err:
+        return _emit(args.agent, hist_err)
+
     return _emit(args.agent, None)
 
 
@@ -482,6 +486,49 @@ def _check_drift_commit_updates_ledger(commit_msg: str, *, ledger_dirty: bool) -
         "and does not modify ugt/ledger.jsonl. Reopen the matching UGT record in place with CAPA "
         "(do not merely cite an unrelated/closed UGT-TRV-XXX ID in the commit body)."
     )
+
+
+def _check_reopen_preserves_capa_history() -> str | None:
+    """Prevent overwriting a promoted UGT record's prior CAPA cycle without appending it to capa_history."""
+    head_show = subprocess.run(
+        ["git", "show", "HEAD:ugt/ledger.jsonl"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if head_show.returncode != 0:
+        return None
+    head_by_id = {
+        rec["id"]: rec
+        for line in head_show.stdout.splitlines()
+        if line.strip()
+        for rec in (json.loads(line),)
+    }
+    cur_path = REPO_ROOT / "ugt/ledger.jsonl"
+    if not cur_path.is_file():
+        return None
+    for line in cur_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        cur = json.loads(line)
+        rid = cur.get("id")
+        old = head_by_id.get(rid)
+        if not old or old.get("status") != "promoted":
+            continue
+        old_trig = ((old.get("capa") or {}).get("rca") or {}).get("proximate_trigger")
+        cur_trig = ((cur.get("capa") or {}).get("rca") or {}).get("proximate_trigger")
+        reopened = cur.get("status") != "promoted"
+        trigger_replaced = old_trig is not None and cur_trig != old_trig
+        if reopened or trigger_replaced:
+            old_hist = old.get("capa_history") or []
+            cur_hist = cur.get("capa_history") or []
+            if len(cur_hist) <= len(old_hist):
+                return (
+                    f"Tryāvarta capa_history PA: promoted {rid} was reopened or had its CAPA RCA replaced "
+                    f"without appending the prior cycle to `capa_history` (was {len(old_hist)}, got {len(cur_hist)}). "
+                    "Preserve the previous RCA/CA/PA/VoE/attestation_ref in `capa_history` before overwriting `capa`."
+                )
+    return None
 
 
 if __name__ == "__main__":
