@@ -18,6 +18,8 @@
 ```text
 <your-repo>/
 ├── agents.md                     # Lowercase agent contract (no parallel AGENTS.md)
+├── SECURITY.md                   # Embargoed-finding stop rule (overrides public UGT logging)
+├── conformance/                  # Portable CLEAN_ROOM_SPEC.md + run_conformance.py
 ├── .githooks/                    # Optional local pre-commit & commit-msg seatbelts
 ├── .github/workflows/verify.yml  # Independent Middle Loop CI (fetch-depth: 0)
 ├── schemas/                      # Draft 2020-12 JSON Schemas for ledgers
@@ -74,6 +76,7 @@
 ---
 
 ## 4. Reference Links in This Repository
+* **Clean-Room Adoption Spec & Agent Prompt:** [`../conformance/CLEAN_ROOM_SPEC.md`](../conformance/CLEAN_ROOM_SPEC.md) · Runner: [`../conformance/run_conformance.py`](../conformance/run_conformance.py)
 * Interactive RFD Explainer: [`enterprise_verification_engineering.html`](enterprise_verification_engineering.html)
 * Live Telemetry & Kellogg ROI Observatory: [`dashboard.html`](dashboard.html)
-* Dogfooding Contract: [`../agents.md`](../agents.md) · Contribution Loop: [`../CONTRIBUTING.md`](../CONTRIBUTING.md)
+* Dogfooding Contract: [`../agents.md`](../agents.md) · Disclosure Policy: [`../SECURITY.md`](../SECURITY.md) · Contribution Loop: [`../CONTRIBUTING.md`](../CONTRIBUTING.md)

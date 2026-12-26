@@ -79,6 +79,7 @@ REQUIRED_FILES = (
     "tests/exp_d_contract_gaming_redteam.py",
     "SECURITY.md",
     "conformance/README.md",
+    "conformance/CLEAN_ROOM_SPEC.md",
     "conformance/run_conformance.py",
     "tests/exp_e_mutation_testing.py",
     "tests/exp_f_cross_runtime_fuzz.py",

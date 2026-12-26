@@ -12,8 +12,14 @@ Zero-dependency conformance runner ([`run_conformance.py`](run_conformance.py)) 
    - Mutates a copy to forge a `promoted` UGT with `pending` VoE -> **must fail**.
    - Mutates a copy to forge an `in_session_summary` transcript falsely claiming `native_transcript_available: true` -> **must fail**.
 
-## Usage
+## Clean-Room Adoption & Usage
+
+Implementing this dogfooding setup in your own repository (in any language)? Start with the standalone specification and copy-paste agent prompt in [`CLEAN_ROOM_SPEC.md`](CLEAN_ROOM_SPEC.md).
 
 ```bash
+# Self-check this repository
 python3 conformance/run_conformance.py --repo . --strict
+
+# Check your own clean-room implementation in another repository
+python3 /path/to/tryavarta/conformance/run_conformance.py --repo /path/to/your-repo --strict
 ```
