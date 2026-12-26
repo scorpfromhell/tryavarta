@@ -3,7 +3,7 @@
 > Template: **MADR 4.0 Minimal** ([adr.github.io/madr](https://adr.github.io/madr/)) + Tryāvarta World Graph metadata.  
 > Accepted ADRs are **immutable**; supersede via a new ADR with `supersedes` / `superseded_by` in [`adrs/index.jsonl`](index.jsonl).
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-26
 - **Decision Makers:** scorpfromhell, Antigravity
 - **Session:** `TRN-2026-12-26-001`
@@ -45,4 +45,4 @@ Chosen option: **"Adopt the full pack (Experiments E–I) clean-room via Shadow 
 ## Confirmation
 
 * **Verifying Oracle(s):** [`scripts/verify_repo.py`](../scripts/verify_repo.py), [`tests/exp_e_mutation_testing.py`](../tests/exp_e_mutation_testing.py), [`tests/exp_f_cross_runtime_fuzz.py`](../tests/exp_f_cross_runtime_fuzz.py), [`tests/exp_g_evidence_freshness.py`](../tests/exp_g_evidence_freshness.py), [`conformance/run_conformance.py`](../conformance/run_conformance.py), [`tests/exp_i_concurrency_model.py`](../tests/exp_i_concurrency_model.py), `REQ-026`..`REQ-030`, `TC-026`..`TC-030`.
-* **CI Evidence:** Pending Pass 1 experimental results and Pass 2 Middle Loop CI verification (`honest_absence_flag: true`).
+* **CI Evidence:** Verified green in GitHub Actions run [`51897700782`](https://github.com/scorpfromhell/tryavarta/actions/runs/51897700782) on commit `c1267e04f626175a818459a05585d044e040d45b244fc3b538a06b3967ca8b1c`: `exp_e` `24/24` killed (`M08` oracle masking fixed), `exp_f` `4,000` UGT + `4,000` SQL + `30` ROI batches (`0` mismatches, negative control `490` diffs), `exp_g` claim ladder + SHA-256 freshness (`verify_repo.py` native + negative control caught), `conformance/run_conformance.py` (`0` violations, `4/4` controls), and `exp_i` (`51` reachable states, `0` violations after fixing waiver-expiry-after-promotion, `4/4` mutants caught).
