@@ -9,7 +9,7 @@
 
 | Level | Runner / Environment | Entry Criteria | Exit Criteria |
 |---|---|---|---|
-| **Inner Loop Pre-Commit** | Local `.githooks/pre-commit` & `.agents/hooks.json` | Staged files ready | `verify_repo.py`, `build_world_graph.py --check`, `build_metrics.py --check` exit `0` |
+| **Inner Loop Pre-Commit & Pre-Push** | Local `.githooks/pre-commit`, `.githooks/pre-push` & `.agents/hooks.json` | Staged files / committed `HEAD` ready | `build_metrics.py --check --strict-exact`, `build_agent_runs.py --check --strict-exact`, `verify_repo.py` exit `0` |
 | **Middle Loop Static & Schema** | GitHub Actions `ubuntu-latest` (`verify.yml`, `fetch-depth: 0`) | Push or PR to `main` | `python scripts/verify_repo.py --require-jsonschema` exits `0` |
 | **Middle Loop Browser E2E** | Headless Chromium via Playwright (`tests/test_pages_e2e.py`) | Local HTTP server serving repo | Zero `pageerror`, zero SQL/chat `Error:` lines, KPI & ROI elements populated |
 | **Formal, Boundary & Red-Team CI Gates** | GitHub Actions `verify.yml` running `tests/exp_*.py --strict` + Lean `v4.37.1` (`specs/formal/TryavartaPolicy.lean`) | Promoted under `ADR-0017`, `UGT-TRV-012/022/023/024`; extended under `ADR-0021` Accepted | Zero findings/escapes (`exp_a` 11/11, `exp_b` 31/31, `exp_c --require-lean` 16/16 theorems incl. 2 axiom-free + gate & KADP `#eval` parity, `exp_d` 17/17) |

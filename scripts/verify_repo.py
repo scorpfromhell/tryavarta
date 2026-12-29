@@ -900,17 +900,26 @@ def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr
         assert marker in contrib_text, f"CONTRIBUTING.md missing {marker} reference (UGT-TRV-017)"
 
     hld_text = (REPO_ROOT / "specs/hld/HLD-tryavarta.md").read_text(encoding="utf-8")
-    for marker in ("SECURITY.md", "claim_level", "evidence_hashes"):
-        assert marker in hld_text, f"specs/hld/HLD-tryavarta.md missing {marker} reference (UGT-TRV-017)"
+    for marker in (
+        "SECURITY.md",
+        "claim_level",
+        "evidence_hashes",
+        "ADR-0020",
+        "ADR-0021",
+        "ADR-0022",
+        "handoff/active.jsonl",
+        "cognition_contracts",
+        "--strict-exact",
+        ".githooks/pre-push",
+    ):
+        assert marker in hld_text, f"specs/hld/HLD-tryavarta.md missing {marker} reference (UGT-TRV-017 C5)"
 
     for bridge_rel in (".github/copilot-instructions.md", ".agents/rules/tryavarta.md"):
         bridge_text = (REPO_ROOT / bridge_rel).read_text(encoding="utf-8")
-        assert "SECURITY.md" in bridge_text, (
-            f"{bridge_rel} missing SECURITY.md embargo override (UGT-TRV-017)"
-        )
-        assert "in_session_summary" in bridge_text, (
-            f"{bridge_rel} missing in_session_summary transcript honesty rule (UGT-TRV-017 / UGT-TRV-026)"
-        )
+        for marker in ("SECURITY.md", "in_session_summary", "handoff/active.jsonl", "handoff.py", "--strict-exact", ".githooks/pre-push"):
+            assert marker in bridge_text, (
+                f"{bridge_rel} missing {marker} reference (UGT-TRV-017 C5)"
+            )
 
     explainer_text = (REPO_ROOT / "docs/enterprise_verification_engineering.html").read_text(encoding="utf-8")
     for marker in ("SECURITY.md", "CLEAN_ROOM_SPEC.md"):
@@ -926,16 +935,43 @@ def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr
     assert max_req in tp_text and max_tc in tp_text, (
         f"specs/tp/TP-tryavarta.md lags behind {max_req} / {max_tc} (UGT-TRV-017)"
     )
+    for marker in ("--strict-exact", "build_agent_runs.py", ".githooks/pre-push"):
+        assert marker in tp_text, f"specs/tp/TP-tryavarta.md missing {marker} reference (UGT-TRV-017 C5)"
+    tp_exp_d = set(re.findall(r"exp_d\s+(\d+/\d+)", tp_text))
+    tc031_row = next((r for r in _load_jsonl(REPO_ROOT / "specs/tp/test-cases.jsonl") if r["id"] == "TC-031"), None)
+    if tc031_row and tp_exp_d:
+        tc031_exp_d = set(re.findall(r"exp_d\s+(\d+/\d+)", tc031_row["pass_criteria"]))
+        assert not tc031_exp_d or tc031_exp_d == tp_exp_d, (
+            f"specs/tp/test-cases.jsonl TC-031 exp_d count {tc031_exp_d} drifts from TP-tryavarta.md {tp_exp_d} (UGT-TRV-017 C5)"
+        )
+
+    lld_text = (REPO_ROOT / "specs/lld/LLD-verifier-and-observatory.md").read_text(encoding="utf-8")
+    for marker in ("build_agent_runs.py", "guard_commit.py", ".githooks/pre-push"):
+        assert marker in lld_text, f"specs/lld/LLD-verifier-and-observatory.md missing {marker} reference (UGT-TRV-017 C5)"
+
+    clean_room_text = (REPO_ROOT / "conformance/CLEAN_ROOM_SPEC.md").read_text(encoding="utf-8")
+    for marker in ("error_layer", "handoff/active.jsonl", ".githooks/pre-push"):
+        assert marker in clean_room_text, f"conformance/CLEAN_ROOM_SPEC.md missing {marker} reference (UGT-TRV-017 C5)"
+
     ia_text = (REPO_ROOT / "specs/ui/ia.md").read_text(encoding="utf-8")
     assert max_req in ia_text, f"specs/ui/ia.md lags behind {max_req} (UGT-TRV-017)"
     guide_text = (REPO_ROOT / "docs/agent-implementation-guide.md").read_text(encoding="utf-8")
-    assert "Structural Burden" in guide_text and "Comprehension Tax" in guide_text, (
-        "docs/agent-implementation-guide.md is missing Structural Burden / Comprehension Tax guidance (UGT-TRV-017)"
-    )
-    assert "CLEAN_ROOM_SPEC.md" in guide_text, (
-        "docs/agent-implementation-guide.md missing CLEAN_ROOM_SPEC.md link (UGT-TRV-017)"
-    )
-    print(f"OK Doc & spec ID/count parity ({n_reqs} REQs, {max_req}, {max_tc}, {max_adr}, {max_ugt}; all README ranges & bridge rules; UGT-TRV-017 PA)")
+    for marker in (
+        "Structural Burden",
+        "Comprehension Tax",
+        "CLEAN_ROOM_SPEC.md",
+        "handoff/active.jsonl",
+        "scripts/handoff.py",
+        "cognition_contracts.py",
+        ".githooks/pre-push",
+        "error_layer",
+        "capa_history",
+        "ADR-0020",
+    ):
+        assert marker in guide_text, (
+            f"docs/agent-implementation-guide.md missing {marker} reference (UGT-TRV-017 C5)"
+        )
+    print(f"OK Doc & spec ID/count parity ({n_reqs} REQs, {max_req}, {max_tc}, {max_adr}, {max_ugt}; all README ranges, HLD/LLD/TP/guide/CLEAN_ROOM/bridge rules; UGT-TRV-017 PA)")
 
 
 def _check_python_structural_burden() -> None:

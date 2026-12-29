@@ -13,14 +13,14 @@
 
 | Path | Role |
 | :--- | :--- |
-| `agents.md` | Lowercase repo contract (avoid `AGENTS.md` collisions on macOS/Windows). States: no `--no-verify`, honest absence, Intent-First specs, `Expires: YYYY-MM-DDTHH:MMZ` multi-agent leases, and `git fetch --tags origin` before reading release tags. |
+| `agents.md` | Lowercase repo contract (avoid `AGENTS.md` collisions on macOS/Windows). States: no `--no-verify`, honest absence, Intent-First specs, `Expires: YYYY-MM-DDTHH:MMZ` multi-agent leases (or optional `handoff/active.jsonl`), and `git fetch --tags origin` before reading release tags. |
 | `SECURITY.md` | Embargoed-finding stop rule **overriding** immediate public gap logging for undisclosed security vulnerabilities. |
 | `schemas/ugt-record.schema.json` | Machine-readable schema for UGT records (Draft 2020-12 recommended). |
 | `ugt/ledger.jsonl` | Append-only gap & Intent-First ledger with `signal_source` isolation, CAPA fields, and append-only `capa_history`. |
 | `world-graph/rtm.jsonl` | Requirement Traceability Matrix linking `REQ-*` → code/specs → ADRs/UGTs → verifying checks. |
 | `adrs/index.jsonl` | 1:1 SHA-256 index of Architecture Decision Records (`accepted` ADRs immutable). |
 | `transcripts/index.jsonl` | Session-log index with honest `capture_mode` (`native_runtime_jsonl`, `in_session_verbatim`, or `in_session_summary`) and secret scanning. |
-| **Shared verifier** | One deterministic command run identically in local hooks and CI (auto-detected: `scripts/verify_repo.py`, `scripts/verify.sh`, `verify.ts`, `verify.mjs`, `verify.go`, `verify.rs`, `verify.ps1`, `Makefile`, or pass `--verifier-path`). Zero LLM-as-a-Judge promotion authority. |
+| **Shared verifier** | One deterministic command run identically in local hooks (`pre-commit` + optional `pre-push`, e.g., `.githooks/pre-push`) and CI (auto-detected: `scripts/verify_repo.py`, `scripts/verify.sh`, `verify.ts`, `verify.mjs`, `verify.go`, `verify.rs`, `verify.ps1`, `Makefile`, or pass `--verifier-path`). Zero LLM-as-a-Judge promotion authority. |
 
 ---
 
@@ -39,7 +39,7 @@
 
 **`ugt/ledger.jsonl`** *(includes optional `capa_history` shape for reopened items)*:
 ```json
-{"id":"UGT-001","status":"shadow_trial","signal_source":"external_inspiration","honest_absence_flag":true,"attestation_ref":null,"claim_level":"specified","remaining_assumptions":["Bootstrap pending CI."],"evidence_hashes":{"scripts/verify.sh":"<64-hex-sha256>"},"capa":{"rca":{"proximate_trigger":"Bootstrap","systemic_root_cause":"No shared gate","escaped_gate":"none"},"corrective_action":"Add verifier","preventive_action":"Run verifier in CI","verification_of_effectiveness":{"status":"pending","evidence_ref":null}},"capa_history":[]}
+{"id":"UGT-001","status":"shadow_trial","signal_source":"external_inspiration","honest_absence_flag":true,"attestation_ref":null,"claim_level":"specified","remaining_assumptions":["Bootstrap pending CI."],"evidence_hashes":{"scripts/verify.sh":"<64-hex-sha256>"},"capa":{"rca":{"proximate_trigger":"Bootstrap","systemic_root_cause":"No shared gate","escaped_gate":"none","error_layer":"process_governance"},"corrective_action":"Add verifier","preventive_action":"Run verifier in CI","verification_of_effectiveness":{"status":"pending","evidence_ref":null}},"capa_history":[]}
 ```
 
 **`world-graph/rtm.jsonl`:**
@@ -86,11 +86,12 @@ Implement a clean-room version of the Tryāvarta Three-Loop dogfooding setup in 
    (optional deeper blueprint: https://raw.githubusercontent.com/scorpfromhell/tryavarta/main/docs/agent-implementation-guide.md)
    as a behavioral contract only — write idiomatic code for our stack (no copied files).
 2. Create the 8 minimal artifacts: lowercase agents.md (no --no-verify, honest absence, Intent-First specs,
-   multi-agent Expires: UTC leases, git fetch --tags origin before release checks), SECURITY.md (embargoed-finding
-   stop rule overriding public UGT logging), schemas/ugt-record.schema.json, ugt/ledger.jsonl (signal_source DRE
-   isolation, CAPA, append-only capa_history), world-graph/rtm.jsonl, adrs/index.jsonl, transcripts/index.jsonl
-   (honest capture_mode/verbatim_scope), and ONE shared verifier matching our stack (e.g., scripts/verify_repo.py,
-   scripts/verify.sh, scripts/verify.ts, scripts/verify.go, scripts/verify.rs, or Makefile).
+   multi-agent Expires: UTC leases or optional handoff/active.jsonl, git fetch --tags origin before release checks),
+   SECURITY.md (embargoed-finding stop rule overriding public UGT logging), schemas/ugt-record.schema.json,
+   ugt/ledger.jsonl (signal_source DRE isolation, CAPA with optional error_layer, append-only capa_history),
+   world-graph/rtm.jsonl, adrs/index.jsonl, transcripts/index.jsonl (honest capture_mode/verbatim_scope), and ONE shared
+   verifier matching our stack (e.g., scripts/verify_repo.py, scripts/verify.sh, scripts/verify.ts, scripts/verify.go,
+   scripts/verify.rs, or Makefile) wired into pre-commit/pre-push hooks.
 3. Enforce all 6 invariants from §2 (including a CI Spec-Sync Gate blocking [chore]/[no-spec] waivers on schemas/
    and validating RTM links) and prove your verifier passes §4's 6 controls (including oracle rot and dangling RTM).
 4. Wire the verifier as a required PR check in CI, run it locally, and cite exact output. If available, also run:

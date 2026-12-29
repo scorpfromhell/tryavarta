@@ -18,24 +18,33 @@
 
 ```mermaid
 flowchart LR
+  H(["Human Owner (HITL / HOTL)"])
+  S["Specs & Contracts (SRS · HLD/LLD · ADRs · Schemas · TP/RTM)"]
   subgraph Inner["Inner Loop (Local Authoring)"]
-    A["agents.md + Hooks (.agents/, .github/, .githooks/)"] --> B["Shared Verifier (scripts/verify_repo.py)"]
+    A["agents.md + Hooks (.agents/, .github/, .githooks/ pre-commit & pre-push) + handoff/active.jsonl"] --> B["Shared Verifier (scripts/verify_repo.py)"]
   end
   subgraph Middle["Middle Loop (Independent CI)"]
-    B --> C[".github/workflows/verify.yml (--require-jsonschema)"]
-    C --> D["Playwright Chromium E2E (tests/test_pages_e2e.py)"]
+    B --> C[".github/workflows/verify.yml (--require-jsonschema, --require-lean)"]
+    C --> D["Playwright E2E + exp_a..exp_m --strict + conformance 6/6"]
   end
   subgraph Outer["Outer Loop (Compounding Memory & ROI)"]
-    D --> E["UGT + CAPA (ugt/ledger.jsonl)"]
-    E --> F["World Graph & Metrics (world-graph/graph.json, metrics/change-events.jsonl)"]
-    F --> G["GitHub Pages (Explainer + DuckDB-WASM Observatory)"]
+    D --> E["UGT + CAPA (ugt/ledger.jsonl + capa_history + error_layer)"]
+    E --> F["World Graph & Metrics (world-graph/graph.json, metrics/*.jsonl)"]
+    F --> G["GitHub Pages (Explainers + DuckDB-WASM Observatory)"]
   end
+  H -.->|"Intent & Sign-off"| S
+  S --> A
+  S -.->|"Spec-Sync & Oracles"| C
+  style H fill:#eef2ff,stroke:#4f46e5,stroke-width:2px,stroke-dasharray:5 3,color:#312e81
+  style S fill:#f0f9ff,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
 ```
 
 ## 3. Trust Boundaries & Invariants
 
-1. **Inner → Middle:** Local agents never self-certify. GitHub Actions (`fetch-depth: 0`) re-runs `scripts/verify_repo.py --require-jsonschema`, `tests/test_pages_e2e.py`, `--strict` spec-vacuity, boundary, Lean 4 (`specs/formal/TryavartaPolicy.lean`), and red-team suites (`ADR-0017`), plus mutation (`exp_e`), live JS/Python/Lean differential fuzzing (`exp_f`), PA hash freshness (`exp_g`), portable conformance (`conformance/run_conformance.py`), and bounded concurrency (`exp_i`) suites (`ADR-0018`) in a clean runner, keeping code-coupled contracts separated from independent behavioral specifications.
+1. **Inner → Middle:** Local agents never self-certify. Local hooks enforce `--strict-exact` parity on `metrics/change-events.jsonl` and `metrics/agent-runs.jsonl` (`.githooks/pre-commit`) plus post-commit parity before push (`.githooks/pre-push`, `UGT-TRV-019` C2/C3). GitHub Actions (`fetch-depth: 0`) re-runs `scripts/verify_repo.py --require-jsonschema`, `tests/test_pages_e2e.py`, `--strict` spec-vacuity, boundary, Lean `4.37.1` (`specs/formal/TryavartaPolicy.lean`, `16` theorems incl. `2` axiom-free, `0` `sorryAx`), and red-team (`17/17`) suites (`ADR-0017`), plus mutation (`exp_e` `24/24`), live JS/Python/Lean differential fuzzing (`exp_f` `4,000` cases), PA hash freshness (`exp_g`, `13` hashes), portable conformance (`conformance/run_conformance.py`, `6/6`), and bounded concurrency (`exp_i`, `51` states) suites (`ADR-0018`).
 2. **Middle → Outer:** `pages.yml` (`workflow_run`) only stages `_site/` after `verify.yml` succeeds.
 3. **Honest Absence, Claim Ladder & Metric Integrity:** Missing evidence sets `honest_absence_flag: true` and `attestation_ref: null`; `status: "promoted"` is blocked until `capa.verification_of_effectiveness.status == "verified"`. Optional `claim_level` (`specified` .. `independently_verified`) and SHA-256 `evidence_hashes` distinguish tested/model-checked/connected evidence and catch silent preventive-check weakening (`oracle rot`). Defect KPIs (`DRE %`, `Production Leakage %`, `Repeat-Defect Rate`) count only `internal_defect` and `security_vulnerability` `signal_source` entries, isolating `business_enhancement`, `infra_change`, `external_inspiration`, and `red_team_experiment` work streams.
 4. **Embargoed-Finding Boundary:** Undisclosed security vulnerabilities pause under [`SECURITY.md`](../../SECURITY.md) before public `ugt/ledger.jsonl`, PR, or transcript publication.
-5. **Regenerable-Module Clean-Room Boundary (`ADR-0019` / `REQ-035`):** Layer A derived graphs/metrics remain 100% deterministic compilers; Layer B holds durable specs, `capa_history`, and blind behavioral/AST/subprocess oracles (`exp_b`, `exp_d`, AST `exp_e`, `exp_j`); Layer C modules tagged `regen_tier: "clean_room_ready"` in `world-graph/rtm.jsonl` are regenerated cold without access to old source, git history, or test code. Re-pinning `evidence_hashes` on promoted UGTs requires archiving the prior cycle in `capa_history` (`guard_commit.py`).
+5. **Regenerable-Module Clean-Room Boundary (`ADR-0019` / `REQ-035`, `ADR-0020` / `REQ-036`):** Layer A derived graphs/metrics remain 100% deterministic compilers; Layer B holds durable specs, `capa_history`, and blind behavioral/AST/subprocess oracles (`exp_b`, `exp_d`, AST `exp_e`, `exp_j` `39/39`, `exp_k` `14/14`); Layer C modules tagged `regen_tier: "clean_room_ready"` in `world-graph/rtm.jsonl` (`check_commit_msg.py`, `session_context.py`) are regenerated cold without access to old source, git history, or test code. Re-pinning `evidence_hashes` on promoted UGTs requires archiving the prior cycle in `capa_history` (`guard_commit.py`).
+6. **Neurosymbolic Boundary (`ADR-0021` / `REQ-037..041`, `arXiv:2612.15388`):** LLM I/O stays isolated behind typed constrained transduction with `⊥` abstention (`scripts/cognition_contracts.py`, Observatory `classifyDashboardIntent()`), hashable World Graph snapshots with `(F-, F+)` deltas and typed edge `attrs`, KADP `P = ∅` / rank-tie control flow, acyclic `in_o` allow-lists, optional `capa.rca.error_layer` attribution, BFS unsolvability proofs, and blocking `tests/exp_l_cognition_contracts.py`.
+7. **Multi-Agent WIP Handoff & Quota Resilience (`ADR-0022` / `REQ-042`):** Active/paused workstreams live in `handoff/active.jsonl` (8th Draft 2020-12 schema `schemas/handoff-record.schema.json`), managed via stdlib `scripts/handoff.py` (`list`/`claim`/`release`/`verify`), surfaced cwd-scoped in `scripts/session_context.py` (preserving `exp_k` `14/14`), and enforced by `verify_repo.py` step `10b` and blocking `tests/exp_m_handoff_contract.py` (`4/4`).
