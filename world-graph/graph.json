@@ -687,7 +687,7 @@
       "type": "artifact",
       "label": "docs/enterprise_verification_engineering.html",
       "path": "docs/enterprise_verification_engineering.html",
-      "sha256": "7714d57f746983dec862f3244c6296738ceea8b340a76389d757cc1b7f0ec0eb",
+      "sha256": "564ada6146b299d4e7eca3a553fefc4dae5522aa3d3944f93d1f454b47fcd7c6",
       "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743",
       "valid_from": "2026-12-22T13:11:14Z"
     },
@@ -696,7 +696,7 @@
       "type": "artifact",
       "label": "docs/intent_first_development.html",
       "path": "docs/intent_first_development.html",
-      "sha256": "23254e0af1b0145ea9e70301457ecfae4355c85277badedcc9f893f1a8119624",
+      "sha256": "5634836fe2dd5f15ceedcc21efecd2bf60736674ed558fcd27292b044adeeabf",
       "valid_from_commit": "baaabeb7613fc813a794903fdabb23d14133892a68067dc2f79cd5771507ae6d",
       "valid_from": "2026-12-26T13:47:19Z"
     },
@@ -795,7 +795,7 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "8c37bffbd879f00aa73417631b7e1ce6a8b53096f42c27eb327b6176e2740b97",
+      "sha256": "0bcdef60f447e4b9c2feda41c52cc19a9c230a6ec4ce5049dfd381db8502f177",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -804,7 +804,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "ca4b4203c1f34bfa9623ebfea3ac4922c7a4c42cfaaab2008ddff5787cc6ef1b",
+      "sha256": "3fabdf818a6ebec0c63b70e12c8652ab33d1fbb5da42e70e5285a00145c62706",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -1038,7 +1038,7 @@
       "type": "artifact",
       "label": "specs/ui/design.md",
       "path": "specs/ui/design.md",
-      "sha256": "2fd70ac3d9364014697d0f8d227a0f60a8350aeabcd803e3737eae8a8a018d46",
+      "sha256": "c8dc397910eac062d20c2844a8ccd9995c02149ba3b727612b4e46a3e8e8b644",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
