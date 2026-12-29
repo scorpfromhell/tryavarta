@@ -47,6 +47,16 @@ def _eval_gate_py(outcomes: list[str]) -> str:
     return "gatePass"
 
 
+def _select_kadp_py(scored: list[tuple[int, int]]) -> str:
+    if not scored:
+        return "TryavartaPolicy.KadpOutcome.uncovered"
+    best = min(r for _, r in scored)
+    tied = [op for op, r in scored if r == best]
+    if len(tied) == 1:
+        return f"TryavartaPolicy.KadpOutcome.selected {tied[0]}"
+    return f"TryavartaPolicy.KadpOutcome.policyTie [{', '.join(str(x) for x in tied)}]"
+
+
 def _audit_live_ugt_ledger() -> list[dict[str, Any]]:
     records = [json.loads(l) for l in (REPO_ROOT / "ugt/ledger.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     issues: list[dict[str, Any]] = []
@@ -106,6 +116,8 @@ def main() -> int:
 
     axiom_violations: list[str] = []
     axiom_lines = re.findall(r"'([^']+)' depends on axioms:\s*\[([^\]]+)\]", combined)
+    axiom_free_lines = re.findall(r"'([^']+)' does not depend on any axioms", combined)
+    total_theorems_checked = len(axiom_lines) + len(axiom_free_lines)
     for thm, ax_raw in axiom_lines:
         used = {a.strip() for a in ax_raw.split(",") if a.strip()}
         disallowed = sorted(used - ALLOWED_AXIOMS)
@@ -117,16 +129,28 @@ def main() -> int:
         _eval_gate_py(["pass", "cannotVerify"]),
         _eval_gate_py(["pass", "fail", "cannotVerify"]),
     ]
-    eval_match = all(tok in proc.stdout for tok in expected_eval)
+    expected_kadp_eval = [
+        _select_kadp_py([]),
+        _select_kadp_py([(1, 2), (2, 1)]),
+        _select_kadp_py([(1, 1), (2, 1)]),
+    ]
+    eval_match = all(tok in proc.stdout for tok in expected_eval) and all(tok in proc.stdout for tok in expected_kadp_eval)
 
-    ok = proc.returncode == 0 and not axiom_violations and eval_match and not ledger_audit["invariant_violations"] and len(axiom_lines) >= 4
+    ok = (
+        proc.returncode == 0
+        and not axiom_violations
+        and eval_match
+        and not ledger_audit["invariant_violations"]
+        and total_theorems_checked >= 16
+    )
     summary = {
         "experiment": "exp_c_lean_differential",
         "lean_available": True,
         "lean_bin": lean_bin,
         "lean_returncode": proc.returncode,
         "honest_absence_flag": False,
-        "theorems_axiom_checked": len(axiom_lines),
+        "theorems_axiom_checked": total_theorems_checked,
+        "theorems_axiom_free": len(axiom_free_lines),
         "axiom_violations": axiom_violations,
         "differential_eval_match": eval_match,
         "ledger_audit": ledger_audit,
@@ -138,7 +162,8 @@ def main() -> int:
     else:
         print(
             f"[Experiment C: Lean 4 Policy Proofs] status={summary['status']} "
-            f"theorems_checked={summary['theorems_axiom_checked']} eval_match={eval_match} "
+            f"theorems_checked={summary['theorems_axiom_checked']} "
+            f"(axiom_free={summary['theorems_axiom_free']}) eval_match={eval_match} "
             f"ledger_records={ledger_audit['checked_records']} (defects={ledger_audit['defect_records']}, non_defects={ledger_audit['non_defect_records']})"
         )
         if axiom_violations or proc.returncode != 0:

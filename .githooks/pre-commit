@@ -17,4 +17,6 @@ if [ -n "$UNSTAGED_DERIVED" ]; then
   echo "ERROR (UGT-TRV-019 PA): derived artifact(s) have unstaged modifications: $UNSTAGED_DERIVED. Stage them atomically before committing." >&2
   exit 1
 fi
+python3 "$REPO_ROOT/scripts/build_metrics.py" --check --strict-exact
+python3 "$REPO_ROOT/scripts/build_agent_runs.py" --check --strict-exact
 exec python3 "$REPO_ROOT/scripts/verify_repo.py"

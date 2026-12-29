@@ -130,6 +130,7 @@ def build_graph(history_rev: str = "HEAD") -> dict[str, Any]:
 
     nodes_map: dict[str, dict[str, Any]] = {}
     edges_set: set[tuple[str, str, str]] = set()
+    edge_attrs: dict[tuple[str, str, str], dict[str, Any]] = {}
 
     def add_node(node_id: str, node_type: str, label: str, **extra: Any) -> None:
         node: dict[str, Any] = {"id": node_id, "type": node_type, "label": label}
@@ -138,8 +139,12 @@ def build_graph(history_rev: str = "HEAD") -> dict[str, Any]:
                 node[k] = v
         nodes_map[node_id] = node
 
-    def add_edge(src: str, rel: str, dst: str) -> None:
-        edges_set.add((src, rel, dst))
+    def add_edge(src: str, rel: str, dst: str, **attrs: Any) -> None:
+        key = (src, rel, dst)
+        edges_set.add(key)
+        clean = {k: v for k, v in attrs.items() if v is not None}
+        if clean:
+            edge_attrs.setdefault(key, {}).update(clean)
 
     def ensure_commit(sha: str) -> None:
         cid = f"git:commit:sha256:{sha}"
@@ -235,11 +240,11 @@ def build_graph(history_rev: str = "HEAD") -> dict[str, Any]:
         if isinstance(att, str) and att.startswith("git:commit:sha256:"):
             sha = att.split(":")[-1]
             ensure_commit(sha)
-            add_edge(uid, "attested_by", att)
+            add_edge(uid, "attested_by", att, evidence_ref=att, claim_level=ugt.get("claim_level"), source="ugt/ledger.jsonl")
         for sid in ugt.get("session_ids", []):
             add_edge(f"transcript:{sid}", "recorded_gap", uid)
         for adr_id in ugt.get("related_adrs", []):
-            add_edge(f"adr:{adr_id}", "addresses", uid)
+            add_edge(f"adr:{adr_id}", "addresses", uid, source="ugt/ledger.jsonl")
         for art in ugt.get("related_artifacts", []):
             add_edge(uid, "hardened_artifact", f"artifact:{art}")
 
@@ -255,16 +260,16 @@ def build_graph(history_rev: str = "HEAD") -> dict[str, Any]:
         for art in req.get("implementing_artifacts", []):
             add_edge(rid, "implemented_by", f"artifact:{art}")
         for adr_id in req.get("adr_ids", []):
-            add_edge(f"adr:{adr_id}", "satisfies", rid)
+            add_edge(f"adr:{adr_id}", "satisfies", rid, source="world-graph/rtm.jsonl")
         for ugt_id in req.get("ugt_ids", []):
-            add_edge(rid, "addresses", f"ugt:{ugt_id}")
+            add_edge(rid, "addresses", f"ugt:{ugt_id}", source="world-graph/rtm.jsonl")
         for sid in req.get("session_ids", []):
             add_edge(f"transcript:{sid}", "decided", rid)
         for chk in req.get("verifying_checks", []):
             cid = f"check:{chk}"
             if cid not in nodes_map:
                 add_node(cid, "check", chk)
-            add_edge(rid, "verified_by", cid)
+            add_edge(rid, "verified_by", cid, claim_level=req.get("claim_level"), source="world-graph/rtm.jsonl")
 
     # Propagate earliest valid_from from connected neighbors to nodes without git-derived timestamps
     neighbors: dict[str, list[str]] = {}
@@ -309,6 +314,9 @@ def build_graph(history_rev: str = "HEAD") -> dict[str, Any]:
             edge["valid_from"] = d_ts
             if d_sha:
                 edge["valid_from_commit"] = d_sha
+        attrs = edge_attrs.get((s, r, d))
+        if attrs:
+            edge["attrs"] = dict(sorted(attrs.items()))
         edges.append(edge)
 
     nodes_by_type = dict(sorted(Counter(n["type"] for n in nodes).items()))
@@ -329,14 +337,107 @@ def build_graph(history_rev: str = "HEAD") -> dict[str, Any]:
     }
 
 
+def _fmt_atom_val(val: Any) -> str:
+    return json.dumps(val, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+
+
+def snapshot_facts(graph: dict[str, Any], *, check_endpoints: bool = True) -> frozenset[str]:
+    """Convert a World Graph dict into an immutable, hashable set of ground relational atoms σ(W) = E ∪ R."""
+    node_ids: set[str] = set()
+    atoms: set[str] = set()
+    for node in graph.get("nodes", []):
+        nid = node["id"]
+        node_ids.add(nid)
+        fields = {
+            k: v
+            for k, v in sorted(node.items())
+            if k not in {"type", "id"} and not k.startswith("valid_")
+        }
+        arg_str = ", ".join(f"{k}={_fmt_atom_val(v)}" for k, v in [("id", nid), *fields.items()])
+        atoms.add(f"{node['type']}({arg_str})")
+
+    for edge in graph.get("edges", []):
+        src, rel, dst = edge["from"], edge["rel"], edge["to"]
+        if check_endpoints and (src not in node_ids or dst not in node_ids):
+            missing = [x for x in (src, dst) if x not in node_ids]
+            raise ValueError(f"Dangling World Graph edge ({src}, {rel}, {dst}): missing endpoint(s) {missing}")
+        parts = [f"from={_fmt_atom_val(src)}", f"to={_fmt_atom_val(dst)}"]
+        for k, v in sorted((edge.get("attrs") or {}).items()):
+            parts.append(f"{k}={_fmt_atom_val(v)}")
+        atoms.add(f"rel_{rel}({', '.join(parts)})")
+    return frozenset(atoms)
+
+
+def snapshot_sha256(facts: frozenset[str]) -> str:
+    """Compute a stable SHA-256 content digest over sorted canonical ground atoms."""
+    payload = "\n".join(sorted(facts)).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def diff_snapshots(old_facts: frozenset[str], new_facts: frozenset[str]) -> tuple[list[str], list[str]]:
+    """Return deterministic (F-, F+) retracted and added fact deltas satisfying σ' = (σ \\ F-) ∪ F+."""
+    retracted = sorted(old_facts - new_facts)
+    added = sorted(new_facts - old_facts)
+    return retracted, added
+
+
+def _load_graph_at_rev(rev: str) -> dict[str, Any]:
+    res = subprocess.run(
+        ["git", "show", f"{rev}:world-graph/graph.json"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0:
+        raise SystemExit(f"Could not read world-graph/graph.json at revision {rev!r}: {res.stderr.strip()}")
+    return json.loads(res.stdout)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build or check Tryāvarta App World Graph.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--write", action="store_true", help="Write deterministic world-graph/graph.json.")
     mode.add_argument("--check", action="store_true", help="Verify world-graph/graph.json matches repository state.")
+    mode.add_argument("--snapshot", action="store_true", help="Emit canonical ground-atom snapshot σ(W) digest and counts.")
+    mode.add_argument("--diff-rev", metavar="REV", help="Emit deterministic (F-, F+) fact-delta packet against git revision REV.")
     args = parser.parse_args()
 
     graph = build_graph()
+    if args.snapshot:
+        facts = snapshot_facts(graph)
+        print(
+            json.dumps(
+                {
+                    "snapshot_sha256": snapshot_sha256(facts),
+                    "fact_count": len(facts),
+                    "node_count": graph["summary"]["node_count"],
+                    "edge_count": graph["summary"]["edge_count"],
+                },
+                indent=2,
+            )
+        )
+        return 0
+    if args.diff_rev:
+        old_graph = _load_graph_at_rev(args.diff_rev)
+        old_facts = snapshot_facts(old_graph, check_endpoints=False)
+        new_facts = snapshot_facts(graph)
+        retracted, added = diff_snapshots(old_facts, new_facts)
+        print(
+            json.dumps(
+                {
+                    "base_rev": args.diff_rev,
+                    "base_sha256": snapshot_sha256(old_facts),
+                    "head_sha256": snapshot_sha256(new_facts),
+                    "retracted_count": len(retracted),
+                    "added_count": len(added),
+                    "retracted_sample": retracted[:10],
+                    "added_sample": added[:10],
+                },
+                indent=2,
+            )
+        )
+        return 0
+
     rendered = json.dumps(graph, indent=2, ensure_ascii=False) + "\n"
 
     if args.write:
@@ -349,7 +450,7 @@ def main() -> int:
         return 0
 
     if not GRAPH_PATH.is_file():
-        print(f"MISSING world-graph/graph.json (run `python3 scripts/build_world_graph.py --write`)", file=sys.stderr)
+        print("MISSING world-graph/graph.json (run `python3 scripts/build_world_graph.py --write`)", file=sys.stderr)
         return 1
     current = GRAPH_PATH.read_text(encoding="utf-8")
     if current != rendered:

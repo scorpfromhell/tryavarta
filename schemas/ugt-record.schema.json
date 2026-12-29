@@ -157,6 +157,18 @@
             "escaped_gate": {
               "type": "string",
               "minLength": 2
+            },
+            "error_layer": {
+              "type": "string",
+              "enum": [
+                "transduction",
+                "world_graph_linking",
+                "symbolic_rule",
+                "oracle",
+                "infra_env",
+                "process_governance"
+              ],
+              "description": "Optional root-cause layer isolating probabilistic transduction errors from World Graph linking, symbolic rules, or oracles (cognition arXiv:2612.15388 §4.1)."
             }
           }
         },
@@ -266,6 +278,18 @@
               "escaped_gate": {
                 "type": "string",
                 "minLength": 2
+              },
+              "error_layer": {
+                "type": "string",
+                "enum": [
+                  "transduction",
+                  "world_graph_linking",
+                  "symbolic_rule",
+                  "oracle",
+                  "infra_env",
+                  "process_governance"
+                ],
+                "description": "Optional root-cause layer isolating probabilistic transduction errors from World Graph linking, symbolic rules, or oracles."
               }
             }
           },

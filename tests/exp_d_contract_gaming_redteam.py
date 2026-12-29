@@ -196,6 +196,50 @@ def main() -> int:
             "detail": drift_check or "drift/sync commit bypassed ledger update",
         })
 
+        # Attack: fix commit edits only remaining_assumptions on an unrelated UGT without touching capa/capa_history (UGT-TRV-018 Cycle 3)
+        assump_only = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import sys; sys.path.insert(0, 'scripts'); import guard_commit; "
+                "print(guard_commit._check_drift_commit_updates_ledger("
+                "'fix(metrics): rebuild change-events.jsonl\\n\\nFollow-up note for UGT-TRV-030.', "
+                "ledger_dirty=True, capa_touched=False) or '')",
+            ],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        results.append({
+            "attack": "attack_drift_fix_edits_only_remaining_assumptions",
+            "gate": "guard_commit:_check_drift_commit_updates_ledger",
+            "blocked": "capa_history" in assump_only,
+            "status": "CAUGHT" if "capa_history" in assump_only else "ESCAPE",
+            "detail": assump_only or "remaining_assumptions-only edit bypassed CAPA requirement",
+        })
+
+        # Attack: build_metrics --check --strict-exact rejects -1 lag pre-commit (UGT-TRV-019 Cycle 2)
+        r_lag = tmp_repo / "metrics_lag"
+        shutil.copytree(REPO_ROOT, r_lag, ignore=shutil.ignore_patterns("_site", "__pycache__"))
+        ce_p = r_lag / "metrics/change-events.jsonl"
+        ce_lines = [l for l in ce_p.read_text(encoding="utf-8").splitlines() if l.strip()]
+        if ce_lines:
+            ce_p.write_text("\n".join(ce_lines[:-1]) + "\n", encoding="utf-8")
+        lag_res = subprocess.run(
+            [sys.executable, str(r_lag / "scripts/build_metrics.py"), "--check", "--strict-exact"],
+            cwd=r_lag,
+            capture_output=True,
+            text=True,
+        )
+        lag_out = (lag_res.stderr or lag_res.stdout).strip()
+        results.append({
+            "attack": "attack_strict_exact_metrics_lag",
+            "gate": "build_metrics:--strict-exact",
+            "blocked": lag_res.returncode != 0 and "DRIFT DETECTED" in lag_out,
+            "status": "CAUGHT" if (lag_res.returncode != 0 and "DRIFT DETECTED" in lag_out) else "ESCAPE",
+            "detail": lag_out or "-1 metrics lag escaped --strict-exact",
+        })
+
         # Attack: stale README.md ASCII tree range masked by up-to-date table row (UGT-TRV-017 reopened)
         r_readme = tmp_repo / "readme_stale"
         shutil.copytree(REPO_ROOT, r_readme, ignore=shutil.ignore_patterns("_site", "__pycache__"))

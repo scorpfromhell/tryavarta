@@ -98,6 +98,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Build or check metrics/agent-runs.jsonl")
     parser.add_argument("--write", action="store_true", help="Write metrics/agent-runs.jsonl")
     parser.add_argument("--check", action="store_true", help="Verify metrics/agent-runs.jsonl")
+    parser.add_argument("--strict-exact", action="store_true", help="Require exact HEAD commits_count match (pre-commit PA for UGT-TRV-019)")
     args = parser.parse_args()
 
     runs = build_agent_runs()
@@ -117,8 +118,9 @@ def main() -> int:
     if len(existing) != len(runs):
         print(f"DRIFT in {OUT_PATH.relative_to(REPO_ROOT)}: session count mismatch", file=sys.stderr)
         return 1
+    max_delta = 0 if args.strict_exact else 1
     for e, r in zip(existing, runs):
-        if e["session_id"] != r["session_id"] or abs(e["commits_count"] - r["commits_count"]) > 1:
+        if e["session_id"] != r["session_id"] or abs(e["commits_count"] - r["commits_count"]) > max_delta:
             print(f"DRIFT in {OUT_PATH.relative_to(REPO_ROOT)}: run {REPO_ROOT / 'scripts/build_agent_runs.py'} --write", file=sys.stderr)
             return 1
 

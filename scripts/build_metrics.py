@@ -120,6 +120,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Build or check metrics/change-events.jsonl")
     parser.add_argument("--write", action="store_true", help="Write metrics/change-events.jsonl")
     parser.add_argument("--check", action="store_true", help="Fail if metrics/change-events.jsonl has drift")
+    parser.add_argument("--strict-exact", action="store_true", help="Require exact HEAD event count match (pre-commit PA for UGT-TRV-019)")
     args = parser.parse_args()
 
     events = build_change_events()
@@ -137,9 +138,10 @@ def main() -> int:
 
     existing_lines = [l for l in OUT_PATH.read_text(encoding="utf-8").splitlines() if l.strip()]
     existing_events = [json.loads(l) for l in existing_lines]
-    if len(existing_events) < max(0, len(events) - 1) or len(existing_events) > len(events):
+    min_allowed = len(events) if args.strict_exact else max(0, len(events) - 1)
+    if len(existing_events) < min_allowed or len(existing_events) > len(events):
         print(
-            f"DRIFT DETECTED in {OUT_PATH.relative_to(REPO_ROOT)}: expected {len(events)-1}..{len(events)} events, found {len(existing_events)}",
+            f"DRIFT DETECTED in {OUT_PATH.relative_to(REPO_ROOT)}: expected {min_allowed}..{len(events)} events, found {len(existing_events)}",
             file=sys.stderr,
         )
         return 1
