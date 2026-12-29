@@ -3,7 +3,7 @@
 **Enterprise Verification Engineering: A Neurosymbolic Three-Loop Architecture**
 
 > **Status:** RFD · Open for Discussion  
-> **Version:** `v0.0.6` (RFD stage)  
+> **Version:** `v0.0.7` (RFD stage)  
 > **License:** Apache-2.0
 
 *Etymology:* From Sanskrit **Tryāvartaḥ** (*tri* "three" + *āvarta* "cycle, returning turn, vortex") — three distinct engineering loops converging around a single shared institutional memory.
@@ -260,7 +260,7 @@ Tryāvarta follows a stage-gated Semantic Versioning plan ([ADR-0008](adrs/ADR-0
 
 | Stage | SemVer | Milestone |
 | :--- | :--- | :--- |
-| **RFD** *(current)* | `0.0.x` (`v0.0.1` → `v0.0.6`) | Open discussion, interactive explainers (incl. `intent_first_development.html`), 3-minute RFD summary, agent implementation guide, Draft 2020-12 schemas, formal specs, Playwright E2E, CAPA & ROI Observatory (`capa_history` + `regen_tier`), Structural Burden & comprehension tax, `signal_source` DRE isolation, strict Spec-Vacuity / Boundary / Lean 4.37.1 / Red-Team (`14/14`) CI gates, active `main` ruleset (`30502224`), pre-`HEAD` World Graph parity, C# `pulse-csharp` Shadow-Mode pilot, transcript honesty (`UGT-TRV-026`), clean-room `wirelab` verification pack (`ADR-0018`, `exp_e..i`, `conformance/` `6/6`), clean-room module regeneration Pilots #1 & #2 (`ADR-0019`/`0020`, `UGT-TRV-028`/`029`, `exp_j` `39/39`, `exp_k` `14/14`, AST `exp_e` `24/24`, `regen_tier: "clean_room_ready"`, `clean-room-regen-drill.yml`), `SECURITY.md`, and full `claim_level` backfill |
+| **RFD** *(current)* | `0.0.x` (`v0.0.1` → `v0.0.7`) | Open discussion, interactive explainers (incl. `intent_first_development.html`), Human Owner trigger lanes & SDLC Specs in diagrams, pithy Honest Scope table, 3-minute RFD summary, agent implementation guide, Draft 2020-12 schemas, formal specs, Playwright E2E, CAPA & ROI Observatory (`capa_history` + `regen_tier`), Structural Burden & comprehension tax, `signal_source` DRE isolation, strict Spec-Vacuity / Boundary / Lean 4.37.1 (`16` theorems, `2` axiom-free) / Red-Team (`17/17`) CI gates, active `main` ruleset (`30502224`), pre-`HEAD` World Graph parity, C# `pulse-csharp` Shadow-Mode pilot, transcript honesty (`UGT-TRV-026`), clean-room `wirelab` verification pack (`ADR-0018`, `exp_e..i`, `conformance/` `6/6`), clean-room module regeneration Pilots #1 & #2 (`ADR-0019`/`0020`, `UGT-TRV-028`/`029`, `exp_j` `39/39`, `exp_k` `14/14`, AST `exp_e` `24/24`, `regen_tier: "clean_room_ready"`, `clean-room-regen-drill.yml`), `cognition` neurosymbolic boundaries (`ADR-0021`, `UGT-TRV-030`, `exp_l`, `error_layer`, `--strict-exact`), multi-agent WIP handoff ledger (`ADR-0022`, `UGT-TRV-031`, `exp_m`, `handoff/active.jsonl`, `.githooks/pre-push`), hardened doc/spec capability-marker parity (`UGT-TRV-017` C5), `SECURITY.md`, and full `claim_level` backfill |
 | **RFC** | `0.1.0` (`0.x.y`) | Normative Markdown RFC specs (`MUST`/`SHOULD` invariants), versioned schemas, CI templates |
 | **Formalized** | `1.0.0`+ | Stable framework, policy packs, conformance fixtures, signed release provenance |
 
