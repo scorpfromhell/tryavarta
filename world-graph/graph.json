@@ -399,7 +399,7 @@
       "type": "artifact",
       "label": "README.md",
       "path": "README.md",
-      "sha256": "2363e0d4429a3f10507173627f85ddb51513450e0143b0c5b20ab7a6b61a3a87",
+      "sha256": "640f8c2f6624b8fa2cd08b7b7412febc2c9247d4f51e8034ceadfee1ca3067f5",
       "valid_from_commit": "e657aa5c0e03c8134e56bf71bcd72020d5bbe268f208aeaae9c25c19415c7737",
       "valid_from": "2026-12-22T18:05:02+05:30"
     },
@@ -696,7 +696,7 @@
       "type": "artifact",
       "label": "docs/intent_first_development.html",
       "path": "docs/intent_first_development.html",
-      "sha256": "5634836fe2dd5f15ceedcc21efecd2bf60736674ed558fcd27292b044adeeabf",
+      "sha256": "3faea3e88284f1ce3b400fdbdd6cf5556ca00a4da9204174034407c0aa4f4659",
       "valid_from_commit": "baaabeb7613fc813a794903fdabb23d14133892a68067dc2f79cd5771507ae6d",
       "valid_from": "2026-12-26T13:47:19Z"
     },
@@ -795,7 +795,7 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "a83a87fc196c40db0448c547fd4142b393e74c95a31fb24a2325cb909c0cfafa",
+      "sha256": "19d65b34091142deeba3b2c65bb0ce19b7fc58e6ad99d74bdfb4e8d5980e73da",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -804,7 +804,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "2edf58af0e719b866d425fea7d1e3b4956542d76a3d0b9192d1a5722d393f75b",
+      "sha256": "d7e702bca94566857bc082d22ef734f442f9fdcb24d07cecd2f62f67d11246ba",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },

@@ -1051,8 +1051,11 @@
           <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.92rem; line-height: 1.55;">
             <li><strong>Constrained Language Transduction:</strong> Maps NL chat to typed <code>REQ-*</code> / <code>ADR-*</code> / World Graph atoms via <code>interpret<sub>T</sub>(u) &isin; D<sub>T</sub> &cup; {&perp;}</code> with multi-trial confidence &amp; <code>&perp;</code> escalation; grounds summaries with <code>FactDescriber</code>.</li>
             <li><strong>KADP Control-Flow Inversion:</strong> Empty proposal sets (<code>P = &empty;</code>) become explicit <code>UGT</code> triggers, rank ties flag underspecified policy, and acyclic <code>&lang;C<sub>o</sub>, in<sub>o</sub>, out<sub>o</sub>&rang;</code> allow-lists enforce blind clean-room delegation (<code>REQ-035..039</code>).</li>
-            <li><strong>Unsolvability Proofs &amp; Honest Scope:</strong> Exhausted BFS over immutable <code>&sigma;(W)</code> snapshots proves unreachable goals in &lt; 2 ms rather than hallucinating plans, backed by <code>16</code> Lean 4.37.1 Core theorems (<code>2</code> axiom-free, <code>0</code> <code>sorryAx</code>). <em>Caveats:</em> ~3&times; sequential-transduction latency, probabilistic transduction errors (6/1000 in §4.1), and small synthetic benchmark packets.</li>
           </ul>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem; margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid var(--border); font-size:0.88rem; line-height:1.5;">
+            <div><strong style="color:var(--teal);">Proven Today:</strong> Exhausted BFS over immutable <code>&sigma;(W)</code> snapshots proves unreachable goals in &lt; 2 ms; <code>16</code> Lean 4.37.1 Core theorems (<code>2</code> axiom-free, <code>0</code> <code>sorryAx</code>).</div>
+            <div><strong style="color:#b45309;">Caveats:</strong> ~3&times; sequential-transduction latency; probabilistic errors (6/1000 in &sect;4.1); small synthetic benchmark packets.</div>
+          </div>
         </div>
 
         <div class="table-wrap">
