@@ -3,7 +3,7 @@
 > Template: **MADR 4.0 Minimal** ([adr.github.io/madr](https://adr.github.io/madr/)) + Tryāvarta World Graph metadata.  
 > Accepted ADRs are **immutable**; supersede via a new ADR with `supersedes` / `superseded_by` in [`adrs/index.jsonl`](index.jsonl).
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-29
 - **Decision Makers:** scorpfromhell, Antigravity
 - **Session:** `TRN-2026-12-29-001`
@@ -41,9 +41,9 @@ Chosen option: **"Option 1 — `handoff/active.jsonl` + schema + `scripts/handof
 
 * **Good:** Any human or alternate agent starting a session sees open/blocked/expired-lease handoffs automatically with exact branch, PR, completed steps, next steps, verification command, and open IDs; `scripts/handoff.py` enforces lease exclusivity until UTC expiry.
 * **Neutral / Trade-off:** Requires push-early habit (remote-VM uncommitted edits still cannot be seen until pushed to a Draft PR/branch).
-* **Bad / Follow-up:** `ADR-0022` remains `Proposed` and `UGT-TRV-031` remains `shadow_trial` until GitHub Actions CI verifies PR #20.
+* **Bad / Follow-up:** Promoted after PR #20 merged (`5b686cb`); `HND-001` released as `done` following PR #19 merge (`621985a`).
 
 ## Confirmation
 
 * **Verifying Oracle(s):** [`scripts/verify_repo.py`](../scripts/verify_repo.py) (`--require-jsonschema`), [`tests/exp_m_handoff_contract.py`](../tests/exp_m_handoff_contract.py) (`--strict`), [`tests/exp_k_session_context_contract.py`](../tests/exp_k_session_context_contract.py) (`--strict`, `14/14` preserved), `REQ-042`, `TC-042`.
-* **CI Evidence:** Pending PR #20 GitHub Actions run (`Verify Contracts, World Graph & Explainer`).
+* **CI Evidence:** PR #20 GitHub Actions run [`52469357997`](https://github.com/scorpfromhell/tryavarta/actions/runs/52469357997) (`SUCCESS`, `1m30s`, commit `be5cbed7cc3b4ca9aa6e9634c7146f2bdf44a006f10caf6f6d7e4efe3d7c598c`).
