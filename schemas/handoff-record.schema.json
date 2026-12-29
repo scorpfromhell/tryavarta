@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tryavarta.local/schemas/handoff-record.schema.json",
+  "title": "Tryavarta Multi-Agent WIP Handoff Record",
+  "description": "Machine-readable work-in-progress handoff and UTC-expiry lease record for humans and heterogeneous coding agents (ADR-0022, UGT-TRV-031, REQ-042).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "branch",
+    "status",
+    "holder",
+    "expires_utc",
+    "completed_steps",
+    "next_steps",
+    "verify_cmd",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^HND-[0-9]{3,}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5
+    },
+    "branch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pr": {
+      "type": ["integer", "null"],
+      "minimum": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["claimable", "claimed", "blocked", "done"]
+    },
+    "holder": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "expires_utc": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?Z$"
+    },
+    "completed_steps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "next_steps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "verify_cmd": {
+      "type": "string",
+      "minLength": 1
+    },
+    "open_ugts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^UGT-TRV-[0-9]{3,}$"
+      }
+    },
+    "open_adrs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^ADR-[0-9]{4,}$"
+      }
+    },
+    "open_reqs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^REQ-[0-9]{3,}$"
+      }
+    },
+    "last_ci_run": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "last_commit": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "session_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^TRN-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3,}$"
+      }
+    },
+    "notes": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?Z$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": ["claimed"]
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "holder": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expires_utc": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?Z$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": ["claimable"]
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "holder": {
+            "type": "null"
+          },
+          "expires_utc": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}
