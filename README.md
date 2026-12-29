@@ -38,6 +38,8 @@ Tryāvarta separates **probabilistic authoring** from **deterministic verificati
 
 ```mermaid
 flowchart LR
+    HUMAN(["Human Owner<br/>(Calibrated HITL / HOTL)"])
+
     subgraph INNER["Inner Loop (Seconds / Minutes)"]
         AW["App World Graph<br/>(agents.md, AST maps)"]
         AG["Coding Agent<br/>(Untrusted Claimant)"]
@@ -54,13 +56,16 @@ flowchart LR
     end
 
     subgraph OUTER["Outer Loop (Weeks / Portfolio)"]
-        EXT["External Standards &<br/>Field Patterns<br/>(Shadow Mode + HITL)"]
+        EXT["External Standards &<br/>Field Patterns<br/>(Shadow → HITL Promote)"]
         HARDEN["Hardened Harnesses,<br/>Gate Rules & Adapters"]
         EXT --> HARDEN
     end
 
     UGT[("Shared UGT<br/>(JSONL Ledger)")]
 
+    HUMAN -.->|"Intent / REQ / ADR"| AG
+    HUMAN -.->|"HITL: Waivers & Merges"| AIRLOCK
+    HUMAN -.->|"Promote? (HOTL Audit)"| EXT
     AG -->|"PR / Diff"| AIRLOCK --> G2A
     SIGN -->|"Receipt / Gaps"| UGT
     G2A -.->|"Drift Gaps"| UGT
@@ -68,6 +73,8 @@ flowchart LR
     UGT --> HARDEN
     HARDEN -.->|"Update Rules"| AW
     HARDEN -.->|"Update Gates"| G2A
+
+    style HUMAN fill:#eef2ff,stroke:#4f46e5,stroke-width:2px,stroke-dasharray:5 3,color:#312e81
 ```
 
 ---

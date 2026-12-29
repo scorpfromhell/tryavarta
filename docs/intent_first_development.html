@@ -880,7 +880,7 @@
 
         <div class="diagram-shell">
           <div class="svg-frame">
-            <svg viewBox="0 0 760 440" role="img" aria-label="Three-layer Hybrid MDSD, Intent-First, and UGT/CAPA architecture diagram">
+            <svg viewBox="0 0 760 508" role="img" aria-label="Three-layer Hybrid MDSD, Intent-First, and UGT/CAPA architecture diagram with Human Owner triggers">
               <defs>
                 <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
@@ -891,8 +891,21 @@
                 <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
                 </marker>
+                <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+                </marker>
               </defs>
 
+              <!-- Compact Human Owner Trigger Bar -->
+              <rect x="44" y="14" width="412" height="40" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" stroke-dasharray="5 3" />
+              <text x="250" y="31" text-anchor="middle" fill="#312e81" font-size="10.8" font-weight="800">HUMAN OWNER &middot; Author Intent &amp; Phase-Gate Review</text>
+              <text x="250" y="45.5" text-anchor="middle" fill="#4f46e5" font-size="9.2" font-weight="600">REQ / ADR / Spec pack &middot; approves contract changes before Layer C builds</text>
+
+              <rect x="518" y="14" width="198" height="40" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" stroke-dasharray="5 3" />
+              <text x="617" y="31" text-anchor="middle" fill="#312e81" font-size="10.4" font-weight="800">HUMAN &middot; HITL / HOTL</text>
+              <text x="617" y="45.5" text-anchor="middle" fill="#4f46e5" font-size="9" font-weight="600">Waivers &middot; Shadow &rarr; Blocking</text>
+
+              <g transform="translate(0, 68)">
               <!-- Background grouping for Airlock -->
               <rect x="20" y="16" width="720" height="408" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2" />
               <line x1="490" y1="28" x2="490" y2="412" stroke="#0d9488" stroke-width="2" stroke-dasharray="7 6" />
@@ -968,6 +981,11 @@
               <text x="625" y="281" fill="#92400e" font-size="10" font-weight="700">Fail</text>
 
               <path d="M 518 355 L 484 355 Q 470 355 470 341 L 470 118 Q 470 104 459 104" fill="none" stroke="#d97706" stroke-width="1.7" stroke-dasharray="4 3" marker-end="url(#arrow-amber)" />
+              </g>
+
+              <!-- Human Owner trigger arrows drawn last so arrowheads sit cleanly above the background frame -->
+              <line x1="250" y1="54" x2="250" y2="122" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-indigo)" />
+              <line x1="617" y1="54" x2="617" y2="128" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-indigo)" />
             </svg>
             <p class="diagram-hint">Click any box in the diagram to inspect its contract, repo files, and drift guarantee.</p>
           </div>
