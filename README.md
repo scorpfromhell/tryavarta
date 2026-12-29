@@ -39,6 +39,7 @@ Tryāvarta separates **probabilistic authoring** from **deterministic verificati
 ```mermaid
 flowchart LR
     HUMAN(["Human Owner<br/>(Calibrated HITL / HOTL)"])
+    SPECS["Specs & Contracts<br/>(SRS · HLD/LLD · ADRs ·<br/>Schemas · TP / RTM)"]
 
     subgraph INNER["Inner Loop (Seconds / Minutes)"]
         AW["App World Graph<br/>(agents.md, AST maps)"]
@@ -49,8 +50,8 @@ flowchart LR
     AIRLOCK{{"Neurosymbolic<br/>Airlock"}}
 
     subgraph MIDDLE["Middle Loop (PR / Hours)"]
-        G2A["Gate 2A<br/>Context & Contract<br/>Reconciliation"]
-        G2B["Gate 2B<br/>Deterministic &<br/>Mutation Checks"]
+        G2A["Gate 2A<br/>Spec-Sync, Schema &<br/>Registry Checks"]
+        G2B["Gate 2B<br/>Test Plan, Mutation &<br/>Formal Checks"]
         SIGN["Signing Point<br/>(Promotion Receipt)"]
         G2A --> G2B --> SIGN
     end
@@ -63,7 +64,9 @@ flowchart LR
 
     UGT[("Shared UGT<br/>(JSONL Ledger)")]
 
-    HUMAN -.->|"Intent / REQ / ADR"| AG
+    HUMAN -.->|"Intent & Sign-off"| SPECS
+    SPECS --> AW
+    SPECS -.->|"Verify vs. Specs"| G2A
     HUMAN -.->|"HITL: Waivers & Merges"| AIRLOCK
     HUMAN -.->|"Promote? (HOTL Audit)"| EXT
     AG -->|"PR / Diff"| AIRLOCK --> G2A
@@ -71,10 +74,11 @@ flowchart LR
     G2A -.->|"Drift Gaps"| UGT
     G2B -.->|"Test Gaps"| UGT
     UGT --> HARDEN
-    HARDEN -.->|"Update Rules"| AW
+    HARDEN -.->|"Update Specs / Rules"| SPECS
     HARDEN -.->|"Update Gates"| G2A
 
     style HUMAN fill:#eef2ff,stroke:#4f46e5,stroke-width:2px,stroke-dasharray:5 3,color:#312e81
+    style SPECS fill:#f0f9ff,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
 ```
 
 ---
@@ -227,7 +231,26 @@ Even at the RFD stage, this repository practices a lightweight version of the ar
 | **Honest Absence & Exact-Target Binding** | `verify_repo.py` fails closed if any required file (or `jsonschema` in CI) is missing. UGT enforces `honest_absence_flag: true` &rarr; `attestation_ref: null`, and `false` &rarr; full 64-hex SHA-256 URI (`git:commit:sha256:<64-hex>` for real repo fixes, never fabricated SCITT receipts). |
 | **Automated Publishing & Observatory** | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs only after `Verify Contracts, World Graph & Explainer` succeeds on `main` (`workflow_run`), publishing the explainer and [`docs/dashboard.html`](docs/dashboard.html) (DuckDB-WASM SQL, Chart.js, Cytoscape World Graph, WebMCP tools, and AG-UI/A2UI browser-LLM chat drawer) to [`scorpfromhell.github.io/tryavarta`](https://scorpfromhell.github.io/tryavarta/) ([ADR-0009](adrs/ADR-0009-duckdb-wasm-dashboard-and-agui-a2ui-webmcp.md)). |
 
-**Honest Scope (Pass 2 Promoted vs. Deferred):** The four Fowler-inspired dogfooding suites ([`ADR-0017`](adrs/ADR-0017-spec-completeness-boundary-exhaustion-and-lean-invariants.md), `UGT-TRV-012`/`022`/`023`/`024`, `REQ-022..025`: Spec-Vacuity `11/11`, Boundary Exhaustion `31/31`, Core `Lean 4.37.1` in [`specs/formal/TryavartaPolicy.lean`](specs/formal/TryavartaPolicy.lean), and Contract-Gaming Red-Team `11/11`) completed CAPA remediation and graduated into blocking CI in [`.github/workflows/verify.yml`](.github/workflows/verify.yml) ([run `51526261025`](https://github.com/scorpfromhell/tryavarta/actions/runs/51526261025)). **Pass 2 Promoted (`davidfowl/wirelab` Clean-Room Pack — [`ADR-0018`](adrs/ADR-0018-wirelab-claim-ladder-mutation-fuzz-conformance-and-disclosure.md), `UGT-TRV-027`, `REQ-026..030`, [run `51897700782`](https://github.com/scorpfromhell/tryavarta/actions/runs/51897700782)):** Zero code copied (no license declared on `wirelab`; repo states it does not accept contributions). Promoted [`SECURITY.md`](SECURITY.md) embargoed-finding policy, 7-level `claim_level` ladder + pinned `evidence_hashes` PA freshness (`exp_g` + native `verify_repo.py`), deterministic mutation testing (`exp_e`: `23/24` → `24/24` killed after fixing `M08` oracle masking), live JS/Python/Lean differential fuzzing (`exp_f`: `4,000` UGT + `4,000` SQL + `30` ROI batches, `0` mismatches, negative control `490` diffs), portable [`conformance/run_conformance.py`](conformance/run_conformance.py) (`4/4` controls), and bounded concurrency model (`exp_i`: `51` reachable states, `0` violations after fixing waiver-expiry-after-promotion, `4/4` mutants caught). **Pass 2 Promoted (Clean-Room Module Regeneration — [`ADR-0019`](adrs/ADR-0019-clean-room-module-regeneration-and-ast-mutation.md), `UGT-TRV-028`, `REQ-035`, [run `51964328926`](https://github.com/scorpfromhell/tryavarta/actions/runs/51964328926)):** Blinded 3-wave regeneration of `scripts/check_commit_msg.py` surfaced 7 missing `DRIFT_OR_FIX_RE` words, `CI_RUN_RE` boundary ambiguity, a Python 3.12 `Path.read_text(newline=)` CLI bug, 3 oracle-coupling bugs (`exp_b`, `exp_d`, `exp_e` `M01`–`M10` + `M04` 2-line masking), local shallow-clone drift (`UGT-TRV-006`), and silent `evidence_hashes` re-pinning (`UGT-TRV-018`); after CAPA spec tightening (`LLD` §3), AST mutation upgrade, and `capa_history` hardening, both Wave 3 runs passed `exp_b` (`31/31`), `exp_d` (`14/14`), AST `exp_e` (`24/24`, including Wave 1 post-`M04` fix), `35/35` probes, and CLI `(0,1,2,2)` with zero hand edits. Added `regen_tier: "clean_room_ready"` ([`schemas/rtm-entry.schema.json`](schemas/rtm-entry.schema.json)), blocking [`tests/exp_j_clean_room_contract.py`](tests/exp_j_clean_room_contract.py) (`39/39`), and non-blocking [`.github/workflows/clean-room-regen-drill.yml`](.github/workflows/clean-room-regen-drill.yml). **Pass 2 Promoted (Clean-Room Pilot #2 — [`ADR-0020`](adrs/ADR-0020-clean-room-pilot-2-session-context.md), `UGT-TRV-029`, `REQ-005`/`REQ-036`, [run `51972372108`](https://github.com/scorpfromhell/tryavarta/actions/runs/51972372108)):** Blinded 2-wave regeneration of `scripts/session_context.py` (CLI/stdin/JSON/subprocess hook) confirmed Wave 1 gaps (`9/14` & `10/14`: missing Antigravity `injectSteps` envelope, `LC_ALL=C` `UnicodeEncodeError`, `Path(__file__).parent.parent` vs. process `cwd`, warning order) and passed Wave 2 (`14/14` & `14/14`, zero hand edits) from `LLD` §4 alone; blocking [`tests/exp_k_session_context_contract.py`](tests/exp_k_session_context_contract.py) (`14/14`) promoted in CI. *(Same model family `inherit`; two bounded stdlib modules; orchestrator viewed `session_context.py` earlier while subagents stayed 100% blind; `claim_level: "tested"`, not `independently_verified`.)* This RFD-stage repository still does *not* yet emit signed SCITT/COSE receipts, run KCL policy checks, parse multi-language ASTs via Tree-sitter `.wasm`, stand up a runtime Verification OTel Collector, or attach signed `SHA256SUMS`/artifact attestations to releases. Those layers are planned as the RFD matures into RFC specs and reference framework tooling.
+### Honest Scope: Proven vs. Caveats vs. Deferred
+
+#### Promoted in Blocking CI (`verify.yml`)
+| Pack | ADR / UGT | Enforced Today | CI |
+| :--- | :--- | :--- | :--- |
+| **Formal & Red-Team** | [`ADR-0017`](adrs/ADR-0017-spec-completeness-boundary-exhaustion-and-lean-invariants.md) · `UGT-TRV-012`/`022`–`024` | `exp_a` `11/11`, `exp_b` `31/31`, Lean `4.37.1` (`16` theorems, `2` axiom-free, `0` `sorryAx`), `exp_d` `17/17` | [`51526261025`](https://github.com/scorpfromhell/tryavarta/actions/runs/51526261025) |
+| **Ladder, Mutation, Fuzz & Conformance** | [`ADR-0018`](adrs/ADR-0018-wirelab-claim-ladder-mutation-fuzz-conformance-and-disclosure.md) · `UGT-TRV-027` | [`SECURITY.md`](SECURITY.md), `exp_e` `24/24`, `exp_f` `4,000` cases (`0` diffs), `exp_g` (`13` hashes), `conformance` `6/6`, `exp_i` `51` states | [`51897700782`](https://github.com/scorpfromhell/tryavarta/actions/runs/51897700782) |
+| **Clean-Room Pilot #1** | [`ADR-0019`](adrs/ADR-0019-clean-room-module-regeneration-and-ast-mutation.md) · `UGT-TRV-028` | `check_commit_msg.py` (`regen_tier: "clean_room_ready"`), `exp_j` `39/39`, `capa_history` lock, regen drill workflow | [`51964328926`](https://github.com/scorpfromhell/tryavarta/actions/runs/51964328926) |
+| **Clean-Room Pilot #2** | [`ADR-0020`](adrs/ADR-0020-clean-room-pilot-2-session-context.md) · `UGT-TRV-029` | `session_context.py` Wave 2 `14/14` from `LLD` §4 alone; blocking `exp_k` `14/14` | [`51972372108`](https://github.com/scorpfromhell/tryavarta/actions/runs/51972372108) |
+| **`cognition` Patterns** | [`ADR-0021`](adrs/ADR-0021-cognition-neurosymbolic-transduction-snapshots-and-traps.md) · `UGT-TRV-030` | Typed edge `attrs`, `--snapshot`/`--diff-rev`, transduction, KADP/allow-lists, `error_layer`, BFS unsolvability, `exp_l` (`6` traps × `5` trials, `0` leaks), `--strict-exact` parity | [`52000138533`](https://github.com/scorpfromhell/tryavarta/actions/runs/52000138533) |
+| **WIP Handoff & Nested-Merge Fix** | [`ADR-0022`](adrs/ADR-0022-multi-agent-wip-handoff-and-lease-ledger.md) · `UGT-TRV-031` · `UGT-TRV-019` C3 | `handoff/active.jsonl` (8th schema), `scripts/handoff.py`, cwd-scoped hook banner, `exp_m` `4/4`, nested-merge `pre_head_history_rev()`, `.githooks/pre-push` | [`52469357997`](https://github.com/scorpfromhell/tryavarta/actions/runs/52469357997) · [`52470573274`](https://github.com/scorpfromhell/tryavarta/actions/runs/52470573274) |
+
+#### Caveats
+- **Clean-room pilots (`ADR-0019`/`0020`):** Same model family (`inherit`), two small stdlib modules; orchestrator saw `session_context.py` earlier (subagents stayed blind). Claim level is **`tested`**, *not* `independently_verified`.
+- **`wirelab` study (`ADR-0018`):** Zero code copied (no license declared; repo does not accept contributions).
+- **`cognition` (`ADR-0021`):** Stdlib simulations and a small synthetic packet; paper notes ~3× sequential-transduction latency and probabilistic errors (`6/1000` in §4.1).
+- **WIP handoff (`ADR-0022`):** Unpushed edits in a paused remote VM stay invisible until pushed to a branch or Draft PR.
+
+#### Deferred (RFC `0.1.0`+)
+- Signed SCITT / COSE receipts · KCL policy checks · Tree-sitter `.wasm` AST extractors · Runtime Verification OTel Collector · Signed `SHA256SUMS` / release attestations
 
 ---
 
