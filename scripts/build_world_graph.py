@@ -74,25 +74,27 @@ def _discover_artifacts() -> list[str]:
     return sorted(artifacts)
 
 
+def _rev_exists(rev: str) -> bool:
+    res = subprocess.run(
+        ["git", "rev-parse", "--verify", rev],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    return res.returncode == 0
+
+
 def pre_head_history_rev() -> str | None:
-    """Return the commit immediately preceding the tip commit (handles synthetic PR merge commits)."""
-    rev_check = subprocess.run(
-        ["git", "rev-parse", "--verify", "HEAD^2^1"],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-    )
-    if rev_check.returncode == 0:
-        return "HEAD^2^1"
-    parent_check = subprocess.run(
-        ["git", "rev-parse", "--verify", "HEAD^1"],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-    )
-    if parent_check.returncode == 0:
-        return "HEAD^1"
-    return None
+    """Return the commit immediately preceding the non-merge tip commit (handles nested PR/update-branch merges)."""
+    cur = "HEAD^2" if _rev_exists("HEAD^2") else "HEAD"
+    # Peel nested merge commits (e.g., gh pr update-branch inside GitHub's synthetic PR merge; UGT-TRV-019 Cycle 3).
+    for _ in range(16):
+        if _rev_exists(f"{cur}^2") and _rev_exists(f"{cur}^1"):
+            cur = f"{cur}^1"
+        else:
+            break
+    prev = f"{cur}^1"
+    return prev if _rev_exists(prev) else None
 
 
 def _git_history_index(rev: str = "HEAD") -> tuple[dict[str, str], dict[str, tuple[str, str]]]:

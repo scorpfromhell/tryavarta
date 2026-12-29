@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+# Verify repository parity after commits exist locally and before pushing (UGT-TRV-019 Cycle 3 PA).
+exec python3 "$REPO_ROOT/scripts/verify_repo.py"
