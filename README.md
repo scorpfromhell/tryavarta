@@ -39,6 +39,7 @@ Tryāvarta separates **probabilistic authoring** from **deterministic verificati
 ```mermaid
 flowchart LR
     HUMAN(["Human Owner<br/>(Calibrated HITL / HOTL)"])
+    SPECS["Specs & Contracts<br/>(SRS · HLD/LLD · ADRs ·<br/>Schemas · TP / RTM)"]
 
     subgraph INNER["Inner Loop (Seconds / Minutes)"]
         AW["App World Graph<br/>(agents.md, AST maps)"]
@@ -49,8 +50,8 @@ flowchart LR
     AIRLOCK{{"Neurosymbolic<br/>Airlock"}}
 
     subgraph MIDDLE["Middle Loop (PR / Hours)"]
-        G2A["Gate 2A<br/>Context & Contract<br/>Reconciliation"]
-        G2B["Gate 2B<br/>Deterministic &<br/>Mutation Checks"]
+        G2A["Gate 2A<br/>Spec-Sync, Schema &<br/>Registry Checks"]
+        G2B["Gate 2B<br/>Test Plan, Mutation &<br/>Formal Checks"]
         SIGN["Signing Point<br/>(Promotion Receipt)"]
         G2A --> G2B --> SIGN
     end
@@ -63,7 +64,9 @@ flowchart LR
 
     UGT[("Shared UGT<br/>(JSONL Ledger)")]
 
-    HUMAN -.->|"Intent / REQ / ADR"| AG
+    HUMAN -.->|"Intent & Sign-off"| SPECS
+    SPECS --> AW
+    SPECS -.->|"Verify vs. Specs"| G2A
     HUMAN -.->|"HITL: Waivers & Merges"| AIRLOCK
     HUMAN -.->|"Promote? (HOTL Audit)"| EXT
     AG -->|"PR / Diff"| AIRLOCK --> G2A
@@ -71,10 +74,11 @@ flowchart LR
     G2A -.->|"Drift Gaps"| UGT
     G2B -.->|"Test Gaps"| UGT
     UGT --> HARDEN
-    HARDEN -.->|"Update Rules"| AW
+    HARDEN -.->|"Update Specs / Rules"| SPECS
     HARDEN -.->|"Update Gates"| G2A
 
     style HUMAN fill:#eef2ff,stroke:#4f46e5,stroke-width:2px,stroke-dasharray:5 3,color:#312e81
+    style SPECS fill:#f0f9ff,stroke:#0284c7,stroke-width:2px,color:#0c4a6e
 ```
 
 ---
