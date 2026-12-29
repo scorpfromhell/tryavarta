@@ -20,9 +20,10 @@
 ├── agents.md                     # Lowercase agent contract (no parallel AGENTS.md)
 ├── SECURITY.md                   # Embargoed-finding stop rule (overrides public UGT logging)
 ├── conformance/                  # Portable CLEAN_ROOM_SPEC.md + run_conformance.py
-├── .githooks/                    # Optional local pre-commit & commit-msg seatbelts
+├── .githooks/                    # Optional local pre-commit, commit-msg & pre-push seatbelts
 ├── .github/workflows/verify.yml  # Independent Middle Loop CI (fetch-depth: 0)
-├── schemas/                      # Draft 2020-12 JSON Schemas for ledgers
+├── schemas/                      # Draft 2020-12 JSON Schemas (incl. handoff-record.schema.json)
+├── handoff/active.jsonl          # Machine-readable WIP handoff & UTC-expiry lease ledger
 ├── specs/
 │   ├── srs/                      # EARS + INCOSE GtWR requirements (requirements.ears.jsonl)
 │   ├── hld/                      # ISO/IEC/IEEE 42010 architecture description
@@ -37,8 +38,9 @@
 ├── world-graph/
 │   ├── rtm.jsonl                 # Traceability + BABOK v3 RLM (lifecycle_state, priority)
 │   └── graph.json                # Deterministic graph built by scripts/build_world_graph.py
+├── scripts/                      # verify_repo.py, build_*, cognition_contracts.py, handoff.py, hooks
 ├── metrics/                      # Deterministic change-events.jsonl & agent-runs.jsonl
-└── tests/                        # Unit/PBT + headless Playwright browser E2E tests
+└── tests/                        # Unit/PBT + exp_a..exp_m + headless Playwright browser E2E tests
 ```
 
 ---
@@ -50,7 +52,7 @@
    - Never use `git commit --no-verify`.
    - Never fabricate receipts (`honest_absence_flag: true` and `attestation_ref: null` whenever deterministic evidence is absent).
    - Keep filenames case-collision-safe across Linux, macOS, and Windows.
-2. Add Draft 2020-12 schemas (`schemas/*.schema.json`) for UGT, ADRs, RTM, Transcripts, World Graph, and Metrics.
+2. Add Draft 2020-12 schemas (`schemas/*.schema.json`) for UGT, ADRs, RTM, Transcripts, World Graph, Metrics, and WIP Handoffs.
 
 ### Step 2: Add Formal Specs & Traceability (Intent-First)
 1. **Intent-First Checkpointing:** On any new feature or behavioral change, write the `REQ-*` (with `lifecycle_state: "proposed"`) and/or `ADR-XXXX` **before editing code/UI/schemas**, so any token-limit interruption still preserves intent on disk.
@@ -61,8 +63,8 @@
 
 ### Step 3: Enforce MADR 4.0 Minimal ADRs & CAPA Closure
 1. Record significant architectural decisions using `adrs/adr-template.md` (**MADR 4.0 Minimal**: `Decision Drivers`, `Considered Options`, `Decision Outcome`, `Consequences`, `Confirmation`). Treat accepted ADRs as immutable.
-2. Log defects, security vulnerabilities, business enhancements, infrastructure changes, and external horizon trials in `ugt/ledger.jsonl` under the 7 UGT categories (`architecture_design_gap`, `ui_design_fidelity_gap`, `data_contract_gap`, `harness_verification_gap`, `pipeline_infra_gap`, `security_compliance_gap`, `brownfield_undocumented_behavior`), and classify `signal_source` (`internal_defect`, `security_vulnerability`, `business_enhancement`, `infra_change`, `external_inspiration`, `red_team_experiment`) so non-defect entries never distort DRE/Leakage metrics. If a new failure exposes an incomplete PA for an existing root cause, **reopen and update that existing `UGT-*` record in place** (`status: "shadow_trial"`) rather than inserting a sibling ID.
-3. Close every UGT via **CAPA**: `rca` (`proximate_trigger`, `systemic_root_cause`, `escaped_gate`) → `corrective_action` (`shadow_trial`) → `preventive_action` (deterministic check in verifier/hooks) → `verification_of_effectiveness` (`status: "verified"` + CI `evidence_ref` before `status: "promoted"`). Always stage regenerated derived artifacts (`world-graph/graph.json`, `metrics/*.jsonl`) atomically in the same commit.
+2. Log defects, security vulnerabilities, business enhancements, infrastructure changes, and external horizon trials in `ugt/ledger.jsonl` under the 7 UGT categories (`architecture_design_gap`, `ui_design_fidelity_gap`, `data_contract_gap`, `harness_verification_gap`, `pipeline_infra_gap`, `security_compliance_gap`, `brownfield_undocumented_behavior`), and classify `signal_source` (`internal_defect`, `security_vulnerability`, `business_enhancement`, `infra_change`, `external_inspiration`, `red_team_experiment`) so non-defect entries never distort DRE/Leakage metrics. If a new failure exposes an incomplete PA for an existing root cause, **reopen and update that existing `UGT-*` record in place** (`status: "shadow_trial"`, archiving the prior cycle in `capa_history`) rather than inserting a sibling ID.
+3. Close every UGT via **CAPA**: `rca` (`proximate_trigger`, `systemic_root_cause`, `escaped_gate`, optional `error_layer`) → `corrective_action` (`shadow_trial`) → `preventive_action` (deterministic check in verifier/hooks) → `verification_of_effectiveness` (`status: "verified"` + CI `evidence_ref` before `status: "promoted"`). Always stage regenerated derived artifacts (`world-graph/graph.json`, `metrics/*.jsonl`) atomically in the same commit.
 
 ### Step 4: Build Deterministic Middle Loop & Browser Oracles
 1. Implement a single shared verifier (`scripts/verify_repo.py`) run by both local hooks and CI (`--require-jsonschema`).
@@ -72,8 +74,8 @@
 5. **Prevent Structural Debt (SpaghettiCodeBench, `arXiv:2612.25624`):** Compute deterministic AST-based **Structural Burden** (`L, D/40, E, C`) in `scripts/verify_repo.py` (fail-closed on import cycles `C > 0`, Shadow Mode diagnostics for control-flow `L`, 40-token duplication `D/40`, and dependency edges `E`) and surface **Input-Token Comprehension Tax** (`in/out` ratio and `in-tok/file` with Honest Absence fallback) from `metrics/agent-runs.jsonl`.
 6. **Guard Against Incomplete Specs & Parser Differentials *(Verified in Gate 2B — ADR-0017)*:** Pair code-coupled checks with generic `allOf`/`if`/`then` validation, negative schema-completeness fixtures + semantic `REQ`/`TC` non-vacuity anchors (`verify_repo.py` / `exp_a`), quote-aware command/SQL-vs-NL boundary matrices (`exp_b`), independent Core Lean 4 sequence invariants (`exp_c --require-lean`), and Inner-Loop contract-gaming red-team benchmarks (`exp_d`) so semantic hollowing and parser bypasses fail closed in CI.
 7. **Track Claim Levels, Mutation/Fuzz Coverage & Embargoed Findings *(Verified in Gate 2B — ADR-0018)*:** Add `SECURITY.md` overriding immediate public gap logging for undisclosed vulnerabilities, annotate `claim_level` (`specified` .. `independently_verified`) and pinned `evidence_hashes` SHA-256 digests (`exp_g` + `verify_repo.py`), run deterministic mutation testing (`exp_e`, `24/24` killed) and live cross-runtime differential fuzzing (`exp_f`, `4,000` seeded cases), ship a zero-dependency polyglot `conformance/run_conformance.py` (`--verifier-path`, `6/6` controls incl. oracle rot & dangling RTM links), and bound-check concurrent multi-agent transitions (`exp_i`, `51` states, `0` violations).
-8. **Tag & Drill Clean-Room Regenerable Modules *(Optional Tier 3 — ADR-0019 / REQ-035)*:** For small pure-logic modules (`regen_tier: "clean_room_ready"` in `world-graph/rtm.jsonl`, pilot `scripts/check_commit_msg.py`), publish exact regex/boundary/runtime-version/CLI contracts in `specs/lld/`, use AST-based mutation testing (never snippet-matching) in `tests/exp_e_mutation_testing.py` + subprocess CLI checks (`tests/exp_j_clean_room_contract.py`), and triage blinded regeneration failures as spec/oracle gaps via UGT/CAPA before regenerating.
-9. **Apply `cognition` (`arXiv:2612.15388`) Neurosymbolic Contracts *(Verified in Gate 2B — ADR-0021 Accepted / REQ-037..041)*:** Export canonical hashable World Graph snapshots (`scripts/build_world_graph.py --snapshot` / `--diff-rev`) with typed edge `attrs`, enforce `--strict-exact` pre-commit metric parity and `_ledger_diff_touches_capa()` (`guard_commit.py` / `.githooks/pre-commit`), isolate LLM I/O behind constrained transduction (`EnumClassifier`, `ModelPopulator`, `FactDescriber`, `⊥` abstention), enforce KADP `P = ∅` gap exceptions, rank-tie ambiguity errors, and acyclic `in_o` allow-lists (`scripts/cognition_contracts.py`), tag root causes with optional `capa.rca.error_layer`, verify `16` Lean 4.37.1 Core theorems (`exp_c`, `2` axiom-free) + snapshot BFS unsolvability, and track `leaks`, `over_blocks`, `review_load`, and 95% Wilson CIs in `tests/exp_l_cognition_contracts.py`.
+8. **Tag & Drill Clean-Room Regenerable Modules *(Optional Tier 3 — ADR-0019 / REQ-035, ADR-0020 / REQ-036)*:** For small pure-logic modules (`regen_tier: "clean_room_ready"` in `world-graph/rtm.jsonl`: Pilot #1 `scripts/check_commit_msg.py`, Pilot #2 `scripts/session_context.py`), publish exact regex/boundary/runtime-version/CLI contracts in `specs/lld/`, use AST-based mutation testing (never snippet-matching) in `tests/exp_e_mutation_testing.py` + subprocess CLI checks (`tests/exp_j_clean_room_contract.py`, `tests/exp_k_session_context_contract.py`), and triage blinded regeneration failures as spec/oracle gaps via UGT/CAPA before regenerating.
+9. **Apply `cognition` (`arXiv:2612.15388`) Neurosymbolic Contracts *(Verified in Gate 2B — ADR-0021 Accepted / REQ-037..041)*:** Export canonical hashable World Graph snapshots (`scripts/build_world_graph.py --snapshot` / `--diff-rev`) with typed edge `attrs`, enforce `--strict-exact` pre-commit metric parity, post-commit `.githooks/pre-push` parity (`UGT-TRV-019` C3), and `_ledger_diff_touches_capa()` (`guard_commit.py` / `.githooks/pre-commit`), isolate LLM I/O behind constrained transduction (`EnumClassifier`, `ModelPopulator`, `FactDescriber`, `⊥` abstention), enforce KADP `P = ∅` gap exceptions, rank-tie ambiguity errors, and acyclic `in_o` allow-lists (`scripts/cognition_contracts.py`), tag root causes with optional `capa.rca.error_layer`, verify `16` Lean 4.37.1 Core theorems (`exp_c`, `2` axiom-free) + snapshot BFS unsolvability, and track `leaks`, `over_blocks`, `review_load`, and 95% Wilson CIs in `tests/exp_l_cognition_contracts.py`.
 10. **Maintain a Machine-Readable WIP Handoff & Lease Ledger *(Verified in Gate 2B — ADR-0022 Accepted / REQ-042)*:** Track in-flight workstreams in `handoff/active.jsonl` (`schemas/handoff-record.schema.json`) via `scripts/handoff.py` (`list`, `claim`, `release`, `verify`), push checkpoints early to a branch/Draft PR before pausing, and surface active/expired-lease handoffs cwd-scoped in `scripts/session_context.py` (`tests/exp_m_handoff_contract.py`).
 
 ---
