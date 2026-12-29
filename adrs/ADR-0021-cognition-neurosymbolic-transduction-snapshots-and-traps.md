@@ -3,11 +3,11 @@
 > Template: **MADR 4.0 Minimal** ([adr.github.io/madr](https://adr.github.io/madr/)) + Tryāvarta World Graph metadata.  
 > Accepted ADRs are **immutable**; supersede via a new ADR with `supersedes` / `superseded_by` in [`adrs/index.jsonl`](index.jsonl).
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-26
 - **Decision Makers:** scorpfromhell, Antigravity
 - **Session:** `TRN-2026-12-26-004`
-- **Related UGTs:** `UGT-TRV-030`
+- **Related UGTs:** `UGT-TRV-030`, `UGT-TRV-018`, `UGT-TRV-019`, `UGT-TRV-028`
 - **Governed Artifacts:** `schemas/world-graph.schema.json`, `schemas/ugt-record.schema.json`, `scripts/build_world_graph.py`, `scripts/cognition_contracts.py`, `tests/exp_l_cognition_contracts.py`, `docs/dashboard.html`, `docs/enterprise_verification_engineering.html`, `docs/intent_first_development.html`, `docs/rfd-summary.md`, `docs/agent-implementation-guide.md`, `conformance/CLEAN_ROOM_SPEC.md`, `README.md`, `.github/workflows/verify.yml`
 
 ## Context and Problem Statement
@@ -45,9 +45,9 @@ Chosen option: **"Option 1 — Adopt all seven patterns as clean stdlib contract
 
 * **Good:** Grounded, testable neurosymbolic contracts close the gap between prose principles and executable dogfooding checks; `arXiv:2612.15388` is cited accurately across every RFD surface.
 * **Neutral / Trade-off:** `world-graph/graph.json` grows modestly due to optional typed `attrs` on attested/addressed/verified edges; `verify.yml` gains one fast stdlib step (`exp_l_cognition_contracts.py --strict`).
-* **Bad / Follow-up:** Local/small-model vs. frontier clean-room trials remain future work beyond the stdlib `EnumClassifier` simulation; `ADR-0021` stays `Proposed` and `UGT-TRV-030` stays `shadow_trial` until GitHub Actions CI (`--require-jsonschema` + `--require-lean`) verifies the PR.
+* **Bad / Follow-up:** Local/small-model vs. frontier clean-room trials remain future work beyond the stdlib `EnumClassifier` simulation. Mid-PR metrics-drift CI escapes (`51998873960`, `51999026024`) were remediated via reopened `UGT-TRV-018` (Cycle 3: `_ledger_diff_touches_capa()`) and `UGT-TRV-019` (Cycle 2: `--strict-exact` pre-commit metric checks), plus `UGT-TRV-028` `capa_history` re-pin (`exp_d` `17/17`).
 
 ## Confirmation
 
-* **Verifying Oracle(s):** [`scripts/verify_repo.py`](../scripts/verify_repo.py), [`tests/exp_l_cognition_contracts.py`](../tests/exp_l_cognition_contracts.py) (`--strict`), [`tests/test_pages_e2e.py`](../tests/test_pages_e2e.py), [`conformance/run_conformance.py`](../conformance/run_conformance.py), `REQ-037..041`, `TC-037..041`.
-* **CI Evidence:** Pending PR creation and GitHub Actions run (`Verify Contracts, World Graph & Explainer`).
+* **Verifying Oracle(s):** [`scripts/verify_repo.py`](../scripts/verify_repo.py) (`--require-jsonschema`), [`tests/exp_c_lean_differential.py`](../tests/exp_c_lean_differential.py) (`--require-lean --strict`, `16` theorems incl. `2` axiom-free, `0` `sorryAx`, gate + `selectKadp` `#eval` parity), [`tests/exp_d_contract_gaming_redteam.py`](../tests/exp_d_contract_gaming_redteam.py) (`17/17`), [`tests/exp_l_cognition_contracts.py`](../tests/exp_l_cognition_contracts.py) (`--strict`), [`tests/test_pages_e2e.py`](../tests/test_pages_e2e.py), [`conformance/run_conformance.py`](../conformance/run_conformance.py) (`6/6`), `REQ-037..041`, `TC-037..041`.
+* **CI Evidence:** PR #19 GitHub Actions run [`52000138533`](https://github.com/scorpfromhell/tryavarta/actions/runs/52000138533) (`success`, `1m5s`) on commit `ea312d18d0b8da941349077bc0f710ea91a24165c5cab093170759c49f7bc75b`.
