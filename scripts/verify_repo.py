@@ -86,6 +86,10 @@ REQUIRED_FILES = (
     "tests/exp_f_cross_runtime_fuzz.py",
     "tests/exp_g_evidence_freshness.py",
     "tests/exp_i_concurrency_model.py",
+    "schemas/handoff-record.schema.json",
+    "handoff/active.jsonl",
+    "scripts/handoff.py",
+    "tests/exp_m_handoff_contract.py",
 )
 
 
@@ -609,6 +613,35 @@ def verify(require_jsonschema: bool = False, check_remote_tags: bool = False) ->
             f"{builder_rel} must pass --no-merges to git log so synthetic PR merge commits do not cause drift (UGT-TRV-016)"
         )
     print(f"OK metrics/agent-runs.jsonl ({len(ar_records)} session run(s), parity verified)")
+
+    # 10b. Validate handoff/active.jsonl schema, unique IDs, secret hygiene, and CLI verify (ADR-0022 / REQ-042).
+    _, validate_hnd, _ = _build_validator("schemas/handoff-record.schema.json", require_jsonschema)
+    hnd_path = REPO_ROOT / "handoff/active.jsonl"
+    hnd_raw = hnd_path.read_text(encoding="utf-8")
+    assert not scan_for_secrets(hnd_raw), "Secret pattern detected in handoff/active.jsonl"
+    hnd_records = _load_jsonl(hnd_path)
+    hnd_ids: set[str] = set()
+    for idx, hnd in enumerate(hnd_records, start=1):
+        validate_hnd(hnd, f"handoff/active.jsonl:{idx}")
+        hid = hnd["id"]
+        assert hid not in hnd_ids, f"Duplicate handoff ID in handoff/active.jsonl: {hid}"
+        hnd_ids.add(hid)
+        for sid in hnd.get("session_ids") or []:
+            assert sid in session_ids, f"handoff/active.jsonl:{idx} references unknown session_id {sid}"
+        for ugt_id in hnd.get("open_ugts") or []:
+            assert ugt_id in ugt_ids, f"handoff/active.jsonl:{idx} references unknown open_ugts ID {ugt_id}"
+        for adr_id in hnd.get("open_adrs") or []:
+            assert adr_id in adr_ids, f"handoff/active.jsonl:{idx} references unknown open_adrs ID {adr_id}"
+        for req_id in hnd.get("open_reqs") or []:
+            assert req_id in req_ids, f"handoff/active.jsonl:{idx} references unknown open_reqs ID {req_id}"
+    hnd_res = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts/handoff.py"), "verify", "--file", str(hnd_path)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert hnd_res.returncode == 0, f"handoff/active.jsonl verify failed: {hnd_res.stderr or hnd_res.stdout}"
+    print(f"OK handoff/active.jsonl ({len(hnd_records)} handoff record(s), schema & CLI verified)")
 
     # 11. Validate formal specs (EARS + INCOSE GtWR lint + 1:1 SRS <-> RTM <-> TP traceability).
     ears_reqs = _load_jsonl(REPO_ROOT / "specs/srs/requirements.ears.jsonl")

@@ -214,6 +214,16 @@
       "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
     },
     {
+      "id": "adr:ADR-0022",
+      "type": "adr",
+      "label": "ADR-0022: Machine-Readable Multi-Agent WIP Handoff and Lease Ledger (handoff/active.jsonl)",
+      "path": "adrs/ADR-0022-multi-agent-wip-handoff-and-lease-ledger.md",
+      "status": "proposed",
+      "sha256": "3c80378c9313dd4910485447601b3018febdf4720f1568c89a2c7505eb678879",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
       "id": "artifact:.agents/hooks.json",
       "type": "artifact",
       "label": ".agents/hooks.json",
@@ -344,7 +354,7 @@
       "type": "artifact",
       "label": ".github/workflows/verify.yml",
       "path": ".github/workflows/verify.yml",
-      "sha256": "7a626fcf7c86054d352ee0a64a56b4fca0c9199dfb0adde733ffdab6a070686a",
+      "sha256": "1f7d6c1de7e0d6f0c959bfabafea05d7ed5e940a1b9c0cbc03fb2aa3df3de067",
       "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a",
       "valid_from": "2026-12-22T13:26:29Z"
     },
@@ -380,7 +390,7 @@
       "type": "artifact",
       "label": "README.md",
       "path": "README.md",
-      "sha256": "dbba7fb00a7ed8889898791a42669222ece136362f3eca53d801213768db96c0",
+      "sha256": "7dde77e4c48f5d04d901665d0d2af1b0e7002466a976842f77b776e3dfa99b4e",
       "valid_from_commit": "e657aa5c0e03c8134e56bf71bcd72020d5bbe268f208aeaae9c25c19415c7737",
       "valid_from": "2026-12-22T18:05:02+05:30"
     },
@@ -583,6 +593,15 @@
       "valid_from": "2026-12-26T17:03:57Z"
     },
     {
+      "id": "artifact:adrs/ADR-0022-multi-agent-wip-handoff-and-lease-ledger.md",
+      "type": "artifact",
+      "label": "adrs/ADR-0022-multi-agent-wip-handoff-and-lease-ledger.md",
+      "path": "adrs/ADR-0022-multi-agent-wip-handoff-and-lease-ledger.md",
+      "sha256": "3c80378c9313dd4910485447601b3018febdf4720f1568c89a2c7505eb678879",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
       "id": "artifact:adrs/adr-template.md",
       "type": "artifact",
       "label": "adrs/adr-template.md",
@@ -596,7 +615,7 @@
       "type": "artifact",
       "label": "adrs/index.jsonl",
       "path": "adrs/index.jsonl",
-      "sha256": "69a8fec443a46a912db9aeae1cf5e4d7a9f5d4816d95a209a084070dbfff06f5",
+      "sha256": "d68715af0ee552d7a7079ac69095f7bf4c9b43f91a20a15322ce1060d7586744",
       "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78",
       "valid_from": "2026-12-22T14:36:13Z"
     },
@@ -605,7 +624,7 @@
       "type": "artifact",
       "label": "agents.md",
       "path": "agents.md",
-      "sha256": "039b59ad898b379a754bbbac19d477ec85de1fafbdba5e214634f1936ca67a52",
+      "sha256": "eb538effd696ed633291edb7e3affffa492b82430600dd1746c7265f117507cc",
       "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80",
       "valid_from": "2026-12-22T14:02:52Z"
     },
@@ -614,7 +633,7 @@
       "type": "artifact",
       "label": "conformance/CLEAN_ROOM_SPEC.md",
       "path": "conformance/CLEAN_ROOM_SPEC.md",
-      "sha256": "2d4e366dd65470cdbd04482ae42ebf0055b93978ca9cc58f59e1a07adb140c00",
+      "sha256": "c7b9b3548823c49c703015a9dda608c1d5995fb156e51392daaad699e39cf11c",
       "valid_from_commit": "037635c390699c9a1fcb74fb1d482b4e135db2eb6cc06ed1398a103f4148441a",
       "valid_from": "2026-12-26T05:00:32Z"
     },
@@ -641,7 +660,7 @@
       "type": "artifact",
       "label": "docs/agent-implementation-guide.md",
       "path": "docs/agent-implementation-guide.md",
-      "sha256": "b3ed3f47f023bc677a999dc750860ea09b0a3c257f38931a63c9269b30987f82",
+      "sha256": "79a0643dbacc21cfc23659ae42c7eb4c514e648a36f17c2733146210bdc1bc66",
       "valid_from_commit": "22fdbbcce2fde16fdfc839cc9603f7f675499652df4cb15ed2472f883bb81271",
       "valid_from": "2026-12-22T19:45:06Z"
     },
@@ -659,7 +678,7 @@
       "type": "artifact",
       "label": "docs/enterprise_verification_engineering.html",
       "path": "docs/enterprise_verification_engineering.html",
-      "sha256": "c1e393c73806b2e49cbe2ed746154370797b057a809934edc796f70d92790982",
+      "sha256": "51064068575c30d2ad7ae6eac24d23a7d1467722bf1f3ecab7a4c3d73a89e1f9",
       "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743",
       "valid_from": "2026-12-22T13:11:14Z"
     },
@@ -686,7 +705,7 @@
       "type": "artifact",
       "label": "docs/rfd-summary.md",
       "path": "docs/rfd-summary.md",
-      "sha256": "321973aa36cd88d18e3c3cd1e347a3921556bb537b63961d88c7a72210b6ee90",
+      "sha256": "89699a4e7c4b6734305d2966d03778931026ae31fad39a1d5592b8473e267eb4",
       "valid_from_commit": "e3f87484ece707f0b6618a6b730b86c979b1406a6773c6e6eaa5e60f78e88b0b",
       "valid_from": "2026-12-23T09:18:54Z"
     },
@@ -754,11 +773,20 @@
       "valid_from": "2026-12-25T14:55:36Z"
     },
     {
+      "id": "artifact:handoff/active.jsonl",
+      "type": "artifact",
+      "label": "handoff/active.jsonl",
+      "path": "handoff/active.jsonl",
+      "sha256": "5428be93cf511c95532a46fc5463ec72103206564ba36ca0f0d5d91c2aa02ece",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
       "id": "artifact:metrics/agent-runs.jsonl",
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "5e8174106335f422cf812d68fda98ccc4ebd4b3c06ed8078fe036236bbef12a6",
+      "sha256": "1da2e4afd3262e0d5c1e38e57f9c45ba3c50de5f52591ed01d8c7dbb222ed502",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -767,7 +795,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "1f870f083f63a3cc434ef04dbb89cd4ceda677b6ba9175eb694f934f66df18a6",
+      "sha256": "d24de8c02c576d09449a708734aa325afc3d0c74fdf0bf9dcbb058db42230804",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -797,6 +825,15 @@
       "sha256": "135c9eeb02f881c51cb5c8eee596832dd1370421e9ca9d4aea1e6b0717a2612d",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
+    },
+    {
+      "id": "artifact:schemas/handoff-record.schema.json",
+      "type": "artifact",
+      "label": "schemas/handoff-record.schema.json",
+      "path": "schemas/handoff-record.schema.json",
+      "sha256": "2905176b505c827bc9ed765b6e6283d80bb873814773fcdca407e21833446ac3",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
     },
     {
       "id": "artifact:schemas/rtm-entry.schema.json",
@@ -898,11 +935,20 @@
       "valid_from": "2026-12-22T14:02:52Z"
     },
     {
+      "id": "artifact:scripts/handoff.py",
+      "type": "artifact",
+      "label": "scripts/handoff.py",
+      "path": "scripts/handoff.py",
+      "sha256": "e3bafc4e89e0b5e5bdba212e4917603fd39663985c28230b412ae0711e8cdcf7",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
       "id": "artifact:scripts/session_context.py",
       "type": "artifact",
       "label": "scripts/session_context.py",
       "path": "scripts/session_context.py",
-      "sha256": "408fdb399519a18dfa0211ff757d7a6ebbfdb9801d18ce77162618a8b7d7130c",
+      "sha256": "95bb7eaa547a7e70e65b40645ac77eb36af68175c3e80a98b9b9f119579ba666",
       "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80",
       "valid_from": "2026-12-22T14:02:52Z"
     },
@@ -911,7 +957,7 @@
       "type": "artifact",
       "label": "scripts/verify_repo.py",
       "path": "scripts/verify_repo.py",
-      "sha256": "4e028273b649ce7a864810e4d16a0c295a368ed83505bb48833a9fb103e21cb3",
+      "sha256": "0addb928b6e21ffd92de3ecd620def04c31bd105ea754e03edf7a776e67bf843",
       "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80",
       "valid_from": "2026-12-22T14:02:52Z"
     },
@@ -938,7 +984,7 @@
       "type": "artifact",
       "label": "specs/lld/LLD-verifier-and-observatory.md",
       "path": "specs/lld/LLD-verifier-and-observatory.md",
-      "sha256": "800e09e10d419caf4a0957435b9648c03785825e2795aa2e07a9c7c3f142de04",
+      "sha256": "8a57de4b67ed1d1caaf286110af4b3571c6b2b58e9095bcbf36690fd6a13e3bd",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -947,7 +993,7 @@
       "type": "artifact",
       "label": "specs/srs/SRS-tryavarta.md",
       "path": "specs/srs/SRS-tryavarta.md",
-      "sha256": "69c193bcb3b25d4f1b1dae49ca9a31c18c171d9509a53f93d7beb0fa7a20e46a",
+      "sha256": "e5138ff5ef5860312f34f2ed0dd6db3aeeee4ac6a256bb6a7b2de85065a83f15",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -956,7 +1002,7 @@
       "type": "artifact",
       "label": "specs/srs/requirements.ears.jsonl",
       "path": "specs/srs/requirements.ears.jsonl",
-      "sha256": "9cbd5227e180d97eb038ab3889095855dd9e5a28fcde8e14f7c5cb18ff09f1d8",
+      "sha256": "06c8ab8df4698e8063864981991a13ea5aa3dbe3da480a76203f234ae34d348d",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -965,7 +1011,7 @@
       "type": "artifact",
       "label": "specs/tp/TP-tryavarta.md",
       "path": "specs/tp/TP-tryavarta.md",
-      "sha256": "4e02dc065c33543453205ad7117de85b32a333a4f98dfa5dd0ac6ee6eb5025bb",
+      "sha256": "e2ddb5876f90c3999922bcf4465524d842ce9e88f10b33808dcfeb8f23e4699e",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -974,7 +1020,7 @@
       "type": "artifact",
       "label": "specs/tp/test-cases.jsonl",
       "path": "specs/tp/test-cases.jsonl",
-      "sha256": "2ab034e5760ad93bba61d748128f9bdf5e50ff9108a5aea00bf741f74699edd7",
+      "sha256": "6ad6482392ac893aaf6e8c38d078359926594bffee6e58b03f207a47754d1467",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -992,7 +1038,7 @@
       "type": "artifact",
       "label": "specs/ui/ia.md",
       "path": "specs/ui/ia.md",
-      "sha256": "31480d5e699b5f7fd6671f11fed5e2bcce9e9d8ecacd0daf05a0cfd646404e16",
+      "sha256": "4162f626cb5182a35d611edd0f6631f9f6e04b5a681afcf8d94ded2b209e2971",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -1096,6 +1142,15 @@
       "valid_from": "2026-12-26T17:03:57Z"
     },
     {
+      "id": "artifact:tests/exp_m_handoff_contract.py",
+      "type": "artifact",
+      "label": "tests/exp_m_handoff_contract.py",
+      "path": "tests/exp_m_handoff_contract.py",
+      "sha256": "352f3d100c8a5271fa32f94e1f3aa53dd8c9b1d2af13668d8574c891c76dae0e",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
       "id": "artifact:tests/test_pages_e2e.py",
       "type": "artifact",
       "label": "tests/test_pages_e2e.py",
@@ -1109,7 +1164,7 @@
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "0c7ec6298d2a7c6ee353a6813143a1dca31061eaa6c70ec3e95582f669ffd118",
+      "sha256": "da9f6041e4bdb190361c64cefaae01ef725ee60316904ce13bbca643238564e7",
       "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78",
       "valid_from": "2026-12-22T14:36:13Z"
     },
@@ -1195,11 +1250,18 @@
       "valid_from": "2026-12-26T17:03:57Z"
     },
     {
+      "id": "artifact:transcripts/sessions/TRN-2026-12-29-001.jsonl",
+      "type": "artifact",
+      "label": "transcripts/sessions/TRN-2026-12-29-001.jsonl",
+      "path": "transcripts/sessions/TRN-2026-12-29-001.jsonl",
+      "sha256": "94ad165fc9e807f6d48e0dc9b307fe63581cdb8e03056054652c23b1ab61ee87"
+    },
+    {
       "id": "artifact:ugt/ledger.jsonl",
       "type": "artifact",
       "label": "ugt/ledger.jsonl",
       "path": "ugt/ledger.jsonl",
-      "sha256": "8427fee78f28ddd6c8a3416344cea487721369383624ac39910104024e5b81ce",
+      "sha256": "b78603bc0cdf37b27861fd3cf034fd5401cf0f1823197e02ac9db7de2dc380c7",
       "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80",
       "valid_from": "2026-12-22T14:02:52Z"
     },
@@ -1217,7 +1279,7 @@
       "type": "artifact",
       "label": "world-graph/rtm.jsonl",
       "path": "world-graph/rtm.jsonl",
-      "sha256": "e7287bb2b1453fece0f98ad1258d9e823f07ba2538a0a52c76553ffe422b1022",
+      "sha256": "5fb33c5e2bd1bf05008f258c68d491396b9527b6d9f9ced812be6035e49a5743",
       "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78",
       "valid_from": "2026-12-22T14:36:13Z"
     },
@@ -1339,6 +1401,13 @@
       "label": "exp:cognition_contracts",
       "valid_from": "2026-12-22T13:11:14Z",
       "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+    },
+    {
+      "id": "check:exp:multi_agent_handoff",
+      "type": "check",
+      "label": "exp:multi_agent_handoff",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
     },
     {
       "id": "check:verify_repo:adr_schema_sha256_parity",
@@ -2344,6 +2413,14 @@
       "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
     },
     {
+      "id": "req:REQ-042",
+      "type": "requirement",
+      "label": "REQ-042: Machine-readable multi-agent WIP handoff and lease ledger with SessionStart surfacing",
+      "status": "implemented",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
       "id": "transcript:TRN-2026-12-22-001",
       "type": "transcript",
       "label": "TRN-2026-12-22-001 (antigravity:antigravity-remote-devbox)",
@@ -2432,6 +2509,16 @@
       "sha256": "f680664c65b83889ef694a92558644e7ef696d23082d20ea066cd36cd8ac46b5",
       "valid_from": "2026-12-26T17:03:57Z",
       "valid_from_commit": "d4ab4151524bd8452d41e2d9d25efaf6a4ae48f034a7c4a9b19ab848db745d3f"
+    },
+    {
+      "id": "transcript:TRN-2026-12-29-001",
+      "type": "transcript",
+      "label": "TRN-2026-12-29-001 (antigravity:antigravity-remote-devbox)",
+      "path": "transcripts/sessions/TRN-2026-12-29-001.jsonl",
+      "status": "active_precommit",
+      "sha256": "94ad165fc9e807f6d48e0dc9b307fe63581cdb8e03056054652c23b1ab61ee87",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
     },
     {
       "id": "ugt:UGT-TRV-001",
@@ -2672,6 +2759,14 @@
       "status": "promoted",
       "valid_from": "2026-12-22T13:11:14Z",
       "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+    },
+    {
+      "id": "ugt:UGT-TRV-031",
+      "type": "ugt",
+      "label": "UGT-TRV-031 [harness_verification_gap/multi_agent_wip_handoff_ledger]",
+      "status": "shadow_trial",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
     }
   ],
   "edges": [
@@ -5455,6 +5550,96 @@
       "to": "req:REQ-041",
       "valid_from": "2026-12-22T13:11:14Z",
       "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743",
+      "attrs": {
+        "source": "world-graph/rtm.jsonl"
+      }
+    },
+    {
+      "from": "adr:ADR-0022",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-031",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a",
+      "attrs": {
+        "source": "ugt/ledger.jsonl"
+      }
+    },
+    {
+      "from": "adr:ADR-0022",
+      "rel": "documented_in",
+      "to": "artifact:adrs/ADR-0022-multi-agent-wip-handoff-and-lease-ledger.md",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "adr:ADR-0022",
+      "rel": "governs",
+      "to": "artifact:.github/workflows/verify.yml",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "adr:ADR-0022",
+      "rel": "governs",
+      "to": "artifact:agents.md",
+      "valid_from": "2026-12-22T14:02:52Z",
+      "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "adr:ADR-0022",
+      "rel": "governs",
+      "to": "artifact:handoff/active.jsonl",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "adr:ADR-0022",
+      "rel": "governs",
+      "to": "artifact:schemas/handoff-record.schema.json",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "adr:ADR-0022",
+      "rel": "governs",
+      "to": "artifact:scripts/handoff.py",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "adr:ADR-0022",
+      "rel": "governs",
+      "to": "artifact:scripts/session_context.py",
+      "valid_from": "2026-12-22T14:02:52Z",
+      "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "adr:ADR-0022",
+      "rel": "governs",
+      "to": "artifact:scripts/verify_repo.py",
+      "valid_from": "2026-12-22T14:02:52Z",
+      "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "adr:ADR-0022",
+      "rel": "governs",
+      "to": "artifact:specs/lld/LLD-verifier-and-observatory.md",
+      "valid_from": "2026-12-22T19:01:34Z",
+      "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc"
+    },
+    {
+      "from": "adr:ADR-0022",
+      "rel": "governs",
+      "to": "artifact:tests/exp_m_handoff_contract.py",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "adr:ADR-0022",
+      "rel": "satisfies",
+      "to": "req:REQ-042",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a",
       "attrs": {
         "source": "world-graph/rtm.jsonl"
       }
@@ -9037,6 +9222,83 @@
       }
     },
     {
+      "from": "req:REQ-042",
+      "rel": "addresses",
+      "to": "ugt:UGT-TRV-031",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a",
+      "attrs": {
+        "source": "world-graph/rtm.jsonl"
+      }
+    },
+    {
+      "from": "req:REQ-042",
+      "rel": "implemented_by",
+      "to": "artifact:agents.md",
+      "valid_from": "2026-12-22T14:02:52Z",
+      "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "req:REQ-042",
+      "rel": "implemented_by",
+      "to": "artifact:handoff/active.jsonl",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "req:REQ-042",
+      "rel": "implemented_by",
+      "to": "artifact:schemas/handoff-record.schema.json",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "req:REQ-042",
+      "rel": "implemented_by",
+      "to": "artifact:scripts/handoff.py",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "req:REQ-042",
+      "rel": "implemented_by",
+      "to": "artifact:scripts/session_context.py",
+      "valid_from": "2026-12-22T14:02:52Z",
+      "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "req:REQ-042",
+      "rel": "implemented_by",
+      "to": "artifact:scripts/verify_repo.py",
+      "valid_from": "2026-12-22T14:02:52Z",
+      "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "req:REQ-042",
+      "rel": "implemented_by",
+      "to": "artifact:specs/lld/LLD-verifier-and-observatory.md",
+      "valid_from": "2026-12-22T19:01:34Z",
+      "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc"
+    },
+    {
+      "from": "req:REQ-042",
+      "rel": "implemented_by",
+      "to": "artifact:tests/exp_m_handoff_contract.py",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "req:REQ-042",
+      "rel": "verified_by",
+      "to": "check:exp:multi_agent_handoff",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a",
+      "attrs": {
+        "claim_level": "tested",
+        "source": "world-graph/rtm.jsonl"
+      }
+    },
+    {
       "from": "transcript:TRN-2026-12-22-001",
       "rel": "decided",
       "to": "adr:ADR-0001",
@@ -9924,6 +10186,34 @@
       "to": "ugt:UGT-TRV-030",
       "valid_from": "2026-12-26T17:03:57Z",
       "valid_from_commit": "d4ab4151524bd8452d41e2d9d25efaf6a4ae48f034a7c4a9b19ab848db745d3f"
+    },
+    {
+      "from": "transcript:TRN-2026-12-29-001",
+      "rel": "decided",
+      "to": "adr:ADR-0022",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "transcript:TRN-2026-12-29-001",
+      "rel": "decided",
+      "to": "req:REQ-042",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "transcript:TRN-2026-12-29-001",
+      "rel": "documented_in",
+      "to": "artifact:transcripts/sessions/TRN-2026-12-29-001.jsonl",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "transcript:TRN-2026-12-29-001",
+      "rel": "recorded_gap",
+      "to": "ugt:UGT-TRV-031",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
     },
     {
       "from": "ugt:UGT-TRV-001",
@@ -11553,32 +11843,95 @@
       "to": "artifact:tests/exp_l_cognition_contracts.py",
       "valid_from": "2026-12-26T17:03:57Z",
       "valid_from_commit": "d4ab4151524bd8452d41e2d9d25efaf6a4ae48f034a7c4a9b19ab848db745d3f"
+    },
+    {
+      "from": "ugt:UGT-TRV-031",
+      "rel": "hardened_artifact",
+      "to": "artifact:.github/workflows/verify.yml",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "ugt:UGT-TRV-031",
+      "rel": "hardened_artifact",
+      "to": "artifact:agents.md",
+      "valid_from": "2026-12-22T14:02:52Z",
+      "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "ugt:UGT-TRV-031",
+      "rel": "hardened_artifact",
+      "to": "artifact:handoff/active.jsonl",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "ugt:UGT-TRV-031",
+      "rel": "hardened_artifact",
+      "to": "artifact:schemas/handoff-record.schema.json",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "ugt:UGT-TRV-031",
+      "rel": "hardened_artifact",
+      "to": "artifact:scripts/handoff.py",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+    },
+    {
+      "from": "ugt:UGT-TRV-031",
+      "rel": "hardened_artifact",
+      "to": "artifact:scripts/session_context.py",
+      "valid_from": "2026-12-22T14:02:52Z",
+      "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "ugt:UGT-TRV-031",
+      "rel": "hardened_artifact",
+      "to": "artifact:scripts/verify_repo.py",
+      "valid_from": "2026-12-22T14:02:52Z",
+      "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80"
+    },
+    {
+      "from": "ugt:UGT-TRV-031",
+      "rel": "hardened_artifact",
+      "to": "artifact:specs/lld/LLD-verifier-and-observatory.md",
+      "valid_from": "2026-12-22T19:01:34Z",
+      "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc"
+    },
+    {
+      "from": "ugt:UGT-TRV-031",
+      "rel": "hardened_artifact",
+      "to": "artifact:tests/exp_m_handoff_contract.py",
+      "valid_from": "2026-12-22T13:26:29Z",
+      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
     }
   ],
   "summary": {
-    "node_count": 318,
-    "edge_count": 1124,
+    "node_count": 329,
+    "edge_count": 1159,
     "nodes_by_type": {
-      "adr": 21,
-      "artifact": 112,
-      "check": 46,
+      "adr": 22,
+      "artifact": 118,
+      "check": 47,
       "commit": 59,
-      "requirement": 41,
-      "transcript": 9,
-      "ugt": 30
+      "requirement": 42,
+      "transcript": 10,
+      "ugt": 31
     },
     "edges_by_rel": {
-      "addresses": 156,
+      "addresses": 158,
       "attested_by": 54,
-      "decided": 71,
-      "documented_in": 30,
-      "governs": 194,
-      "hardened_artifact": 183,
-      "implemented_by": 205,
+      "decided": 73,
+      "documented_in": 32,
+      "governs": 203,
+      "hardened_artifact": 192,
+      "implemented_by": 213,
       "produced_in_session": 56,
-      "recorded_gap": 47,
-      "satisfies": 48,
-      "verified_by": 80
+      "recorded_gap": 48,
+      "satisfies": 49,
+      "verified_by": 81
     }
   }
 }
