@@ -1,0 +1,128 @@
+name: Post-Deploy Live Pages Probe
+
+on:
+  workflow_run:
+    workflows: ["Deploy Explainer to GitHub Pages"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  probe:
+    name: Live GitHub Pages Smoke Probe & Manifest Parity
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    env:
+      LIVE_BASE_URL: https://scorpfromhell.github.io/tryavarta
+      EXPECTED_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright Chromium
+        run: |
+          python -m pip install --upgrade "playwright>=1.49,<2"
+          python -m playwright install chromium --with-deps
+
+      - name: Wait briefly for Pages CDN propagation (post-deploy only)
+        if: github.event_name == 'workflow_run'
+        run: sleep 15
+
+      - name: Run live E2E probe against GitHub Pages
+        id: live_probe
+        run: |
+          ARGS=(--base-url "$LIVE_BASE_URL")
+          if [ -n "$EXPECTED_SHA" ]; then
+            ARGS+=(--expected-sha "$EXPECTED_SHA")
+          fi
+          python tests/test_pages_e2e.py "${ARGS[@]}"
+
+      - name: Open draft production UGT issue on probe failure (never auto-patch)
+        if: failure() && steps.live_probe.outcome == 'failure'
+        uses: actions/github-script@v8
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TRIGGER: ${{ github.event_name }}
+        with:
+          script: |
+            const expectedSha = process.env.EXPECTED_SHA || "scheduled-or-manual";
+            const runUrl = process.env.RUN_URL;
+            const trigger = process.env.TRIGGER;
+            const title = "[Post-Deploy Probe] Live GitHub Pages verification failed";
+            const ugtDraft = JSON.stringify({
+              id: "UGT-TRV-NNN",
+              app_id: "APP-TRYAVARTA-REPO",
+              category: "pipeline_infra_gap",
+              sub_type: "post_deploy_pages_probe_failure",
+              origin_loop: "middle",
+              detected_at_gate: "production",
+              status: "signal_capture",
+              summary: `Live Pages probe failed (${trigger}) against ${process.env.LIVE_BASE_URL} (expected_sha=${expectedSha}).`,
+              outer_loop_fix: "Investigate deploy/CDN parity or runtime regression; never auto-patch across the Airlock.",
+              attestation_ref: null,
+              honest_absence_flag: true,
+              signal_source: "internal_defect",
+              capa: {
+                rca: {
+                  proximate_trigger: `Post-deploy probe failed: ${runUrl}`,
+                  systemic_root_cause: "TBD during triage",
+                  escaped_gate: "gate_2b",
+                  error_layer: "infra_env"
+                },
+                corrective_action: "TBD during triage",
+                preventive_action: "TBD during triage",
+                verification_of_effectiveness: {
+                  status: "pending",
+                  evidence_ref: null
+                }
+              }
+            }, null, 2);
+            const body = [
+              "Post-merge live verification detected a failure on GitHub Pages.",
+              "",
+              `- **Trigger:** \`${trigger}\``,
+              `- **Target URL:** ${process.env.LIVE_BASE_URL}`,
+              `- **Expected SHA:** \`${expectedSha}\``,
+              `- **Run:** ${runUrl}`,
+              "",
+              "### Draft UGT Record (`detected_at_gate: \"production\"`)",
+              "```json",
+              ugtDraft,
+              "```",
+              "",
+              "_Airlock rule: runtime probes only open signal-capture drafts; they never auto-patch `main`._"
+            ].join("\n");
+            const existing = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "open",
+              creator: "github-actions[bot]",
+              per_page: 30
+            });
+            const match = existing.data.find((i) => i.title === title);
+            if (match) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: match.number,
+                body
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body
+              });
+            }

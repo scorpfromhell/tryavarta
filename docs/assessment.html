@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verification Readiness Self-Assessment — Tryāvarta</title>
+  <meta name="description" content="Zero-login, zero-email, client-side AI verification readiness assessment. Score your org across 6 Tryāvarta axes, get your minimal starting slice, and share findings in GitHub Discussions." />
+  <link rel="canonical" href="https://scorpfromhell.github.io/tryavarta/assessment.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Verification Readiness Self-Assessment — Tryāvarta" />
+  <meta property="og:description" content="5-minute ungated self-assessment across 6 neurosymbolic verification axes. No email wall, no sales pitch, zero backend." />
+  <meta property="og:url" content="https://scorpfromhell.github.io/tryavarta/assessment.html" />
+  <meta property="og:image" content="https://scorpfromhell.github.io/tryavarta/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-code: #0f172a;
+      --border-light: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-bg: #f0fdfa;
+      --teal-border: #99f6e4;
+      --indigo: #4f46e5;
+      --indigo-bg: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --amber: #d97706;
+      --amber-dark: #92400e;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --crimson: #dc2626;
+      --crimson-bg: #fef2f2;
+      --crimson-border: #fecaca;
+      --radius: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+    a { color: var(--indigo); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      background: var(--teal-bg);
+      color: var(--teal-dark);
+      border: 1px solid var(--teal-border);
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .nav-links a { color: var(--text-secondary); }
+    .nav-links a.active { color: var(--teal-dark); }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f766e 100%);
+      color: #f8fafc;
+      border-radius: 20px;
+      padding: 2.25rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.75rem;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #5eead4;
+      margin-bottom: 0.6rem;
+    }
+    .hero h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.75rem, 3.3vw, 2.5rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+    .hero p {
+      margin: 0 0 1.25rem;
+      max-width: 760px;
+      color: #cbd5e1;
+      font-size: 1.02rem;
+    }
+    .trust-strip {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .trust-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f1f5f9;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .results-sticky { position: static !important; }
+    }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .axis-card {
+      margin-bottom: 1.1rem;
+      transition: border-color 0.15s ease;
+    }
+    .axis-card:hover { border-color: var(--border-strong); }
+    .axis-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 0.35rem;
+    }
+    .axis-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+    .axis-score-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .axis-desc {
+      margin: 0 0 0.85rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+    .opt-btn {
+      display: flex;
+      gap: 0.7rem;
+      align-items: flex-start;
+      width: 100%;
+      text-align: left;
+      padding: 0.72rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+      transition: all 0.12s ease;
+    }
+    .opt-btn:hover {
+      border-color: var(--teal);
+      background: #ffffff;
+    }
+    .opt-btn[aria-pressed="true"] {
+      border-color: var(--teal-dark);
+      background: var(--teal-bg);
+      box-shadow: 0 0 0 1px var(--teal-dark) inset;
+    }
+    .opt-lvl {
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 0.12rem 0.42rem;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #0f172a;
+      flex-shrink: 0;
+      margin-top: 0.08rem;
+    }
+    .opt-btn[aria-pressed="true"] .opt-lvl {
+      background: var(--teal-dark);
+      color: #ffffff;
+    }
+    .opt-evidence {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+    .results-sticky {
+      position: sticky;
+      top: 4.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .score-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+    .big-score {
+      font-size: 2.3rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .big-score span {
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .tier-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.26rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+    .tier-0 { background: var(--crimson-bg); border-color: var(--crimson-border); color: var(--crimson); }
+    .tier-1 { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-dark); }
+    .tier-2 { background: var(--indigo-bg); border-color: var(--indigo-border); color: var(--indigo); }
+    .tier-3 { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald); }
+    .radar-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 0.25rem 0 0.75rem;
+    }
+    .rec-box {
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      padding: 0.85rem 0.95rem;
+      font-size: 0.88rem;
+      margin-bottom: 0.85rem;
+      border-left: 4px solid var(--teal-dark);
+    }
+    .rec-box h3 {
+      margin: 0 0 0.3rem;
+      font-size: 0.92rem;
+    }
+    .rec-box p { margin: 0 0 0.45rem; color: var(--text-secondary); }
+    .skip-box {
+      border-radius: 10px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      padding: 0.72rem 0.9rem;
+      font-size: 0.83rem;
+      color: var(--amber-dark);
+      margin-bottom: 0.9rem;
+    }
+    .btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.68rem 0.95rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; filter: brightness(0.97); }
+    .btn-primary { background: var(--teal-dark); color: #ffffff; }
+    .btn-secondary { background: #ffffff; color: var(--text-primary); border-color: var(--border-strong); }
+    .btn-ghost { background: transparent; color: var(--text-muted); border-color: var(--border-light); font-weight: 600; font-size: 0.82rem; }
+    .cli-box {
+      background: var(--bg-code);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      margin: 0.6rem 0 0;
+    }
+    .footer-note {
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .copy-feedback {
+      font-size: 0.78rem;
+      color: var(--emerald);
+      font-weight: 600;
+      min-height: 1.1rem;
+      text-align: center;
+    }
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.9rem;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .toggle-evidence {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .hide-evidence .opt-evidence { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span>Tryāvarta (त्र्यावर्तः)</span>
+        <span class="brand-badge">RFD v0.0.7</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html">Explainer</a>
+        <a href="dashboard.html">Observatory</a>
+        <a href="intent_first_development.html">Intent-First RFD</a>
+        <a href="assessment.html" class="active">Readiness Score</a>
+        <a href="saas-context-boundary.md">SaaS Boundary</a>
+        <a href="rfd-summary.md">3-Min Summary</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">5-Minute Diagnostic &bull; Zero Gate</div>
+      <h1>AI Verification Readiness Self-Assessment</h1>
+      <p>
+        Most teams do not need Lean 4 proofs, 8 JSON schemas, or a full World Graph on day one.
+        Score your current delivery loop across six Tryāvarta failure modes to find your
+        <strong>#1 bottleneck</strong> and the <strong>smallest slice</strong> worth adopting first.
+      </p>
+      <div class="trust-strip">
+        <span class="trust-pill">No email gate</span>
+        <span class="trust-pill">No backend / 100% client-side</span>
+        <span class="trust-pill">Apache-2.0 open rubric</span>
+        <span class="trust-pill">&ldquo;Observe, don&rsquo;t ask&rdquo; evidence hints</span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section aria-label="Assessment Axes">
+        <div class="toolbar-row">
+          <strong style="font-size: 0.92rem; color: var(--text-secondary);">Select the statement that matches what your repo can <em>prove today</em>:</strong>
+          <label class="toggle-evidence">
+            <input type="checkbox" id="toggle-evidence" checked />
+            Show observable repo evidence hints
+          </label>
+        </div>
+        <div id="axes-container"></div>
+      </section>
+
+      <aside class="results-sticky" aria-label="Assessment Results">
+        <div class="card">
+          <div class="score-summary">
+            <div>
+              <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);">Readiness Score</div>
+              <div id="total-score" class="big-score">0 <span>/ 18</span></div>
+            </div>
+            <div style="text-align: right;">
+              <div id="tier-badge" class="tier-badge tier-0">Level 0 &middot; Ad-Hoc</div>
+              <div id="tier-subtitle" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.3rem;">High self-certification risk</div>
+            </div>
+          </div>
+
+          <div class="radar-wrap">
+            <svg id="radar-svg" viewBox="0 0 320 260" width="320" height="260" role="img" aria-label="Six-axis verification readiness radar chart"></svg>
+          </div>
+
+          <div class="rec-box">
+            <h3 id="rec-title">Smallest Starting Slice</h3>
+            <p id="rec-body"></p>
+            <div style="font-size: 0.82rem; font-weight: 600;">
+              Start with: <a id="rec-link" href="rfd-summary.md">3-Minute RFD Summary</a>
+            </div>
+          </div>
+
+          <div class="skip-box" id="skip-box">
+            <strong>What to skip for now:</strong> <span id="skip-text"></span>
+          </div>
+
+          <div class="btn-row">
+            <a id="discuss-link" class="btn btn-primary" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=general" target="_blank" rel="noopener noreferrer">
+              Share &amp; Critique Score in GitHub Discussions &rarr;
+            </a>
+            <button id="copy-md-btn" type="button" class="btn btn-secondary">Copy Markdown Scorecard</button>
+            <button id="reset-btn" type="button" class="btn btn-ghost">Reset All to Level 0</button>
+            <div id="copy-feedback" class="copy-feedback" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 0.35rem;">
+            Prefer facts over self-reporting?
+          </div>
+          <p style="font-size: 0.84rem; color: var(--text-secondary); margin: 0;">
+            Run Tryāvarta&rsquo;s zero-dependency conformance probe locally to verify repository controls deterministically:
+          </p>
+          <pre class="cli-box">python3 conformance/run_conformance.py --repo . --strict</pre>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer-note">
+      <span>Rubric derived from Tryāvarta RFD (<code>ADR-0023</code> / <code>REQ-043</code>) &mdash; Apache-2.0. Nothing leaves your browser.</span>
+      <span>Inspired by outer-loop industry benchmarking including <a href="https://xhawk.ai/score" target="_blank" rel="noopener noreferrer">xhawk.ai/score</a>.</span>
+    </footer>
+  </main>
+
+  <script>
+    const AXES = [
+      {
+        id: "independence",
+        short: "Airlock",
+        title: "1. Verification Independence (No Self-Grading)",
+        desc: "Can the coding agent that writes the change also declare it verified or approve its merge?",
+        levels: [
+          {
+            score: 0,
+            label: "We trust agent output or local 'tests pass' claims.",
+            evidence: "Evidence: No required CI status checks on main; PR merges rely on screenshots or chat claims."
+          },
+          {
+            score: 1,
+            label: "CI runs unit tests, but agents can edit both code and tests freely.",
+            evidence: "Evidence: Branch protection exists, yet test modifications receive no separate check or review."
+          },
+          {
+            score: 2,
+            label: "Isolated CI gates block merges, and LLM-as-a-Judge is advisory only.",
+            evidence: "Evidence: Protected main ruleset + deterministic CI checks hold sole merge authority."
+          },
+          {
+            score: 3,
+            label: "Full Neurosymbolic Airlock with mutation/adversarial checks and exact-target binding.",
+            evidence: "Evidence: Mutation tests, independent specs, or cryptographic receipts bound to head SHA."
+          }
+        ],
+        sliceTitle: "Enforce one isolated Middle Loop CI gate first",
+        sliceBody: "Lock down main with a required CI status check and treat every local agent claim as untrusted claimant work. Keep LLM-as-a-Judge strictly advisory.",
+        sliceUrl: "rfd-summary.md",
+        sliceLinkText: "Read 3-Minute RFD Summary (Bet #1)"
+      },
+      {
+        id: "context",
+        short: "Context",
+        title: "2. Context & Spec Authority (Drift Control)",
+        desc: "Do repo-local agent rules stay reconciled with authoritative specs and compliance registries?",
+        levels: [
+          {
+            score: 0,
+            label: "Requirements live in Slack, memory, or ad-hoc chat prompts.",
+            evidence: "Evidence: No agents.md, ADRs, or versioned spec files in the repository."
+          },
+          {
+            score: 1,
+            label: "We have a CLAUDE.md / agents.md, updated manually when someone notices drift.",
+            evidence: "Evidence: Instruction file exists, but zero CI checks link it to schemas or registries."
+          },
+          {
+            score: 2,
+            label: "Changes update versioned specs/ADRs enforced by a Spec-Sync CI gate.",
+            evidence: "Evidence: PR checks fail when code/schemas change without updating specs or ADRs."
+          },
+          {
+            score: 3,
+            label: "Two-Layer Context Authority reconciles local graphs against SHA-pinned registries.",
+            evidence: "Evidence: Automated Gate 2A verifies repo declarations against external sources of truth."
+          }
+        ],
+        sliceTitle: "Adopt versioned Intent-First specs before adding more prompts",
+        sliceBody: "Start with a single lowercase agents.md and a lightweight PR Spec-Sync gate. Keep mutable Slack/Jira/Wiki context upstream of the Airlock until pinned.",
+        sliceUrl: "saas-context-boundary.md",
+        sliceLinkText: "Read External SaaS Context Boundary"
+      },
+      {
+        id: "testing",
+        short: "Tests",
+        title: "3. Test Strategy (Additive Checks vs. E2E Bloat)",
+        desc: "When bugs escape, do you pile on brittle full-stack E2E tests or add sharp boundary invariants?",
+        levels: [
+          {
+            score: 0,
+            label: "Mostly manual QA; bug fixes rarely produce repeatable regression checks.",
+            evidence: "Evidence: Few automated checks; same bug class recurs across releases."
+          },
+          {
+            score: 1,
+            label: "Agents add broad full-stack E2E tests for every fix; suite is slow or flaky.",
+            evidence: "Evidence: Frequent CI retries; developers distrust or ignore red E2E jobs."
+          },
+          {
+            score: 2,
+            label: "Focused unit, schema, and contract checks scale additively; thin E2E smoke only.",
+            evidence: "Evidence: Fast deterministic Gate 2B plus a small browser/API wiring smoke check."
+          },
+          {
+            score: 3,
+            label: "Property/fuzz/mutation or formal invariants catch weakened assertions automatically.",
+            evidence: "Evidence: Mutation survivors = 0, differential fuzzing, or Lean/TLA+/Verus proofs."
+          }
+        ],
+        sliceTitle: "Swap E2E sprawl for additive contract & boundary checks",
+        sliceBody: "Cap full-stack E2E at thin critical-path smoke checks and push every new bug fix into a fast deterministic unit, schema, or property check.",
+        sliceUrl: "index.html",
+        sliceLinkText: "Explore Anti-Integrated-Test Bloat in Explainer"
+      },
+      {
+        id: "memory",
+        short: "CAPA",
+        title: "4. Compounding Defect Memory (UGT + CAPA)",
+        desc: "Do escaped bugs, bypasses, and CI failures permanently harden the harness for future sessions?",
+        levels: [
+          {
+            score: 0,
+            label: "Hotfixes ship and get forgotten; next session repeats the exact same mistake.",
+            evidence: "Evidence: No append-only gap ledger or root-cause-to-check link."
+          },
+          {
+            score: 1,
+            label: "Postmortems live in wikis/docs as prose advice nobody enforces.",
+            evidence: "Evidence: 'Remember to check X' notes exist without an automated gate."
+          },
+          {
+            score: 2,
+            label: "Append-only JSONL gap log tracks RCA -> preventive check with isolated defect DRE %.",
+            evidence: "Evidence: Ledger separates defects from feature work via signal_source."
+          },
+          {
+            score: 3,
+            label: "Promoted fixes require verified VoE + pinned hashes to detect oracle rot.",
+            evidence: "Evidence: CI fails if preventive-check scripts drift or lack evidence_ref."
+          }
+        ],
+        sliceTitle: "Start an append-only JSONL defect ledger (no CSVs)",
+        sliceBody: "Add a single ugt/ledger.jsonl file with signal_source isolation so non-defect work never distorts DRE %, and require every closed gap to link a deterministic check.",
+        sliceUrl: "dashboard.html",
+        sliceLinkText: "Inspect live UGT, CAPA & ROI Observatory"
+      },
+      {
+        id: "greenlane",
+        short: "Green Lane",
+        title: "5. Risk Tiering & Commit-Bound Green Lane",
+        desc: "Are human reviewers protected from fatigue on low-risk PRs without weakening high-risk gates?",
+        levels: [
+          {
+            score: 0,
+            label: "Either no PR reviews at all, or every trivial edit gets rubber-stamped.",
+            evidence: "Evidence: Uniform review rules regardless of whether docs or auth code changed."
+          },
+          {
+            score: 1,
+            label: "Informal 'LGTM' norms exist for low-risk edits, but nothing enforces scope.",
+            evidence: "Evidence: Approval persists even after new commits are pushed to the PR."
+          },
+          {
+            score: 2,
+            label: "Protected high-risk paths require HITL; low-risk changes use deterministic rules.",
+            evidence: "Evidence: CODEOWNERS / path rules + stale-approval dismissal on push."
+          },
+          {
+            score: 3,
+            label: "Commit-bound green lane auto-approves low-risk PRs with revert-rate circuit breakers.",
+            evidence: "Evidence: Permit binds to one SHA, excludes protected paths, fails closed on regressions."
+          }
+        ],
+        sliceTitle: "Separate protected HITL paths from a commit-bound green lane",
+        sliceBody: "Dismiss stale approvals on push immediately, lock down auth/schemas/CI paths for mandatory HITL, and reserve auto-approval strictly for verified low-risk commits with a revert guardrail.",
+        sliceUrl: "https://github.com/scorpfromhell/tryavarta/blob/main/specs/formal/TryavartaPolicy.lean",
+        sliceLinkText: "Inspect Green-Lane Lean 4 Policy Invariants"
+      },
+      {
+        id: "runtime",
+        short: "Post-Merge",
+        title: "6. Honest Absence & Post-Merge Production Loop",
+        desc: "Do you flag missing evidence explicitly and detect escapes after deployment?",
+        levels: [
+          {
+            score: 0,
+            label: "Unknowns default to 'looks fine'; users are our post-merge test suite.",
+            evidence: "Evidence: No post-deploy smoke checks; missing telemetry is silently ignored."
+          },
+          {
+            score: 1,
+            label: "Basic uptime/health ping exists, not tied back to deployed commit SHA.",
+            evidence: "Evidence: Alerts fire in Slack without linking to the PR or gap ledger."
+          },
+          {
+            score: 2,
+            label: "Post-deploy smoke probes verify live SHA/manifest parity on a schedule.",
+            evidence: "Evidence: Automated workflow runs after deploy and drafts defect issues on failure."
+          },
+          {
+            score: 3,
+            label: "Honest absence fails closed everywhere; prod escapes auto-trigger CAPA & oracle review.",
+            evidence: "Evidence: Missing attestation_ref blocks promotion; prod probes feed detected_at_gate=production."
+          }
+        ],
+        sliceTitle: "Add one live post-deploy SHA-parity smoke probe",
+        sliceBody: "Do not jump to heavy RUM agent swarms. Deploy a build-manifest.json with your verified commit SHA and run one scheduled post-deploy probe that opens a draft production UGT issue on mismatch.",
+        sliceUrl: "https://github.com/scorpfromhell/tryavarta/blob/main/.github/workflows/post-deploy-probe.yml",
+        sliceLinkText: "Inspect post-deploy-probe.yml workflow"
+      }
+    ];
+
+    const state = Object.fromEntries(AXES.map((a) => [a.id, 0]));
+
+    function tierInfo(total) {
+      if (total <= 4) {
+        return {
+          cls: "tier-0",
+          label: "Level 0 · Ad-Hoc",
+          sub: "High self-certification risk",
+          skip: "Lean 4 proofs, SCITT/COSE receipts, full 8-schema RTM, and automated green-lane auto-merges."
+        };
+      }
+      if (total <= 9) {
+        return {
+          cls: "tier-1",
+          label: "Level 1 · Guardrails",
+          sub: "Local habits, porous airlock",
+          skip: "Formal theorem provers, multi-agent WIP lease ledgers, and custom SaaS RAG connectors."
+        };
+      }
+      if (total <= 14) {
+        return {
+          cls: "tier-2",
+          label: "Level 2 · Airlocked CI",
+          sub: "Independent gates, compounding gaps",
+          skip: "Heavy E2E agent swarms or building your own Slack/Jira connector index."
+        };
+      }
+      return {
+        cls: "tier-3",
+        label: "Level 3 · Compounding",
+        sub: "Ready for formal + post-merge rigor",
+        skip: "Any unverified LLM-as-a-Judge merge oracle or ungated waiver extension."
+      };
+    }
+
+    function renderAxes() {
+      const container = document.getElementById("axes-container");
+      container.innerHTML = "";
+      AXES.forEach((axis) => {
+        const card = document.createElement("article");
+        card.className = "card axis-card";
+        card.dataset.axis = axis.id;
+
+        const header = document.createElement("div");
+        header.className = "axis-header";
+        const h2 = document.createElement("h2");
+        h2.className = "axis-title";
+        h2.textContent = axis.title;
+        const badge = document.createElement("span");
+        badge.className = "axis-score-badge";
+        badge.id = `badge-${axis.id}`;
+        badge.textContent = `${state[axis.id]} / 3`;
+        header.appendChild(h2);
+        header.appendChild(badge);
+
+        const desc = document.createElement("p");
+        desc.className = "axis-desc";
+        desc.textContent = axis.desc;
+
+        const grid = document.createElement("div");
+        grid.className = "options-grid";
+        axis.levels.forEach((lvl) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn";
+          btn.dataset.axis = axis.id;
+          btn.dataset.score = String(lvl.score);
+          btn.setAttribute("aria-pressed", state[axis.id] === lvl.score ? "true" : "false");
+
+          const pill = document.createElement("span");
+          pill.className = "opt-lvl";
+          pill.textContent = `L${lvl.score}`;
+
+          const textWrap = document.createElement("span");
+          const labelEl = document.createElement("span");
+          labelEl.textContent = lvl.label;
+          const evEl = document.createElement("span");
+          evEl.className = "opt-evidence";
+          evEl.textContent = lvl.evidence;
+          textWrap.appendChild(labelEl);
+          textWrap.appendChild(evEl);
+
+          btn.appendChild(pill);
+          btn.appendChild(textWrap);
+          btn.addEventListener("click", () => {
+            state[axis.id] = lvl.score;
+            updateUI();
+          });
+          grid.appendChild(btn);
+        });
+
+        card.appendChild(header);
+        card.appendChild(desc);
+        card.appendChild(grid);
+        container.appendChild(card);
+      });
+    }
+
+    function renderRadar() {
+      const svg = document.getElementById("radar-svg");
+      const cx = 160;
+      const cy = 130;
+      const maxR = 88;
+      const n = AXES.length;
+      const pt = (i, r) => {
+        const ang = (-Math.PI / 2) + (i * 2 * Math.PI) / n;
+        return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+      };
+
+      const parts = [];
+      for (let ring = 1; ring <= 3; ring++) {
+        const r = (maxR * ring) / 3;
+        const pts = AXES.map((_, i) => pt(i, r).map((v) => v.toFixed(1)).join(",")).join(" ");
+        parts.push(`<polygon points="${pts}" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="${ring === 3 ? "0" : "3 3"}" />`);
+      }
+      AXES.forEach((axis, i) => {
+        const [x, y] = pt(i, maxR);
+        parts.push(`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1" />`);
+        const [lx, ly] = pt(i, maxR + 22);
+        const anchor = Math.abs(lx - cx) < 10 ? "middle" : (lx > cx ? "start" : "end");
+        parts.push(`<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="#334155">${axis.short}</text>`);
+      });
+
+      const dataPts = AXES.map((axis, i) => {
+        const r = Math.max(8, (maxR * state[axis.id]) / 3);
+        return pt(i, r).map((v) => v.toFixed(1)).join(",");
+      }).join(" ");
+      parts.push(`<polygon points="${dataPts}" fill="rgba(13, 148, 136, 0.24)" stroke="#0f766e" stroke-width="2.5" />`);
+
+      AXES.forEach((axis, i) => {
+        const r = Math.max(8, (maxR * state[axis.id]) / 3);
+        const [x, y] = pt(i, r);
+        parts.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#0f766e" stroke="#ffffff" stroke-width="1.5" />`);
+      });
+
+      svg.innerHTML = parts.join("");
+    }
+
+    function buildMarkdown() {
+      const total = AXES.reduce((acc, a) => acc + state[a.id], 0);
+      const tier = tierInfo(total);
+      const weakest = AXES.reduce((min, a) => (state[a.id] < state[min.id] ? a : min), AXES[0]);
+      const lines = [
+        `**Tryāvarta Verification Readiness Score:** ${total}/18 (${tier.label})`,
+        "",
+        "| Axis | Score |",
+        "| :--- | :--- |",
+        ...AXES.map((a) => `| ${a.title} | ${state[a.id]}/3 |`),
+        "",
+        `**Lowest axis / suggested starting slice:** ${weakest.title} — ${weakest.sliceTitle}`,
+        "",
+        "**Where this rubric felt inaccurate or missing something:** "
+      ];
+      return lines.join("\n");
+    }
+
+    function updateUI() {
+      document.querySelectorAll(".opt-btn").forEach((btn) => {
+        const isSel = state[btn.dataset.axis] === Number(btn.dataset.score);
+        btn.setAttribute("aria-pressed", isSel ? "true" : "false");
+      });
+      AXES.forEach((a) => {
+        const b = document.getElementById(`badge-${a.id}`);
+        if (b) b.textContent = `${state[a.id]} / 3`;
+      });
+
+      const total = AXES.reduce((acc, a) => acc + state[a.id], 0);
+      const tier = tierInfo(total);
+      document.getElementById("total-score").innerHTML = `${total} <span>/ 18</span>`;
+      const tb = document.getElementById("tier-badge");
+      tb.className = `tier-badge ${tier.cls}`;
+      tb.textContent = tier.label;
+      document.getElementById("tier-subtitle").textContent = tier.sub;
+
+      const weakest = AXES.reduce((min, a) => (state[a.id] < state[min.id] ? a : min), AXES[0]);
+      document.getElementById("rec-title").textContent = `Smallest Starting Slice: ${weakest.sliceTitle}`;
+      document.getElementById("rec-body").textContent = weakest.sliceBody;
+      const rl = document.getElementById("rec-link");
+      rl.href = weakest.sliceUrl;
+      rl.textContent = weakest.sliceLinkText;
+      document.getElementById("skip-text").textContent = tier.skip;
+
+      const title = encodeURIComponent(`[Readiness Score] ${total}/18 (${tier.label}) — critique on ${weakest.short}`);
+      const body = encodeURIComponent(buildMarkdown());
+      document.getElementById("discuss-link").href =
+        `https://github.com/scorpfromhell/tryavarta/discussions/new?category=general&title=${title}&body=${body}`;
+
+      renderRadar();
+    }
+
+    document.getElementById("toggle-evidence").addEventListener("change", (e) => {
+      document.getElementById("axes-container").classList.toggle("hide-evidence", !e.target.checked);
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      AXES.forEach((a) => { state[a.id] = 0; });
+      updateUI();
+      document.getElementById("copy-feedback").textContent = "";
+    });
+
+    document.getElementById("copy-md-btn").addEventListener("click", async () => {
+      const fb = document.getElementById("copy-feedback");
+      try {
+        await navigator.clipboard.writeText(buildMarkdown());
+        fb.textContent = "Markdown scorecard copied to clipboard.";
+      } catch {
+        fb.textContent = "Clipboard unavailable — use the Discussions button instead.";
+      }
+    });
+
+    renderAxes();
+    updateUI();
+  </script>
+</body>
+</html>
