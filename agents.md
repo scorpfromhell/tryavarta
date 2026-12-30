@@ -11,7 +11,10 @@ This file is the repository-local **App World Graph** contract and operating spe
 | Path | Role |
 | :--- | :--- |
 | [`README.md`](README.md) | Public RFD entry point, repository structure, and dogfooding summary |
-| [`docs/enterprise_verification_engineering.html`](docs/enterprise_verification_engineering.html) | Interactive RFD technical explainer (vendor-agnostic) |
+| [`docs/enterprise_verification_engineering.html`](docs/enterprise_verification_engineering.html) | Interactive RFD technical explainer with `?view=exec\|dev\|full` role modes (`ADR-0024`) |
+| [`docs/radar.html`](docs/radar.html) | Standalone offline research, standards & non-binding tooling radar (`ADR-0024`) |
+| [`docs/assessment.html`](docs/assessment.html) | Ungated client-side Verification Readiness self-assessment (`ADR-0023`) |
+| [`docs/saas-context-boundary.md`](docs/saas-context-boundary.md) | Airlock boundary note for external SaaS/Company Brain context (`ADR-0023`) |
 | [`SECURITY.md`](SECURITY.md) | Embargoed-finding / private-disclosure stop rule (overrides Rule 3.7) |
 | [`conformance/README.md`](conformance/README.md) | Portable external-adopter conformance kit documentation |
 | [`conformance/run_conformance.py`](conformance/run_conformance.py) | Standalone zero-dependency conformance runner with negative controls |
@@ -29,7 +32,8 @@ This file is the repository-local **App World Graph** contract and operating spe
 | [`world-graph/graph.json`](world-graph/graph.json) | Deterministic App World Graph compiled by [`scripts/build_world_graph.py`](scripts/build_world_graph.py) |
 | [`scripts/verify_repo.py`](scripts/verify_repo.py) | Shared deterministic verifier run locally, by hooks, and in CI |
 | [`scripts/build_world_graph.py`](scripts/build_world_graph.py) | App World Graph generator & drift checker (`--write` / `--check`) |
-| [`scripts/capture_transcript.py`](scripts/capture_transcript.py) | Verbatim transcript hook/CLI archiver with fail-closed secret scanner |
+| [`scripts/capture_transcript.py`](scripts/capture_transcript.py) | Verbatim transcript hook/CLI archiver with spool-then-flush (`.tryavarta/transcript-spool/`) & fail-closed secret scanner |
+| [`tests/test_capture_transcript_spool.py`](tests/test_capture_transcript_spool.py) | CI unit tests for spool-then-flush, secret fail-closed, traversal confinement & missing-`transcriptPath` fallback |
 | [`scripts/check_commit_msg.py`](scripts/check_commit_msg.py) | Detailed commit-message validator |
 | [`scripts/guard_commit.py`](scripts/guard_commit.py) | `PreToolUse` / `preToolUse` commit guard (Antigravity & GitHub Copilot) |
 | [`scripts/session_context.py`](scripts/session_context.py) | `SessionStart` / `sessionStart` dogfooding context emitter |
@@ -40,7 +44,8 @@ This file is the repository-local **App World Graph** contract and operating spe
 | [`.githooks/pre-commit`](.githooks/pre-commit) | Optional local Git `pre-commit` hook calling `scripts/verify_repo.py` |
 | [`.githooks/commit-msg`](.githooks/commit-msg) | Optional local Git `commit-msg` hook (`git config core.hooksPath .githooks`) |
 | [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | Middle Loop CI gate (`fetch-depth: 0`, `--require-jsonschema`) |
-| [`.github/workflows/pages.yml`](.github/workflows/pages.yml) | GitHub Pages deployment for the explainer |
+| [`.github/workflows/pages.yml`](.github/workflows/pages.yml) | GitHub Pages deployment for explainers, radar, assessment & `build-manifest.json` |
+| [`.github/workflows/post-deploy-probe.yml`](.github/workflows/post-deploy-probe.yml) | Post-deploy & nightly live Pages smoke probe drafting production UGT issues on failure (`ADR-0023`) |
 
 ---
 

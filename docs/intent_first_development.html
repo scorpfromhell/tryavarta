@@ -1053,7 +1053,7 @@
             <li><strong>KADP Control-Flow Inversion:</strong> Empty proposal sets (<code>P = &empty;</code>) become explicit <code>UGT</code> triggers, rank ties flag underspecified policy, and acyclic <code>&lang;C<sub>o</sub>, in<sub>o</sub>, out<sub>o</sub>&rang;</code> allow-lists enforce blind clean-room delegation (<code>REQ-035..039</code>).</li>
           </ul>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem; margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid var(--border); font-size:0.88rem; line-height:1.5;">
-            <div><strong style="color:var(--teal);">Proven Today:</strong> Exhausted BFS over immutable <code>&sigma;(W)</code> snapshots proves unreachable goals in &lt; 2 ms; <code>16</code> Lean 4.37.1 Core theorems (<code>2</code> axiom-free, <code>0</code> <code>sorryAx</code>).</div>
+            <div><strong style="color:var(--teal);">Proven Today:</strong> Exhausted BFS over immutable <code>&sigma;(W)</code> snapshots proves unreachable goals in &lt; 2 ms; <code>21</code> Lean 4.37.1 Core theorems (<code>2</code> axiom-free, <code>0</code> <code>sorryAx</code>, post-<code>ADR-0023</code>).</div>
             <div><strong style="color:#b45309;">Caveats:</strong> ~3&times; sequential-transduction latency; probabilistic errors (6/1000 in &sect;4.1); small synthetic benchmark packets.</div>
           </div>
         </div>
@@ -1532,7 +1532,7 @@
           badgeClass: "meta-crimson",
           title: "Agent forgets a historical bypass or [chore] restriction",
           desc: "Without prior CAPA memory, fresh agents happily accept [chore] on CI-run commits or allow drift subjects ('Update stale link') with no UGT reference. Layer B regression tests catch the regression immediately.",
-          ref: "UGT-TRV-018, UGT-TRV-020 & exp_d (17/17)",
+          ref: "UGT-TRV-018, UGT-TRV-020 & exp_d (16/16)",
           fix: "Ensure UGT records + capa_history stay inside the clean-room context pack so regenerated modules preserve institutional scar memory.",
           stages: [
             { num: "Stage 1", title: "Spec Pack", body: "Agent misses or skims prior waiver-abuse rule.", state: "state-warn" },
