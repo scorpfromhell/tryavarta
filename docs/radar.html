@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Tryāvarta v0.0.7 research foundations, standards cross-reference, and non-binding emerging tooling watchlist." />
+  <title>Tryāvarta Research &amp; Tooling Radar (v0.0.7)</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-code: #0f172a;
+      --border-light: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --navy: #0f172a;
+      --teal: #0d9488;
+      --teal-bg: #f0fdfa;
+      --teal-border: #99f6e4;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --indigo: #4f46e5;
+      --indigo-bg: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --crimson: #dc2626;
+      --crimson-bg: #fef2f2;
+      --crimson-border: #fecaca;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--bg-page); color: var(--text-primary); font-family: var(--font-sans); line-height: 1.6; }
+    body { margin: 0; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--font-mono); font-size: 0.88em; overflow-wrap: anywhere; }
+    .topbar { background: var(--navy); color: #fff; padding: 1rem max(1.25rem, calc((100% - 1120px) / 2)); }
+    .topbar a { color: #99f6e4; font-weight: 700; }
+    .topbar p { margin: 0.3rem 0 0; color: #cbd5e1; font-size: 0.86rem; }
+    main { max-width: 1120px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.12; margin: 1.2rem 0 0.7rem; }
+    h2 { font-size: clamp(1.35rem, 2.5vw, 1.8rem); margin: 2.6rem 0 0.35rem; }
+    h3 { font-size: 1.08rem; margin: 0 0 0.35rem; }
+    p { margin: 0.45rem 0; }
+    .lede { color: var(--text-secondary); max-width: 850px; }
+    .eyebrow { color: var(--teal); font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .callout { border: 1px solid var(--amber-border); border-left: 5px solid var(--amber); border-radius: var(--radius-md); background: var(--amber-bg); color: #78350f; padding: 1rem 1.15rem; margin: 1.25rem 0; }
+    .callout strong { color: #451a03; }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; position: sticky; top: 0; z-index: 3; background: rgba(248, 250, 252, 0.97); border-block: 1px solid var(--border-light); padding: 0.8rem 0; margin: 1.4rem 0; }
+    .filter { border: 1px solid var(--border-strong); border-radius: 999px; background: #fff; color: var(--text-secondary); cursor: pointer; font: inherit; font-size: 0.84rem; font-weight: 700; padding: 0.42rem 0.85rem; }
+    .filter[aria-pressed="true"] { background: var(--teal-bg); border-color: var(--teal-border); color: #0f766e; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 0.9rem; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.15rem; }
+    .card p, .card li { color: var(--text-secondary); font-size: 0.9rem; }
+    .card ul { padding-left: 1.2rem; margin: 0.55rem 0 0; }
+    .tag { display: inline-block; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text-muted); font-size: 0.7rem; font-weight: 800; margin: 0.2rem 0.25rem 0.3rem 0; padding: 0.12rem 0.5rem; }
+    .airlock { border: 1px solid var(--crimson-border); border-left: 4px solid var(--crimson); border-radius: var(--radius-md); background: var(--crimson-bg); color: #7f1d1d; font-size: 0.85rem; margin-top: 0.75rem; padding: 0.7rem 0.8rem; }
+    .standard-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 0.8rem; }
+    .standard { border: 1px solid var(--border-light); border-radius: var(--radius-md); background: var(--bg-surface); padding: 1rem; }
+    .standard p { color: var(--text-secondary); font-size: 0.88rem; }
+    .status { color: #92400e; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+    [hidden] { display: none !important; }
+    footer { border-top: 1px solid var(--border-light); color: var(--text-muted); font-size: 0.84rem; margin-top: 3rem; padding-top: 1.2rem; }
+    @media print { .filters { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="./enterprise_verification_engineering.html">&larr; Back to Tryāvarta RFD Explainer</a>
+    <p>Research and tooling are inputs for scrutiny, not release authority.</p>
+  </header>
+  <main>
+    <p class="eyebrow">v0.0.7 · Research foundations · Target standards · Emerging tools</p>
+    <h1>Research &amp; Tooling Radar</h1>
+    <p class="lede">A curated cross-reference for the Tryāvarta RFD. Evidence and standards inform the design; experimental tools remain optional and non-binding until independently assessed.</p>
+
+    <div class="callout" role="note">
+      <strong>Strict Airlock posture:</strong> Everything listed here is external context. A paper, local trace, proof preview, file hash, or tool-generated result is not a Middle Loop receipt and cannot authorize promotion. Any adoption starts in Shadow Mode with human review; only independent deterministic checks can become blocking Gate 2B controls.
+    </div>
+
+    <nav class="filters" role="group" aria-label="Filter radar content">
+      <button class="filter" type="button" data-radar-filter="all" aria-pressed="true">All</button>
+      <button class="filter" type="button" data-radar-filter="research" aria-pressed="false">Research</button>
+      <button class="filter" type="button" data-radar-filter="standards" aria-pressed="false">Standards</button>
+      <button class="filter" type="button" data-radar-filter="tooling" aria-pressed="false">Tooling</button>
+    </nav>
+
+    <section aria-labelledby="research-title">
+      <p class="eyebrow">Evidence, precedents, and caveats</p>
+      <h2 id="research-title">Research Foundations &amp; Empirical Benchmarks</h2>
+      <div class="card-grid">
+        <article class="card" data-radar-category="research">
+          <span class="tag">Neurosymbolic control</span>
+          <h3><a href="https://arxiv.org/abs/2612.15388" target="_blank" rel="noopener noreferrer"><code>polycog/cognition</code> · arXiv:2612.15388</a></h3>
+          <p>Describes a Knowledge-Augmented Decision Process, <code>K = ⟨S, ε, τ, O, ρ⟩</code>, strongly typed WorldGraph state, constrained LLM transducers, and SearchPlanner grounding. These patterns inform Tryāvarta's Neurosymbolic Airlock: models may translate bounded inputs, while policy and release decisions remain deterministic and external to the model.</p>
+          <p>The paper reports <strong>80/80 vs. 16/80</strong> on its outside-text rules task and all reported errors in transduction rather than rules. Its PHI example is a small synthetic packet; sequential transduction adds latency and remains probabilistic.</p>
+          <div class="airlock"><strong>Boundary:</strong> Research results motivate independent checks; they do not prove an adopter's policy or implementation correct.</div>
+        </article>
+        <article class="card" data-radar-category="research">
+          <span class="tag">Maintenance and structure</span>
+          <h3><a href="https://arxiv.org/abs/2612.25624" target="_blank" rel="noopener noreferrer">SpaghettiCodeBench · arXiv:2612.25624</a></h3>
+          <p>Reported 30/30 immediate build-pass agents fall to <strong>50.3%–74.7% Future Pass@20</strong> under independent maintenance; <strong>82.1%</strong> of failures are contract violations and <strong>99%</strong> of input-token tax is comprehension. This motivates Gate 2B Structural Burden dimensions (<code>L, D, E, C</code>) and focused contract checks rather than prose-only refactoring advice.</p>
+          <div class="airlock"><strong>Boundary:</strong> Benchmark measurements are empirical context, not a universal forecast or promotion oracle.</div>
+        </article>
+        <article class="card" data-radar-category="research">
+          <span class="tag">Human review</span>
+          <h3>HumanLean · ETH SRI (2026)</h3>
+          <p>Structured JSON contracts and faithfulness review are reported to reduce review verbosity by about <strong>90%</strong> while keeping human review focused on whether evidence faithfully represents the source.</p>
+          <div class="airlock"><strong>Boundary:</strong> A concise review packet can assist a person; it cannot replace accountable human approval or independent deterministic verification.</div>
+        </article>
+        <article class="card" data-radar-category="research">
+          <span class="tag">Harness compounding</span>
+          <h3><a href="https://github.com/google-research/harness2" target="_blank" rel="noopener noreferrer">Harness² · google-research/harness2</a></h3>
+          <p>Recursive harnessing explores how one harness can build and validate another. It is a useful precedent for the Outer Loop's compounding idea: harden the checks around repeated failure patterns, then independently verify those checks.</p>
+          <div class="airlock"><strong>Boundary:</strong> Recursive or self-improving harness output remains claimant work until external deterministic gates validate it.</div>
+        </article>
+        <article class="card" data-radar-category="research">
+          <span class="tag">Runtime security</span>
+          <h3>NVIDIA AI Security · NOCA Five Controls</h3>
+          <p>The NOCA framing emphasizes controls enforced outside the model at runtime, rather than relying on model intent alone. This is consistent with separating agent permissions, environment enforcement, observation, and release authority.</p>
+          <div class="airlock"><strong>Boundary:</strong> Runtime controls constrain execution; they do not turn local observations into signed Middle Loop evidence.</div>
+        </article>
+        <article class="card" data-radar-category="research">
+          <span class="tag">Testing strategy</span>
+          <h3>J.B. Rainsberger · Additive vs. Combinatorial Testing</h3>
+          <p><a href="https://blog.thecodewhisperer.com/permalink/integrated-tests-are-a-scam" target="_blank" rel="noopener noreferrer">Beware the Integrated Tests Scam</a> argues for focused tests that isolate behavior rather than accumulating slow, combinatorial integration suites. This informs Section 3G's unit, property, and contract-first guardrail.</p>
+        </article>
+        <article class="card" data-radar-category="research">
+          <span class="tag">Related foundations</span>
+          <h3>Systems and specification precedents</h3>
+          <ul>
+            <li>Software Engineering 3.0 and AI-DLC frame verification-centric, human-steered delivery.</li>
+            <li>Spec-Driven Development puts executable intent before generated implementation.</li>
+            <li>Proof-or-Stop, SIP-RC, and LEDGER explore evidence-gated lifecycles and relational conformance.</li>
+            <li>Knight and Leveson (1986) caution that redundant implementations can share correlated failure modes.</li>
+            <li>Rattle/AnTT paired with independent Lean specifications illustrates why proof checking must include spec-completeness checks.</li>
+            <li><a href="https://github.com/davidfowl/wirelab" target="_blank" rel="noopener noreferrer">Wirelab</a> is a public clean-room/conformance reference; no code is copied into Tryāvarta.</li>
+          </ul>
+          <div class="airlock"><strong>Boundary:</strong> These precedents shape questions and test strategy; none grants tools or models promotion authority.</div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="standards-title">
+      <p class="eyebrow">Cross-reference to Appendix B3</p>
+      <h2 id="standards-title">Standards Cross-Reference</h2>
+      <div class="standard-list">
+        <article class="standard" data-radar-category="standards">
+          <span class="status">Target · Proposed standard</span>
+          <h3>IETF RFC 9943 · SCITT Architecture</h3>
+          <p>Append-only transparency and signed statements can make evidence integrity and publication visible. SCITT is content-agnostic: integrity and transparency do not establish semantic truth.</p>
+        </article>
+        <article class="standard" data-radar-category="standards">
+          <span class="status">Target · Proposed standard</span>
+          <h3>IETF RFC 9942 · COSE_Sign1 Receipts</h3>
+          <p>Portable COSE receipts support offline verification of signed evidence. Signing remains at the independent enforcement point, outside the coding agent's authority.</p>
+        </article>
+        <article class="standard" data-radar-category="standards">
+          <span class="status">Work in progress</span>
+          <h3>Active SCITT agent-profile drafts</h3>
+          <p>Individual drafts explore execution evidence, decision receipts, dual receipts, context manifests, and measurement capsules. Keep internal payloads decoupled while the drafts evolve.</p>
+        </article>
+        <article class="standard" data-radar-category="standards">
+          <span class="status">Preprint · Target semantics</span>
+          <h3>PAC-2026 · SF-4</h3>
+          <p>Use non-compensating outcomes and honest absence as design references. A missing or unverifiable coordinate must not be disguised as a passing release decision.</p>
+        </article>
+        <article class="standard" data-radar-category="standards">
+          <span class="status">PQC transition guidance</span>
+          <h3>NIST IR 8547</h3>
+          <p>Use the transition guidance when considering long-lived receipt verification, algorithm agility, and future dual-signature migration costs.</p>
+        </article>
+      </div>
+      <div class="callout" role="note">
+        <strong>Standards are not implementation claims:</strong> These are target cross-references, not a claim that Tryāvarta v0.0.7 already emits RFC-conformant SCITT or COSE receipts. Cryptographic signing and publication remain future-stage work.
+      </div>
+    </section>
+
+    <section aria-labelledby="tooling-title">
+      <p class="eyebrow">Non-binding · Shadow-Mode only</p>
+      <h2 id="tooling-title">Emerging Tooling Watchlist</h2>
+      <p class="lede">Treat each project as an optional research input. Evaluate suitability, permissions, provenance, and maintenance in a non-blocking pilot before proposing any deterministic check for Gate 2B.</p>
+      <div class="card-grid">
+        <article class="card" data-radar-category="tooling">
+          <span class="tag">Shadow-Mode pilot</span>
+          <h3><a href="https://ael.sh" target="_blank" rel="noopener noreferrer">AEL (<code>ael.sh</code>) + KCL (CNCF)</a></h3>
+          <p>Candidate typed World Graph and policy inputs for evaluating declared context and drift. Keep it advisory while validating scope, reproducibility, and fit with local specifications.</p>
+          <div class="airlock"><strong>Airlock:</strong> AEL/KCL output is claimant-side context; it cannot approve its own policy or supply Middle Loop receipts.</div>
+        </article>
+        <article class="card" data-radar-category="tooling">
+          <span class="tag">Local observer</span>
+          <h3><code>agent-trace</code> (<code>agent-strace</code>)</h3>
+          <p>Zero-LLM local session provenance and <code>cognitive-debt</code> signals can support review handoff and session understanding.</p>
+          <div class="airlock"><strong>Strict Airlock rule:</strong> Keep it left of the Airlock. Local traces are untrusted claimant evidence, not production security controls or signed verification receipts.</div>
+        </article>
+        <article class="card" data-radar-category="tooling">
+          <span class="tag">Monitor · Incubating</span>
+          <h3><a href="https://maka.apache.org" target="_blank" rel="noopener noreferrer">Apache Maka</a></h3>
+          <p>Optional local-first, OS-sandboxed Inner Loop runtime host for isolated development experiments.</p>
+          <div class="airlock"><strong>Strict Airlock rule:</strong> Local SQLite logs never replace isolated Middle Loop verification or enforcement-point receipts.</div>
+        </article>
+        <article class="card" data-radar-category="tooling">
+          <span class="tag">Validated C# shadow-mode pilot</span>
+          <h3><a href="https://github.com/githubnext/pdd-kit" target="_blank" rel="noopener noreferrer">PDD Kit · githubnext/pdd-kit</a></h3>
+          <p>Multi-language proof and specification tooling. Tryāvarta's C# pilot exercised <code>trust-gate.mjs</code> and <code>mutate --kind spec</code> as deterministic CI checks, with pilot results kept separate from claims about general project readiness.</p>
+          <div class="airlock"><strong>Strict Airlock rule:</strong> LLM adversaries may assist Inner Loop discovery or equivalent-mutant triage only. Only deterministic, independently executed checks can enter Gate 2B; local proofs and freshness hashes are not SCITT/COSE receipts.</div>
+        </article>
+        <article class="card" data-radar-category="tooling">
+          <span class="tag">Research preview</span>
+          <h3>Rattle / AnTT with Lean 4</h3>
+          <p>Proof-carrying implementation contracts can be paired with independent protocol and sequence specifications. Tryāvarta's Lean policy checks are separate from unaudited external previews.</p>
+          <div class="airlock"><strong>Airlock:</strong> Local proofs remain claimant evidence until the independent verifier checks the proof and the specification's completeness.</div>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      Tryāvarta RFD v0.0.7 · Research is non-binding context.
+      <a href="./enterprise_verification_engineering.html?view=full">Return to the Full Reference Spec</a>.
+    </footer>
+  </main>
+  <script>
+    (function () {
+      "use strict";
+      var buttons = Array.from(document.querySelectorAll("[data-radar-filter]"));
+      var cards = Array.from(document.querySelectorAll("[data-radar-category]"));
+      buttons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          var filter = button.getAttribute("data-radar-filter");
+          buttons.forEach(function (item) {
+            item.setAttribute("aria-pressed", String(item === button));
+          });
+          cards.forEach(function (card) {
+            card.hidden = filter !== "all" && card.getAttribute("data-radar-category") !== filter;
+          });
+        });
+      });
+    }());
+  </script>
+</body>
+</html>

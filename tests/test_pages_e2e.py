@@ -8,6 +8,7 @@ import functools
 import http.server
 import json
 import os
+import re
 import socketserver
 import sys
 import threading
@@ -55,6 +56,21 @@ def verify_manifest_sha(base_url: str, expected_sha: str) -> None:
     print(f"OK live build-manifest.json commit_sha matches {actual_sha}")
 
 
+def assert_offline_runtime_assets(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    external_assets = re.findall(
+        r"<(?:script|iframe|img|source|video|audio)\b[^>]*\bsrc\s*=\s*['\"]https?://"
+        r"|<link\b(?=[^>]*\brel\s*=\s*['\"](?:stylesheet|preconnect|preload|font))"
+        r"(?=[^>]*\bhref\s*=\s*['\"]https?://)[^>]*>",
+        source,
+        flags=re.IGNORECASE,
+    )
+    external_css = re.findall(r"@import\b[^;]*https?://|url\(\s*['\"]?https?://", source, flags=re.IGNORECASE)
+    assert not external_assets and not external_css, (
+        f"{path.name} references external runtime assets: {external_assets + external_css}"
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Headless Chromium E2E tests for Tryavarta static UIs.")
     parser.add_argument("--base-url", default=None, help="Live GitHub Pages base URL (skips local static server).")
@@ -90,7 +106,90 @@ def main(argv: list[str] | None = None) -> int:
             page.on("pageerror", lambda exc: page_errors.append(str(exc)))
 
             # 1. Verify RFD Explainer page
-            page.goto(f"{base_url}{page_prefix}/enterprise_verification_engineering.html", wait_until="domcontentloaded")
+            explainer_url = f"{base_url}{page_prefix}/enterprise_verification_engineering.html"
+            explainer_path = REPO_ROOT / "docs" / "enterprise_verification_engineering.html"
+            radar_path = REPO_ROOT / "docs" / "radar.html"
+            assert_offline_runtime_assets(explainer_path)
+            assert_offline_runtime_assets(radar_path)
+            page.goto(f"{explainer_url}?view=exec", wait_until="domcontentloaded")
+            assert page.locator("html").get_attribute("data-view") == "exec", "Executive query mode was not applied"
+            assert page.locator('.role-tab[data-view="exec"]').get_attribute("aria-selected") == "true"
+            assert page.locator("#exec-tldr").is_visible() and not page.locator("#dev-story").is_visible()
+            assert not page.locator("#raci").is_visible() and not page.locator("#control-plane").is_visible()
+            assert not page.locator('#nav-links a[href="#raci"]').is_visible(), "Executive navigation exposed hidden RACI"
+            executive_text = page.locator("body").inner_text()
+            for jargon in ("JSONL", "COSE", "KCL", "KADP", "python3 conformance/run_conformance"):
+                assert jargon.lower() not in executive_text.lower(), f"Executive view exposed technical jargon {jargon!r}"
+            executive_cards = page.locator(".oq-card:not(.is-hidden)")
+            assert executive_cards.count() > 0, "Executive Open Questions filter hid every matching question"
+            for idx in range(executive_cards.count()):
+                assert "exec" in (executive_cards.nth(idx).get_attribute("data-oq-audience") or "").split()
+
+            page.locator('.role-tab[data-view="dev"]').click()
+            assert page.locator("html").get_attribute("data-view") == "dev"
+            assert page.url.endswith("?view=dev"), f"Developer selection did not sync URL: {page.url!r}"
+            assert page.locator("#dev-story").is_visible() and not page.locator("#exec-tldr").is_visible()
+            assert not page.locator("#raci").is_visible()
+            developer_cards = page.locator(".oq-card:not(.is-hidden)")
+            assert developer_cards.count() > 0, "Developer Open Questions filter hid every matching question"
+            for idx in range(developer_cards.count()):
+                assert "dev" in (developer_cards.nth(idx).get_attribute("data-oq-audience") or "").split()
+
+            page.goto(f"{explainer_url}?view=full", wait_until="domcontentloaded")
+            assert page.locator("html").get_attribute("data-view") == "full"
+            assert page.locator('.role-tab[data-view="full"]').get_attribute("aria-selected") == "true"
+            assert page.locator("#raci").is_visible() and page.locator("#control-plane").is_visible()
+            assert page.locator("#dev-story").is_visible()
+            assert page.locator("#governance details.reference-details").first.evaluate("(el) => el.open")
+            assert not page.locator("#governance details.reference-details").nth(1).evaluate("(el) => el.open")
+            assert not page.locator("#appendix-a details").first.evaluate("(el) => el.open")
+            assert not page.locator("#appendix-b details").first.evaluate("(el) => el.open")
+            all_questions = page.locator(".oq-card:not(.is-hidden)")
+            assert all_questions.count() == 8, f"Full Reference view should show all questions, found {all_questions.count()}"
+            broken_anchors = page.evaluate(
+                "() => Array.from(document.querySelectorAll('a[href^=\"#\"]'))"
+                ".map((link) => link.getAttribute('href').slice(1))"
+                ".filter((id) => !document.getElementById(id))"
+            )
+            assert not broken_anchors, f"Explainer has broken internal anchors: {broken_anchors}"
+
+            page.goto(f"{base_url}{page_prefix}/radar.html", wait_until="domcontentloaded")
+            assert page.locator('a[href="./enterprise_verification_engineering.html"]').is_visible(), "Radar back-link missing"
+            radar_text = page.locator("body").inner_text()
+            for topic in (
+                "polycog/cognition",
+                "2612.15388",
+                "SpaghettiCodeBench",
+                "HumanLean",
+                "Harness²",
+                "NOCA",
+                "Rainsberger",
+                "RFC 9943",
+                "RFC 9942",
+                "PAC-2026",
+                "NIST IR 8547",
+                "AEL",
+                "agent-trace",
+                "Apache Maka",
+                "PDD Kit",
+            ):
+                assert topic.lower() in radar_text.lower(), f"Radar missing required topic {topic!r}"
+            for category in ("research", "standards", "tooling"):
+                page.locator(f'[data-radar-filter="{category}"]').click()
+                visible_cards = page.locator(f'[data-radar-category="{category}"]:visible')
+                assert visible_cards.count() > 0, f"Radar {category} filter returned no cards"
+                assert page.locator(f'[data-radar-category]:visible:not([data-radar-category="{category}"])').count() == 0
+            page.locator('[data-radar-filter="all"]').click()
+            assert page.locator("[data-radar-category]:visible").count() == page.locator("[data-radar-category]").count()
+            broken_radar_anchors = page.evaluate(
+                "() => Array.from(document.querySelectorAll('a[href^=\"#\"]'))"
+                ".map((link) => link.getAttribute('href').slice(1))"
+                ".filter((id) => !document.getElementById(id))"
+            )
+            assert not broken_radar_anchors, f"Radar has broken internal anchors: {broken_radar_anchors}"
+            assert not page_errors, f"Explainer/radar pageerrors: {page_errors}"
+
+            page.goto(f"{explainer_url}?view=full", wait_until="domcontentloaded")
             page.wait_for_selector('a[href="dashboard.html"]')
             assert page.locator('a[href="dashboard.html"]').first.is_visible(), "Observatory link missing on explainer"
             assert page.locator('a.nav-cta[href="https://github.com/scorpfromhell/tryavarta/discussions"]').first.is_visible(), (
