@@ -654,8 +654,8 @@
       "label": "adrs/ADR-0024-structure-4-role-gated-explainer-and-radar.md",
       "path": "adrs/ADR-0024-structure-4-role-gated-explainer-and-radar.md",
       "sha256": "4e9ddab584328d0d5df3a02592da92638ef6eb821c7bf7d71889345ebbb0e713",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d",
+      "valid_from": "2026-12-30T18:53:49+05:30"
     },
     {
       "id": "artifact:adrs/adr-template.md",
@@ -671,7 +671,7 @@
       "type": "artifact",
       "label": "adrs/index.jsonl",
       "path": "adrs/index.jsonl",
-      "sha256": "733fda661c2bd77d8b4e4c9c557bc24aebcc1ffc108262ec9dd70a5c45f950c0",
+      "sha256": "ecd279af43d51f4a81353b1598af58f65f0cbb903d11e400dd8f9cc77bb5f521",
       "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78",
       "valid_from": "2026-12-22T14:36:13Z"
     },
@@ -716,7 +716,9 @@
       "type": "artifact",
       "label": "docs/STRUCTURE4_COPILOT_SPEC.md",
       "path": "docs/STRUCTURE4_COPILOT_SPEC.md",
-      "sha256": "70f05cdb934200236a61cd208d0bf4351445e3c562a01bf74a8ac082c2558a44"
+      "sha256": "70f05cdb934200236a61cd208d0bf4351445e3c562a01bf74a8ac082c2558a44",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d",
+      "valid_from": "2026-12-30T18:53:49+05:30"
     },
     {
       "id": "artifact:docs/agent-implementation-guide.md",
@@ -778,8 +780,8 @@
       "label": "docs/radar.html",
       "path": "docs/radar.html",
       "sha256": "f254807127cc6ebdc691c70c5aeb319747bc1acfefc7579e29a7460075d86e4a",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d",
+      "valid_from": "2026-12-30T18:53:49+05:30"
     },
     {
       "id": "artifact:docs/rfd-summary.md",
@@ -876,7 +878,7 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "34addb79427c5ce61ede22234fd6b3955d3cf8640813c8bab9c9e72fc406481c",
+      "sha256": "5aa1e24e4cdd165e0d6edb6a92bd1580795a357bbf7de605ca09e12ee51bcea3",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -885,7 +887,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "1d115edc21a36a9989e9403e2d3208831f200ca13629e83f2eeda8176f088c1c",
+      "sha256": "0954575178d8dd72cc6e34e5a5ad262005e94ab61b29052fe9d73e75c422c40e",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -1254,7 +1256,7 @@
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "771ac6b329d5fe8ce9c430b2d002d4aede5a3739ba83459788c78ba4d22612c3",
+      "sha256": "b8f81c29dcf8bf41adb4b72df9f80ee628a45ee4133cc5355111c9069cc81ab9",
       "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78",
       "valid_from": "2026-12-22T14:36:13Z"
     },
@@ -1362,7 +1364,9 @@
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-30-002.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-30-002.jsonl",
-      "sha256": "ed5b5bbc63b2986ee90eb55de9eaabd73d2d2cdfb9dcd29f08d0f6aec9815303"
+      "sha256": "ed5b5bbc63b2986ee90eb55de9eaabd73d2d2cdfb9dcd29f08d0f6aec9815303",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d",
+      "valid_from": "2026-12-30T18:53:49+05:30"
     },
     {
       "id": "artifact:ugt/ledger.jsonl",
@@ -1749,6 +1753,14 @@
       "sha256": "0857e115889dd4a7a8b8613a7c2aaa5c0101d97776b158f58271499c72e8f62a",
       "valid_from_commit": "0857e115889dd4a7a8b8613a7c2aaa5c0101d97776b158f58271499c72e8f62a",
       "valid_from": "2026-12-26T05:33:49Z"
+    },
+    {
+      "id": "git:commit:sha256:0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d",
+      "type": "commit",
+      "label": "commit 0882b85ee6ce",
+      "sha256": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d",
+      "valid_from": "2026-12-30T18:53:49+05:30"
     },
     {
       "id": "git:commit:sha256:0b11f1deeb7824f9a61110038a4e506a978f7f43d660d58d187b9a9dba207560",
@@ -2747,8 +2759,8 @@
       "path": "transcripts/sessions/TRN-2026-12-30-002.jsonl",
       "status": "completed",
       "sha256": "ed5b5bbc63b2986ee90eb55de9eaabd73d2d2cdfb9dcd29f08d0f6aec9815303",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-30T18:53:49+05:30",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d"
     },
     {
       "id": "ugt:UGT-TRV-001",
@@ -6084,10 +6096,17 @@
     },
     {
       "from": "adr:ADR-0024",
+      "rel": "attested_by",
+      "to": "git:commit:sha256:0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d",
+      "valid_from": "2026-12-30T18:53:49+05:30",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d"
+    },
+    {
+      "from": "adr:ADR-0024",
       "rel": "documented_in",
       "to": "artifact:adrs/ADR-0024-structure-4-role-gated-explainer-and-radar.md",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-30T18:53:49+05:30",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d"
     },
     {
       "from": "adr:ADR-0024",
@@ -6107,8 +6126,8 @@
       "from": "adr:ADR-0024",
       "rel": "governs",
       "to": "artifact:docs/radar.html",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-30T18:53:49+05:30",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d"
     },
     {
       "from": "adr:ADR-0024",
@@ -6192,6 +6211,13 @@
       "to": "transcript:TRN-2026-12-26-001",
       "valid_from": "2026-12-26T05:33:49Z",
       "valid_from_commit": "0857e115889dd4a7a8b8613a7c2aaa5c0101d97776b158f58271499c72e8f62a"
+    },
+    {
+      "from": "git:commit:sha256:0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d",
+      "rel": "produced_in_session",
+      "to": "transcript:TRN-2026-12-30-002",
+      "valid_from": "2026-12-30T18:53:49+05:30",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d"
     },
     {
       "from": "git:commit:sha256:0b11f1deeb7824f9a61110038a4e506a978f7f43d660d58d187b9a9dba207560",
@@ -10160,8 +10186,8 @@
       "from": "req:REQ-048",
       "rel": "implemented_by",
       "to": "artifact:docs/radar.html",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-30T18:53:49+05:30",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d"
     },
     {
       "from": "req:REQ-048",
@@ -11183,43 +11209,43 @@
       "from": "transcript:TRN-2026-12-30-002",
       "rel": "decided",
       "to": "adr:ADR-0024",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-30T18:53:49+05:30",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d"
     },
     {
       "from": "transcript:TRN-2026-12-30-002",
       "rel": "decided",
       "to": "req:REQ-047",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-30T18:53:49+05:30",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d"
     },
     {
       "from": "transcript:TRN-2026-12-30-002",
       "rel": "decided",
       "to": "req:REQ-048",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-30T18:53:49+05:30",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d"
     },
     {
       "from": "transcript:TRN-2026-12-30-002",
       "rel": "documented_in",
       "to": "artifact:transcripts/sessions/TRN-2026-12-30-002.jsonl",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-30T18:53:49+05:30",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d"
     },
     {
       "from": "transcript:TRN-2026-12-30-002",
       "rel": "recorded_gap",
       "to": "ugt:UGT-TRV-017",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-30T18:53:49+05:30",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d"
     },
     {
       "from": "transcript:TRN-2026-12-30-002",
       "rel": "recorded_gap",
       "to": "ugt:UGT-TRV-019",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-30T18:53:49+05:30",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d"
     },
     {
       "from": "ugt:UGT-TRV-001",
@@ -11902,8 +11928,8 @@
       "from": "ugt:UGT-TRV-017",
       "rel": "hardened_artifact",
       "to": "artifact:adrs/ADR-0024-structure-4-role-gated-explainer-and-radar.md",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-30T18:53:49+05:30",
+      "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d"
     },
     {
       "from": "ugt:UGT-TRV-017",
@@ -13034,26 +13060,26 @@
     }
   ],
   "summary": {
-    "node_count": 357,
-    "edge_count": 1276,
+    "node_count": 358,
+    "edge_count": 1278,
     "nodes_by_type": {
       "adr": 24,
       "artifact": 128,
       "check": 49,
-      "commit": 64,
+      "commit": 65,
       "requirement": 48,
       "transcript": 12,
       "ugt": 32
     },
     "edges_by_rel": {
       "addresses": 165,
-      "attested_by": 58,
+      "attested_by": 59,
       "decided": 81,
       "documented_in": 36,
       "governs": 227,
       "hardened_artifact": 209,
       "implemented_by": 242,
-      "produced_in_session": 61,
+      "produced_in_session": 62,
       "recorded_gap": 53,
       "satisfies": 55,
       "verified_by": 89
