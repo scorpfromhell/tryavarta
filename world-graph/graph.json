@@ -878,7 +878,7 @@
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "20559d5e64a077730ac2a2996047285b64915afd948199dd86a487b89488a96b",
+      "sha256": "24a04335d44b3ed0633143947b5e5a853c18526a720eacad4e3c3b73bc816883",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -887,7 +887,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "873e753795408ada6792cf271b7701b5a2ba8aa047d5806b9e0c9c498b6934f2",
+      "sha256": "4b33b376fedd0ae3c8ea06fa3cb12843df65d5c22fd620c262dea38fbd2be8f3",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -1256,7 +1256,7 @@
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "4c4651bbc22b70eb32ab9c06e682190523085b19595f65e6a151f6105a073df0",
+      "sha256": "0d8b9c897c9b84b9d74851a16a3fdc2745ada975a9583001229676036cd85468",
       "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78",
       "valid_from": "2026-12-22T14:36:13Z"
     },
@@ -1364,7 +1364,7 @@
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-30-002.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-30-002.jsonl",
-      "sha256": "463c9d357bdafc9db3941b06c3c94b749b7a6c14ece0c5c1ed0d9b1094364961",
+      "sha256": "a5355731d1a5d637133897ea6c27a10575011df14829f6987cec8c8ba61e34de",
       "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d",
       "valid_from": "2026-12-30T18:53:49+05:30"
     },
@@ -2814,7 +2814,7 @@
       "label": "TRN-2026-12-30-002 (github-copilot:copilot-local-or-cloud)",
       "path": "transcripts/sessions/TRN-2026-12-30-002.jsonl",
       "status": "completed",
-      "sha256": "463c9d357bdafc9db3941b06c3c94b749b7a6c14ece0c5c1ed0d9b1094364961",
+      "sha256": "a5355731d1a5d637133897ea6c27a10575011df14829f6987cec8c8ba61e34de",
       "valid_from": "2026-12-30T18:53:49+05:30",
       "valid_from_commit": "0882b85ee6cea20acf113db40c21ba2408cb9b3dcadf1c2216baefb8a32e8b7d"
     },
