@@ -154,6 +154,38 @@ class CaptureTranscriptSpoolTests(unittest.TestCase):
             artifacts = bwg._discover_artifacts()
         self.assertFalse(any(a.startswith(".tryavarta/") for a in artifacts))
 
+    def test_missing_transcript_path_fallback(self) -> None:
+        dirty = mock.Mock(stdout=" M README.md\n")
+        clean = mock.Mock(stdout="")
+
+        # Dirty working tree + unlogged conversation -> continue (antigravity) / block (copilot)
+        with mock.patch.object(ct.subprocess, "run", return_value=dirty):
+            res_agy = self._run_hook({"conversationId": "conv-remote"}, agent="antigravity", event="Stop")
+            self.assertEqual(res_agy.get("decision"), "continue")
+            self.assertIn("in_session_summary", str(res_agy.get("reason", "")))
+
+            res_cp = self._run_hook({"sessionId": "conv-remote"}, agent="copilot", event="agentStop")
+            self.assertEqual(res_cp.get("decision"), "block")
+            self.assertIn("in_session_summary", str(res_cp.get("reason", "")))
+
+            # Continuation guard prevents infinite Stop loop
+            res_cont = self._run_hook(
+                {"conversationId": "conv-remote", "continuationActive": True},
+                agent="antigravity",
+                event="Stop",
+            )
+            self.assertEqual(res_cont, {})
+
+        # Clean working tree -> no interruption
+        with mock.patch.object(ct.subprocess, "run", return_value=clean):
+            self.assertEqual(self._run_hook({"conversationId": "conv-remote"}, agent="antigravity", event="Stop"), {})
+
+        # Already logged in transcripts/index.jsonl -> no interruption even when dirty
+        self.index_path.parent.mkdir(parents=True, exist_ok=True)
+        self.index_path.write_text(json.dumps({"conversation_id": "conv-remote"}) + "\n", encoding="utf-8")
+        with mock.patch.object(ct.subprocess, "run", return_value=dirty):
+            self.assertEqual(self._run_hook({"conversationId": "conv-remote"}, agent="antigravity", event="Stop"), {})
+
 
 if __name__ == "__main__":
     unittest.main()
