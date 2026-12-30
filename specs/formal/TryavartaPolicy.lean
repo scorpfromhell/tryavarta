@@ -499,6 +499,77 @@ theorem promotion_unsolvable_without_verified_voe (evs : List UgtEvent)
       fun x hx => hno x (List.mem_cons_of_mem e hx)
     exact ih hrest (stepUgt s e) (stepUgt_without_voe_stays_unpromoted s e he hs)
 
+/-
+  12. Commit-bound risk-tiered green lane invariants (ADR-0023 / REQ-044)
+  Low-risk auto-approval binds strictly to a single commit digest and fails closed
+  when a protected path is touched, honest absence is true, a waiver is active,
+  gates are not all pass, or the revert-rate quality guardrail has tripped.
+-/
+inductive RiskTier where
+  | c4LowRisk
+  | c3Standard
+  | c2Regulated
+  | c1Critical
+  deriving DecidableEq, Repr
+
+structure GreenLaneContext where
+  tier : RiskTier
+  verifiedSha : Nat
+  targetSha : Nat
+  touchesProtectedPath : Bool
+  honestAbsence : Bool
+  hasActiveWaiver : Bool
+  allGatesPass : Bool
+  guardrailTripped : Bool
+  deriving DecidableEq, Repr
+
+def greenLaneEligible (ctx : GreenLaneContext) : Bool :=
+  (ctx.tier == .c4LowRisk) &&
+  (ctx.verifiedSha == ctx.targetSha) &&
+  (!ctx.touchesProtectedPath) &&
+  (!ctx.honestAbsence) &&
+  (!ctx.hasActiveWaiver) &&
+  ctx.allGatesPass &&
+  (!ctx.guardrailTripped)
+
+theorem green_lane_requires_exact_commit (ctx : GreenLaneContext)
+    (h : ctx.verifiedSha ≠ ctx.targetSha) :
+    greenLaneEligible ctx = false := by
+  unfold greenLaneEligible
+  cases hbeq : (ctx.verifiedSha == ctx.targetSha) with
+  | false => simp [hbeq]
+  | true => exact absurd (eq_of_beq hbeq) h
+
+theorem green_lane_blocks_protected_path (ctx : GreenLaneContext)
+    (h : ctx.touchesProtectedPath = true) :
+    greenLaneEligible ctx = false := by
+  unfold greenLaneEligible
+  simp [h]
+
+theorem green_lane_blocks_honest_absence_or_waiver (ctx : GreenLaneContext)
+    (h : ctx.honestAbsence = true \/ ctx.hasActiveWaiver = true) :
+    greenLaneEligible ctx = false := by
+  unfold greenLaneEligible
+  cases h with
+  | inl ha => simp [ha]
+  | inr hw => simp [hw]
+
+theorem green_lane_fails_closed_on_guardrail (ctx : GreenLaneContext)
+    (h : ctx.guardrailTripped = true) :
+    greenLaneEligible ctx = false := by
+  unfold greenLaneEligible
+  simp [h]
+
+theorem green_lane_only_c4_low_risk (ctx : GreenLaneContext)
+    (h : ctx.tier ≠ .c4LowRisk) :
+    greenLaneEligible ctx = false := by
+  unfold greenLaneEligible
+  cases htier : ctx.tier with
+  | c4LowRisk => exact absurd htier h
+  | c3Standard => simp [htier]
+  | c2Regulated => simp [htier]
+  | c1Critical => simp [htier]
+
 -- Differential evaluation helper for Python Experiment C
 #eval [
   evalGate [.pass, .pass],
@@ -528,5 +599,10 @@ theorem promotion_unsolvable_without_verified_voe (evs : List UgtEvent)
 #print axioms transduce_low_conf_abstains
 #print axioms unsolvable_by_invariant
 #print axioms promotion_unsolvable_without_verified_voe
+#print axioms green_lane_requires_exact_commit
+#print axioms green_lane_blocks_protected_path
+#print axioms green_lane_blocks_honest_absence_or_waiver
+#print axioms green_lane_fails_closed_on_guardrail
+#print axioms green_lane_only_c4_low_risk
 
 end TryavartaPolicy

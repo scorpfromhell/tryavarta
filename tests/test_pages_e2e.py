@@ -3,12 +3,15 @@
 
 from __future__ import annotations
 
+import argparse
 import functools
 import http.server
+import json
 import os
 import socketserver
 import sys
 import threading
+import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -40,9 +43,34 @@ def resolve_chromium_executable() -> str | None:
     return None
 
 
-def main() -> int:
-    server, port = start_static_server()
-    base_url = f"http://127.0.0.1:{port}"
+def verify_manifest_sha(base_url: str, expected_sha: str) -> None:
+    manifest_url = f"{base_url.rstrip('/')}/build-manifest.json"
+    with urllib.request.urlopen(manifest_url, timeout=15) as resp:  # noqa: S310
+        assert resp.status == 200, f"Unexpected HTTP {resp.status} fetching {manifest_url}"
+        manifest = json.loads(resp.read().decode("utf-8"))
+    actual_sha = str(manifest.get("commit_sha", ""))
+    assert actual_sha == expected_sha, (
+        f"Live build-manifest.json commit_sha mismatch: expected {expected_sha!r}, got {actual_sha!r}"
+    )
+    print(f"OK live build-manifest.json commit_sha matches {actual_sha}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Headless Chromium E2E tests for Tryavarta static UIs.")
+    parser.add_argument("--base-url", default=None, help="Live GitHub Pages base URL (skips local static server).")
+    parser.add_argument("--expected-sha", default=None, help="Expected commit_sha in <base-url>/build-manifest.json.")
+    args = parser.parse_args(argv)
+
+    server = None
+    if args.base_url:
+        base_url = args.base_url.rstrip("/")
+        page_prefix = ""
+        if args.expected_sha:
+            verify_manifest_sha(base_url, args.expected_sha)
+    else:
+        server, port = start_static_server()
+        base_url = f"http://127.0.0.1:{port}"
+        page_prefix = "/docs"
     executable = resolve_chromium_executable()
 
     try:
@@ -62,7 +90,7 @@ def main() -> int:
             page.on("pageerror", lambda exc: page_errors.append(str(exc)))
 
             # 1. Verify RFD Explainer page
-            page.goto(f"{base_url}/docs/enterprise_verification_engineering.html", wait_until="domcontentloaded")
+            page.goto(f"{base_url}{page_prefix}/enterprise_verification_engineering.html", wait_until="domcontentloaded")
             page.wait_for_selector('a[href="dashboard.html"]')
             assert page.locator('a[href="dashboard.html"]').first.is_visible(), "Observatory link missing on explainer"
             assert page.locator('a.nav-cta[href="https://github.com/scorpfromhell/tryavarta/discussions"]').first.is_visible(), (
@@ -84,7 +112,7 @@ def main() -> int:
             assert not page_errors, f"Explainer pageerrors: {page_errors}"
 
             # 2. Verify Observatory Dashboard + Generative UI Drawer
-            page.goto(f"{base_url}/docs/dashboard.html", wait_until="domcontentloaded")
+            page.goto(f"{base_url}{page_prefix}/dashboard.html", wait_until="domcontentloaded")
             assert page.locator('a[href="https://github.com/scorpfromhell/tryavarta/discussions"]').first.is_visible(), (
                 "Critique RFD link missing on dashboard"
             )
@@ -191,7 +219,7 @@ def main() -> int:
             assert not page_errors, f"Dashboard pageerrors: {page_errors}"
 
             # 3. Verify Intent-First Development RFD Explainer (REQ-034 / TC-034)
-            page.goto(f"{base_url}/docs/intent_first_development.html", wait_until="domcontentloaded")
+            page.goto(f"{base_url}{page_prefix}/intent_first_development.html", wait_until="domcontentloaded")
             assert page.locator('a[href="enterprise_verification_engineering.html"]').first.is_visible(), (
                 "Back-link to RFD explainer missing on Intent-First Development RFD"
             )
@@ -230,12 +258,37 @@ def main() -> int:
             assert copy_label in {"Copied!", "Copy Prompt", "Copy failed"}, f"Unexpected copy button label: {copy_label!r}"
 
             assert not page_errors, f"Intent-First Development RFD pageerrors: {page_errors}"
+
+            # 4. Verify Verification Readiness Self-Assessment (ADR-0023 / REQ-043 / TC-043)
+            page.goto(f"{base_url}{page_prefix}/assessment.html", wait_until="domcontentloaded")
+            assert page.locator("#axes-container .axis-card").count() == 6, "Expected 6 assessment axes"
+            assert page.locator("#radar-svg polygon").count() >= 4, "Expected radar chart grid + data polygons"
+            assert page.locator('input[type="email"]').count() == 0, "Assessment page must not include an email gate"
+            page.locator('.opt-btn[data-axis="independence"][data-score="2"]').click()
+            page.locator('.opt-btn[data-axis="context"][data-score="3"]').click()
+            page.locator('.opt-btn[data-axis="testing"][data-score="2"]').click()
+            score_text = page.locator("#total-score").inner_text().strip()
+            assert score_text.startswith("7"), f"Expected updated score 7 / 18, got {score_text!r}"
+            discuss_href = page.locator("#discuss-link").get_attribute("href") or ""
+            assert "github.com/scorpfromhell/tryavarta/discussions/new" in discuss_href and "7%2F18" in discuss_href, (
+                f"Expected pre-filled Discussions URL with score, got {discuss_href!r}"
+            )
+            page.locator("#toggle-evidence").uncheck()
+            assert "hide-evidence" in (page.locator("#axes-container").get_attribute("class") or ""), (
+                "Evidence toggle failed to hide evidence hints"
+            )
+            page.locator("#reset-btn").click()
+            assert page.locator("#total-score").inner_text().strip().startswith("0"), "Reset failed to restore score 0"
+            assert not page_errors, f"Assessment pageerrors: {page_errors}"
+
             browser.close()
     finally:
-        server.shutdown()
-        server.server_close()
+        if server is not None:
+            server.shutdown()
+            server.server_close()
 
-    print("E2E Pages verification passed (explainer + dashboard + generative UI drawer + Intent-First Development RFD).")
+    mode = f"live ({base_url})" if args.base_url else "local static server"
+    print(f"E2E Pages verification passed [{mode}] (explainer + dashboard + drawer + Intent-First RFD + assessment).")
     return 0
 
 

@@ -34,10 +34,36 @@ jobs:
           cp docs/enterprise_verification_engineering.html _site/index.html
           cp docs/dashboard.html _site/dashboard.html
           cp docs/intent_first_development.html _site/intent_first_development.html
+          cp docs/assessment.html _site/assessment.html
+          cp docs/saas-context-boundary.md _site/saas-context-boundary.md
           cp docs/agent-implementation-guide.md _site/agent-implementation-guide.md
           cp docs/rfd-summary.md _site/rfd-summary.md
           cp docs/og-preview.png _site/og-preview.png
           cp -r ugt adrs transcripts world-graph schemas examples metrics specs _site/
+          COMMIT_SHA="${{ github.event.workflow_run.head_sha || github.sha }}" python3 - <<'PY'
+          import datetime, hashlib, json, os
+          from pathlib import Path
+          site = Path("_site")
+          targets = [
+              "index.html",
+              "dashboard.html",
+              "intent_first_development.html",
+              "assessment.html",
+              "saas-context-boundary.md",
+              "world-graph/graph.json",
+              "ugt/ledger.jsonl",
+          ]
+          manifest = {
+              "commit_sha": os.environ["COMMIT_SHA"],
+              "built_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "artifacts": {
+                  rel: hashlib.sha256((site / rel).read_bytes()).hexdigest()
+                  for rel in targets
+                  if (site / rel).exists()
+              },
+          }
+          (site / "build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          PY
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
