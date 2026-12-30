@@ -31,6 +31,7 @@
 
 ## 3. Component & Interaction Contracts
 
+0. **RFD Role Selector & Research Radar:** The explainer provides keyboard-operable `Executive Brief`, `Developer Start`, and `Full Reference Spec` tabs with `aria-selected`, a sticky compact status indicator, and `?view=exec|dev|full` URL synchronization. When no valid query parameter is present, a valid saved preference may be used before defaulting to `dev`. CSS visibility filtering applies consistently to page sections and their navigation links. Dense reference material uses native `<details>` disclosures; the sibling research radar has no external runtime dependencies and labels emerging tools as non-binding, shadow-mode-only references.
 1. **KPI & ROI Cards:** Always display `(a) headline metric`, `(b) explicit numerator/denominator or formula note`, and `(c) clear distinction between Observed vs. Estimated Counterfactual`.
 2. **Charts (Chart.js):** Responsive containers (`maintainAspectRatio: false`), legend at bottom, zero overlapping axis labels, fallback-safe if CDN is unreachable offline.
 3. **Generative UI Drawer (AG-UI / A2UI):** Slide-over right drawer (`min(460px, 100vw)`), keyboard-accessible (`Enter` submits, `Esc`/button closes), deterministic `isDirectSqlPrompt()` routing before DuckDB-WASM execution, and structured A2UI cards instead of raw JSON walls.

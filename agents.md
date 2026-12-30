@@ -115,7 +115,7 @@ Before committing **any** change:
 - **Intent-First Checkpointing (ADR-0014 / REQ-019):** For any new capability or behavioral change, write the `REQ-*` (with `lifecycle_state: "proposed"` in `specs/srs/requirements.ears.jsonl` + `world-graph/rtm.jsonl`) and/or `ADR-XXXX` **first, before editing code/UI/schemas**, so any token limit or interruption still preserves the intent on disk. PRs touching `docs/`, `scripts/`, `schemas/`, or `tests/` must include `specs/`, `world-graph/rtm.jsonl`, or `adrs/` updates unless the PR explicitly declares `[no-spec]` or `[chore]`.
 - Maintain [`specs/srs/SRS-tryavarta.md`](specs/srs/SRS-tryavarta.md) & [`specs/srs/requirements.ears.jsonl`](specs/srs/requirements.ears.jsonl) (ISO/IEC/IEEE 29148, BABOK v3, EARS, INCOSE GtWR), [`specs/hld/HLD-tryavarta.md`](specs/hld/HLD-tryavarta.md) (ISO/IEC/IEEE 42010), [`specs/lld/LLD-verifier-and-observatory.md`](specs/lld/LLD-verifier-and-observatory.md) (ISO/IEC/IEEE 1016), [`specs/tp/TP-tryavarta.md`](specs/tp/TP-tryavarta.md) & [`specs/tp/test-cases.jsonl`](specs/tp/test-cases.jsonl) (ISO/IEC/IEEE 29119-3), and UI specs [`specs/ui/design.md`](specs/ui/design.md) & [`specs/ui/ia.md`](specs/ui/ia.md).
 - Every `REQ-*` must use an EARS pattern with zero INCOSE GtWR ambiguity terms and map 1:1 to `world-graph/rtm.jsonl` and `specs/tp/test-cases.jsonl` (enforced by [`scripts/verify_repo.py`](scripts/verify_repo.py)).
-- Run `python3 scripts/build_metrics.py --write` alongside `scripts/build_world_graph.py --write` before committing so DRE, leakage, and counterfactual PA exposure in [`metrics/change-events.jsonl`](metrics/change-events.jsonl) stay synchronized.
+- Run `python3 scripts/build_metrics.py --write`, `python3 scripts/build_agent_runs.py --write`, and `python3 scripts/build_world_graph.py --write` before committing so change events, agent-run telemetry, and graph references stay synchronized.
 
 ### 11. Multi-Agent Claim/Lease, WIP Handoff & "Run What CI Runs"
 - **Machine-Readable WIP Handoff & Leases (`handoff/active.jsonl`, `ADR-0022` / `REQ-042`):** Track every active or paused multi-session workstream in [`handoff/active.jsonl`](handoff/active.jsonl) (validated against [`schemas/handoff-record.schema.json`](schemas/handoff-record.schema.json)) using [`scripts/handoff.py`](scripts/handoff.py) (`list`, `claim`, `release`, `verify`). Statuses are `claimable` (`holder: null`, `expires_utc: null`), `claimed` (non-empty `holder` + UTC `expires_utc`), `blocked`, or `done`. Never overwrite an active unexpired lease held by another agent; once `now_utc > expires_utc`, `scripts/handoff.py list` and `scripts/session_context.py` flag the record `CLAIMABLE NOW (expired lease)` for takeover.
@@ -138,6 +138,7 @@ git config core.hooksPath .githooks
 
 # Rebuild metrics, App World Graph & verify all contracts, specs, ADRs, UGTs, and E2E UI
 python3 scripts/build_metrics.py --write
+python3 scripts/build_agent_runs.py --write
 python3 scripts/build_world_graph.py --write
 python3 scripts/verify_repo.py
 python3 tests/test_pages_e2e.py

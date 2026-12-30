@@ -17,6 +17,21 @@
   <meta name="twitter:title" content="Tryāvarta — Enterprise Verification Engineering (RFD v0.0.7)" />
   <meta name="twitter:description" content="Stop letting AI coding agents grade their own homework. Open RFD for neurosymbolic verification across CI/CD." />
   <meta name="twitter:image" content="https://scorpfromhell.github.io/tryavarta/og-preview.png" />
+  <script>
+    (function () {
+      var modes = ["exec", "dev", "full"];
+      var requested = new URLSearchParams(window.location.search).get("view");
+      var saved = "";
+      try {
+        saved = window.localStorage.getItem("tryavarta-view") || "";
+      } catch (error) {
+        saved = "";
+      }
+      document.documentElement.dataset.view = modes.indexOf(requested) >= 0
+        ? requested
+        : (modes.indexOf(saved) >= 0 ? saved : "dev");
+    }());
+  </script>
   <style>
     /* ==========================================================================
        DESIGN TOKENS — CALM, HIGH-CONTRAST LIGHT-SLATE EXECUTIVE SYSTEM
@@ -182,6 +197,57 @@
     .nav-links a.active {
       background: var(--teal-bg);
       color: var(--teal);
+    }
+
+    .role-controls {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0.45rem 1.25rem 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      border-top: 1px solid var(--border-light);
+      background: rgba(255, 255, 255, 0.98);
+    }
+
+    .role-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .role-tab {
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.38rem 0.7rem;
+      cursor: pointer;
+    }
+
+    .role-tab[aria-selected="true"] {
+      color: #0f766e;
+      background: var(--teal-bg);
+      border-color: var(--teal-border);
+    }
+
+    .role-status {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-align: right;
+    }
+
+    .role-status a { font-weight: 700; }
+
+    html[data-view="exec"] [data-views]:not([data-views~="exec"]),
+    html[data-view="dev"] [data-views]:not([data-views~="dev"]),
+    html[data-view="full"] [data-views]:not([data-views~="full"]) {
+      display: none !important;
     }
 
     /* ==========================================================================
@@ -357,6 +423,76 @@
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 1.05rem;
       margin-bottom: 1.4rem;
+    }
+
+    .story-strip, .adoption-ladder {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0 1.4rem;
+    }
+
+    .story-card, .ladder-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .story-card h3, .ladder-card h3 {
+      font-size: 0.92rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .story-card p, .ladder-card p { color: var(--text-secondary); font-size: 0.84rem; }
+
+    .executive-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.8rem;
+      margin: 1rem 0;
+    }
+
+    .executive-grid .card { border-top: 3px solid var(--teal); }
+
+    .quickstart {
+      background: var(--bg-code);
+      border-radius: var(--radius-md);
+      color: #f8fafc;
+      padding: 1rem 1.15rem;
+      margin: 1rem 0 0;
+    }
+
+    .quickstart code { background: transparent; color: inherit; border: 0; padding: 0; }
+
+    details.reference-details {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      margin: 1.15rem 0;
+      padding: 0.8rem 1rem;
+    }
+
+    details.reference-details > summary {
+      color: var(--text-primary);
+      cursor: pointer;
+      font-weight: 800;
+      padding: 0.2rem;
+    }
+
+    details.reference-details[open] > summary { margin-bottom: 0.9rem; }
+
+    .radar-link-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.2rem;
+      border: 1px solid var(--blue-border);
+      border-radius: var(--radius-lg);
+      background: var(--blue-bg);
+      margin: 1rem 0;
     }
 
     .four-col-grid {
@@ -864,6 +1000,17 @@
       }
       section { padding-top: 2rem; }
     }
+
+    @media (max-width: 800px) {
+      .role-controls { align-items: flex-start; flex-direction: column; }
+      .role-status { text-align: left; }
+      .story-strip, .adoption-ladder, .executive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 520px) {
+      .story-strip, .adoption-ladder, .executive-grid { grid-template-columns: 1fr; }
+      .role-tab { font-size: 0.72rem; }
+    }
     /* Pure CSS @keyframes SVG Animations */
     @keyframes flowDash {
       from { stroke-dashoffset: 0; }
@@ -907,20 +1054,31 @@
         <span>Tryāvarta</span>
       </a>
       <div class="nav-links" id="nav-links">
-        <a href="#overview" class="active">Overview</a>
-        <a href="#topologies">Topologies</a>
-        <a href="#ugt">UGT &amp; Receipts</a>
-        <a href="#governance">Governance</a>
-        <a href="#raci">RACI</a>
-        <a href="#control-plane">Control Plane</a>
-        <a href="#open-questions">Open Questions</a>
-        <a href="#appendix-a">Appendix A</a>
-        <a href="#appendix-b">Appendix B</a>
-        <a href="dashboard.html" style="font-weight: 700; color: #0f766e;">Observatory &amp; AI</a>
-        <a href="intent_first_development.html" style="font-weight: 600; color: #1d4ed8;">Intent-First Dev</a>
-        <a href="assessment.html" style="font-weight: 600; color: #0f766e;">Readiness Score</a>
-        <a href="https://github.com/scorpfromhell/tryavarta/discussions" target="_blank" rel="noopener noreferrer" class="nav-cta">Critique RFD &rarr;</a>
+        <a href="#overview" class="active" data-views="exec dev full">Overview</a>
+        <a href="#exec-tldr" data-views="exec">Executive Brief</a>
+        <a href="#dev-story" data-views="dev full">Developer Start</a>
+        <a href="#topologies" data-views="exec dev full">Topologies</a>
+        <a href="#ugt" data-views="dev full">UGT &amp; Receipts</a>
+        <a href="#governance" data-views="exec dev full">Governance</a>
+        <a href="#raci" data-views="full">RACI</a>
+        <a href="#control-plane" data-views="full">Control Plane</a>
+        <a href="#open-questions" data-views="exec dev full">Open Questions</a>
+        <a href="#appendix-a" data-views="exec full">Appendix A</a>
+        <a href="#appendix-b" data-views="full">Appendix B</a>
+        <a href="radar.html" data-views="exec dev full" style="font-weight: 700; color: #1d4ed8;">Research Radar</a>
+        <a href="dashboard.html" data-views="exec dev full" style="font-weight: 700; color: #0f766e;">Observatory &amp; AI</a>
+        <a href="intent_first_development.html" data-views="exec dev full" style="font-weight: 600; color: #1d4ed8;">Intent-First Dev</a>
+        <a href="assessment.html" data-views="exec dev full" style="font-weight: 600; color: #0f766e;">Readiness Score</a>
+        <a href="https://github.com/scorpfromhell/tryavarta/discussions" data-views="exec dev full" target="_blank" rel="noopener noreferrer" class="nav-cta">Critique RFD &rarr;</a>
       </div>
+    </div>
+    <div id="role-bar" class="role-controls">
+      <div class="role-tabs" role="tablist" aria-label="Choose reading mode">
+        <button class="role-tab" type="button" role="tab" data-view="exec" aria-controls="exec-tldr" aria-selected="false">Executive Brief <span>~3 min</span></button>
+        <button class="role-tab" type="button" role="tab" data-view="dev" aria-controls="dev-story" aria-selected="false">Developer Start <span>~5 min</span></button>
+        <button class="role-tab" type="button" role="tab" data-view="full" aria-controls="governance" aria-selected="false">Full Reference Spec <span>~15 min</span></button>
+      </div>
+      <p class="role-status" id="role-status" aria-live="polite"></p>
     </div>
   </nav>
 
@@ -928,24 +1086,61 @@
     <!-- ======================================================================
          HERO & EXECUTIVE OVERVIEW (#overview)
          ====================================================================== -->
-    <header id="overview" class="hero">
+    <header id="overview" class="hero" data-views="exec dev full">
       <div class="hero-eyebrow">
         <span class="hero-sanskrit">Tryāvarta (त्र्यावर्तः)</span>
         <span class="hero-etymology">Sanskrit: tri (three) + āvarta (cycle, returning turn, vortex)</span>
       </div>
 
       <h1>Enterprise Verification Engineering</h1>
-      <p class="hero-subtitle">
+      <p class="hero-subtitle" data-views="dev full">
         A vendor-agnostic, neurosymbolic three-loop architecture for independent, deterministic verification of AI coding agents across heterogeneous enterprise estates.
+      </p>
+      <p class="hero-subtitle" data-views="exec">
+        A practical way to verify AI-assisted work before it reaches production, without replacing the tools your teams already use.
       </p>
 
       <!-- Exactly Two Hero Pills -->
       <div class="hero-pills">
-        <span class="badge badge-indigo">RFD &middot; Open for Discuspan>
+        <span class="badge badge-indigo">RFD &middot; v0.0.7 &middot; Open for Discussion</span>
+        <span class="badge badge-teal">Greenfield + Legacy Brownfield Validated</span>
+      </div>
+
+      <div class="diagram-card" data-views="exec">
+        <svg class="responsive-svg" viewBox="0 0 1000 390" role="img" aria-label="Four principles for trustworthy AI-assisted delivery">
+          <rect x="20" y="24" width="960" height="52" rx="12" fill="#0f172a" />
+          <text x="500" y="57" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">TRUSTWORTHY AI-ASSISTED DELIVERY</text>
+          <g>
+            <rect x="20" y="94" width="225" height="184" rx="12" fill="#f8fafc" stroke="#99f6e4" stroke-width="2" />
+            <text x="132" y="136" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800">Independent checks</text>
+            <text x="132" y="168" text-anchor="middle" fill="#334155" font-size="12">The AI cannot approve</text>
+            <text x="132" y="186" text-anchor="middle" fill="#334155" font-size="12">its own work.</text>
+          </g>
+          <g>
+            <rect x="265" y="94" width="225" height="184" rx="12" fill="#f8fafc" stroke="#bfdbfe" stroke-width="2" />
+            <text x="377" y="136" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800">Trusted rules</text>
+            <text x="377" y="168" text-anchor="middle" fill="#334155" font-size="12">Check work against</text>
+            <text x="377" y="186" text-anchor="middle" fill="#334155" font-size="12">authoritative records.</text>
+          </g>
+          <g>
+            <rect x="510" y="94" width="225" height="184" rx="12" fill="#f8fafc" stroke="#fde68a" stroke-width="2" />
+            <text x="622" y="136" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800">Lasting improvement</text>
+            <text x="622" y="168" text-anchor="middle" fill="#334155" font-size="12">Learn from recurring</text>
+            <text x="622" y="186" text-anchor="middle" fill="#334155" font-size="12">problems and fixes.</text>
+          </g>
+          <g>
+            <rect x="755" y="94" width="225" height="184" rx="12" fill="#f8fafc" stroke="#c7d2fe" stroke-width="2" />
+            <text x="867" y="136" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800">Human accountability</text>
+            <text x="867" y="168" text-anchor="middle" fill="#334155" font-size="12">People own exceptions</text>
+            <text x="867" y="186" text-anchor="middle" fill="#334155" font-size="12">and release decisions.</text>
+          </g>
+          <rect x="20" y="300" width="960" height="54" rx="10" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="500" y="333" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Works alongside the tools and systems your teams already use</text>
+        </svg>
       </div>
 
       <!-- PowerPoint-Ready Hero Inline SVG (4 Pillars & Platform Foundation) -->
-      <div class="diagram-card">
+      <div class="diagram-card" data-views="dev full">
         <svg class="responsive-svg" viewBox="0 0 1000 390" role="img" aria-label="Tryāvarta — Four Load-Bearing Pillars and Platform Foundation">
           <!-- Capstone Roof Bar -->
           <rect x="20" y="14" width="960" height="68" rx="12" fill="#0f172a" />
@@ -1039,7 +1234,7 @@
       </div>
 
       <!-- 3-Column Executive Thesis Cards -->
-      <div class="three-col-grid">
+      <div class="three-col-grid" data-views="dev full">
         <div class="card" style="border-top: 3px solid var(--teal);">
           <h3 class="card-title">The Verification Bottleneck</h3>
           <p>
@@ -1062,24 +1257,125 @@
 
       <!-- Compact Public RFD Scope & Non-Goals Callout -->
       <div class="callout slate" style="margin-bottom: 0;">
+        <div data-views="exec">
+          <strong>Public scope:</strong> An open proposal for general engineering practices that can be added to existing tools without locking teams to one provider.
+        </div>
+        <div data-views="dev full">
         <strong>Public RFD Scope &amp; Non-Goals:</strong> This architecture is vendor-agnostic, open for community discussion under Apache-2.0, and explicitly framed around generalizable engineering lessons rather than any single organization&rsquo;s proprietary deployment. It does not replace CI/CD platforms, mandate a single LLM/agent, or create a manual approval committee.
         <div style="margin-top: 0.45rem; font-size: 0.84rem;">
           <strong>Short on time?</strong> Read the <a href="rfd-summary.md" style="text-decoration: underline;">3-minute RFD summary</a> or jump straight to <a href="#open-questions" style="text-decoration: underline;">8 Open Questions</a> &middot; <a href="https://github.com/scorpfromhell/tryavarta/discussions" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">Critique in GitHub Discussions</a>.
         </div>
+        </div>
       </div>
     </header>
+
+    <section id="exec-tldr" class="intro-section" data-views="exec" aria-labelledby="exec-title">
+      <div class="callout indigo">
+        <h2 id="exec-title" class="section-title">Executive Brief</h2>
+        <p><strong>Never let the AI that writes the code grade its own homework or sign its own release ticket.</strong></p>
+      </div>
+      <div class="executive-grid">
+        <article class="card"><h3 class="card-title">No rip-and-replace</h3><p>Keep Microsoft Entra ID, Okta, Google Cloud IAP, Azure DevOps, GitHub, and ServiceNow; add independent checks alongside them.</p></article>
+        <article class="card"><h3 class="card-title">Signing keys stay outside the AI</h3><p>An independent release process verifies the work and controls release approval.</p></article>
+        <article class="card"><h3 class="card-title">Exceptions expire</h3><p>Temporary waivers have a clear owner and an automatic end date.</p></article>
+        <article class="card"><h3 class="card-title">Prove value in 30-60-90 days</h3><p>Start in observation mode, review signal and noise, then decide whether any check should block a release.</p></article>
+      </div>
+      <div class="card">
+        <h3 class="card-title">A simple 90-day pilot</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <tbody>
+              <tr><th>Days 1-30</th><td>Observe changes without blocking delivery; agree what evidence matters.</td></tr>
+              <tr><th>Days 31-60</th><td>Compare independent checks with real review findings and tune noisy rules.</td></tr>
+              <tr><th>Days 61-90</th><td>Ask owners to approve a narrow set of release checks based on measured results.</td></tr>
+              <tr><th>Always</th><td>AI tools may propose changes; an independent process verifies and authorizes release.</td></tr>
+              <tr><th>Next step</th><td>Read the <a href="rfd-summary.md">three-minute RFD summary</a> or open the <a href="./radar.html">research and tooling radar</a>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Five parts of a trustworthy release process</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <tbody>
+              <tr><th>Set intent</th><td>A person defines the goal and acceptable boundaries.</td></tr>
+              <tr><th>Check context</th><td>Confirm the change fits the team's current rules and responsibilities.</td></tr>
+              <tr><th>Check behavior</th><td>Run separate checks against the expected outcome.</td></tr>
+              <tr><th>Keep exceptions temporary</th><td>Every exception has an owner and an end date.</td></tr>
+              <tr><th>Approve release</th><td>A responsible person reviews the result; the AI author cannot approve itself.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="dev-story" class="intro-section" data-views="dev full" aria-labelledby="dev-title">
+      <div class="eyebrow">Developer Start</div>
+      <h2 id="dev-title" class="section-title">Anatomy of One Bad PR</h2>
+      <div class="story-strip">
+        <article class="story-card"><h3>Minute 0 · Missing context</h3><p>A ticket asks for a data change but omits the federated database view definition.</p></article>
+        <article class="story-card"><h3>Minute 1 · A plausible guess</h3><p>The coding agent assumes a field cannot be empty and writes a mock-based test around that assumption.</p></article>
+        <article class="story-card"><h3>Minute 2 · Independent check</h3><p>Isolated CI Gate 2A/2B catches the real null case deterministically before merge.</p></article>
+        <article class="story-card"><h3>Next week · Fix the class</h3><p>A one-line <code>ugt.jsonl</code> gap leads to a ten-line DDL pre-flight check that catches the missing context up front.</p></article>
+      </div>
+      <h2 class="section-title">The 4-Rung Adoption Ladder</h2>
+      <div class="adoption-ladder">
+        <article class="ladder-card"><h3>1 · First 30 minutes</h3><p>Produce one deterministic CI receipt for an existing check.</p></article>
+        <article class="ladder-card"><h3>2 · Week 1</h3><p>Document local agent guidance and keep recurring gaps in a shared ledger.</p></article>
+        <article class="ladder-card"><h3>3 · Month 1</h3><p>Add an independent blind check and measure context drift in observe-only mode.</p></article>
+        <article class="ladder-card"><h3>4 · Organization scale</h3><p>Consider SCITT signing and risk-weighted HOTL audits only after the checks earn trust.</p></article>
+      </div>
+      <div class="quickstart">
+        <strong>Five-minute quickstart</strong>
+        <p>Run the portable conformance checks from the repository root:</p>
+        <pre><code>python3 conformance/run_conformance.py --repo .</code></pre>
+      </div>
+    </section>
+
+    <section id="ugt-executive" class="intro-section" data-views="exec" aria-labelledby="ugt-executive-title">
+      <div class="eyebrow">Shared learning</div>
+      <h2 id="ugt-executive-title" class="section-title">How recurring problems become lasting improvements</h2>
+      <ul class="clean-list">
+        <li>Record recurring problems in one shared place.</li>
+        <li>Fix the cause, not just the symptom.</li>
+        <li>Check that the fix prevents the problem from returning.</li>
+      </ul>
+    </section>
 
     <!-- ======================================================================
          SECTION 1: THREE-LOOP ARCHITECTURE TOPOLOGIES (#topologies)
          ====================================================================== -->
-    <section id="topologies">
+    <section id="topologies" data-views="exec dev full">
       <div class="eyebrow">Section 1 &bull; Architecture Topologies</div>
-      <h2 class="section-title">Three-Loop Architecture Topologies</h2>
-      <p class="section-subtitle">
+      <h2 class="section-title" data-views="dev full">Three-Loop Architecture Topologies</h2>
+      <h2 class="section-title" data-views="exec">How work is checked before release</h2>
+      <p class="section-subtitle" data-views="dev full">
         <strong>Model 1 (Concentric Loops &mdash; Pinned at Shared UGT)</strong> shows cadence nesting (Seconds/Minutes &rarr; PR/Hours &rarr; Weeks/Portfolio) with all three loops anchored at a common UGT tangent. Switch to <strong>Model 2 (Adjacent Loops &mdash; Separation of Duties)</strong> to inspect the adversarial trust-boundary handoff across the Neurosymbolic Airlock. Click any node (or focus and press Enter) to inspect its role.
       </p>
 
-      <div class="controls-bar">
+      <div class="diagram-card" data-views="exec">
+        <svg class="responsive-svg" viewBox="0 0 960 250" role="img" aria-label="People set the goal, separate checks verify the change, and shared lessons improve future checks">
+          <rect x="28" y="34" width="260" height="92" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2" />
+          <text x="158" y="72" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="800">People set the goal</text>
+          <text x="158" y="98" text-anchor="middle" fill="#334155" font-size="13">What should change?</text>
+          <line x1="290" y1="80" x2="342" y2="80" stroke="#64748b" stroke-width="3" />
+          <path d="M 342 80 l -12 -8 v 16 z" fill="#64748b" />
+          <rect x="350" y="34" width="260" height="92" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+          <text x="480" y="72" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="800">Separate checks verify</text>
+          <text x="480" y="98" text-anchor="middle" fill="#334155" font-size="13">Does it meet the goal?</text>
+          <line x1="612" y1="80" x2="664" y2="80" stroke="#64748b" stroke-width="3" />
+          <path d="M 664 80 l -12 -8 v 16 z" fill="#64748b" />
+          <rect x="672" y="34" width="260" height="92" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
+          <text x="802" y="72" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="800">People approve release</text>
+          <text x="802" y="98" text-anchor="middle" fill="#334155" font-size="13">The author cannot self-approve</text>
+          <rect x="160" y="164" width="640" height="54" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="480" y="197" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">Shared lessons help prevent the same problem next time</text>
+          <path d="M 802 128 V 164 H 800" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" />
+        </svg>
+      </div>
+
+      <div class="controls-bar" data-views="dev full">
         <div class="segmented-toggle" role="tablist" aria-label="Topology Switcher">
           <button id="btn-hub" class="toggle-btn active" type="button" role="tab" aria-selected="true">Model 1: Concentric Loops (Shared UGT)</button>
           <button id="btn-adjacent" class="toggle-btn" type="button" role="tab" aria-selected="false">Model 2: Adjacent Loops (Separation of Duties)</button>
@@ -1087,7 +1383,7 @@
         <span class="mono-tag">Click any of the 8 nodes to inspect &darr;</span>
       </div>
 
-      <div class="diagram-card">
+      <div class="diagram-card" data-views="dev full">
         <!-- MODEL 1: CONCENTRIC LOOPS — PINNED AT SHARED TANGENT (UGT) (viewBox="0 0 960 520") -->
         <div id="view-hub" class="topology-view is-active">
           <svg class="responsive-svg" viewBox="0 0 960 520" role="img" aria-label="Model 1: Concentric Loops Pinned at Shared UGT">
@@ -1291,7 +1587,7 @@
     <!-- ======================================================================
          SECTION 2: SHARED ENTERPRISE UGT & DETERMINISTIC RECEIPTS (#ugt)
          ====================================================================== -->
-    <section id="ugt">
+    <section id="ugt" data-views="dev full">
       <div class="eyebrow">Section 2 &bull; Compounding Memory</div>
       <h2 class="section-title">Shared Enterprise UGT &amp; Deterministic Receipts</h2>
       <p class="section-subtitle">
@@ -1426,15 +1722,22 @@
     <!-- ======================================================================
          SECTION 3: LOOP GOVERNANCE, TRUST BOUNDARIES & GUARDRAILS (#governance)
          ====================================================================== -->
-    <section id="governance">
+    <section id="governance" data-views="exec dev full">
       <div class="eyebrow">Section 3 &bull; Trust Boundaries &amp; Hardening</div>
       <h2 class="section-title">Loop Governance, Trust Boundaries &amp; Guardrails</h2>
-      <p class="section-subtitle">
+      <p class="section-subtitle" data-views="dev full">
         A single neurosymbolic operating model spanning fast prototypes, regulated cloud services, legacy brownfield estates, and enterprise SaaS.
       </p>
+      <p class="section-subtitle" data-views="exec">
+        One consistent way to help verify changes in new and long-running systems.
+      </p>
+
+      <div class="callout indigo" data-views="exec">
+        <strong>Independent release check:</strong> The AI can propose a change, but cannot approve it. A separate process checks the work, and a responsible person remains accountable for release.
+      </div>
 
       <!-- Neurosymbolic Airlock Inline SVG (viewBox="0 0 1000 340") -->
-      <div class="diagram-card">
+      <div class="diagram-card" data-views="dev full">
         <svg class="responsive-svg" viewBox="0 0 1000 404" role="img" aria-label="The Neurosymbolic Airlock — Probabilistic vs. Deterministic Trust Boundary with Human Owner Triggers">
           <defs>
             <marker id="aSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
@@ -1528,6 +1831,8 @@
       </div>
 
       <!-- 3A. Bimodal Delivery Cadence -->
+      <details class="reference-details" data-views="full" open>
+      <summary>3A &middot; Bimodal Delivery Cadence</summary>
       <h3 class="sub-heading">3A. Bimodal Delivery Cadence</h3>
       <div class="two-col-grid">
         <div class="card" style="border-top: 3px solid var(--teal);">
@@ -1551,6 +1856,9 @@
       </div>
 
       <!-- 3B. Pluggable Stack Adapters -->
+      </details>
+      <details class="reference-details" data-views="full">
+      <summary>3B &middot; Pluggable Stack Adapters</summary>
       <h3 class="sub-heading">3B. Pluggable Stack Adapters</h3>
       <div class="four-col-grid">
         <div class="card" style="border-top: 3px solid var(--blue);">
@@ -1572,6 +1880,9 @@
       </div>
 
       <!-- 3C. Two-Layer Context & Behavioral Spec Authority -->
+      </details>
+      <details class="reference-details" data-views="full">
+      <summary>3C &middot; Two-Layer Context &amp; Behavioral Spec Authority</summary>
       <h3 class="sub-heading">3C. Two-Layer Context &amp; Behavioral Spec Authority</h3>
       <div class="table-wrap">
         <table class="data-table">
@@ -1603,6 +1914,9 @@
       </div>
 
       <!-- 3D. Responsible AI: Calibrated HITL & HOTL Oversight -->
+      </details>
+      <details class="reference-details" data-views="full">
+      <summary>3D &middot; Calibrated Human Oversight</summary>
       <h3 class="sub-heading">3D. Responsible AI: Calibrated HITL &amp; HOTL Oversight</h3>
       <div class="two-col-grid">
         <div class="card" style="border-top: 3px solid var(--indigo);">
@@ -1616,6 +1930,9 @@
       </div>
 
       <!-- 3E. Defensive Loops & Anti-Defensive Controls -->
+      </details>
+      <details class="reference-details" data-views="full">
+      <summary>3E &middot; Defensive Loops &amp; Anti-Defensive Controls</summary>
       <h3 class="sub-heading">3E. Defensive Loops &amp; Anti-Defensive Controls</h3>
       <div class="table-wrap">
         <table class="data-table">
@@ -1647,6 +1964,9 @@
       </div>
 
       <!-- 3F. How the Outer Loop Actually Evolves -->
+      </details>
+      <details class="reference-details" data-views="full">
+      <summary>3F &middot; How the Outer Loop Evolves</summary>
       <h3 class="sub-heading">3F. How the Outer Loop Actually Evolves</h3>
       <div class="four-col-grid">
         <div class="card" style="border-top: 3px solid var(--indigo);">
@@ -1671,8 +1991,9 @@
       </div>
 
       <!-- 3G. Anti-Integrated-Test Bloat -->
-      <h3 class="sub-heading">3G. Outer Loop Hardening Guardrail: Anti-Integrated-Test Bloat</h3>
-      <div class="callout amber" style="margin-bottom: 0;">
+      </details>
+      <h3 class="sub-heading" data-views="dev full">3G. Outer Loop Hardening Guardrail: Anti-Integrated-Test Bloat</h3>
+      <div class="callout amber" data-views="dev full" style="margin-bottom: 0;">
         <ul class="clean-list">
           <li><strong>Default to Focused Unit/PBT &amp; Contract Checks:</strong> Outer Loop hardening scales <em>additively</em> via isolated unit/property-based tests and explicit boundary contracts&mdash;avoiding combinatorial full-stack test explosion and ambiguous multi-frame failures that trigger agent reward-hacking.</li>
           <li><strong>Bridge Single-Step Proofs via Inductive Sequence Invariants:</strong> Proving single transitions is necessary but insufficient when protocols or ledgers compose arbitrary-length inputs (repeated headers, multi-commit git sequences). Add inductive list/state-machine proofs (e.g., Lean 4, TLA+, stateful PBT) without multiplicative E2E wiring.</li>
@@ -1685,11 +2006,11 @@
       </div>
 
       <!-- 3H. CAPA Workflow -->
-      <h3 class="sub-heading">3H. Outer Loop Closure: CAPA Workflow (RCA &rarr; CA &rarr; PA &rarr; VoE)</h3>
-      <p style="font-size: 0.94rem; color: var(--text-secondary); margin-bottom: 0.9rem;">
+      <h3 class="sub-heading" data-views="dev full">3H. Outer Loop Closure: CAPA Workflow (RCA &rarr; CA &rarr; PA &rarr; VoE)</h3>
+      <p data-views="dev full" style="font-size: 0.94rem; color: var(--text-secondary); margin-bottom: 0.9rem;">
         Every real defect, drift event, or escaped check logged in the Shared UGT closes through a four-stage <strong>Corrective and Preventive Action (CAPA)</strong> loop so prose reminders are never mistaken for deterministic enforcement.
       </p>
-      <div class="stepper" style="margin-bottom: 0;">
+      <div class="stepper" data-views="dev full" style="margin-bottom: 0;">
         <div class="step-card">
           <div class="step-num">Step 1 &bull; RCA</div>
           <h4>Root Cause Analysis</h4>
@@ -1713,11 +2034,11 @@
       </div>
 
       <!-- 3I. Measuring Verification & CAPA ROI + Post-v0.0.1 Lessons -->
-      <h3 class="sub-heading">3I. Measuring Verification &amp; CAPA ROI (Post-v0.0.1 RFD Lessons)</h3>
-      <p style="font-size: 0.94rem; color: var(--text-secondary); margin-bottom: 0.9rem;">
+      <h3 class="sub-heading" data-views="full">3I. Measuring Verification &amp; CAPA ROI (Post-v0.0.1 RFD Lessons)</h3>
+      <p data-views="full" style="font-size: 0.94rem; color: var(--text-secondary); margin-bottom: 0.9rem;">
         Dogfooding Tryāvarta from <code>v0.0.1</code> through <code>v0.0.7</code> surfaced concrete operational refinements now baked into the reference architecture and visible in the <a href="dashboard.html" style="font-weight: 700; color: #0f766e;">Observatory Dashboard</a>:
       </p>
-      <div class="card-grid" style="margin-bottom: 0;">
+      <div class="card-grid" data-views="full" style="margin-bottom: 0;">
         <div class="card">
           <h4 style="margin-top:0;">1. Browser E2E Over Regex-Only UI Linting</h4>
           <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:0;">Static HTML/JS regex checks miss runtime client routing and WASM/DOM failures (<code>UGT-TRV-012</code>, <code>UGT-TRV-013</code>). Gate 2B now requires headless Chromium Playwright E2E execution distinguishing real <code>Error:</code> bubbles from table prose.</p>
@@ -1760,7 +2081,7 @@
     <!-- ======================================================================
          SECTION 4: ILLUSTRATIVE ENTERPRISE RACI MATRIX (#raci)
          ====================================================================== -->
-    <section id="raci">
+    <section id="raci" data-views="full">
       <div class="eyebrow">Section 4 &bull; Operating Model</div>
       <h2 class="section-title">Illustrative Enterprise RACI Matrix</h2>
       <p class="section-subtitle">
@@ -1901,7 +2222,7 @@
     <!-- ======================================================================
          SECTION 5: INTERACTIVE VERIFICATION CONTROL PLANE (#control-plane)
          ====================================================================== -->
-    <section id="control-plane">
+    <section id="control-plane" data-views="full">
       <div class="eyebrow">Section 5 &bull; Policy Contracts</div>
       <h2 class="section-title">Interactive Verification Control Plane</h2>
       <p class="section-subtitle">
@@ -2046,7 +2367,7 @@
     <!-- ======================================================================
          SECTION 6: OPEN QUESTIONS & UNSOLVED TRADE-OFFS (#open-questions)
          ====================================================================== -->
-    <section id="open-questions">
+    <section id="open-questions" data-views="exec dev full">
       <div class="eyebrow">Section 6 &bull; Co-Design &amp; Critique</div>
       <h2 class="section-title">Open Questions &amp; Unsolved Trade-offs</h2>
       <p class="section-subtitle">
@@ -2061,24 +2382,26 @@
       </div>
 
       <div class="filter-pills" role="group" aria-label="Open Questions Filter">
-        <button class="pill-btn active" data-oq-filter="all" type="button">All (8)</button>
-        <button class="pill-btn" data-oq-filter="ciso" type="button">CISO &amp; IAM</button>
-        <button class="pill-btn" data-oq-filter="arch" type="button">Principal Architects</button>
-        <button class="pill-btn" data-oq-filter="platform" type="button">Platform Eng</button>
-        <button class="pill-btn" data-oq-filter="dev" type="button">Dev Squads</button>
-        <button class="pill-btn" data-oq-filter="audit" type="button">Audit &amp; Legal</button>
+        <button class="pill-btn" data-oq-filter="all" type="button" aria-pressed="false">All (8)</button>
+        <button class="pill-btn" data-oq-filter="exec" type="button" aria-pressed="false">Executive Brief</button>
+        <button class="pill-btn" data-oq-filter="dev" type="button" aria-pressed="false">Developer Start</button>
+        <button class="pill-btn" data-oq-filter="ciso" type="button" aria-pressed="false">CISO &amp; IAM</button>
+        <button class="pill-btn" data-oq-filter="arch" type="button" aria-pressed="false">Principal Architects</button>
+        <button class="pill-btn" data-oq-filter="platform" type="button" aria-pressed="false">Platform Eng</button>
+        <button class="pill-btn" data-oq-filter="dev-squad" type="button" aria-pressed="false">Dev Squads</button>
+        <button class="pill-btn" data-oq-filter="audit" type="button" aria-pressed="false">Audit &amp; Legal</button>
       </div>
 
       <div class="oq-grid">
-        <div class="oq-card" data-oq-cat="arch" style="border-top-color: var(--teal);">
+        <div class="oq-card" data-oq-cat="arch" data-oq-audience="exec dev" data-views="exec dev full" style="border-top-color: var(--teal);">
           <div class="oq-meta"><span class="badge badge-teal">Principal Architects</span></div>
-          <h4>1. Oracle Rot &amp; Spec Drift Over Time</h4>
-          <p>How do we detect when Gate 2B blind tests and World Graph invariants remain green only because they no longer reflect evolving business reality?</p>
+          <h4><span data-views="exec">1. Keeping checks relevant</span><span data-views="dev full">1. Oracle Rot &amp; Spec Drift Over Time</span></h4>
+          <p><span data-views="exec">How do we know release checks stay aligned with real-world business needs as those needs change?</span><span data-views="dev full">How do we detect when Gate 2B blind tests and World Graph invariants remain green only because they no longer reflect evolving business reality?</span></p>
           <div class="oq-actions">
             <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-1%5D%3A%20Oracle%20Rot%20%26%20Spec%20Drift%20Over%20Time&amp;body=**Question%3A**%20How%20do%20we%20detect%20when%20Gate%202B%20blind%20tests%20and%20World%20Graph%20invariants%20remain%20green%20only%20because%20they%20no%20longer%20reflect%20evolving%20business%20reality%3F%0A%0A**Your%20Context%20%2F%20Experience%3A**%20%0A**What%20breaks%20or%20what%20pattern%20worked%20for%20you%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #1 &rarr;</a>
           </div>
         </div>
-        <div class="oq-card" data-oq-cat="dev" style="border-top-color: var(--blue);">
+        <div class="oq-card" data-oq-cat="dev" data-oq-audience="dev" data-views="exec dev full" style="border-top-color: var(--blue);">
           <div class="oq-meta"><span class="badge badge-blue">Dev Squads</span></div>
           <h4>2. Brownfield Seam Extraction Economics</h4>
           <p>In legacy estates, when does extracting clean seams for focused contract tests stop paying back relative to keeping thin differential parity scaffolding?</p>
@@ -2086,15 +2409,15 @@
             <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-2%5D%3A%20Brownfield%20Seam%20Extraction%20Economics&amp;body=**Question%3A**%20In%20legacy%20estates%2C%20when%20does%20extracting%20clean%20seams%20for%20focused%20contract%20tests%20stop%20paying%20back%20relative%20to%20keeping%20thin%20differential%20parity%20scaffolding%3F%0A%0A**Your%20Legacy%20Stack%3A**%20%0A**Where%20seam%20extraction%20paid%20off%20or%20stalled%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #2 &rarr;</a>
           </div>
         </div>
-        <div class="oq-card" data-oq-cat="ciso" style="border-top-color: var(--crimson);">
+        <div class="oq-card" data-oq-cat="ciso" data-oq-audience="exec" data-views="exec dev full" style="border-top-color: var(--crimson);">
           <div class="oq-meta"><span class="badge badge-crimson">CISO &amp; IAM</span></div>
-          <h4>3. Multi-Agent Delegation &amp; Least-Privilege Scoping</h4>
-          <p>How should delegated OAuth/OIDC scopes attenuate cleanly when an orchestrator agent spawns specialized sub-agents across repos and APIs?</p>
+          <h4><span data-views="exec">3. Limiting automated access</span><span data-views="dev full">3. Multi-Agent Delegation &amp; Least-Privilege Scoping</span></h4>
+          <p><span data-views="exec">How should organizations limit what automated assistants can access across systems?</span><span data-views="dev full">How should delegated OAuth/OIDC scopes attenuate cleanly when an orchestrator agent spawns specialized sub-agents across repos and APIs?</span></p>
           <div class="oq-actions">
             <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-3%5D%3A%20Multi-Agent%20Delegation%20%26%20Least-Privilege%20Scoping&amp;body=**Question%3A**%20How%20should%20delegated%20OAuth%2FOIDC%20scopes%20attenuate%20cleanly%20when%20an%20orchestrator%20agent%20spawns%20specialized%20sub-agents%20across%20repos%20and%20APIs%3F%0A%0A**Your%20IdP%20%2F%20Agent%20Setup%3A**%20%0A**Failure%20mode%20or%20pattern%20to%20evaluate%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #3 &rarr;</a>
           </div>
         </div>
-        <div class="oq-card" data-oq-cat="arch" style="border-top-color: var(--indigo);">
+        <div class="oq-card" data-oq-cat="arch" data-oq-audience="dev" data-views="exec dev full" style="border-top-color: var(--indigo);">
           <div class="oq-meta"><span class="badge badge-indigo">Principal Architects</span></div>
           <h4>4. IETF SCITT Agent-Profile Convergence</h4>
           <p>Multiple individual SCITT agent drafts remain active. How long should platforms keep internal payload schemas decoupled before standardizing wire formats?</p>
@@ -2102,15 +2425,15 @@
             <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-4%5D%3A%20IETF%20SCITT%20Agent-Profile%20Convergence&amp;body=**Question%3A**%20Multiple%20individual%20SCITT%20agent%20drafts%20remain%20active.%20How%20long%20should%20platforms%20keep%20internal%20payload%20schemas%20decoupled%20before%20standardizing%20wire%20formats%3F%0A%0A**Relevant%20Draft%20%2F%20Standard%3A**%20%0A**Recommendation%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #4 &rarr;</a>
           </div>
         </div>
-        <div class="oq-card" data-oq-cat="audit" style="border-top-color: var(--amber);">
+        <div class="oq-card" data-oq-cat="audit" data-oq-audience="exec" data-views="exec dev full" style="border-top-color: var(--amber);">
           <div class="oq-meta"><span class="badge badge-amber">Audit &amp; Legal</span></div>
-          <h4>5. HITL Reviewer Fatigue vs. Meaningful Oversight</h4>
-          <p>How do we measure whether human approvers genuinely inspect evidence packets rather than rubber-stamping high-volume PR queues?</p>
+          <h4><span data-views="exec">5. Meaningful human review</span><span data-views="dev full">5. HITL Reviewer Fatigue vs. Meaningful Oversight</span></h4>
+          <p><span data-views="exec">How can leaders ensure reviewers examine important information instead of rubber-stamping high-volume approvals?</span><span data-views="dev full">How do we measure whether human approvers genuinely inspect evidence packets rather than rubber-stamping high-volume PR queues?</span></p>
           <div class="oq-actions">
             <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-5%5D%3A%20HITL%20Reviewer%20Fatigue%20vs.%20Meaningful%20Oversight&amp;body=**Question%3A**%20How%20do%20we%20measure%20whether%20human%20approvers%20genuinely%20inspect%20evidence%20packets%20rather%20than%20rubber-stamping%20high-volume%20PR%20queues%3F%0A%0A**Your%20Review%20Workflow%3A**%20%0A**Signals%20or%20guardrails%20that%20helped%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #5 &rarr;</a>
           </div>
         </div>
-        <div class="oq-card" data-oq-cat="platform" style="border-top-color: var(--teal);">
+        <div class="oq-card" data-oq-cat="platform" data-oq-audience="dev" data-views="exec dev full" style="border-top-color: var(--teal);">
           <div class="oq-meta"><span class="badge badge-teal">Platform Eng</span></div>
           <h4>6. Non-Git Enterprise SaaS Verification Adapters</h4>
           <p>What is the lightest deterministic receipt pattern for Salesforce, SAP, and Workday metadata APIs without turning admin changes into heavy CI ceremonies?</p>
@@ -2118,18 +2441,18 @@
             <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-6%5D%3A%20Non-Git%20Enterprise%20SaaS%20Verification%20Adapters&amp;body=**Question%3A**%20What%20is%20the%20lightest%20deterministic%20receipt%20pattern%20for%20Salesforce%2C%20SAP%2C%20and%20Workday%20metadata%20APIs%20without%20turning%20admin%20changes%20into%20heavy%20CI%20ceremonies%3F%0A%0A**SaaS%20Platform%3A**%20%0A**What%20works%20without%20over-engineering%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #6 &rarr;</a>
           </div>
         </div>
-        <div class="oq-card" data-oq-cat="platform" style="border-top-color: var(--blue);">
+        <div class="oq-card" data-oq-cat="platform" data-oq-audience="exec dev" data-views="exec dev full" style="border-top-color: var(--blue);">
           <div class="oq-meta"><span class="badge badge-blue">Platform Eng</span></div>
-          <h4>7. Post-Release Escape Invalidation</h4>
-          <p>When an ITSM incident exposes a defect in production, how should append-only transparency logs link the escape back to the original green receipt?</p>
+          <h4><span data-views="exec">7. Learning from production incidents</span><span data-views="dev full">7. Post-Release Escape Invalidation</span></h4>
+          <p><span data-views="exec">How should a production incident be connected to the release decision that allowed it?</span><span data-views="dev full">When an ITSM incident exposes a defect in production, how should append-only transparency logs link the escape back to the original green receipt?</span></p>
           <div class="oq-actions">
             <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-7%5D%3A%20Post-Release%20Escape%20Invalidation&amp;body=**Question%3A**%20When%20an%20ITSM%20incident%20exposes%20a%20defect%20in%20production%2C%20how%20should%20append-only%20transparency%20logs%20link%20the%20escape%20back%20to%20the%20original%20green%20receipt%3F%0A%0A**ITSM%20%2F%20Log%20Setup%3A**%20%0A**Preferred%20link%20or%20revocation%20pattern%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #7 &rarr;</a>
           </div>
         </div>
-        <div class="oq-card" data-oq-cat="ciso" style="border-top-color: var(--indigo);">
+        <div class="oq-card" data-oq-cat="ciso" data-oq-audience="exec" data-views="exec dev full" style="border-top-color: var(--indigo);">
           <div class="oq-meta"><span class="badge badge-indigo">CISO &amp; IAM</span></div>
-          <h4>8. Post-Quantum Dual-Signature Transition Cost</h4>
-          <p>Under final NIST IR 8547 (Oct 2026) timelines, what is the practical storage, latency, and HSM upgrade cost of dual-signing long-lived audit receipts?</p>
+          <h4><span data-views="exec">8. Preparing for future security standards</span><span data-views="dev full">8. Post-Quantum Dual-Signature Transition Cost</span></h4>
+          <p><span data-views="exec">What will it cost to update long-term audit records for future cryptographic standards?</span><span data-views="dev full">Under final NIST IR 8547 (Oct 2026) timelines, what is the practical storage, latency, and HSM upgrade cost of dual-signing long-lived audit receipts?</span></p>
           <div class="oq-actions">
             <a class="oq-discuss-link" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=ideas&amp;title=%5BOQ-8%5D%3A%20Post-Quantum%20Dual-Signature%20Transition%20Cost&amp;body=**Question%3A**%20Under%20final%20NIST%20IR%208547%20(Oct%202026)%20timelines%2C%20what%20is%20the%20practical%20storage%2C%20latency%2C%20and%20HSM%20upgrade%20cost%20of%20dual-signing%20long-lived%20audit%20receipts%3F%0A%0A**HSM%20%2F%20Signing%20Context%3A**%20%0A**Measured%20overhead%20or%20trade-offs%3A**%20" target="_blank" rel="noopener noreferrer">Discuss Question #8 &rarr;</a>
           </div>
@@ -2140,7 +2463,9 @@
     <!-- ======================================================================
          APPENDIX A: INDUSTRY CATEGORY MAPPING (#appendix-a)
          ====================================================================== -->
-    <section id="appendix-a">
+    <section id="appendix-a" data-views="exec full">
+      <details class="reference-details">
+      <summary>Appendix A &middot; Current tools and responsibilities</summary>
       <div class="eyebrow">Appendix A &bull; Reference Stack</div>
       <h2 class="section-title">Reference Enterprise Stack Mapping (Vendor-Agnostic Categories)</h2>
       <p class="section-subtitle">
@@ -2231,17 +2556,27 @@
           <li><strong>NOT</strong> a substitute for sound security architecture &mdash; enforces verification boundaries, not magic correctness.</li>
         </ul>
       </div>
+      </details>
     </section>
 
     <!-- ======================================================================
          APPENDIX B: STANDARDS, PRECEDENTS & TOOLING RADAR (#appendix-b)
          ====================================================================== -->
-    <section id="appendix-b">
+    <section id="appendix-b" data-views="full">
+      <details class="reference-details">
+      <summary>Appendix B &middot; Standards &amp; Reference Material</summary>
       <div class="eyebrow">Appendix B &bull; Standards &amp; Research</div>
       <h2 class="section-title">Standards, Precedents &amp; Tooling Radar</h2>
       <p class="section-subtitle">
         Systems-thinking loop theory, convergent research precedents, target attestation standards (B3), and our deduplicated non-binding tooling watchlist (B4).
       </p>
+      <div class="radar-link-card">
+        <div>
+          <strong>Research foundations and emerging tools have moved to the standalone radar.</strong>
+          <p>Browse evidence, target standards, and non-binding tooling with the Airlock limits kept explicit.</p>
+        </div>
+        <a class="nav-cta" href="./radar.html">Open Research &amp; Tooling Radar &rarr;</a>
+      </div>
 
       <!-- B1. Interactive Triple-Loop Learning + Defensive Loop SVG -->
       <h3 class="sub-heading">B1. Interactive Triple-Loop Learning &amp; Defensive Loop</h3>
@@ -2355,6 +2690,8 @@
       </div>
 
       <!-- B2. Industry Landscape & Research Precedents -->
+      <details class="reference-details">
+      <summary>Detailed research precedent table</summary>
       <h3 class="sub-heading">B2. Industry Landscape &amp; Research Precedents</h3>
       <div class="table-wrap">
         <table class="data-table">
@@ -2460,8 +2797,11 @@
           </tbody>
         </table>
       </div>
+      </details>
 
       <!-- B2b. cognition Appendix A Unification & D1-D4 Adoption-Archetype Component Matrix -->
+      <details class="reference-details">
+      <summary>Detailed cognition adoption matrix</summary>
       <h3 class="sub-heading">B2b. <code>cognition</code> Unification (Appendix A) &amp; Adoption-Archetype Component Matrix (D1&ndash;D4)</h3>
       <p class="text-muted" style="font-size:0.9rem; margin-bottom:0.75rem;">
         Adapted from <a href="https://arxiv.org/abs/2612.15388" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;"><code>arXiv:2612.15388</code></a> (Appendix A &amp; Fig. 3). <code>cognition</code> assumes domain rules are authored once; Tryāvarta governs how rules are elicited, verified for completeness, regenerated, and hardened via UGT + CAPA.
@@ -2506,6 +2846,7 @@
           </tbody>
         </table>
       </div>
+      </details>
 
       <!-- B3. Target Attestation Standards -->
       <h3 class="sub-heading">B3. Target Attestation Standards: IETF SCITT, PAC-2026 &amp; PQC Readiness</h3>
@@ -2564,6 +2905,8 @@
       </div>
 
       <!-- B4. Roadmap Watchlist & Emerging Tooling Radar (Deduplicated from B3) -->
+      <details class="reference-details">
+      <summary>Detailed tooling watchlist reference</summary>
       <h3 class="sub-heading">B4. Roadmap Watchlist &amp; Emerging Tooling Radar</h3>
       <p class="section-subtitle" style="margin-bottom: 1rem;">
         For target attestation standards and publication-authority semantics, see <strong>Appendix B3</strong> above. The watchlist below tracks non-binding, early-stage developer tooling evaluated strictly via Shadow Mode.
@@ -2612,6 +2955,7 @@
           </tbody>
         </table>
       </div>
+      </details>
 
       <div class="callout slate" style="margin-bottom: 0;">
         <h4>Roadmap Guardrail: Four Uniquely Enterprise Differentiators</h4>
@@ -2619,6 +2963,7 @@
           Even if all watchlist tools mature and are adopted, enterprises still uniquely own: <strong>(1) Two-Layer Context &amp; Spec Authority</strong>, <strong>(2) Heterogeneous Stack Adapters</strong>, <strong>(3) Shared Enterprise UGT</strong>, and <strong>(4) Risk-Weighted HOTL Sampling</strong>.
         </p>
       </div>
+      </details>
     </section>
   </main>
 
@@ -2958,15 +3303,89 @@
          ---------------------------------------------------------------------- */
       var oqBtns = document.querySelectorAll("[data-oq-filter]");
       var oqCards = document.querySelectorAll("[data-oq-cat]");
+
+      function setOpenQuestionFilter(value) {
+        oqBtns.forEach(function (btn) {
+          var selected = btn.getAttribute("data-oq-filter") === value;
+          btn.classList.toggle("active", selected);
+          btn.setAttribute("aria-pressed", String(selected));
+        });
+        oqCards.forEach(function (card) {
+          var audiences = (card.getAttribute("data-oq-audience") || "").split(/\s+/);
+          var category = value === "dev-squad" ? "dev" : value;
+          var visible = value === "all"
+            || (value === "exec" || value === "dev" ? audiences.indexOf(value) >= 0 : card.getAttribute("data-oq-cat") === category);
+          card.classList.toggle("is-hidden", !visible);
+        });
+      }
+
       oqBtns.forEach(function (btn) {
         btn.addEventListener("click", function () {
-          var val = btn.getAttribute("data-oq-filter");
-          oqBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
-          oqCards.forEach(function (card) {
-            card.classList.toggle("is-hidden", val !== "all" && card.getAttribute("data-oq-cat") !== val);
-          });
+          setOpenQuestionFilter(btn.getAttribute("data-oq-filter"));
         });
       });
+
+      var roleTabs = Array.from(document.querySelectorAll(".role-tab[data-view]"));
+      var roleStatus = document.getElementById("role-status");
+      var viewLabels = {
+        exec: "Executive Brief",
+        dev: "Developer Start",
+        full: "Full Reference Spec"
+      };
+
+      function setReadingMode(mode, syncUrl) {
+        if (!Object.prototype.hasOwnProperty.call(viewLabels, mode)) return;
+
+        document.documentElement.dataset.view = mode;
+        roleTabs.forEach(function (tab) {
+          var selected = tab.getAttribute("data-view") === mode;
+          tab.setAttribute("aria-selected", String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+        });
+
+        roleStatus.replaceChildren(document.createTextNode("You are viewing " + viewLabels[mode] + " · "));
+        if (mode === "full") {
+          roleStatus.appendChild(document.createTextNode("Full reference selected."));
+        } else {
+          var fullLink = document.createElement("a");
+          fullLink.href = "?view=full";
+          fullLink.textContent = "Switch to Full Spec anytime";
+          roleStatus.appendChild(fullLink);
+        }
+
+        try {
+          window.localStorage.setItem("tryavarta-view", mode);
+        } catch (error) {
+          // Storage may be unavailable in private or restricted browsing contexts.
+        }
+
+        if (syncUrl) {
+          var url = new URL(window.location.href);
+          url.searchParams.set("view", mode);
+          window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+        }
+
+        setOpenQuestionFilter(mode === "full" ? "all" : mode);
+      }
+
+      roleTabs.forEach(function (tab, index) {
+        tab.addEventListener("click", function () {
+          setReadingMode(tab.getAttribute("data-view"), true);
+        });
+        tab.addEventListener("keydown", function (event) {
+          var nextIndex = index;
+          if (event.key === "ArrowRight") nextIndex = (index + 1) % roleTabs.length;
+          else if (event.key === "ArrowLeft") nextIndex = (index + roleTabs.length - 1) % roleTabs.length;
+          else if (event.key === "Home") nextIndex = 0;
+          else if (event.key === "End") nextIndex = roleTabs.length - 1;
+          else return;
+          event.preventDefault();
+          roleTabs[nextIndex].focus();
+          setReadingMode(roleTabs[nextIndex].getAttribute("data-view"), true);
+        });
+      });
+
+      setReadingMode(document.documentElement.dataset.view || "dev", false);
 
       /* ----------------------------------------------------------------------
          6. APPENDIX B1: TRIPLE-LOOP LEARNING INSPECTOR
@@ -3073,11 +3492,6 @@
             fallback();
           }
         });
-      });
-    });
-  </script>
-</body>
-</html>;
       });
     });
   </script>
