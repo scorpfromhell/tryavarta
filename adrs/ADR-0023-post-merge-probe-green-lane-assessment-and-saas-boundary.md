@@ -3,7 +3,7 @@
 > Template: **MADR 4.0 Minimal** ([adr.github.io/madr](https://adr.github.io/madr/)) + Tryāvarta World Graph metadata.  
 > Accepted ADRs are **immutable**; supersede via a new ADR with `supersedes` / `superseded_by` in [`adrs/index.jsonl`](index.jsonl).
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-30
 - **Decision Makers:** Tryāvarta maintainers (`scorpfromhell`)
 - **Session:** `TRN-2026-12-30-001`
@@ -42,9 +42,9 @@ Chosen option: **"Lightweight, deterministic 4-part pack (`ADR-0023`)"**, becaus
 
 * **Good:** Closes the live post-deploy verification loop on GitHub Pages with SHA-256 manifest parity; gives CTOs/EMs an ungated 5-minute readiness diagnostic linking straight to GitHub Discussions with a minimal-viable starting slice; formally bounds green-lane auto-approval in Lean 4; and establishes a clear, contrarian Airlock position on external SaaS context indexing.
 * **Neutral / Trade-off:** Because `tryavarta` itself mostly modifies specs, schemas, and verifier scripts, a green lane covers only narrow low-risk changes (`docs/`, copy fixes) inside this repo; its primary leverage is in the RFD/RFC pattern for enterprise adopters.
-* **Bad / Follow-up:** Promotion from `shadow_trial` to `promoted` remains blocked (`honest_absence_flag: true`) until GitHub Actions runs `verify.yml` (including Lean `v4.37.1` proof checking) and the first live `post-deploy-probe.yml` run succeeds on `main`.
+* **Bad / Follow-up:** Automated commit-bound green-lane PR merge enforcement and enterprise SaaS metadata adapters remain deferred to adopters and RFC `0.1.0+`.
 
 ## Confirmation
 
-* **Verifying Oracle(s):** [`scripts/verify_repo.py`](../scripts/verify_repo.py), [`tests/test_pages_e2e.py`](../tests/test_pages_e2e.py) (local + `--base-url`), [`tests/exp_c_lean_differential.py`](../tests/exp_c_lean_differential.py) (`--require-lean --strict`), [`.github/workflows/post-deploy-probe.yml`](../.github/workflows/post-deploy-probe.yml), `REQ-043..046`, `TC-043..046`.
-* **CI Evidence:** Pending PR verification run on `feat/xhawk-inspired-verification-pack` (`honest_absence_flag: true` on `UGT-TRV-032`).
+* **Verifying Oracle(s):** [`scripts/verify_repo.py`](../scripts/verify_repo.py), [`tests/test_pages_e2e.py`](../tests/test_pages_e2e.py) (local + `--base-url`), [`tests/exp_c_lean_differential.py`](../tests/exp_c_lean_differential.py) (`--require-lean --strict`, `21` theorems incl. `2` axiom-free), [`.github/workflows/post-deploy-probe.yml`](../.github/workflows/post-deploy-probe.yml), `REQ-043..046`, `TC-043..046`.
+* **CI Evidence:** Merged PR #28 commit `81002ff402715958965310b8a19714bc267cb9b693f5232ff19d8e8cd8f31db3`; PR CI [`52749788804`](https://github.com/scorpfromhell/tryavarta/actions/runs/52749788804) (`1m3s`), `main` Verify [`52750274954`](https://github.com/scorpfromhell/tryavarta/actions/runs/52750274954) (`1m10s`), Pages deploy [`52750484290`](https://github.com/scorpfromhell/tryavarta/actions/runs/52750484290) (`35s`), live `Post-Deploy Live Pages Probe` [`52750584980`](https://github.com/scorpfromhell/tryavarta/actions/runs/52750584980) (`51s`, manifest SHA matched `81002ff4...`).
