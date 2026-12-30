@@ -401,8 +401,10 @@ def _handle_hook(agent: str, event: str) -> int:
             msg = (
                 "Tryāvarta transcript gate: native transcriptPath is not mounted in this sandbox and "
                 f"conversation '{conversation_id}' is not yet recorded in transcripts/index.jsonl. "
-                "Record the verbatim session under transcripts/sessions/, update ADRs/UGT if applicable, "
-                "and run `python3 scripts/build_world_graph.py --write`."
+                "Record user messages verbatim under transcripts/sessions/ using honest "
+                "in_session_summary (verbatim: false on summarized assistant replies) or "
+                "in_session_verbatim only if assistant replies are copied word-for-word, update "
+                "ADRs/UGT if applicable, and rebuild metrics/agent-runs.jsonl and world-graph/graph.json."
             )
             if agent == "antigravity":
                 print(json.dumps({"decision": "continue", "reason": msg}))
