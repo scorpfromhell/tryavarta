@@ -35,6 +35,7 @@ jobs:
           cp docs/dashboard.html _site/dashboard.html
           cp docs/intent_first_development.html _site/intent_first_development.html
           cp docs/assessment.html _site/assessment.html
+          cp docs/radar.html _site/radar.html
           cp docs/saas-context-boundary.md _site/saas-context-boundary.md
           cp docs/agent-implementation-guide.md _site/agent-implementation-guide.md
           cp docs/rfd-summary.md _site/rfd-summary.md
@@ -49,6 +50,7 @@ jobs:
               "dashboard.html",
               "intent_first_development.html",
               "assessment.html",
+              "radar.html",
               "saas-context-boundary.md",
               "world-graph/graph.json",
               "ugt/ledger.jsonl",

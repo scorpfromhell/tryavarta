@@ -42,6 +42,8 @@ REQUIRED_FILES = (
     "docs/enterprise_verification_engineering.html",
     "docs/dashboard.html",
     "docs/intent_first_development.html",
+    "docs/assessment.html",
+    "docs/radar.html",
     "docs/agent-implementation-guide.md",
     "docs/rfd-summary.md",
     "docs/og-preview.png",
@@ -101,6 +103,8 @@ def _sha256_file(path: Path) -> str:
 def _stdlib_validate_value(val: Any, spec: dict[str, Any], label: str) -> None:
     if "const" in spec and val != spec["const"]:
         raise ValueError(f"{label}: expected const {spec['const']!r}, got {val!r}")
+    if "enum" in spec and val not in spec["enum"]:
+        raise ValueError(f"{label}: {val!r} not in allowed enum {spec['enum']}")
     if "type" in spec:
         types = spec["type"] if isinstance(spec["type"], list) else [spec["type"]]
         if val is None:
@@ -124,8 +128,6 @@ def _stdlib_validate_value(val: Any, spec: dict[str, Any], label: str) -> None:
                 raise ValueError(f"{label}: string is not allowed")
             if "minLength" in spec and len(val) < spec["minLength"]:
                 raise ValueError(f"{label}: shorter than minLength {spec['minLength']}")
-            if "enum" in spec and val not in spec["enum"]:
-                raise ValueError(f"{label}: {val!r} not in allowed enum {spec['enum']}")
             if "pattern" in spec and not re.match(spec["pattern"], val):
                 raise ValueError(f"{label}: {val!r} does not match pattern {spec['pattern']}")
             return
@@ -571,6 +573,7 @@ def verify(require_jsonschema: bool = False, check_remote_tags: bool = False) ->
     for target in re.findall(r'data-copy-target="([^"]+)"', hybrid_html):
         assert f'id="{target}"' in hybrid_html, f"Missing copy target id in intent_first_development.html: {target}"
     print("OK HTML dashboard & discovery checks (balanced scripts, secret scan clean, WebMCP registry, SQL routing, ROI, Kellogg, OG preview, hybrid explainer)")
+    _check_pages_staging_parity()
 
     # 10. Validate metrics/change-events.jsonl & metrics/agent-runs.jsonl schema & parity.
     _, validate_ce, _ = _build_validator("schemas/change-event.schema.json", require_jsonschema)
@@ -854,7 +857,22 @@ def _check_schema_completeness_and_spec_vacuity(
             assert tok in stmt_low, f"{rid} statement missing invariant anchor {tok!r} (spec-hollowing guard)"
         for tok in tc_toks:
             assert tok in crit_low, f"{tc_by_req[rid]['id']} pass_criteria missing invariant anchor {tok!r} (spec-hollowing guard)"
-    print(f"OK Negative schema completeness & REQ/TC semantic non-vacuity ({len(negatives)} fixtures, {len(anchors)} anchors)")
+    enum_if_schema = {
+        "allOf": [
+            {
+                "if": {"properties": {"status": {"enum": ["claimed"]}}, "required": ["status"]},
+                "then": {"properties": {"holder": {"type": "string", "minLength": 1}}},
+            }
+        ]
+    }
+    _stdlib_validate_obj({"status": "done", "holder": None}, enum_if_schema, "pos:stdlib_enum_if_nonmatch")
+    try:
+        _stdlib_validate_obj({"status": "claimed", "holder": None}, enum_if_schema, "neg:stdlib_enum_if_match")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Stdlib fallback failed to enforce enum-only allOf/if branch (UGT-TRV-024 C2)")
+    print(f"OK Negative schema completeness & REQ/TC semantic non-vacuity ({len(negatives)} fixtures, {len(anchors)} anchors, stdlib enum-if guard)")
 
 
 def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr: str, max_ugt: str) -> None:
@@ -972,6 +990,46 @@ def _check_doc_spec_id_parity(*, n_reqs: int, max_req: str, max_tc: str, max_adr
             f"docs/agent-implementation-guide.md missing {marker} reference (UGT-TRV-017 C5)"
         )
     print(f"OK Doc & spec ID/count parity ({n_reqs} REQs, {max_req}, {max_tc}, {max_adr}, {max_ugt}; all README ranges, HLD/LLD/TP/guide/CLEAN_ROOM/bridge rules; UGT-TRV-017 PA)")
+
+
+def _check_pages_staging_parity() -> None:
+    """Preventive Action for UGT-TRV-033: ensure every docs/*.html and E2E page is staged & hashed in pages.yml."""
+    pages_yml = (REPO_ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
+    e2e_src = (REPO_ROOT / "tests/test_pages_e2e.py").read_text(encoding="utf-8")
+
+    m_targets = re.search(r"targets\s*=\s*\[(.*?)\]", pages_yml, re.S)
+    assert m_targets, "build-manifest.json targets list missing in .github/workflows/pages.yml (UGT-TRV-033)"
+    manifest_targets = set(re.findall(r'"([^"]+)"', m_targets.group(1)))
+
+    doc_html_names = sorted(p.name for p in (REPO_ROOT / "docs").glob("*.html"))
+    assert doc_html_names, "No HTML files found under docs/"
+    for name in doc_html_names:
+        copy_line = f"cp docs/{name} _site/{name}"
+        assert copy_line in pages_yml, (
+            f".github/workflows/pages.yml missing '{copy_line}' (live Pages would return HTTP 404; UGT-TRV-033)"
+        )
+        manifest_name = "index.html" if name == "enterprise_verification_engineering.html" else name
+        assert manifest_name in manifest_targets, (
+            f".github/workflows/pages.yml build-manifest.json targets missing {manifest_name!r} (UGT-TRV-033)"
+        )
+
+    probed_pages = sorted(set(re.findall(r"\{page_prefix\}/([A-Za-z0-9_.-]+\.html)", e2e_src)))
+    for name in probed_pages:
+        assert (REPO_ROOT / "docs" / name).is_file(), (
+            f"tests/test_pages_e2e.py probes missing docs/{name} (UGT-TRV-033)"
+        )
+        copy_line = f"cp docs/{name} _site/{name}"
+        assert copy_line in pages_yml, (
+            f"tests/test_pages_e2e.py probes {name}, but .github/workflows/pages.yml omits '{copy_line}' (UGT-TRV-033)"
+        )
+
+    radar_html = (REPO_ROOT / "docs/radar.html").read_text(encoding="utf-8")
+    assert not scan_for_secrets(radar_html), "Secret pattern detected in docs/radar.html"
+    assert radar_html.count("<script") == radar_html.count("</script>"), "Unbalanced <script> tags in docs/radar.html"
+    print(
+        f"OK GitHub Pages staging parity ({len(doc_html_names)} docs/*.html staged & manifest-hashed, "
+        f"{len(probed_pages)} E2E routes matched; UGT-TRV-033 PA)"
+    )
 
 
 def _check_python_structural_burden() -> None:
