@@ -3,12 +3,12 @@
 > Template: **MADR 4.0 Minimal** ([adr.github.io/madr](https://adr.github.io/madr/)) + Tryāvarta World Graph metadata.
 > Accepted ADRs are **immutable**; supersede via a new ADR with `supersedes` / `superseded_by` in [`adrs/index.jsonl`](index.jsonl).
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-30
 - **Decision Makers:** Tryāvarta maintainers (`scorpfromhell`)
-- **Session:** `TRN-2026-12-30-002`
-- **Related UGTs:** `UGT-TRV-017` and `UGT-TRV-019` (verification-process recurrences found and corrected during this implementation; cycle effectiveness remains pending).
-- **Governed Artifacts:** `docs/enterprise_verification_engineering.html`, `docs/radar.html`, `docs/rfd-summary.md`, `README.md`, `specs/ui/design.md`, `specs/ui/ia.md`, `specs/srs/requirements.ears.jsonl`, `specs/tp/test-cases.jsonl`, `world-graph/rtm.jsonl`, `tests/test_pages_e2e.py`
+- **Session:** `TRN-2026-12-30-002` (Pass 2 promotion: `TRN-2026-12-30-003`)
+- **Related UGTs:** `UGT-TRV-017`, `UGT-TRV-019`, and `UGT-TRV-033` (all promoted after verified CI and live Pages probe).
+- **Governed Artifacts:** `docs/enterprise_verification_engineering.html`, `docs/radar.html`, `.github/workflows/pages.yml`, `docs/rfd-summary.md`, `README.md`, `specs/ui/design.md`, `specs/ui/ia.md`, `specs/srs/requirements.ears.jsonl`, `specs/tp/test-cases.jsonl`, `world-graph/rtm.jsonl`, `tests/test_pages_e2e.py`
 
 ## Context and Problem Statement
 
@@ -40,5 +40,5 @@ Chosen option: **"Structure 4 role-gated explainer plus standalone radar"**, bec
 
 ## Confirmation
 
-* **Verifying Oracle(s):** [`scripts/verify_repo.py`](../scripts/verify_repo.py), [`tests/test_pages_e2e.py`](../tests/test_pages_e2e.py), `REQ-047`/`REQ-048`, `TC-047`/`TC-048`.
-* **CI Evidence:** Pending local verification; no CI run or commit is claimed.
+* **Verifying Oracle(s):** [`scripts/verify_repo.py`](../scripts/verify_repo.py) (`_check_pages_staging_parity`), [`tests/test_pages_e2e.py`](../tests/test_pages_e2e.py), [`.github/workflows/post-deploy-probe.yml`](../.github/workflows/post-deploy-probe.yml), `REQ-047`/`REQ-048`, `TC-047`/`TC-048`.
+* **CI Evidence:** Main Verify run [`52770408522`](https://github.com/scorpfromhell/tryavarta/actions/runs/52770408522), Pages deploy [`52770697953`](https://github.com/scorpfromhell/tryavarta/actions/runs/52770697953), and live Post-Deploy Live Pages Probe [`52770814757`](https://github.com/scorpfromhell/tryavarta/actions/runs/52770814757) (HTTP 200 on `/radar.html`, manifest SHA matched `6b95faba071d87fa3b4cfd10ebc1a83a0ef852f2370bff3380ca4fcb2bcabb2b`).
