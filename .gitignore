@@ -8,3 +8,6 @@ _site/
 # Ignore .NET build outputs in experiments
 **/bin/
 **/obj/
+
+# Ignore local gitignored transcript capture spool (flushed explicitly via capture_transcript.py --flush-spool)
+.tryavarta/
