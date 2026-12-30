@@ -50,7 +50,8 @@ This file is the repository-local **App World Graph** contract and operating spe
 Every chat session with **any coding agent** (Antigravity, GitHub Copilot, Claude Code, Codex, Gemini CLI, Cursor, etc.) **must** be persisted verbatim in the repository:
 1. **Automated hook capture (preferred when runtime exposes `transcriptPath`):**
    - Antigravity `Stop` ([`.agents/hooks.json`](.agents/hooks.json)) and GitHub Copilot `preCompact` / `agentStop` / `sessionEnd` ([`.github/hooks/tryavarta-hooks.json`](.github/hooks/tryavarta-hooks.json)) invoke [`scripts/capture_transcript.py`](scripts/capture_transcript.py).
-   - When `transcriptPath` is readable on disk, the raw `.jsonl` is copied verbatim to `transcripts/sessions/TRN-YYYY-MM-DD-NNN.jsonl` with `capture_mode: "native_runtime_jsonl"`, `verbatim_scope: "full_runtime_events"`, and `native_transcript_available: true`.
+   - When `transcriptPath` is readable on disk, the hook runs fail-closed secret scanning and stages the raw `.jsonl` verbatim in the gitignored spool directory `.tryavarta/transcript-spool/` so active turns never dirty tracked files (`UGT-TRV-019` Cycle 5).
+   - Run `python3 scripts/capture_transcript.py --flush-spool` (or inspect with `--spool-status`) before committing to promote spooled captures atomically to `transcripts/sessions/TRN-YYYY-MM-DD-NNN.jsonl` (`capture_mode: "native_runtime_jsonl"`, `verbatim_scope: "full_runtime_events"`, `native_transcript_available: true`), update [`transcripts/index.jsonl`](transcripts/index.jsonl), and rebuild `metrics/agent-runs.jsonl` and `world-graph/graph.json`.
 2. **CLI / In-session verbatim capture (for other agents or remote sandboxes without `transcriptPath`):**
    - Any external transcript file can be imported via:
      `python3 scripts/capture_transcript.py --import-file <path> --agent-kind <kind> --runtime-surface <surface> --conversation-id <id>`

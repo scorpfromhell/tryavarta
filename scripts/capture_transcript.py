@@ -7,8 +7,11 @@ Supports:
 2. Manual/CLI verbatim capture (`--import-file` or `--init-session` / `--append-turn`)
    for remote sandboxes or agents without a mounted `transcriptPath`.
 
-Enforces fail-closed secret scanning before writing to `transcripts/` and
-rebuilds `world-graph/graph.json` after any transcript update.
+Enforces fail-closed secret scanning before spooling or writing to
+`transcripts/`. Automated lifecycle hooks spool verbatim captures under the
+gitignored `.tryavarta/transcript-spool/` directory so active chat turns never
+dirty tracked files (`UGT-TRV-019` Cycle 5). Run `--flush-spool` to promote
+spooled captures atomically into `transcripts/` and rebuild derived artifacts.
 """
 
 from __future__ import annotations
@@ -17,15 +20,18 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 INDEX_PATH = REPO_ROOT / "transcripts" / "index.jsonl"
 SESSIONS_DIR = REPO_ROOT / "transcripts" / "sessions"
+SPOOL_DIR = REPO_ROOT / ".tryavarta" / "transcript-spool"
 
 SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("private_key_block", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----")),
@@ -95,6 +101,109 @@ def _rebuild_world_graph() -> None:
         )
 
 
+def _rebuild_agent_runs() -> None:
+    builder = REPO_ROOT / "scripts" / "build_agent_runs.py"
+    if builder.is_file():
+        subprocess.run(
+            [sys.executable, str(builder), "--write"],
+            cwd=REPO_ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+
+
+def _spool_key(conversation_id: str) -> str:
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", conversation_id).strip(".-")[:48] or "session"
+    digest = hashlib.sha256(conversation_id.encode("utf-8")).hexdigest()[:16]
+    return f"{slug}-{digest}"
+
+
+def _atomic_write_bytes(target: Path, data: bytes) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=target.parent)
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+        os.replace(tmp_name, target)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
+def _atomic_write_text(target: Path, text: str) -> None:
+    _atomic_write_bytes(target, text.encode("utf-8"))
+
+
+def spool_native_transcript(
+    *,
+    source_path: Path,
+    agent_kind: str,
+    runtime_surface: str,
+    conversation_id: str,
+    status: str = "completed",
+    notes: str | None = None,
+    event: str | None = None,
+) -> dict[str, Any]:
+    """Secret-scan and stage a native transcript in the gitignored spool directory."""
+    raw_bytes = source_path.read_bytes()
+    raw_text = raw_bytes.decode("utf-8", errors="replace")
+    secret_hits = scan_for_secrets(raw_text)
+    if secret_hits:
+        raise ValueError(
+            f"Refusing to archive transcript {source_path}: detected secret pattern(s): {', '.join(secret_hits)}"
+        )
+
+    digest = hashlib.sha256(raw_bytes).hexdigest()
+    key = _spool_key(conversation_id)
+    spool_jsonl = SPOOL_DIR / f"{key}.jsonl"
+    spool_meta = SPOOL_DIR / f"{key}.meta.json"
+
+    if spool_meta.is_file() and spool_jsonl.is_file():
+        try:
+            existing_meta = json.loads(spool_meta.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            existing_meta = None
+        if isinstance(existing_meta, dict) and existing_meta.get("transcript_sha256") == digest:
+            return existing_meta
+
+    meta: dict[str, Any] = {
+        "conversation_id": conversation_id,
+        "agent_kind": agent_kind,
+        "runtime_surface": runtime_surface,
+        "status": status,
+        "notes": notes,
+        "event": event,
+        "captured_at": _utc_now(),
+        "transcript_sha256": digest,
+        "spool_file": spool_jsonl.name,
+    }
+    _atomic_write_bytes(spool_jsonl, raw_bytes)
+    _atomic_write_text(spool_meta, json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
+    return meta
+
+
+def list_spool() -> list[dict[str, Any]]:
+    if not SPOOL_DIR.is_dir():
+        return []
+    items: list[dict[str, Any]] = []
+    for meta_path in sorted(SPOOL_DIR.glob("*.meta.json")):
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        if isinstance(meta, dict):
+            items.append(meta)
+    return items
+
+
+def spool_has_conversation(conversation_id: str) -> bool:
+    return any(item.get("conversation_id") == conversation_id for item in list_spool())
+
+
 def upsert_native_transcript(
     *,
     source_path: Path,
@@ -103,6 +212,7 @@ def upsert_native_transcript(
     conversation_id: str,
     status: str = "completed",
     notes: str | None = None,
+    rebuild_graph: bool = True,
 ) -> dict[str, Any]:
     raw_bytes = source_path.read_bytes()
     raw_text = raw_bytes.decode("utf-8", errors="replace")
@@ -161,8 +271,63 @@ def upsert_native_transcript(
     else:
         records.append(entry)
     _save_index(records)
-    _rebuild_world_graph()
+    if rebuild_graph:
+        _rebuild_world_graph()
     return entry
+
+
+def flush_spool(*, rebuild_artifacts: bool = True) -> list[dict[str, Any]]:
+    """Promote all spooled native transcripts into tracked transcripts/ atomically."""
+    if not SPOOL_DIR.is_dir():
+        return []
+
+    records = _load_index()
+    existing_by_conv = {r.get("conversation_id"): r for r in records}
+    flushed: list[dict[str, Any]] = []
+    mutated = False
+
+    for meta_path in sorted(SPOOL_DIR.glob("*.meta.json")):
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        spool_file = meta.get("spool_file")
+        if not isinstance(spool_file, str) or Path(spool_file).name != spool_file:
+            raise ValueError(f"Invalid spool_file in {meta_path}: {spool_file!r}")
+        jsonl_path = SPOOL_DIR / spool_file
+        if not jsonl_path.is_file():
+            raise ValueError(f"Spooled transcript missing for {meta_path}: {jsonl_path}")
+
+        conv_id = str(meta["conversation_id"])
+        actual_sha = sha256_file(jsonl_path)
+        existing = existing_by_conv.get(conv_id)
+        if existing and existing.get("transcript_sha256") == actual_sha:
+            # Already persisted identically; drop redundant spool entry without churning index/graph.
+            hits = scan_for_secrets(jsonl_path.read_text(encoding="utf-8", errors="replace"))
+            if hits:
+                raise ValueError(
+                    f"Refusing to flush transcript {jsonl_path}: detected secret pattern(s): {', '.join(hits)}"
+                )
+            meta_path.unlink(missing_ok=True)
+            jsonl_path.unlink(missing_ok=True)
+            continue
+
+        entry = upsert_native_transcript(
+            source_path=jsonl_path,
+            agent_kind=str(meta["agent_kind"]),
+            runtime_surface=str(meta["runtime_surface"]),
+            conversation_id=conv_id,
+            status=str(meta.get("status") or "completed"),
+            notes=meta.get("notes"),
+            rebuild_graph=False,
+        )
+        existing_by_conv[conv_id] = entry
+        flushed.append(entry)
+        mutated = True
+        meta_path.unlink(missing_ok=True)
+        jsonl_path.unlink(missing_ok=True)
+
+    if mutated and rebuild_artifacts:
+        _rebuild_agent_runs()
+        _rebuild_world_graph()
+    return flushed
 
 
 def _handle_hook(agent: str, event: str) -> int:
@@ -186,7 +351,8 @@ def _handle_hook(agent: str, event: str) -> int:
     continuation_active = bool(payload.get("continuationActive") or payload.get("stop_hook_active"))
     termination_reason = str(payload.get("terminationReason") or "")
 
-    # 1. If the runtime provides a readable transcript file on disk, archive it verbatim.
+    # 1. If the runtime provides a readable transcript file on disk, secret-scan and spool it
+    #    in the gitignored spool directory so active turns never dirty tracked files (UGT-TRV-019 C5).
     if isinstance(transcript_raw, str) and transcript_raw.strip():
         src = Path(transcript_raw)
         if src.is_file():
@@ -197,13 +363,14 @@ def _handle_hook(agent: str, event: str) -> int:
             )
             agent_kind = "github-copilot" if agent == "copilot" else agent
             try:
-                upsert_native_transcript(
+                spool_native_transcript(
                     source_path=src,
                     agent_kind=agent_kind,
                     runtime_surface=runtime_surface,
                     conversation_id=conversation_id,
                     status="completed",
                     notes=f"Auto-captured verbatim via {agent} {event} hook.",
+                    event=event,
                 )
             except ValueError as exc:
                 # Secret detected: refuse archival and surface reason on Stop without crashing silently.
@@ -217,7 +384,7 @@ def _handle_hook(agent: str, event: str) -> int:
             return 0
 
     # 2. If native transcriptPath is absent (e.g., remote sandbox), check once on Stop/agentStop
-    #    only when the working tree has dirty repo edits and the session isn't logged yet.
+    #    only when the working tree has dirty repo edits and the session isn't logged or spooled yet.
     if event in {"Stop", "agentStop"} and not continuation_active and termination_reason not in {"USER_CANCELED", "ERROR"}:
         git_dirty = subprocess.run(
             ["git", "status", "--porcelain"],
@@ -227,7 +394,9 @@ def _handle_hook(agent: str, event: str) -> int:
         )
         has_dirty = bool(git_dirty.stdout.strip())
         records = _load_index()
-        session_logged = any(r.get("conversation_id") == conversation_id for r in records)
+        session_logged = any(r.get("conversation_id") == conversation_id for r in records) or spool_has_conversation(
+            conversation_id
+        )
         if has_dirty and not session_logged:
             msg = (
                 "Tryāvarta transcript gate: native transcriptPath is not mounted in this sandbox and "
@@ -280,7 +449,26 @@ def main() -> int:
     parser.add_argument("--runtime-surface", default="cli")
     parser.add_argument("--conversation-id", default="")
     parser.add_argument("--rehash", metavar="SESSION_ID", help="Recompute transcript_sha256 for an existing session.")
+    parser.add_argument(
+        "--flush-spool",
+        action="store_true",
+        help="Promote spooled hook captures from .tryavarta/transcript-spool/ into tracked transcripts/ and rebuild derived artifacts.",
+    )
+    parser.add_argument(
+        "--spool-status",
+        action="store_true",
+        help="Print pending spooled hook captures without modifying tracked files.",
+    )
     args = parser.parse_args()
+
+    if args.spool_status:
+        print(json.dumps(list_spool(), indent=2))
+        return 0
+
+    if args.flush_spool:
+        flushed = flush_spool(rebuild_artifacts=True)
+        print(json.dumps({"flushed": len(flushed), "sessions": [e["session_id"] for e in flushed]}, indent=2))
+        return 0
 
     if args.rehash:
         return _handle_rehash(args.rehash)
