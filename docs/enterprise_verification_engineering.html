@@ -1313,6 +1313,9 @@
     <section id="dev-story" class="intro-section" data-views="dev full" aria-labelledby="dev-title">
       <div class="eyebrow">Developer Start</div>
       <h2 id="dev-title" class="section-title">Anatomy of One Bad PR</h2>
+      <p style="font-size: 0.94rem; color: var(--text-secondary); margin: -0.35rem 0 0.95rem;">
+        When an agent invents an assumption and writes matching mock tests, the code and tests agree&mdash;and both can be wrong. Ask at every CAPA triage: <em>&ldquo;Where in the development process could we have caught that assumption before the agent built on it?&rdquo;</em> (<a href="https://thenewstack.io/dim-software-factories-2027/" target="_blank" rel="noopener noreferrer">Kapur, Dec 2026</a>; <code>ADR-0026</code> / <code>capa.rca.earliest_catch_point</code>).
+      </p>
       <div class="story-strip">
         <article class="story-card"><h3>Minute 0 · Missing context</h3><p>A ticket asks for a data change but omits the federated database view definition.</p></article>
         <article class="story-card"><h3>Minute 1 · A plausible guess</h3><p>The coding agent assumes a field cannot be empty and writes a mock-based test around that assumption.</p></article>
@@ -1921,7 +1924,7 @@
       <div class="two-col-grid">
         <div class="card" style="border-top: 3px solid var(--indigo);">
           <h4 class="card-title">Mandatory HITL Boundaries</h4>
-          <p>100% human sign-off for business intent, breaking schema changes, C1/C2 risk waivers, security boundary edits, and production break-glass&mdash;enforced with <strong>step-up MFA</strong> via Microsoft Entra ID, Okta, or Google Cloud IAP. Following Kahneman&rsquo;s selective System 1 / System 2 split (Lamb, 2026), formal checks are triggered by <strong>reversibility &times; severity &times; observability</strong>&mdash;not as &ldquo;System 1 errs &rarr; System 2 fixes&rdquo; on every action.</p>
+          <p>100% human sign-off for business intent, breaking schema changes, C1/C2 risk waivers, security boundary edits, and production break-glass&mdash;enforced with <strong>step-up MFA</strong> via Microsoft Entra ID, Okta, or Google Cloud IAP. Following Kahneman&rsquo;s selective System 1 / System 2 split (Lamb, 2026), formal checks are triggered by <strong>reversibility &times; severity &times; observability</strong>&mdash;not as &ldquo;System 1 errs &rarr; System 2 fixes&rdquo; on every action. In Sonar CEO Tariq Shaukat&rsquo;s framing (<a href="https://thenewstack.io/dim-software-factories-2027/" target="_blank" rel="noopener noreferrer">Kapur, Dec 2026</a>), this aims for a <strong>&ldquo;dim&rdquo; software factory</strong> rather than chasing a fully &ldquo;dark&rdquo; one&mdash;leaving human lights on to question requirements, customer impact, and weak evidence.</p>
         </div>
         <div class="card" style="border-top: 3px solid var(--blue);">
           <h4 class="card-title">Risk-Weighted HOTL Audits</h4>
@@ -2014,7 +2017,7 @@
         <div class="step-card">
           <div class="step-num">Step 1 &bull; RCA</div>
           <h4>Root Cause Analysis</h4>
-          <p>Capture the <code>proximate_trigger</code>, <code>systemic_root_cause</code>, and <code>escaped_gate</code> before moving past <code>proposal_review</code>.</p>
+          <p>Capture the <code>proximate_trigger</code>, <code>systemic_root_cause</code>, <code>escaped_gate</code>, and optional <code>earliest_catch_point</code> before moving past <code>proposal_review</code>. Ask: <em>&ldquo;Where could we have caught that assumption before the agent built on it?&rdquo;</em></p>
         </div>
         <div class="step-card">
           <div class="step-num">Step 2 &bull; CA</div>

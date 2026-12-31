@@ -60,11 +60,16 @@
 3. Add **BABOK v3 RLM** fields (`lifecycle_state`, `priority`, `release_target`, `version`, `approved_by`, `change_impact`) to `world-graph/rtm.jsonl`.
 4. Map every `REQ-*` 1:1 to an executable `TC-*` in `specs/tp/test-cases.jsonl`.
 5. For UI surfaces, add `specs/ui/design.md` (color/typography tokens, WCAG AA contrast, responsive rules) and `specs/ui/ia.md` (navigation & progressive disclosure).
+6. **Decide What Stops the Line (*Dim Software Factory*, [`ADR-0026`](../adrs/ADR-0026-dim-factory-assumption-catch-point-and-stop-line.md)):** Letting an agent add tests is useful; letting it edit acceptance criteria gives it two ways to resolve a failure—only one fixes the software.
+
+| The agent can fix on its own | The agent cannot change | Stop and escalate to an engineer |
+| :--- | :--- | :--- |
+| Violations of agreed architecture rules, failing lint or analysis checks, missing tests | Acceptance criteria (`REQ-*` / protected oracles), public API contracts, security policies | Breaking changes for customers, the same check failing after repeated fix attempts |
 
 ### Step 3: Enforce MADR 4.0 Minimal ADRs & CAPA Closure
 1. Record significant architectural decisions using `adrs/adr-template.md` (**MADR 4.0 Minimal**: `Decision Drivers`, `Considered Options`, `Decision Outcome`, `Consequences`, `Confirmation`). Treat accepted ADRs as immutable.
 2. Log defects, security vulnerabilities, business enhancements, infrastructure changes, and external horizon trials in `ugt/ledger.jsonl` under the 7 UGT categories (`architecture_design_gap`, `ui_design_fidelity_gap`, `data_contract_gap`, `harness_verification_gap`, `pipeline_infra_gap`, `security_compliance_gap`, `brownfield_undocumented_behavior`), and classify `signal_source` (`internal_defect`, `security_vulnerability`, `business_enhancement`, `infra_change`, `external_inspiration`, `red_team_experiment`) so non-defect entries never distort DRE/Leakage metrics. If a new failure exposes an incomplete PA for an existing root cause, **reopen and update that existing `UGT-*` record in place** (`status: "shadow_trial"`, archiving the prior cycle in `capa_history`) rather than inserting a sibling ID.
-3. Close every UGT via **CAPA**: `rca` (`proximate_trigger`, `systemic_root_cause`, `escaped_gate`, optional `error_layer`) → `corrective_action` (`shadow_trial`) → `preventive_action` (deterministic check in verifier/hooks) → `verification_of_effectiveness` (`status: "verified"` + CI `evidence_ref` before `status: "promoted"`). Always stage regenerated derived artifacts (`world-graph/graph.json`, `metrics/*.jsonl`) atomically in the same commit.
+3. Close every UGT via **CAPA**: `rca` (`proximate_trigger`, `systemic_root_cause`, `escaped_gate`, optional `error_layer`, optional `policy_finding`, and optional `earliest_catch_point` asking *"Where could we have caught that assumption before the agent built on it?"*) → `corrective_action` (`shadow_trial`) → `preventive_action` (deterministic check in verifier/hooks) → `verification_of_effectiveness` (`status: "verified"` + CI `evidence_ref` before `status: "promoted"`). Always stage regenerated derived artifacts (`world-graph/graph.json`, `metrics/*.jsonl`) atomically in the same commit.
 
 ### Step 4: Build Deterministic Middle Loop & Browser Oracles
 1. Implement a single shared verifier (`scripts/verify_repo.py`) run by both local hooks and CI (`--require-jsonschema`).
