@@ -22,7 +22,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LEAN_FILE = REPO_ROOT / "specs/formal/TryavartaPolicy.lean"
-ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound", "Lean.ofReduceBool", "Lean.trustCompiler"}
+ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 DEFECT_SIGNALS = {"internal_defect", "security_vulnerability"}
 
 

@@ -12,7 +12,7 @@ The explainer remains the primary URL and exposes three directly shareable modes
 | Developer Start | `?view=dev` | Software engineers and technical leads | Bad-PR walkthrough, adoption ladder, quickstart, and additive-test guidance |
 | Full Reference Spec | `?view=full` | Architects, AppSec, platform engineering, audit | Complete technical reference and appendices, with dense subsections collapsed in native disclosures |
 
-The selector synchronizes the URL and accessible selected-tab state. Missing or invalid query values fall back to a valid locally saved mode and then `dev`. Hidden sections and their navigation links use the same `data-views` mapping. The independent [`docs/radar.html`](../../docs/radar.html) page is linked from every mode and from the RFD summary and README.
+The selector synchronizes the URL and accessible selected-tab state. Missing or invalid query values fall back to a valid locally saved mode and then `dev`. Hidden sections and their navigation links use the same `data-views` mapping. The independent [`docs/radar.html`](../../docs/radar.html) page is linked from every mode and from the RFD summary and README. Its Research filter includes the `LispMachineLab/harness-conjugacy` computability result and four scoped Tryāvarta crosswalks, with explicit non-goals and the deliberately non-complete Middle Loop boundary.
 
 ---
 
@@ -51,7 +51,7 @@ flowchart LR
      - *Full UGT & CAPA Ledger Table:* Searchable and filterable by category, status, CAPA VoE gate, and `signal_source` (`#ugt-signal-filter`), with archived `capa_history` cycle count/details in the inspector, plus verified `#chat-input` NL routing (`UGT-TRV-012`, `UGT-TRV-022`).
    - **World Graph Tab:** Interactive Cytoscape network + node/edge counts.
    - **ADRs & Specs Tab:** Indexed ADRs + formal `specs/` (`SRS`, `HLD`, `LLD`, `TP`, `UI`) traceability.
-   - **RTM Tab:** `REQ-001`..`REQ-054` with linked ADRs, UGTs, verifying checks, and optional `regen_tier` (`clean_room_ready`) badge.
+   - **RTM Tab:** `REQ-001`..`REQ-055` with linked ADRs, UGTs, verifying checks, and optional `regen_tier` (`clean_room_ready`) badge.
    - **Transcripts Tab:** Verbatim session index and turn counts.
    - **DuckDB SQL Console Tab:** Preloaded queries (including DRE & counterfactual SQL) + freeform read-only SQL over `ugt_ledger`, `change_events`, `adrs_index`, `rtm_entries`, `transcripts_index`.
 3. **Level 3 — Conversational & Tool-Driven Drill-Down (Generative UI Drawer):**

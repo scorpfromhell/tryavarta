@@ -155,6 +155,16 @@ def main(argv: list[str] | None = None) -> int:
 
             page.goto(f"{base_url}{page_prefix}/radar.html", wait_until="domcontentloaded")
             assert page.locator('a[href="./enterprise_verification_engineering.html"]').is_visible(), "Radar back-link missing"
+            conjugacy_card = page.locator('[data-testid="harness-conjugacy"]')
+            assert conjugacy_card.is_visible(), "Harness-conjugacy entry is missing under All"
+            page.locator('[data-radar-filter="research"]').click()
+            assert conjugacy_card.is_visible(), "Harness-conjugacy entry is missing under Research"
+            for excluded_category in ("tooling", "standards"):
+                page.locator(f'[data-radar-filter="{excluded_category}"]').click()
+                assert not conjugacy_card.is_visible(), (
+                    f"Harness-conjugacy entry should be hidden under {excluded_category}"
+                )
+            page.locator('[data-radar-filter="all"]').click()
             radar_text = page.locator("body").inner_text()
             for topic in (
                 "polycog/cognition",
@@ -189,6 +199,14 @@ def main(argv: list[str] | None = None) -> int:
                 "NBER Working Paper 35275",
                 "dim",
                 "earliest_catch_point",
+                "harness-conjugacy",
+                "Software Lisp Machine Isomorphism",
+                "Complete M",
+                "Synchronous product obstruction",
+                "CANNOT_VERIFY",
+                "RECOVERY.md",
+                "WIDTH.md",
+                "non-constructive numberings",
             ):
                 assert topic.lower() in radar_text.lower(), f"Radar missing required topic {topic!r}"
             for category in ("research", "standards", "tooling"):
