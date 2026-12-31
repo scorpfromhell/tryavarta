@@ -78,6 +78,7 @@ jobs:
           python tests/exp_p_harness_conjugacy.py --strict
           python tests/exp_q_enterprise_adoption_guide.py --strict
           python tests/test_capture_transcript_spool.py
+          python tests/test_reconcile_pr_checks.py
 
       - name: Enforce linked session transcript on PRs (UGT-TRV-011 PA)
         if: github.event_name == 'pull_request'
