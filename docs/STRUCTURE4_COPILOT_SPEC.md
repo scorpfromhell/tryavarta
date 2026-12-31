@@ -106,7 +106,7 @@ Extract the dense academic research precedents and non-binding emerging tooling 
    - **NOCA Five Controls (NVIDIA AI Security):** External runtime controls outside the model.
    - **Additive vs. Combinatorial Testing (J.B. Rainsberger):** Precedent for Section 3G Anti-Integrated-Test Bloat.
 2. **Target Standards Track (Cross-Reference to B3):**
-   - IETF RFC 9943 (SCITT) + RFC 9942 (`COSE_Sign1`) + active SCITT agent drafts + PAC-2026 (SF-4) + NIST IR 8547 PQC.
+   - IETF RFC 9943 (SCITT) + RFC 9942 (`COSE_Sign1`) + active SCITT agent drafts + PAC-2026 (SF-4) + NIST Cryptographic Algorithm Transitions (Dec 30, 2026; supersedes `NIST IR 8547` PQC).
 3. **Emerging Tooling Watchlist *(Non-Binding · Shadow-Mode Only)*:**
    - **AEL (`ael.sh`) + KCL (CNCF)** — Shadow-Mode pilot for typed World Graph.
    - **`agent-trace` (`agent-strace`)** — Zero-LLM local session provenance & `cognitive-debt` *(Strict Airlock Rule: left of Airlock only)*.

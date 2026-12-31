@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Tryāvarta v0.0.8 research foundations, standards cross-reference, and non-binding emerging tooling watchlist." />
-  <title>Tryāvarta Research &amp; Tooling Radar (v0.0.8)</title>
+  <meta name="description" content="Tryāvarta v0.0.9 research foundations, standards cross-reference, and non-binding emerging tooling watchlist." />
+  <title>Tryāvarta Research &amp; Tooling Radar (v0.0.9)</title>
   <style>
     :root {
       --bg-page: #f8fafc;
@@ -81,7 +81,7 @@
     <p>Research and tooling are inputs for scrutiny, not release authority.</p>
   </header>
   <main>
-    <p class="eyebrow">v0.0.8 · Research foundations · Target standards · Emerging tools</p>
+    <p class="eyebrow">v0.0.9 · Research foundations · Target standards · Emerging tools</p>
     <h1>Research &amp; Tooling Radar</h1>
     <p class="lede">A curated cross-reference for the Tryāvarta RFD. Evidence and standards inform the design; experimental tools remain optional and non-binding until independently assessed.</p>
 
@@ -191,9 +191,9 @@
           <p>Use non-compensating outcomes and honest absence as design references. A missing or unverifiable coordinate must not be disguised as a passing release decision.</p>
         </article>
         <article class="standard" data-radar-category="standards">
-          <span class="status">PQC transition guidance</span>
-          <h3>NIST IR 8547</h3>
-          <p>Use the transition guidance when considering long-lived receipt verification, algorithm agility, and future dual-signature migration costs.</p>
+          <span class="status">Superseded Dec 30, 2026 · Accelerated PQC timeline</span>
+          <h3><a href="https://csrc.nist.gov/projects/crypto-transitions" target="_blank" rel="noopener noreferrer">NIST Cryptographic Algorithm Transitions</a> (supersedes NIST IR 8547)</h3>
+          <p>Per NIST&rsquo;s <a href="https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition" target="_blank" rel="noopener noreferrer">Dec 30, 2026 update</a>, live <code>crypto-transitions</code> tables (downloadable JSON/CSV) supersede <code>SP 800-131A</code> and final <code>NIST IR 8547</code> (Oct 2026): ECC &lt;384 bits (incl. <code>P-256</code>, <code>Ed25519</code>) <strong>deprecated now</strong> &rarr; <strong>disallowed after December 31, 2027</strong> (legacy verify-only exception); <code>RSA</code>/<code>P-384+</code> deprecated after <strong>December 31, 2028</strong>; general disallowance planned after <strong>December 31, 2032</strong>. Target replacements remain <code>ML-KEM</code> (FIPS 203), <code>ML-DSA</code> (FIPS 204), and <code>SLH-DSA</code> (FIPS 205). Symmetric hashes such as SHA-256 are unaffected.</p>
         </article>
         <article class="standard" data-radar-category="standards">
           <span class="status">Regulatory &amp; safety anchors · Non-certification</span>
@@ -202,7 +202,7 @@
         </article>
       </div>
       <div class="callout" role="note">
-        <strong>Standards are not implementation claims:</strong> These are target cross-references, not a claim that Tryāvarta v0.0.8 already emits RFC-conformant SCITT or COSE receipts. Cryptographic signing and publication remain future-stage work.
+        <strong>Standards are not implementation claims:</strong> These are target cross-references, not a claim that Tryāvarta v0.0.9 already emits RFC-conformant SCITT or COSE receipts. Cryptographic signing and publication remain future-stage work.
       </div>
     </section>
 
@@ -251,7 +251,7 @@
     </section>
 
     <footer>
-      Tryāvarta RFD v0.0.8 · Research is non-binding context.
+      Tryāvarta RFD v0.0.9 · Research is non-binding context.
       <a href="./enterprise_verification_engineering.html?view=full">Return to the Full Reference Spec</a>.
     </footer>
   </main>
