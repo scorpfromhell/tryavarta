@@ -28,3 +28,19 @@ body:
     attributes:
       label: Affected Surface / File / Browser
       placeholder: e.g., docs/dashboard.html on Chrome Android
+  - type: dropdown
+    id: earliest_catch_point
+    attributes:
+      label: Earliest Catch Point (Where could we have caught that assumption before the agent built on it?)
+      description: Optional left-shift stage matching capa.rca.earliest_catch_point in schemas/ugt-record.schema.json.
+      options:
+        - elicitation
+        - spec_adr
+        - world_graph
+        - local_hook
+        - gate_2a
+        - gate_2b
+        - hitl_review
+        - production
+    validations:
+      required: false

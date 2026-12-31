@@ -1059,6 +1059,13 @@
           </div>
         </div>
 
+        <div class="card" style="margin-bottom: 1.25rem; border-left: 4px solid var(--amber);">
+          <span class="card-meta meta-amber">Delivery Framing &bull; <a href="https://thenewstack.io/dim-software-factories-2027/" target="_blank" rel="noopener noreferrer">Kapur, The New Stack (Dec 2026)</a> &bull; Shadow Mode (<code>ADR-0026</code> / <code>UGT-TRV-035</code>)</span>
+          <h3>&ldquo;Where in the development process could we have caught that assumption before the agent built on it?&rdquo;</h3>
+          <p style="margin-bottom: 0.55rem;">Citing Demirer, Musolff &amp; Yang (<strong>NBER Working Paper 35275</strong>, &gt;500k GitHub developers: <strong>+240% commits</strong> vs. <strong>+30% releases</strong>), Manish Kapur warns that an agent can assume something wrong, implement it, and write tests confirming its own assumption so <em>&ldquo;the code and the tests agree. Both can be wrong.&rdquo;</em></p>
+          <p style="margin-bottom: 0;">Intent-First Development answers this <strong>preventively</strong> by locking down <code>REQ-*</code>, <code>ADR-*</code>, and protected acceptance criteria before code edits—while keeping mutable tests separate from protected oracles (<em>&ldquo;Letting it change the acceptance criteria it must satisfy gives it two ways to resolve a failure. Only one involves fixing the software.&rdquo;</em>) and recording optional <code>capa.rca.earliest_catch_point</code> (<code>elicitation</code> &rarr; <code>production</code>) during retrospective CAPA.</p>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -1392,6 +1399,11 @@
             <span class="card-meta meta-emerald">5 &middot; Runtime &amp; Environment Parity</span>
             <h3>How Do Drills Catch Runtime-Version &amp; Clone Drift?</h3>
             <p>Wave 2 caught a Python 3.13 kwarg (<code>Path.read_text(newline=)</code>) on 3.12 only via subprocess CLI tests, and devbox startup arrived as a shallow clone. What lightweight matrix keeps local drills faithful to CI and production runtimes?</p>
+          </article>
+          <article class="card">
+            <span class="card-meta meta-amber">6 &middot; Pre-Build Assumption Gates</span>
+            <h3>Where Does Catching Assumptions Up Front Stall Exploration?</h3>
+            <p>Every wrong assumption caught before coding saves rework, yet over-specifying exploratory spikes kills velocity. How do teams decide which assumptions merit pre-build <code>REQ-*</code> sign-off versus fast Gate 2B discovery (<code>earliest_catch_point</code>)?</p>
           </article>
         </div>
       </div>

@@ -180,6 +180,20 @@
                 "agent_error"
               ],
               "description": "Optional orthogonal formal verdict distinguishing contradictory/uncovered/ambiguous policy rules from agent claim errors (NeSyOps / AWS ARc; ADR-0025 / REQ-050)."
+            },
+            "earliest_catch_point": {
+              "type": "string",
+              "enum": [
+                "elicitation",
+                "spec_adr",
+                "world_graph",
+                "local_hook",
+                "gate_2a",
+                "gate_2b",
+                "hitl_review",
+                "production"
+              ],
+              "description": "Optional left-shift stage marking the earliest point where a flawed assumption could have been caught before an agent built on it (ADR-0026 / REQ-053)."
             }
           }
         },
@@ -312,6 +326,20 @@
                   "agent_error"
                 ],
                 "description": "Optional orthogonal formal verdict distinguishing contradictory/uncovered/ambiguous policy rules from agent claim errors (ADR-0025 / REQ-050)."
+              },
+              "earliest_catch_point": {
+                "type": "string",
+                "enum": [
+                  "elicitation",
+                  "spec_adr",
+                  "world_graph",
+                  "local_hook",
+                  "gate_2a",
+                  "gate_2b",
+                  "hitl_review",
+                  "production"
+                ],
+                "description": "Optional left-shift stage marking the earliest point where a flawed assumption could have been caught before an agent built on it (ADR-0026 / REQ-053)."
               }
             }
           },

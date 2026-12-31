@@ -181,6 +181,10 @@ def main(argv: list[str] | None = None) -> int:
                 "Apache Maka",
                 "PDD Kit",
                 "NeMo Guardrails",
+                "Manish Kapur",
+                "NBER Working Paper 35275",
+                "dim",
+                "earliest_catch_point",
             ):
                 assert topic.lower() in radar_text.lower(), f"Radar missing required topic {topic!r}"
             for category in ("research", "standards", "tooling"):
@@ -352,6 +356,13 @@ def main(argv: list[str] | None = None) -> int:
             assert "incomplete spec" in page.locator("#sim-desc").inner_text().lower(), "Missing-rule scenario failed to render"
             page.locator("#sc-dangling-rtm").click()
             assert page.locator("#sim-stage-strip .sim-stage").count() == 5, "Expected 5 simulator stage cards"
+            ifd_text = page.locator("body").inner_text().lower()
+            assert "caught that assumption before the agent built on it" in ifd_text, (
+                "Intent-First RFD missing dim-factory pre-build assumption question (ADR-0026 / REQ-054)"
+            )
+            assert "earliest_catch_point" in ifd_text, (
+                "Intent-First RFD missing earliest_catch_point reference (ADR-0026 / REQ-054)"
+            )
 
             # Exercise pass/fail outcome rollout toggle
             page.locator("#toggle-fail").click()
