@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strict Lean 4.37.1 source, axiom, dependency, and translation audit."""
+"""Strict Lean 4 compiler-aware AST, source, axiom, import, dependency, and translation audit."""
 
 from __future__ import annotations
 
@@ -17,8 +17,10 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 INSPECTOR = REPO_ROOT / "scripts" / "lean_formal_inspector.lean"
+TOOLCHAIN_FILE = REPO_ROOT / "lean-toolchain"
 FORMAL_ROOT_MODULE = "TryavartaPolicy"
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+ALLOWED_EXTERNAL_IMPORTS = {"Init", "Std"}
 FORBIDDEN_TOKENS = {
     "sorry": re.compile(r"(?<![A-Za-z0-9_'])sorry(?![A-Za-z0-9_'])"),
     "admit": re.compile(r"(?<![A-Za-z0-9_'])admit(?![A-Za-z0-9_'])"),
@@ -33,8 +35,19 @@ DECLARATION_RE = re.compile(
     r"(?P<name>[A-Za-z_][A-Za-z0-9_'.]*)"
 )
 IMPORT_RE = re.compile(r"^\s*import\s+(.+?)\s*$")
+PRINT_AXIOMS_RE = re.compile(r"^\s*#print\s+axioms\s+([A-Za-z_][A-Za-z0-9_'.]*)\b")
 BACK_TRANSLATION_RE = re.compile(r"NL Back-Translation\s*\(([^)]+)\):")
+SECTION_HEADER_RE = re.compile(r"^\s*(?:\d+[a-z]?\.)\s+\S")
 LEAN_VERSION_RE = re.compile(r"Lean \(version ([^,\s]+)")
+TOOLCHAIN_RE = re.compile(r"^leanprover/lean4:v?(\d+\.\d+\.\d+)\s*$")
+
+
+def _read_expected_lean_version(toolchain_path: Path = TOOLCHAIN_FILE) -> str:
+    if toolchain_path.is_file():
+        match = TOOLCHAIN_RE.match(toolchain_path.read_text(encoding="utf-8").strip())
+        if match:
+            return match.group(1)
+    return "4.37.1"
 
 
 def _strip_comments_and_strings(source: str) -> str:
@@ -87,8 +100,56 @@ def _strip_comments_and_strings(source: str) -> str:
     return "".join(output)
 
 
+def _extract_comment_blocks(source: str) -> list[tuple[int, str]]:
+    """Extract (start_offset, comment_body) for Lean line and nested block comments."""
+    blocks: list[tuple[int, str]] = []
+    index = 0
+    in_string = False
+    escaped = False
+    while index < len(source):
+        if in_string:
+            if escaped:
+                escaped = False
+            elif source[index] == "\\":
+                escaped = True
+            elif source[index] == '"':
+                in_string = False
+            index += 1
+            continue
+        if source.startswith("/-", index):
+            start = index
+            depth = 1
+            index += 2
+            while index < len(source) and depth > 0:
+                if source.startswith("/-", index):
+                    depth += 1
+                    index += 2
+                elif source.startswith("-/", index):
+                    depth -= 1
+                    index += 2
+                else:
+                    index += 1
+            blocks.append((start, source[start + 2 : max(start + 2, index - 2)]))
+        elif source.startswith("--", index):
+            start = index
+            newline = source.find("\n", index)
+            end = len(source) if newline < 0 else newline
+            blocks.append((start, source[index + 2 : end]))
+            index = end
+        elif source[index] == '"':
+            in_string = True
+            index += 1
+        else:
+            index += 1
+    return blocks
+
+
 def _module_name(formal_dir: Path, source_path: Path) -> str:
     return ".".join(source_path.relative_to(formal_dir).with_suffix("").parts)
+
+
+def _is_allowed_external_import(name: str) -> bool:
+    return name in ALLOWED_EXTERNAL_IMPORTS or name.startswith("Init.") or name.startswith("Std.")
 
 
 def _discover_sources(formal_dir: Path) -> tuple[dict[str, Path], list[str]]:
@@ -122,13 +183,14 @@ def _parse_imports(path: Path) -> list[str]:
 
 def _reachable_modules(
     sources: dict[str, Path], root_module: str
-) -> tuple[list[str], list[str], list[str]]:
+) -> tuple[list[str], list[str], list[str], list[dict[str, str]]]:
     if root_module not in sources:
-        return [], sorted(sources), [f"formal root module not found: {root_module}"]
+        return [], sorted(sources), [f"formal root module not found: {root_module}"], []
     visited: set[str] = set()
     visiting: set[str] = set()
     order: list[str] = []
     errors: list[str] = []
+    external_violations: list[dict[str, str]] = []
 
     def visit(module: str) -> None:
         if module in visited:
@@ -142,6 +204,9 @@ def _reachable_modules(
                 visit(imported)
             elif any(candidate.startswith(f"{imported}.") for candidate in sources):
                 errors.append(f"unresolved local import {imported} in {sources[module].name}")
+            elif not _is_allowed_external_import(imported):
+                external_violations.append({"module": module, "import": imported})
+                errors.append(f"disallowed external import {imported} in {sources[module].name}")
         visiting.remove(module)
         visited.add(module)
         order.append(module)
@@ -150,7 +215,7 @@ def _reachable_modules(
     orphans = sorted(set(sources) - visited)
     if orphans:
         errors.append("unreachable formal source modules: " + ", ".join(orphans))
-    return order, orphans, errors
+    return order, orphans, errors, external_violations
 
 
 def _source_metadata(path: Path) -> dict[str, Any]:
@@ -158,16 +223,29 @@ def _source_metadata(path: Path) -> dict[str, Any]:
     active = _strip_comments_and_strings(raw)
     declarations: list[dict[str, Any]] = []
     namespace_stack: list[str] = []
-    marker_matches = list(BACK_TRANSLATION_RE.finditer(raw))
-    marker_offsets = [match.start() for match in marker_matches]
+    print_axioms_names: list[str] = []
+    comment_blocks = _extract_comment_blocks(raw)
+    marker_matches: list[tuple[int, str]] = []
     translated_groups: set[int] = set()
-    for marker in marker_matches:
-        span = marker.group(1)
-        try:
-            first, _, last = span.partition("-")
-            translated_groups.update(range(int(first.strip()), int((last or first).strip()) + 1))
-        except ValueError:
-            continue
+    events: list[tuple[int, str, Any]] = []
+
+    for c_offset, c_body in comment_blocks:
+        found = list(BACK_TRANSLATION_RE.finditer(c_body))
+        if found:
+            for marker in found:
+                span = marker.group(1)
+                marker_matches.append((c_offset + marker.start(), span))
+                try:
+                    first, _, last = span.partition("-")
+                    translated_groups.update(range(int(first.strip()), int((last or first).strip()) + 1))
+                except ValueError:
+                    continue
+            events.append((c_offset, "marker", None))
+        else:
+            stripped_lines = [line.strip() for line in c_body.splitlines() if line.strip()]
+            if any(SECTION_HEADER_RE.match(line) for line in stripped_lines):
+                events.append((c_offset, "section_reset", None))
+
     all_public_theorems: list[tuple[int, str]] = []
     offset = 0
     for line in active.splitlines(keepends=True):
@@ -182,6 +260,15 @@ def _source_metadata(path: Path) -> dict[str, Any]:
             else:
                 namespace_stack.pop()
         else:
+            pa_match = PRINT_AXIOMS_RE.match(line)
+            if pa_match:
+                raw_name = pa_match.group(1)
+                qualified = (
+                    raw_name
+                    if "." in raw_name or not namespace_stack
+                    else ".".join([*namespace_stack, raw_name])
+                )
+                print_axioms_names.append(qualified)
             declaration_match = DECLARATION_RE.match(line)
             if declaration_match:
                 name = declaration_match.group("name")
@@ -196,12 +283,24 @@ def _source_metadata(path: Path) -> dict[str, Any]:
                     }
                 )
                 if declaration_match.group("kind") in {"theorem", "lemma"} and not is_private:
-                    all_public_theorems.append((offset + declaration_match.start(), qualified))
+                    thm_offset = offset + declaration_match.start()
+                    all_public_theorems.append((thm_offset, qualified))
+                    events.append((thm_offset, "theorem", qualified))
         offset += len(line)
+
+    # Walk section/marker/theorem events in source order so a marker at line 110
+    # cannot silently cover a new numbered section appended later in the file.
+    events.sort(key=lambda item: item[0])
+    section_has_marker = False
     unannotated: list[str] = []
-    for theorem_offset, theorem_name in all_public_theorems:
-        if not any(marker < theorem_offset for marker in marker_offsets):
-            unannotated.append(theorem_name)
+    for _, kind, payload in events:
+        if kind == "section_reset":
+            section_has_marker = False
+        elif kind == "marker":
+            section_has_marker = True
+        elif kind == "theorem" and not section_has_marker:
+            unannotated.append(payload)
+
     forbidden: list[dict[str, Any]] = []
     for token, pattern in FORBIDDEN_TOKENS.items():
         for hit in pattern.finditer(active):
@@ -211,7 +310,8 @@ def _source_metadata(path: Path) -> dict[str, Any]:
     return {
         "declarations": declarations,
         "public_theorems": [name for _, name in all_public_theorems],
-        "back_translation_markers": len(marker_offsets),
+        "print_axioms": print_axioms_names,
+        "back_translation_markers": len(marker_matches),
         "back_translation_groups": sorted(translated_groups),
         "unannotated_public_theorems": unannotated,
         "forbidden_hits": sorted(forbidden, key=lambda hit: (hit["line"], hit["token"])),
@@ -219,7 +319,7 @@ def _source_metadata(path: Path) -> dict[str, Any]:
     }
 
 
-def _find_lean() -> str | None:
+def _find_lean(expected_version: str) -> str | None:
     env_bin = os.environ.get("LEAN_BIN")
     if env_bin and Path(env_bin).is_file():
         return env_bin
@@ -227,15 +327,15 @@ def _find_lean() -> str | None:
     if on_path:
         return on_path
     candidates = [
-        Path.home() / ".local/lean/lean-4.37.1-linux/bin/lean",
-        Path("/home/antigravity/.local/lean/lean-4.37.1-linux/bin/lean"),
+        Path.home() / f".local/lean/lean-{expected_version}-linux/bin/lean",
+        Path(f"/home/antigravity/.local/lean/lean-{expected_version}-linux/bin/lean"),
     ]
     return next((str(path) for path in candidates if path.is_file()), None)
 
 
 def _run(lean: str, args: list[str], *, cwd: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [lean, *args],
+        [lean, "-DwarningAsError=true", *args],
         cwd=cwd,
         env=env,
         capture_output=True,
@@ -246,23 +346,44 @@ def _run(lean: str, args: list[str], *, cwd: Path, env: dict[str, str]) -> subpr
         check=False,
     )
 
-def _parse_inspector_output(output: str) -> dict[str, dict[str, Any]]:
+
+def _parse_inspector_output(
+    output: str,
+) -> tuple[dict[str, dict[str, Any]], dict[str, list[str]], list[dict[str, Any]]]:
     declarations: dict[str, dict[str, Any]] = {}
+    modules: dict[str, list[str]] = {}
+    source_bad: list[dict[str, Any]] = []
     for line in output.splitlines():
+        if "MODULE\t" in line:
+            marker = line.find("MODULE\t")
+            fields = line[marker:].split("\t", 2)
+            if len(fields) == 3:
+                _, mod_name, imports_csv = fields
+                modules[mod_name] = sorted(filter(None, imports_csv.split(",")))
+            continue
+        if "SOURCE_BAD\t" in line:
+            marker = line.find("SOURCE_BAD\t")
+            fields = line[marker:].split("\t", 3)
+            if len(fields) == 4:
+                _, mod_name, line_no, tok = fields
+                source_bad.append({"module": mod_name, "line": int(line_no), "token": tok})
+            continue
         marker = line.find("DECL\t")
         if marker < 0:
             continue
-        fields = line[marker:].split("\t", 5)
-        if len(fields) != 6:
+        fields = line[marker:].split("\t", 7)
+        if len(fields) != 8:
             continue
-        _, name, kind, axiom_kind, axioms, dependencies = fields
+        _, name, kind, axiom_kind, sorry_flag, public_flag, axioms, dependencies = fields
         declarations[name] = {
             "kind": kind,
             "axiom_declaration": axiom_kind == "axiom",
+            "has_sorry": sorry_flag == "sorry",
+            "public_theorem": public_flag == "public_theorem",
             "axioms": sorted(filter(None, axioms.split(","))),
             "dependencies": sorted(filter(None, dependencies.split(","))),
         }
-    return declarations
+    return declarations, modules, source_bad
 
 
 def _compiler_name_candidates(declarations: dict[str, dict[str, Any]], source_decl: dict[str, Any]) -> list[str]:
@@ -326,15 +447,20 @@ def _transitive_dependencies(name: str, graph: dict[str, list[str]]) -> set[str]
 
 def audit(args: argparse.Namespace) -> dict[str, Any]:
     findings: list[str] = []
-    lean = _find_lean()
+    expected_version = _read_expected_lean_version()
+    lean = _find_lean(expected_version)
     receipt: dict[str, Any] = {
         "lean_version": None,
+        "expected_lean_version": expected_version,
         "files_checked": [],
         "theorem_count": 0,
+        "public_theorem_count": 0,
         "axiom_free_count": 0,
         "standard_classical_count": 0,
         "per_theorem_axioms": {},
         "forbidden_token_hits": [],
+        "ast_forbidden_hits": [],
+        "external_import_violations": [],
         "orphan_files": [],
         "back_translation_coverage": {
             "covered": 0,
@@ -347,13 +473,15 @@ def audit(args: argparse.Namespace) -> dict[str, Any]:
         "trust_escape_hatches": [],
         "dependency_violations": [],
         "independence_violations": [],
+        "print_axioms_missing": [],
+        "print_axioms_extra": [],
         "findings": findings,
         "status": "FAIL",
     }
     if not args.strict:
         findings.append("--strict is required for this fail-closed audit")
     if lean is None:
-        findings.append("Lean 4.37.1 executable not found")
+        findings.append(f"Lean {expected_version} executable not found")
         return receipt
     version_result = subprocess.run(
         [lean, "--version"],
@@ -366,14 +494,15 @@ def audit(args: argparse.Namespace) -> dict[str, Any]:
     )
     version_match = LEAN_VERSION_RE.search(version_result.stdout)
     receipt["lean_version"] = version_match.group(1) if version_match else version_result.stdout.strip()
-    if version_result.returncode != 0 or not version_match or version_match.group(1) != "4.37.1":
-        findings.append(f"expected Lean 4.37.1, got {receipt['lean_version']!r}")
+    if version_result.returncode != 0 or not version_match or version_match.group(1) != expected_version:
+        findings.append(f"expected Lean {expected_version}, got {receipt['lean_version']!r}")
 
     formal_dir = args.formal_dir.resolve()
     sources, source_errors = _discover_sources(formal_dir)
     findings.extend(source_errors)
-    order, orphans, reachability_errors = _reachable_modules(sources, FORMAL_ROOT_MODULE)
+    order, orphans, reachability_errors, ext_violations = _reachable_modules(sources, FORMAL_ROOT_MODULE)
     receipt["orphan_files"] = orphans
+    receipt["external_import_violations"] = ext_violations
     findings.extend(reachability_errors)
     source_metadata = {module: _source_metadata(path) for module, path in sources.items()}
     receipt["files_checked"] = [
@@ -390,28 +519,30 @@ def audit(args: argparse.Namespace) -> dict[str, Any]:
             for hit in receipt["forbidden_token_hits"]
         )
 
-    root_metadata = source_metadata.get(FORMAL_ROOT_MODULE, {})
-    public_theorems = root_metadata.get("public_theorems", [])
+    all_groups: set[int] = set()
+    total_markers = 0
+    all_public_theorems_src: list[str] = []
+    all_unannotated: list[str] = []
+    for module, metadata in sorted(source_metadata.items()):
+        all_groups.update(metadata.get("back_translation_groups", []))
+        total_markers += metadata.get("back_translation_markers", 0)
+        all_public_theorems_src.extend(metadata.get("public_theorems", []))
+        all_unannotated.extend(metadata.get("unannotated_public_theorems", []))
+
     receipt["back_translation_coverage"] = {
-        "covered": len(root_metadata.get("back_translation_groups", [])),
+        "covered": len(all_groups),
         "total": args.expected_backtranslations,
-        "markers": root_metadata.get("back_translation_markers", 0),
-        "annotated_theorems": len(public_theorems) - len(root_metadata.get("unannotated_public_theorems", [])),
-        "total_theorems": len(public_theorems),
+        "markers": total_markers,
+        "annotated_theorems": len(all_public_theorems_src) - len(all_unannotated),
+        "total_theorems": len(all_public_theorems_src),
     }
-    if root_metadata.get("unannotated_public_theorems"):
+    if all_unannotated:
         findings.append(
             "public theorems without a preceding NL Back-Translation marker: "
-            + ", ".join(root_metadata["unannotated_public_theorems"])
+            + ", ".join(all_unannotated)
         )
-    missing_groups = sorted(
-        set(range(1, args.expected_backtranslations + 1))
-        - set(root_metadata.get("back_translation_groups", []))
-    )
-    extra_groups = sorted(
-        set(root_metadata.get("back_translation_groups", []))
-        - set(range(1, args.expected_backtranslations + 1))
-    )
+    missing_groups = sorted(set(range(1, args.expected_backtranslations + 1)) - all_groups)
+    extra_groups = sorted(all_groups - set(range(1, args.expected_backtranslations + 1)))
     if missing_groups:
         findings.append(
             "missing NL Back-Translation group coverage: "
@@ -426,7 +557,6 @@ def audit(args: argparse.Namespace) -> dict[str, Any]:
     if not order or source_errors or reachability_errors or not version_match:
         return receipt
 
-    modules_by_path: dict[str, Path] = {}
     with tempfile.TemporaryDirectory(prefix="tryavarta-lean-audit-") as temp_root:
         build_dir = Path(temp_root) / "build"
         build_dir.mkdir()
@@ -436,6 +566,7 @@ def audit(args: argparse.Namespace) -> dict[str, Any]:
         if existing_lean_path:
             lean_paths.extend(existing_lean_path.split(os.pathsep))
         environment["LEAN_PATH"] = os.pathsep.join(lean_paths)
+        environment["TRYAVARTA_FORMAL_DIR"] = str(formal_dir)
         for module in order:
             source_path = sources[module]
             output_path = build_dir / Path(*module.split(".")).with_suffix(".olean")
@@ -449,7 +580,6 @@ def audit(args: argparse.Namespace) -> dict[str, Any]:
             if result.returncode != 0:
                 findings.append(f"Lean compilation failed for {module}: {(result.stdout + result.stderr).strip()}")
                 return receipt
-            modules_by_path[module] = output_path
         inspector_result = _run(
             lean,
             [str(INSPECTOR)],
@@ -458,20 +588,52 @@ def audit(args: argparse.Namespace) -> dict[str, Any]:
         )
         if inspector_result.returncode != 0:
             diagnostic = (inspector_result.stdout + inspector_result.stderr).strip()
-            findings.append(
-                "Lean 4.37.1 inspector failed: "
-                + diagnostic[-2000:]
-            )
+            findings.append(f"Lean {expected_version} inspector failed: {diagnostic[-2000:]}")
             return receipt
-        compiler_declarations = _parse_inspector_output(inspector_result.stdout + inspector_result.stderr)
+        compiler_declarations, compiler_modules, ast_bad = _parse_inspector_output(
+            inspector_result.stdout + inspector_result.stderr
+        )
+
+    receipt["ast_forbidden_hits"] = ast_bad
+    for hit in ast_bad:
+        findings.append(f"AST forbidden token {hit['token']} in {hit['module']}:{hit['line']}")
+
+    # Verify Lean's elaborated imports match the source allowlist
+    for mod_name, imports in sorted(compiler_modules.items()):
+        for imp in imports:
+            if imp not in sources and not _is_allowed_external_import(imp):
+                entry = {"module": mod_name, "import": imp}
+                if entry not in receipt["external_import_violations"]:
+                    receipt["external_import_violations"].append(entry)
+                findings.append(f"compiler module {mod_name} imports disallowed module {imp}")
+
+    # Exhaustive check across ALL constants emitted from audited modules
+    custom_axioms: set[str] = set()
+    for decl_name, info in sorted(compiler_declarations.items()):
+        if info["axiom_declaration"]:
+            custom_axioms.add(decl_name)
+            findings.append(f"forbidden axiom declaration in compiler environment: {decl_name}")
+        if info["has_sorry"]:
+            findings.append(f"sorry expression in compiler constant: {decl_name}")
+        disallowed = sorted(set(info["axioms"]) - ALLOWED_AXIOMS)
+        if disallowed:
+            custom_axioms.update(disallowed)
+            for ax in disallowed:
+                if ax in {"Lean.ofReduceBool", "Lean.trustCompiler"}:
+                    entry = f"{decl_name}:{ax}"
+                    if entry not in receipt["trust_escape_hatches"]:
+                        receipt["trust_escape_hatches"].append(entry)
 
     declaration_graph = {
         name: info["dependencies"] for name, info in compiler_declarations.items()
     }
     theorem_records: dict[str, list[str]] = {}
-    custom_axioms: set[str] = set()
     source_theorem_names: set[str] = set()
-    source_declaration_records: dict[str, dict[str, Any]] = {}
+    compiler_public_theorems = sorted(
+        name for name, info in compiler_declarations.items() if info["public_theorem"]
+    )
+    receipt["public_theorem_count"] = len(compiler_public_theorems)
+
     for module, metadata in source_metadata.items():
         for source_decl in metadata["declarations"]:
             candidates = _compiler_name_candidates(compiler_declarations, source_decl)
@@ -484,15 +646,9 @@ def audit(args: argparse.Namespace) -> dict[str, Any]:
                 findings.append(f"source declaration {source_decl['name']} maps to multiple compiler declarations")
             for compiler_name in candidates:
                 info = compiler_declarations[compiler_name]
-                source_declaration_records[compiler_name] = {
-                    "kind": source_decl["kind"],
-                    "axioms": info["axioms"],
-                }
                 if source_decl["kind"] in {"theorem", "lemma"}:
                     theorem_records[compiler_name] = info["axioms"]
                     source_theorem_names.add(compiler_name)
-                    if info["axiom_declaration"]:
-                        custom_axioms.add(compiler_name)
                 if source_decl["kind"] == "axiom" or info["axiom_declaration"]:
                     custom_axioms.add(compiler_name)
 
@@ -508,21 +664,7 @@ def audit(args: argparse.Namespace) -> dict[str, Any]:
         disallowed = sorted(set(axioms) - ALLOWED_AXIOMS)
         if disallowed:
             findings.append(f"{theorem} depends on disallowed axioms: {', '.join(disallowed)}")
-            if "Lean.ofReduceBool" in disallowed or "Lean.trustCompiler" in disallowed:
-                receipt["trust_escape_hatches"].extend(
-                    f"{theorem}:{axiom}" for axiom in disallowed
-                    if axiom in {"Lean.ofReduceBool", "Lean.trustCompiler"}
-                )
         custom_axioms.update(axiom for axiom in axioms if axiom not in ALLOWED_AXIOMS)
-    for declaration, info in source_declaration_records.items():
-        disallowed = sorted(set(info["axioms"]) - ALLOWED_AXIOMS)
-        if disallowed and declaration not in theorem_records:
-            findings.append(f"{declaration} depends on disallowed axioms: {', '.join(disallowed)}")
-            receipt["trust_escape_hatches"].extend(
-                f"{declaration}:{axiom}"
-                for axiom in disallowed
-                if axiom in {"Lean.ofReduceBool", "Lean.trustCompiler"}
-            )
     receipt["custom_axioms"] = sorted(custom_axioms)
     if receipt["custom_axioms"]:
         findings.append("custom or forbidden axioms found: " + ", ".join(receipt["custom_axioms"]))
@@ -532,6 +674,26 @@ def audit(args: argparse.Namespace) -> dict[str, Any]:
         findings.append(
             f"expected at least {args.min_axiom_free} axiom-free theorems, found {receipt['axiom_free_count']}"
         )
+
+    if args.require_print_axioms_parity:
+        printed = set()
+        duplicates: list[str] = []
+        for metadata in source_metadata.values():
+            for name in metadata.get("print_axioms", []):
+                if name in printed:
+                    duplicates.append(name)
+                printed.add(name)
+        public_set = set(compiler_public_theorems)
+        missing_pa = sorted(public_set - printed)
+        extra_pa = sorted(printed - public_set)
+        receipt["print_axioms_missing"] = missing_pa
+        receipt["print_axioms_extra"] = extra_pa
+        if duplicates:
+            findings.append("duplicate #print axioms entries: " + ", ".join(sorted(set(duplicates))))
+        if missing_pa:
+            findings.append("public theorems missing #print axioms: " + ", ".join(missing_pa))
+        if extra_pa:
+            findings.append("#print axioms entries not matching public theorems: " + ", ".join(extra_pa))
 
     independence_violations: list[dict[str, str]] = []
     for theorem, axioms in theorem_records.items():
@@ -570,14 +732,19 @@ def audit(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Audit Lean 4.37.1 formal sources and compiler environment.")
+    parser = argparse.ArgumentParser(description="Audit Lean 4 formal sources and compiler environment.")
     parser.add_argument("--strict", action="store_true", help="Require fail-closed verification.")
     parser.add_argument("--formal-dir", type=Path, default=REPO_ROOT / "specs/formal")
-    parser.add_argument("--min-theorems", type=int, default=25)
-    parser.add_argument("--min-axiom-free", type=int, default=2)
-    parser.add_argument("--expected-backtranslations", type=int, default=14)
+    parser.add_argument("--min-theorems", type=int, default=39)
+    parser.add_argument("--min-axiom-free", type=int, default=6)
+    parser.add_argument("--expected-backtranslations", type=int, default=17)
     parser.add_argument("--isolation-rules", type=Path, default=None)
     parser.add_argument("--isolation-rule", action="append", default=[], metavar="DECL=FORBIDDEN")
+    parser.add_argument(
+        "--require-print-axioms-parity",
+        action="store_true",
+        help="Require exact set equality between elaborated public theorems and #print axioms.",
+    )
     parser.add_argument("--json-out", type=Path, default=None)
     args = parser.parse_args(argv)
     if args.min_theorems < 0 or args.min_axiom_free < 0 or args.expected_backtranslations < 0:
