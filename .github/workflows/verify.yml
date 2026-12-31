@@ -36,6 +36,15 @@ jobs:
             | tar --zstd -xf - -C "$HOME/.local/lean"
           echo "$HOME/.local/lean/lean-4.37.1-linux/bin" >> "$GITHUB_PATH"
 
+      - name: Check Lean 4.37.1 formal policy proofs
+        run: lean specs/formal/TryavartaPolicy.lean
+
+      - name: Run strict Lean 4.37.1 formal audit
+        run: python3 scripts/audit_lean_formal.py --strict
+
+      - name: Test Lean formal audit negative controls
+        run: python3 tests/test_lean_audit.py
+
       - name: Run shared repository verifier
         run: python scripts/verify_repo.py --require-jsonschema
 
