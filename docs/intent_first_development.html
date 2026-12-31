@@ -1066,6 +1066,34 @@
           <p style="margin-bottom: 0;">Intent-First Development answers this <strong>preventively</strong> by locking down <code>REQ-*</code>, <code>ADR-*</code>, and protected acceptance criteria before code edits—while keeping mutable tests separate from protected oracles (<em>&ldquo;Letting it change the acceptance criteria it must satisfy gives it two ways to resolve a failure. Only one involves fixing the software.&rdquo;</em>) and recording optional <code>capa.rca.earliest_catch_point</code> (<code>elicitation</code> &rarr; <code>production</code>) during retrospective CAPA.</p>
         </div>
 
+        <div class="card" style="margin-bottom: 1.25rem; border-left: 4px solid var(--teal);" data-testid="enterprise-right-sizing">
+          <span class="card-meta meta-teal">Enterprise Right-Sizing &bull; Adopting Agent Decision Guide &bull; <code>ADR-0029</code></span>
+          <h3>Two Pre-Build Questions Before Any Agent Writes Code (Skip Formal Overkill)</h3>
+          <p style="margin-bottom: 0.65rem;">Uniform Lean 4 proofs are <strong>too much</strong> for 90% of enterprise teams. Keep formal proofs strictly inside <strong>C1&ndash;C2 policy cores and the verification control plane</strong>; everywhere else, ask two lightweight Intent-First questions up front:</p>
+          <ol style="margin: 0 0 0.75rem 1.2rem; line-height: 1.55;">
+            <li><strong>State outside Git:</strong> <em>&ldquo;What state needed to reproduce or roll back this change lives outside Git?&rdquo;</em> Label it <code>0</code> (Git-only), <code>1+</code> (explicit tenant toggle, env var, manual flag, platform rollup), or <code>&infin;</code> (tribal knowledge &mdash; capture or escalate first).</li>
+            <li><strong>Pinned boundary vs. free internals:</strong> <em>&ldquo;Which boundary labels are pinned externally vs. free to rename or refactor?&rdquo;</em> Pin API schemas, webhook keys, error codes, idempotency keys, and CLI exit codes; leave internal helpers and vendor-internal IDs/DOM free to evolve.</li>
+          </ol>
+          <div class="table-wrap" style="margin-bottom: 0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Project Reality</th>
+                  <th>Intent-First Pre-Build Rule</th>
+                  <th>Keep Formal Proofs?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Greenfield</strong></td><td>Pin external boundaries early; add clean-checkout determinism once in CI</td><td>Optional (C1/C2 only)</td></tr>
+                <tr><td><strong>Brownfield</strong></td><td>Inventory state outside Git; pin external seams, leave ugly internals free</td><td>Optional (seam-by-seam)</td></tr>
+                <tr><td><strong>SaaS Customizations</strong></td><td>Mandatory <code>0</code>/<code>1+</code>/<code>&infin;</code> budget; pin business outcomes, never vendor-internal IDs/DOM</td><td><strong>Skip</strong></td></tr>
+                <tr><td><strong>Cross-System Integrations</strong></td><td>Pinned boundary split + out-of-band webhook/key/flag inventory + multi-step sequence contract</td><td>Optional (C1/C2 edge)</td></tr>
+                <tr><td><strong>C1&ndash;C2 Policy Core / Control Plane</strong></td><td>EARS + MADR + protected oracles + <code>earliest_catch_point</code></td><td><strong>Yes</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
