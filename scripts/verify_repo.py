@@ -93,6 +93,7 @@ REQUIRED_FILES = (
     "handoff/active.jsonl",
     "scripts/handoff.py",
     "tests/exp_m_handoff_contract.py",
+    "tests/exp_n_nesyops_contracts.py",
 )
 
 
@@ -540,7 +541,7 @@ def verify(require_jsonschema: bool = False, check_remote_tags: bool = False) ->
         "Missing GitHub Discussions CTA in docs/enterprise_verification_engineering.html"
     )
     oq_discuss_count = html.count('class="oq-discuss-link"')
-    assert oq_discuss_count == 8, f"Expected 8 Open Question discussion links, found {oq_discuss_count}"
+    assert oq_discuss_count == 9, f"Expected 9 Open Question discussion links, found {oq_discuss_count}"
     print(f"OK HTML explainer checks ({svg_open} SVGs, {len(used_node_ids)} data-nodes, {len(copy_targets)} copy targets, {oq_discuss_count} OQ discussion links)")
 
     dash_html = (REPO_ROOT / "docs/dashboard.html").read_text(encoding="utf-8")

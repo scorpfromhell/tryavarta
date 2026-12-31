@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
             assert not page.locator("#appendix-a details").first.evaluate("(el) => el.open")
             assert not page.locator("#appendix-b details").first.evaluate("(el) => el.open")
             all_questions = page.locator(".oq-card:not(.is-hidden)")
-            assert all_questions.count() == 8, f"Full Reference view should show all questions, found {all_questions.count()}"
+            assert all_questions.count() == 9, f"Full Reference view should show all questions, found {all_questions.count()}"
             broken_anchors = page.evaluate(
                 "() => Array.from(document.querySelectorAll('a[href^=\"#\"]'))"
                 ".map((link) => link.getAttribute('href').slice(1))"
@@ -159,6 +159,14 @@ def main(argv: list[str] | None = None) -> int:
             for topic in (
                 "polycog/cognition",
                 "2612.15388",
+                "NeSyOps",
+                "RAIL Principles",
+                "AWS ARc",
+                "VeriGuard",
+                "Verma et al.",
+                "NIST AI RMF",
+                "EU AI Act",
+                "DO-178C",
                 "SpaghettiCodeBench",
                 "HumanLean",
                 "Harness²",
@@ -172,6 +180,7 @@ def main(argv: list[str] | None = None) -> int:
                 "agent-trace",
                 "Apache Maka",
                 "PDD Kit",
+                "NeMo Guardrails",
             ):
                 assert topic.lower() in radar_text.lower(), f"Radar missing required topic {topic!r}"
             for category in ("research", "standards", "tooling"):
@@ -196,7 +205,7 @@ def main(argv: list[str] | None = None) -> int:
                 "Top-nav Critique RFD link missing on explainer"
             )
             oq_links = page.locator("a.oq-discuss-link")
-            assert oq_links.count() == 8, f"Expected 8 Open Question discussion links, found {oq_links.count()}"
+            assert oq_links.count() == 9, f"Expected 9 Open Question discussion links, found {oq_links.count()}"
             for idx in range(oq_links.count()):
                 href = oq_links.nth(idx).get_attribute("href") or ""
                 assert "github.com/scorpfromhell/tryavarta/discussions/new" in href, (

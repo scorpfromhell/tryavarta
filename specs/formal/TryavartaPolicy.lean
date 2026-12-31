@@ -13,6 +13,12 @@
   9. Acyclic CompoundOperator in_o allow-list isolation (REQ-039)
   10. Constrained language transduction soundness and low-confidence abstention (REQ-038)
   11. General invariant-barrier unsolvability and promotion unsolvability without verified VoE (REQ-040)
+  12. Commit-bound risk-tiered green lane invariants (ADR-0023 / REQ-044)
+  13. Resource-hierarchy deadlock freedom for 3-agent ring lock acquisition (ADR-0025 / REQ-049)
+  14. Policy contradiction (Impossible) triad distinguishing rule-base conflicts from agent errors (ADR-0025 / REQ-050)
+
+  Every theorem group includes a plain `NL Back-Translation:` comment (ADR-0025 / REQ-051)
+  so human reviewers can audit semantic fidelity against SRS/REQ prose (NeSyOps Stage 4).
 -/
 
 namespace TryavartaPolicy
@@ -101,6 +107,7 @@ def stepUgt (s : UgtState) (ev : UgtEvent) : UgtState :=
 def applyEvents (s : UgtState) (evs : List UgtEvent) : UgtState :=
   evs.foldl stepUgt s
 
+-- NL Back-Translation (1-2): Across any sequence of UGT lifecycle events, promoted status always requires verified VoE, evidence, attestation, and honestAbsence=false; reopening always resets to shadowTrial with honestAbsence=true.
 theorem stepUgt_preserves_invariant (s : UgtState) (ev : UgtEvent)
     (h : ValidUgtInvariant s) : ValidUgtInvariant (stepUgt s ev) := by
   rcases h with ⟨hAbsT, hAbsF, hProm⟩
@@ -168,6 +175,7 @@ theorem reopen_restores_honest_absence (s : UgtState) :
   simp [stepUgt]
 
 -- 2. DRE Signal-Source Isolation Over Arbitrary UGT Record Lists
+-- NL Back-Translation (3): Non-defect signal_source entries never increment defectCount or prodEscapeCount denominators.
 structure UgtMetricEntry where
   signal : SignalSource
   detectedAtProd : Bool
@@ -189,6 +197,7 @@ theorem non_defect_preserves_dre_counts (rs : List UgtMetricEntry) (r : UgtMetri
   simp [defectCount, prodEscapeCount, hnon]
 
 -- 3. PAC-2026 Non-Compensating Gate Algebra Across Arbitrary Check Lists
+-- NL Back-Translation (4-5): Any fail blocks the gate (never compensated by passes), cannotVerify blocks passing when no fail exists, and the complete gate spec determines a unique verdict.
 inductive CheckOutcome where
   | pass
   | fail
@@ -241,7 +250,8 @@ theorem gate_verdict_unique (checks : List CheckOutcome) (v1 v2 : GateVerdict)
     · rw [h1.2.1 ⟨hf, hcv⟩, h2.2.1 ⟨hf, hcv⟩]
     · rw [h1.2.2 ⟨hf, hcv⟩, h2.2.2 ⟨hf, hcv⟩]
 
--- 4. Fowler 1/3 Counterexample: Deleting the cannotVerify rule admits two distinct behaviors!
+-- 4. Fowler 1/3 Counterexample:
+-- NL Back-Translation (6): Removing the cannotVerify rule lets the same input satisfy two contradictory verdicts (gatePass and gateUnverifiable). Deleting the cannotVerify rule admits two distinct behaviors!
 def WeakGateSpec (checks : List CheckOutcome) (v : GateVerdict) : Prop :=
   (.fail ∈ checks -> v = .gateBlocked) /\
   (.fail ∉ checks /\ .cannotVerify ∉ checks -> v = .gatePass)
@@ -256,7 +266,8 @@ theorem incomplete_spec_admits_divergent_behaviors :
 
 -- 5. Cognition (arXiv:2612.15388) Invariants (ADR-0021 / REQ-037..040)
 
--- 5a. Snapshot Delta Round-Trip & Disjointness: σ' = (σ \ F-) ∪ F+
+-- 5a. Snapshot Delta Round-Trip & Disjointness:
+-- NL Back-Translation (7): Retracted (F-) and added (F+) snapshot deltas are disjoint, preserve identity on no-op, and reconstruct the target fact set exactly. σ' = (σ \ F-) ∪ F+
 abbrev FactSet (α : Type) := α -> Prop
 
 def applyDelta {α : Type} (s fMinus fPlus : FactSet α) : FactSet α :=
@@ -293,6 +304,7 @@ theorem snapshot_delta_identity {α : Type} (s : FactSet α) :
   simp [applyDelta]
 
 -- 5b. KADP Selection Soundness, P = ∅ Uncovered Exception, and Tie-Freedom
+-- NL Back-Translation (8): Empty candidate lists return uncovered; a single winner achieves the global minimum score; ties report at least two competing operators.
 inductive KadpOutcome where
   | uncovered
   | policyTie (ops : List Nat)
@@ -386,6 +398,7 @@ theorem kadp_tie_has_at_least_two (op0 r0 : Nat) (rest : List (Nat × Nat)) (ops
     simp
 
 -- 5c. Acyclic CompoundOperator in_o Allow-List Isolation
+-- NL Back-Translation (9): Filtered child inputs contain only keys present in the parent state, in the allow-list, and absent from the forbidden list.
 def projectInputs {α : Type} [DecidableEq α]
     (allowed forbidden parentKeys : List α) : List α :=
   parentKeys.filter (fun k => decide (k ∈ allowed /\ k ∉ forbidden))
@@ -399,6 +412,7 @@ theorem compound_input_no_forbidden_leak {α : Type} [DecidableEq α]
   exact ⟨hk.2.1, hk.2.2, hk.1⟩
 
 -- 5d. Constrained Language Transduction Soundness & Low-Confidence Abstention (⊥)
+-- NL Back-Translation (10): Accepted transduction outputs always belong to the allowed enum, and confidence below threshold always abstains (none).
 def interpretOption {α : Type} [DecidableEq α]
     (allowed : List α) (candidate : Option α) : Option α :=
   match candidate with
@@ -430,6 +444,7 @@ theorem transduce_low_conf_abstains {α : Type}
   simp [thresholdAccept, hnot]
 
 -- 5e. Unsolvability Soundness (General Invariant Barrier & Promotion Without Verified VoE)
+-- NL Back-Translation (11): If an invariant holds initially, is preserved by every step, and excludes the goal, the goal is unreachable; without verified VoE, promoted status is unreachable.
 inductive Reachable {S : Type} (step : S -> S -> Prop) : S -> S -> Prop where
   | refl (s : S) : Reachable step s s
   | tail {s1 s2 s3 : S} : Reachable step s1 s2 -> step s2 s3 -> Reachable step s1 s3
@@ -505,6 +520,7 @@ theorem promotion_unsolvable_without_verified_voe (evs : List UgtEvent)
   when a protected path is touched, honest absence is true, a waiver is active,
   gates are not all pass, or the revert-rate quality guardrail has tripped.
 -/
+-- NL Back-Translation (12): Low-risk green-lane auto-approval returns false unless tier is c4LowRisk, verifiedSha matches targetSha, no protected path is touched, honestAbsence and waivers are false, all gates pass, and the revert guardrail has not tripped.
 inductive RiskTier where
   | c4LowRisk
   | c3Standard
@@ -570,6 +586,49 @@ theorem green_lane_only_c4_low_risk (ctx : GreenLaneContext)
   | c2Regulated => simp [htier]
   | c1Critical => simp [htier]
 
+
+/-
+  13. Resource-hierarchy deadlock freedom for 3-agent ring lock acquisition (ADR-0025 / REQ-049)
+  NL Back-Translation (13): When every agent acquires distinct locks in strictly ascending ID order
+  (smaller ID before larger ID), no 3-agent circular wait (a < b < c < a) can exist.
+-/
+theorem canonical_order_strictly_increasing (r1 r2 : Nat) (hne : r1 ≠ r2) :
+    min r1 r2 < max r1 r2 := by
+  omega
+
+theorem ring_hierarchy_no_3_cycle (a b c : Nat)
+    (hab : a < b) (hbc : b < c) (hca : c < a) : False := by
+  omega
+
+/-
+  14. Policy contradiction (Impossible) triad (ADR-0025 / REQ-050; AWS ARc / NeSyOps Stage 5)
+  NL Back-Translation (14): When applicable rules both allow and deny the same action,
+  the checker returns impossibleContradiction regardless of the agent's proposal (never agentError),
+  and agentError can occur only when the applicable rules are sound and unambiguous.
+-/
+inductive PolicyFinding where
+  | entailed
+  | uncovered
+  | impossibleContradiction
+  | agentError
+  deriving DecidableEq, Repr
+
+def evalPolicyClaim (hasAllow hasDeny proposedAllow : Bool) : PolicyFinding :=
+  if hasAllow && hasDeny then .impossibleContradiction
+  else if !hasAllow && !hasDeny then .uncovered
+  else if hasAllow == proposedAllow then .entailed
+  else .agentError
+
+theorem contradiction_not_agent_error (proposed : Bool) :
+    evalPolicyClaim true true proposed = .impossibleContradiction /\
+    evalPolicyClaim true true proposed ≠ .agentError := by
+  cases proposed <;> simp [evalPolicyClaim]
+
+theorem agent_error_requires_sound_policy (hasAllow hasDeny proposed : Bool)
+    (h : evalPolicyClaim hasAllow hasDeny proposed = .agentError) :
+    (hasAllow = true /\ hasDeny = false) \/ (hasAllow = false /\ hasDeny = true) := by
+  cases hasAllow <;> cases hasDeny <;> cases proposed <;> simp [evalPolicyClaim] at h ⊢
+
 -- Differential evaluation helper for Python Experiment C
 #eval [
   evalGate [.pass, .pass],
@@ -604,5 +663,16 @@ theorem green_lane_only_c4_low_risk (ctx : GreenLaneContext)
 #print axioms green_lane_blocks_honest_absence_or_waiver
 #print axioms green_lane_fails_closed_on_guardrail
 #print axioms green_lane_only_c4_low_risk
+#print axioms canonical_order_strictly_increasing
+#print axioms ring_hierarchy_no_3_cycle
+#print axioms contradiction_not_agent_error
+#print axioms agent_error_requires_sound_policy
+
+#eval [
+  reprStr (evalPolicyClaim true true true),
+  reprStr (evalPolicyClaim false false true),
+  reprStr (evalPolicyClaim false true true),
+  reprStr (evalPolicyClaim true false true)
+]
 
 end TryavartaPolicy

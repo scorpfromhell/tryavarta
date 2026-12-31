@@ -169,6 +169,17 @@
                 "process_governance"
               ],
               "description": "Optional root-cause layer isolating probabilistic transduction errors from World Graph linking, symbolic rules, or oracles (cognition arXiv:2612.15388 §4.1)."
+            },
+            "policy_finding": {
+              "type": "string",
+              "enum": [
+                "sound",
+                "uncovered",
+                "ambiguous_tie",
+                "impossible_contradiction",
+                "agent_error"
+              ],
+              "description": "Optional orthogonal formal verdict distinguishing contradictory/uncovered/ambiguous policy rules from agent claim errors (NeSyOps / AWS ARc; ADR-0025 / REQ-050)."
             }
           }
         },
@@ -290,6 +301,17 @@
                   "process_governance"
                 ],
                 "description": "Optional root-cause layer isolating probabilistic transduction errors from World Graph linking, symbolic rules, or oracles."
+              },
+              "policy_finding": {
+                "type": "string",
+                "enum": [
+                  "sound",
+                  "uncovered",
+                  "ambiguous_tie",
+                  "impossible_contradiction",
+                  "agent_error"
+                ],
+                "description": "Optional orthogonal formal verdict distinguishing contradictory/uncovered/ambiguous policy rules from agent claim errors (ADR-0025 / REQ-050)."
               }
             }
           },
