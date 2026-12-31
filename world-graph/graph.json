@@ -730,8 +730,8 @@
       "label": "adrs/ADR-0028-harness-conjugacy-audit-hardening-and-invariants.md",
       "path": "adrs/ADR-0028-harness-conjugacy-audit-hardening-and-invariants.md",
       "sha256": "9f80b7e99567482f34c9d40c78017b63fab4f72261510196c31b8c342c49eaee",
-      "valid_from": "2026-12-22T13:26:29Z",
-      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f",
+      "valid_from": "2026-12-31T19:37:44Z"
     },
     {
       "id": "artifact:adrs/adr-template.md",
@@ -955,15 +955,15 @@
       "label": "lean-toolchain",
       "path": "lean-toolchain",
       "sha256": "8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f",
+      "valid_from": "2026-12-31T19:37:44Z"
     },
     {
       "id": "artifact:metrics/agent-runs.jsonl",
       "type": "artifact",
       "label": "metrics/agent-runs.jsonl",
       "path": "metrics/agent-runs.jsonl",
-      "sha256": "9697c7d2bf2b534748e3c35861db53060fd775211357076a2a6b9b930e28d319",
+      "sha256": "3c791c51a1c238da743416f9a085b07d7bc5a5569de74c56e1d10442f5c71559",
       "valid_from_commit": "cafd37a8073cf7e1b47d5a67774d868da4fa650f2bb4cf5c5f986b48141771f1",
       "valid_from": "2026-12-22T19:20:34Z"
     },
@@ -972,7 +972,7 @@
       "type": "artifact",
       "label": "metrics/change-events.jsonl",
       "path": "metrics/change-events.jsonl",
-      "sha256": "27fcff1cb1fdfe8d2bab683aa7aed4835bc75367f8b15184adba0d0091f84ae1",
+      "sha256": "e1cd98d499a2277073f5f240fef20164439cb00daf89e25fed92086bc7a28ea0",
       "valid_from_commit": "2f1b402b396edd570c18a336d9cfef37231ca8ecffba8fab219fe9c20dc940fc",
       "valid_from": "2026-12-22T19:01:34Z"
     },
@@ -1171,8 +1171,8 @@
       "label": "specs/formal/isolation-rules.json",
       "path": "specs/formal/isolation-rules.json",
       "sha256": "44e453c5cf2b78b92368a4cb51636d00300fd25d10931aa03849afeba25f7f57",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f",
+      "valid_from": "2026-12-31T19:37:44Z"
     },
     {
       "id": "artifact:specs/hld/HLD-tryavarta.md",
@@ -1377,9 +1377,9 @@
       "type": "artifact",
       "label": "tests/exp_p_harness_conjugacy.py",
       "path": "tests/exp_p_harness_conjugacy.py",
-      "sha256": "c117182acc34953a8d4131194a4bd677e471d7d57070e7813e78521ed1172117",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "sha256": "912a2855268f13c1b439895aec1d98555c4b39308d5b6a80743c6a3eae055cdf",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f",
+      "valid_from": "2026-12-31T19:37:44Z"
     },
     {
       "id": "artifact:tests/test_capture_transcript_spool.py",
@@ -1413,7 +1413,7 @@
       "type": "artifact",
       "label": "transcripts/index.jsonl",
       "path": "transcripts/index.jsonl",
-      "sha256": "de97df123e8fa706d113b6b5c4cc06863881fd2f6612dea6b5e655c5319c8216",
+      "sha256": "aa57835f9500e24d272df56d3b073b1ef98d60b8df74d0fd97d59782a5870a25",
       "valid_from_commit": "ef333012c1b22e859edd5b8da0f0e8c30f3eef4b648c9b028d2fd4dab6637c78",
       "valid_from": "2026-12-22T14:36:13Z"
     },
@@ -1575,16 +1575,16 @@
       "type": "artifact",
       "label": "transcripts/sessions/TRN-2026-12-31-004.jsonl",
       "path": "transcripts/sessions/TRN-2026-12-31-004.jsonl",
-      "sha256": "af5f5b89ddc89c092a3f91e3cbb06eb98b7ebe9a48e02471342c2b35b0ed2cba",
-      "valid_from": "2026-12-22T13:26:29Z",
-      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+      "sha256": "c4ad07fc18b731ce379e86c094da40432ce650ee3b0472123031362f8cc47a92",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f",
+      "valid_from": "2026-12-31T19:37:44Z"
     },
     {
       "id": "artifact:ugt/ledger.jsonl",
       "type": "artifact",
       "label": "ugt/ledger.jsonl",
       "path": "ugt/ledger.jsonl",
-      "sha256": "89c1c2b905adb67031c1645da34b4c073c05061364e61f0bef405b2bc2cb0504",
+      "sha256": "8dc196ebfe0acbc215c75222f2896607ad6a4c070896d848ae195c8914274126",
       "valid_from_commit": "92e6b2aedd754d97f26f630e89c7c684e9a0767f5b63a917688ae1ecede7fc80",
       "valid_from": "2026-12-22T14:02:52Z"
     },
@@ -3331,9 +3331,9 @@
       "label": "TRN-2026-12-31-004 (antigravity:antigravity-remote-devbox)",
       "path": "transcripts/sessions/TRN-2026-12-31-004.jsonl",
       "status": "completed",
-      "sha256": "af5f5b89ddc89c092a3f91e3cbb06eb98b7ebe9a48e02471342c2b35b0ed2cba",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "sha256": "c4ad07fc18b731ce379e86c094da40432ce650ee3b0472123031362f8cc47a92",
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "id": "ugt:UGT-TRV-001",
@@ -7575,8 +7575,8 @@
       "from": "adr:ADR-0028",
       "rel": "documented_in",
       "to": "artifact:adrs/ADR-0028-harness-conjugacy-audit-hardening-and-invariants.md",
-      "valid_from": "2026-12-22T13:26:29Z",
-      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "adr:ADR-0028",
@@ -7603,8 +7603,8 @@
       "from": "adr:ADR-0028",
       "rel": "governs",
       "to": "artifact:lean-toolchain",
-      "valid_from": "2026-12-22T13:26:29Z",
-      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "adr:ADR-0028",
@@ -7645,8 +7645,8 @@
       "from": "adr:ADR-0028",
       "rel": "governs",
       "to": "artifact:specs/formal/isolation-rules.json",
-      "valid_from": "2026-12-22T13:26:29Z",
-      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "adr:ADR-0028",
@@ -7694,8 +7694,8 @@
       "from": "adr:ADR-0028",
       "rel": "governs",
       "to": "artifact:tests/exp_p_harness_conjugacy.py",
-      "valid_from": "2026-12-22T13:26:29Z",
-      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "adr:ADR-0028",
@@ -7715,8 +7715,8 @@
       "from": "adr:ADR-0028",
       "rel": "governs",
       "to": "artifact:transcripts/sessions/TRN-2026-12-31-004.jsonl",
-      "valid_from": "2026-12-22T13:26:29Z",
-      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "adr:ADR-0028",
@@ -12430,8 +12430,8 @@
       "from": "req:REQ-055",
       "rel": "implemented_by",
       "to": "artifact:specs/formal/isolation-rules.json",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "req:REQ-055",
@@ -12490,8 +12490,8 @@
       "from": "req:REQ-056",
       "rel": "implemented_by",
       "to": "artifact:tests/exp_p_harness_conjugacy.py",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "req:REQ-056",
@@ -12525,8 +12525,8 @@
       "from": "req:REQ-057",
       "rel": "implemented_by",
       "to": "artifact:lean-toolchain",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "req:REQ-057",
@@ -12546,8 +12546,8 @@
       "from": "req:REQ-057",
       "rel": "implemented_by",
       "to": "artifact:tests/exp_p_harness_conjugacy.py",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "req:REQ-057",
@@ -12595,15 +12595,15 @@
       "from": "req:REQ-058",
       "rel": "implemented_by",
       "to": "artifact:specs/formal/isolation-rules.json",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "req:REQ-058",
       "rel": "implemented_by",
       "to": "artifact:tests/exp_p_harness_conjugacy.py",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "req:REQ-058",
@@ -13891,71 +13891,71 @@
       "from": "transcript:TRN-2026-12-31-004",
       "rel": "decided",
       "to": "adr:ADR-0028",
-      "valid_from": "2026-12-22T13:26:29Z",
-      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "transcript:TRN-2026-12-31-004",
       "rel": "decided",
       "to": "req:REQ-055",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "transcript:TRN-2026-12-31-004",
       "rel": "decided",
       "to": "req:REQ-056",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "transcript:TRN-2026-12-31-004",
       "rel": "decided",
       "to": "req:REQ-057",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "transcript:TRN-2026-12-31-004",
       "rel": "decided",
       "to": "req:REQ-058",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "transcript:TRN-2026-12-31-004",
       "rel": "documented_in",
       "to": "artifact:transcripts/sessions/TRN-2026-12-31-004.jsonl",
-      "valid_from": "2026-12-22T13:26:29Z",
-      "valid_from_commit": "86a8697b274ee46674b5fe40237efa627dbef3e1abd798ff6610373b2df07e9a"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "transcript:TRN-2026-12-31-004",
       "rel": "recorded_gap",
       "to": "ugt:UGT-TRV-036",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "transcript:TRN-2026-12-31-004",
       "rel": "recorded_gap",
       "to": "ugt:UGT-TRV-038",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "transcript:TRN-2026-12-31-004",
       "rel": "recorded_gap",
       "to": "ugt:UGT-TRV-039",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "transcript:TRN-2026-12-31-004",
       "rel": "recorded_gap",
       "to": "ugt:UGT-TRV-040",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "ugt:UGT-TRV-001",
@@ -16215,8 +16215,8 @@
       "from": "ugt:UGT-TRV-036",
       "rel": "hardened_artifact",
       "to": "artifact:specs/formal/isolation-rules.json",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "ugt:UGT-TRV-036",
@@ -16229,8 +16229,8 @@
       "from": "ugt:UGT-TRV-036",
       "rel": "hardened_artifact",
       "to": "artifact:tests/exp_p_harness_conjugacy.py",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "ugt:UGT-TRV-036",
@@ -16283,8 +16283,8 @@
       "from": "ugt:UGT-TRV-038",
       "rel": "hardened_artifact",
       "to": "artifact:tests/exp_p_harness_conjugacy.py",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "ugt:UGT-TRV-039",
@@ -16297,8 +16297,8 @@
       "from": "ugt:UGT-TRV-039",
       "rel": "hardened_artifact",
       "to": "artifact:lean-toolchain",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "ugt:UGT-TRV-039",
@@ -16318,8 +16318,8 @@
       "from": "ugt:UGT-TRV-039",
       "rel": "hardened_artifact",
       "to": "artifact:tests/exp_p_harness_conjugacy.py",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "ugt:UGT-TRV-040",
@@ -16346,15 +16346,15 @@
       "from": "ugt:UGT-TRV-040",
       "rel": "hardened_artifact",
       "to": "artifact:specs/formal/isolation-rules.json",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     },
     {
       "from": "ugt:UGT-TRV-040",
       "rel": "hardened_artifact",
       "to": "artifact:tests/exp_p_harness_conjugacy.py",
-      "valid_from": "2026-12-22T13:11:14Z",
-      "valid_from_commit": "3170d31bfbd45fefed4417a413d073bdae9b777ad7bf7141f24dfd7d47087743"
+      "valid_from": "2026-12-31T19:37:44Z",
+      "valid_from_commit": "57b6fe79a96a1a91992e8e72e5d9c9749a5b0a76fd47ed86007e6b56e6fa2d3f"
     }
   ],
   "summary": {

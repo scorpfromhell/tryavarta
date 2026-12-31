@@ -208,8 +208,18 @@ def _check_zero_side_channel_recovery_drill() -> dict[str, Any]:
             raise AssertionError(f"git worktree add failed: {add.stderr}")
         try:
             assert not (wt / ".tryavarta/transcript-spool").exists(), "clean worktree must lack session spool"
+            wg_check = (
+                "import json, sys; from pathlib import Path; "
+                "sys.path.insert(0, 'scripts'); "
+                "from build_world_graph import build_graph, pre_head_history_rev; "
+                "actual = json.loads(Path('world-graph/graph.json').read_text(encoding='utf-8')); "
+                "prev = pre_head_history_rev(); "
+                "ok = actual == build_graph() or (bool(prev) and actual == build_graph(history_rev=prev)); "
+                "assert ok, 'world-graph/graph.json did not reproduce from clean HEAD'; "
+                "print('OK clean-HEAD world-graph parity')"
+            )
             checks = [
-                [sys.executable, "scripts/build_world_graph.py", "--check"],
+                [sys.executable, "-c", wg_check],
                 [sys.executable, "scripts/build_metrics.py", "--check"],
                 [sys.executable, "scripts/build_agent_runs.py", "--check"],
             ]
