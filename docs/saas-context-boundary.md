@@ -6,7 +6,7 @@ When teams compare **Tryāvarta** to commercial outer-loop platforms (such as [X
 
 > *"Are you going to index Slack, Jira, Zendesk, Confluence, Notion, and Google Drive into a shared Company Brain?"*
 
-**No — by design.** Building and operating 100+ SaaS connectors, permission-mirroring engines, hybrid vector/graph RAG indices, and multi-tenant SOC 2 storage turns a portable verification protocol into a heavyweight commercial SaaS product. More importantly, **mutable SaaS chatter conflicts with deterministic verification**.
+**No — by design.** Building and operating 100+ SaaS connectors, permission-mirroring engines, hybrid vector/graph RAG indices, and multi-tenant SOC 2 storage turns a portable verification protocol into a heavyweight commercial SaaS product. More importantly, **mutable SaaS chatter conflicts with deterministic verification**—echoing the neurosymbolic world-model distinction noted by Lamb (2026, *AI Magazine*, `doi:10.1002/aaai.70127`): purely neural/latent world models (such as autoregressive planners or JEPA/`AdaJEPA`) remain opaque under small perturbations, whereas relational, typed, logic-based representations can be checked deterministically against formal rules *before* an action executes.
 
 ---
 

@@ -578,7 +578,7 @@
           {
             score: 3,
             label: "Property/fuzz/mutation or formal invariants catch weakened assertions automatically.",
-            evidence: "Evidence: Mutation survivors = 0, differential fuzzing, or Lean/TLA+/Verus proofs."
+            evidence: "Evidence: Mutation survivors = 0, differential fuzzing, or Lean/TLA+/Verus proofs (incl. deadlock-freedom & NL back-translation)."
           }
         ],
         sliceTitle: "Swap E2E sprawl for additive contract & boundary checks",
@@ -622,7 +622,7 @@
         id: "greenlane",
         short: "Green Lane",
         title: "5. Risk Tiering & Commit-Bound Green Lane",
-        desc: "Are human reviewers protected from fatigue on low-risk PRs without weakening high-risk gates?",
+        desc: "Are System 2 formal checks and HITL reviews routed selectively by reversibility, severity, and observability so low-risk PRs stay fast without weakening high-risk gates?",
         levels: [
           {
             score: 0,
@@ -637,7 +637,7 @@
           {
             score: 2,
             label: "Protected high-risk paths require HITL; low-risk changes use deterministic rules.",
-            evidence: "Evidence: CODEOWNERS / path rules + stale-approval dismissal on push."
+            evidence: "Evidence: CODEOWNERS / path rules + stale-approval dismissal on push (anchored to NIST AI RMF / EU AI Act tiers where applicable)."
           },
           {
             score: 3,

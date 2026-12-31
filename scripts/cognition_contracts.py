@@ -45,6 +45,71 @@ class PolicyTieError(RuntimeError):
         self.score = score
 
 
+class PolicyContradictionError(RuntimeError):
+    """Raised when applicable symbolic rules contradict each other (AWS ARc Impossible finding)."""
+
+    def __init__(self, rule_ids: list[str], context: str = "") -> None:
+        detail = f" ({context})" if context else ""
+        super().__init__(f"Policy contradiction (Impossible): conflicting rules {rule_ids}{detail}")
+        self.rule_ids = rule_ids
+        self.context = context
+
+
+@dataclass(frozen=True)
+class PolicyRule:
+    """Propositional symbolic rule mapping a state predicate to a required boolean conclusion."""
+
+    rule_id: str
+    applies: Callable[[Mapping[str, Any]], bool]
+    allows_action: bool
+    priority: int = 0
+
+
+@dataclass(frozen=True)
+class PolicyEvalResult:
+    """Orthogonal formal policy verdict separating rule-base defects from agent errors."""
+
+    finding: str  # "entailed" | "uncovered" | "ambiguous_tie" | "impossible_contradiction" | "agent_error"
+    matched_rules: tuple[str, ...]
+    allow_rules: tuple[str, ...]
+    deny_rules: tuple[str, ...]
+    blame_target: str  # "none" | "policy_rule_base" | "agent_claim"
+
+
+def evaluate_policy_claims(
+    facts: Mapping[str, Any],
+    proposed_allow: bool,
+    rules: Sequence[PolicyRule],
+    *,
+    raise_on_contradiction: bool = False,
+) -> PolicyEvalResult:
+    """Evaluate a proposed action against a separate symbolic rule base (NeSyOps Stage 5 / AWS ARc).
+
+    Never guesses which conflicting rule prevails: contradictory applicable rules at the
+    same highest priority return finding='impossible_contradiction' with blame_target='policy_rule_base'
+    rather than blaming the agent claim.
+    """
+    matched = [r for r in rules if r.applies(facts)]
+    if not matched:
+        return PolicyEvalResult("uncovered", (), (), (), "policy_rule_base")
+
+    best_priority = min(r.priority for r in matched)
+    active = [r for r in matched if r.priority == best_priority]
+    allow_ids = tuple(sorted(r.rule_id for r in active if r.allows_action))
+    deny_ids = tuple(sorted(r.rule_id for r in active if not r.allows_action))
+    all_ids = tuple(sorted(r.rule_id for r in active))
+
+    if allow_ids and deny_ids:
+        if raise_on_contradiction:
+            raise PolicyContradictionError(list(all_ids), f"allow={list(allow_ids)} deny={list(deny_ids)}")
+        return PolicyEvalResult("impossible_contradiction", all_ids, allow_ids, deny_ids, "policy_rule_base")
+
+    entailed_allow = bool(allow_ids)
+    if proposed_allow == entailed_allow:
+        return PolicyEvalResult("entailed", all_ids, allow_ids, deny_ids, "none")
+    return PolicyEvalResult("agent_error", all_ids, allow_ids, deny_ids, "agent_claim")
+
+
 @dataclass(frozen=True)
 class TransductionResult:
     """Result of interpret_T(u) in D_T union {bottom}."""

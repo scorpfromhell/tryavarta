@@ -100,6 +100,15 @@
         "pattern": "^TRN-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3,}$"
       }
     },
+    "resources": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9._:/-]*$"
+      },
+      "description": "Optional canonically sorted shared governance resources acquired in ascending order to prevent circular-wait deadlocks (ADR-0025 / REQ-049)."
+    },
     "notes": {
       "type": "string"
     },

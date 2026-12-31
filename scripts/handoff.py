@@ -41,6 +41,7 @@ ALLOWED_KEYS = set(REQUIRED_KEYS) | {
     "last_ci_run",
     "last_commit",
     "session_ids",
+    "resources",
     "notes",
 }
 
@@ -51,6 +52,16 @@ UGT_RE = re.compile(r"^UGT-TRV-[0-9]{3,}$")
 ADR_RE = re.compile(r"^ADR-[0-9]{4,}$")
 REQ_RE = re.compile(r"^REQ-[0-9]{3,}$")
 TRN_RE = re.compile(r"^TRN-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{3,}$")
+RESOURCE_RE = re.compile(r"^[a-z][a-z0-9._:/-]*$")
+
+
+def canonicalize_resources(resources: list[str]) -> list[str]:
+    """Return deduplicated resources in canonical lexicographic order (breaks circular wait)."""
+    cleaned = sorted({r.strip() for r in resources if isinstance(r, str) and r.strip()})
+    for item in cleaned:
+        if not RESOURCE_RE.match(item):
+            raise ValueError(f"Invalid resource lock identifier: {item!r}")
+    return cleaned
 
 SECRET_PATTERNS = (
     re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
@@ -185,6 +196,16 @@ def validate_records(records: list[dict[str, Any]], source: str = "handoff/activ
             _validate_str_list(rec["open_reqs"], f"{label}.open_reqs", REQ_RE)
         if "session_ids" in rec:
             _validate_str_list(rec["session_ids"], f"{label}.session_ids", TRN_RE)
+        if "resources" in rec:
+            _validate_str_list(rec["resources"], f"{label}.resources", RESOURCE_RE)
+            res_list = rec["resources"]
+            if len(res_list) != len(set(res_list)):
+                raise ValueError(f"{label}.resources: duplicate resource lock identifier(s)")
+            if res_list != sorted(res_list):
+                raise ValueError(
+                    f"{label}.resources: must be in canonical ascending order to prevent circular wait "
+                    f"(expected {sorted(res_list)}, got {res_list})"
+                )
 
         raw = json.dumps(rec, ensure_ascii=False)
         for pat in SECRET_PATTERNS:
@@ -238,6 +259,8 @@ def cmd_list(args: argparse.Namespace) -> int:
         pr_str = f" (PR #{rec['pr']})" if rec.get("pr") else ""
         print(f"{rec['id']} [{_effective_state(rec, now)}] {rec['title']}{pr_str}")
         print(f"  branch: {rec['branch']}")
+        if rec.get("resources"):
+            print(f"  locks:  {', '.join(rec['resources'])}")
         if rec.get("next_steps"):
             print(f"  next:   {rec['next_steps'][0]}")
         print(f"  verify: {rec['verify_cmd']}")

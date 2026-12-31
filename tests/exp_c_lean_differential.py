@@ -134,14 +134,24 @@ def main() -> int:
         _select_kadp_py([(1, 2), (2, 1)]),
         _select_kadp_py([(1, 1), (2, 1)]),
     ]
-    eval_match = all(tok in proc.stdout for tok in expected_eval) and all(tok in proc.stdout for tok in expected_kadp_eval)
+    expected_policy_eval = [
+        "TryavartaPolicy.PolicyFinding.impossibleContradiction",
+        "TryavartaPolicy.PolicyFinding.uncovered",
+        "TryavartaPolicy.PolicyFinding.agentError",
+        "TryavartaPolicy.PolicyFinding.entailed",
+    ]
+    eval_match = (
+        all(tok in proc.stdout for tok in expected_eval)
+        and all(tok in proc.stdout for tok in expected_kadp_eval)
+        and all(tok in proc.stdout for tok in expected_policy_eval)
+    )
 
     ok = (
         proc.returncode == 0
         and not axiom_violations
         and eval_match
         and not ledger_audit["invariant_violations"]
-        and total_theorems_checked >= 16
+        and total_theorems_checked >= 25
     )
     summary = {
         "experiment": "exp_c_lean_differential",

@@ -134,6 +134,12 @@ Before committing **any** change:
   2. Behavioral (not literal-phrasing) boundary/red-team checks, AST-based mutation checks (never tied to variable names or line formatting), and subprocess CLI exit-code checks ([`tests/exp_j_clean_room_contract.py`](tests/exp_j_clean_room_contract.py), [`tests/exp_k_session_context_contract.py`](tests/exp_k_session_context_contract.py)).
   3. On any clean-room regeneration failure, triage the gap as a **spec/oracle defect via UGT/CAPA first** — never hand-patch generated output. Periodic/manual non-blocking verification runs via [`.github/workflows/clean-room-regen-drill.yml`](.github/workflows/clean-room-regen-drill.yml).
 
+### 13. NeSyOps Dogfooding Guardrails (`ADR-0025` / `UGT-TRV-034` / `REQ-049..052`)
+- **Rule-Base Fix Over Prompt Patch:** When a new edge case escapes, add or refine a deterministic rule/check (Gate 2A/2B, schema, Lean theorem), never only prose inside `agents.md`.
+- **Canonical Lock Ordering (`handoff/active.jsonl`):** List optional shared `resources` in strictly ascending lexicographic order (`scripts/handoff.py` `canonicalize_resources()`) to break circular-wait deadlocks (`tests/exp_n_nesyops_contracts.py`).
+- **Orthogonal Policy Contradiction Triad:** Use optional `capa.rca.policy_finding` (`sound`, `uncovered`, `ambiguous_tie`, `impossible_contradiction`, `agent_error`) alongside unchanged `capa.rca.error_layer`; never blame an agent claim for contradictory policy rules.
+- **Stage 4 NL Back-Translation:** Every theorem group in [`specs/formal/TryavartaPolicy.lean`](specs/formal/TryavartaPolicy.lean) must carry a plain `NL Back-Translation:` comment verified by [`tests/exp_n_nesyops_contracts.py`](tests/exp_n_nesyops_contracts.py) so human reviewers audit semantic fidelity against `REQ-*` prose.
+
 ---
 
 ## Local Opt-In Setup

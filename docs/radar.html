@@ -108,6 +108,13 @@
           <div class="airlock"><strong>Boundary:</strong> Research results motivate independent checks; they do not prove an adopter's policy or implementation correct.</div>
         </article>
         <article class="card" data-radar-category="research">
+          <span class="tag">NeSyOps &amp; RAIL</span>
+          <h3><a href="https://doi.org/10.1002/aaai.70127" target="_blank" rel="noopener noreferrer">NeSyOps · Lamb (2026, AI Magazine)</a></h3>
+          <p>Proposes adding formal verification (Stages 2, 4, and 5) over a separate rule base to AgentOps/MLOps, mapped onto the <strong>RAIL Principles</strong> (Chiatti et al., 2026, <code>arXiv:2608.04285</code>: Reasoning, Assurances, Interfacing, Learning). Synthesizes <strong>Verma et al. (2024)</strong> (<code>arXiv:2405.13966</code>: ReAct acts as System 1 exemplar retrieval, not sound reasoning), <strong>AWS ARc</strong> (An et al., 2026, CAV: soundness <strong>96.8%&rarr;100%</strong>, recall <strong>25%&rarr;45.5%</strong>, separating <code>Impossible</code> policy contradictions from agent errors), <strong>VeriGuard</strong> (Miculicich et al., 2025, <code>arXiv:2510.05156</code>), and structured symbolic vs. <strong>AdaJEPA</strong> (Wang et al., 2026, <code>arXiv:2606.32026</code>) world models.</p>
+          <p><em>Tryāvarta dogfooding (<code>ADR-0025</code> / <code>UGT-TRV-034</code>):</em> Added bounded 3-agent ring deadlock check (<code>AG &not;Deadlock</code>: unordered 14 states / 1 deadlock vs. ordered 12 states / 0 deadlocks), orthogonal <code>capa.rca.policy_finding</code>, <code>25</code> Lean 4.37.1 Core theorems, and <code>14/14</code> NL back-translations.</p>
+          <div class="airlock"><strong>Boundary:</strong> Both NeSyOps and Tryāvarta sit near the weak end of RAIL’s Learning axis (rule edits/checks, no weight retraining). Academic frameworks do not substitute for enforcement-point signing keys or honest absence.</div>
+        </article>
+        <article class="card" data-radar-category="research">
           <span class="tag">Maintenance and structure</span>
           <h3><a href="https://arxiv.org/abs/2612.25624" target="_blank" rel="noopener noreferrer">SpaghettiCodeBench · arXiv:2612.25624</a></h3>
           <p>Reported 30/30 immediate build-pass agents fall to <strong>50.3%–74.7% Future Pass@20</strong> under independent maintenance; <strong>82.1%</strong> of failures are contract violations and <strong>99%</strong> of input-token tax is comprehension. This motivates Gate 2B Structural Burden dimensions (<code>L, D, E, C</code>) and focused contract checks rather than prose-only refactoring advice.</p>
@@ -181,6 +188,11 @@
           <h3>NIST IR 8547</h3>
           <p>Use the transition guidance when considering long-lived receipt verification, algorithm agility, and future dual-signature migration costs.</p>
         </article>
+        <article class="standard" data-radar-category="standards">
+          <span class="status">Regulatory &amp; safety anchors · Non-certification</span>
+          <h3>NIST AI RMF · EU AI Act · DO-178C / AC 25.1309-1A</h3>
+          <p>Referenced by NeSyOps (Lamb, 2026) to classify verification rigor by <strong>reversibility, severity, and observability</strong> (e.g., DO-178C DAL A targets 10<sup>&minus;9</sup> catastrophic failure probability per flight-hour; telecom five nines = 99.999%). Tryāvarta cross-walks <code>C1–C4</code> risk profiles conceptually; this RFD makes no certification claim.</p>
+        </article>
       </div>
       <div class="callout" role="note">
         <strong>Standards are not implementation claims:</strong> These are target cross-references, not a claim that Tryāvarta v0.0.8 already emits RFC-conformant SCITT or COSE receipts. Cryptographic signing and publication remain future-stage work.
@@ -221,6 +233,12 @@
           <h3>Rattle / AnTT with Lean 4</h3>
           <p>Proof-carrying implementation contracts can be paired with independent protocol and sequence specifications. Tryāvarta's Lean policy checks are separate from unaudited external previews.</p>
           <div class="airlock"><strong>Airlock:</strong> Local proofs remain claimant evidence until the independent verifier checks the proof and the specification's completeness.</div>
+        </article>
+        <article class="card" data-radar-category="tooling">
+          <span class="tag">Runtime scoping &amp; policy checks</span>
+          <h3>OPA · NeMo Guardrails · AWS Bedrock ARc</h3>
+          <p>Representative NeSyOps Stage 3 (action scoping) and Stage 5/6 (runtime policy checking) building blocks cited by Lamb (2026): external policy engines enforce autonomous bounds outside the model, while ARc formalizes NL policies and separates <code>Impossible</code> contradictions from agent errors.</p>
+          <div class="airlock"><strong>Airlock:</strong> Runtime guardrails bound execution; they do not replace independent Gate 2B CI checks, honest absence, or signed promotion receipts.</div>
         </article>
       </div>
     </section>
