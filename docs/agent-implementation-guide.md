@@ -11,6 +11,22 @@
 2. **Middle Loop (Independent CI):** An isolated CI runner (e.g., GitHub Actions with `fetch-depth: 0`) runs the **same** deterministic verifier (`scripts/verify_repo.py --require-jsonschema`) plus headless browser E2E (`Playwright`) on every push and PR.
 3. **Outer Loop (Compounding Memory & ROI):** Escaped defects, drift, and friction are logged in append-only JSONL (`ugt/ledger.jsonl`), closed via **CAPA** (`RCA -> CA -> PA -> VoE`), linked in the **App World Graph** (`world-graph/graph.json`), and surfaced via **DRE / Counterfactual ROI / Kellogg Logic Model** telemetry.
 
+### 1.1 Project-Reality Decision Matrix (Choose the Lightest Slice — `ADR-0029`)
+
+Before adding checks or theorem provers to a target repository, classify **what kind of system you are actually modifying**. Never force Lean 4 proofs, `lakefile.toml`, `StatementCheck`, or SHA-256 artifact manifests onto everyday product apps, Brownfield seams, or SaaS customizations.
+
+**Always ask two Intent-First questions before editing code:**
+1. *"What state needed to reproduce or roll back this change lives outside Git?"* Label it **`0`** (Git-only), **`1+`** (explicit tenant toggle, env var, manual flag, platform rollup), or **`∞`** (tribal knowledge — stop and capture or escalate before coding).
+2. *"Which boundary labels are pinned externally vs. free to rename or refactor?"* Pin API schemas, webhook keys, error codes, idempotency keys, and CLI exit codes; leave internal helpers and vendor-internal IDs/DOM free to change.
+
+| Project Reality | Default Intent-First Setup | Default Verification Loop Setup | Skip / Defer |
+| :--- | :--- | :--- | :--- |
+| **Greenfield** | Pin external boundary early (`REQ-*` / `ADR-*`) | Clean-checkout determinism (`TZ=UTC`, `LC_ALL=C`) in CI template + replayable test seeds | Lean 4 unless C1/C2 policy core |
+| **Brownfield** *(legacy monolith)* | External-state inventory + pin external seams, leave ugly internals free (`TranslateAnnotatedOnly` style) | Golden replayable failing witness payloads + short multi-step tests on critical business flows | Full-repo rewrites or blanket formalization |
+| **SaaS Customizations** *(Salesforce, SAP, Workday, low-code)* | **Mandatory** `0`/`1+`/`∞` external-state budget; pin business outcomes, **never** vendor-internal IDs/DOM | Sandbox multi-step workflow sequences across vendor upgrades + thin metadata export diffs | Lean 4, `StatementCheck`, custom SaaS RAG indices |
+| **Cross-System Integrations** *(spans the above)* | Pinned contract boundary split + out-of-band webhook/key/flag inventory | **All four habits:** external-state budget, pinned-boundary contract checks, sanitized replayable failing witness, multi-step ordering/retry/rollback sequence tests | Single-call mocks as the only integration gate |
+| **Control Plane / C1–C2 Policy Core** | EARS + MADR + `earliest_catch_point` + stop-the-line criteria | AST formal audit, `isolation-rules.json`, mutation/fuzz, clean detached-HEAD recovery drill (`exp_p`) | Treating local proof output as Middle Loop authority |
+
 ---
 
 ## 2. Target Repository Layout (Minimum Viable Adoption)

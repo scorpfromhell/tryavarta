@@ -141,6 +141,13 @@ Before committing **any** change:
 - **Orthogonal Policy Contradiction Triad:** Use optional `capa.rca.policy_finding` (`sound`, `uncovered`, `ambiguous_tie`, `impossible_contradiction`, `agent_error`) alongside unchanged `capa.rca.error_layer`; never blame an agent claim for contradictory policy rules.
 - **Stage 4 NL Back-Translation:** Every theorem group in [`specs/formal/TryavartaPolicy.lean`](specs/formal/TryavartaPolicy.lean) must carry a plain `NL Back-Translation:` comment verified by [`tests/exp_n_nesyops_contracts.py`](tests/exp_n_nesyops_contracts.py) so human reviewers audit semantic fidelity against `REQ-*` prose.
 
+### 14. Project-Reality Right-Sizing for Adopting Agents (`ADR-0029` / `UGT-TRV-041` / `REQ-059..060`)
+- **Do Not Force Formal Proofs Everywhere:** Keep Lean 4 proofs, `isolation-rules.json`, AST auditing, `StatementCheck`, and SHA-256 artifact manifests strictly inside **C1–C2 policy cores and verification control planes**. Never push them onto C3–C4 product apps, everyday Brownfield edits, or SaaS metadata administration.
+- **Ask Two Intent-First Questions Before Coding:**
+  1. *What state needed to reproduce or roll back this change lives outside Git?* Label it `0` (Git-only), `1+` (explicit tenant toggle, env var, manual flag, platform rollup), or `∞` (tribal knowledge — stop and capture or escalate first).
+  2. *Which boundary labels are pinned externally vs. free to rename or refactor?* Pin external API schemas, webhook keys, error codes, idempotency keys, and CLI exit codes; leave internal helpers and vendor-internal IDs/DOM free to change.
+- **Apply the Four Lightweight Verification Loop Habits:** (1) external-state / recovery-route budget (`0`/`1+`/`∞`), (2) pinned-boundary vs. free-internal contract split, (3) finite replayable failing witnesses (never conflating budget cutoffs with impossibility), and (4) short multi-step sequence tests for **cross-system integrations** and **SaaS workflows** (plus CI-template clean-checkout determinism on **Greenfield** / regulated **Brownfield**). See [`docs/agent-implementation-guide.md`](docs/agent-implementation-guide.md) §1.1.
+
 ---
 
 ## Local Opt-In Setup

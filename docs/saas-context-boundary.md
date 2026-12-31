@@ -32,6 +32,8 @@ flowchart LR
 1. **Upstream signal != merge authority.** A Slack thread, Jira comment, or RAG retrieval may help an agent *draft* a requirement, ADR, or bug triage note in the Inner Loop. It can **never** directly approve a pull request or override a Gate 2A/2B check.
 2. **Promote before gating (SHA-256 pinning).** Any decision, policy rule, data-classification record, or intent spec that gates a merge must first be promoted into a **versioned repository artifact** (`specs/`, `adrs/`, `agents.md`, `schemas/`) or a **deterministic, `SHA-256`-pinned registry snapshot** before Gate 2A reconciles against it.
 3. **Preserve honest absence across non-Git SaaS.** For enterprise SaaS platforms whose metadata *is* the deployable artifact (Salesforce, SAP, Workday), Tryāvarta does not replace their admin consoles — it targets thin **metadata export diffs + sandbox parity receipts** bound to exact change-ticket digests (see Open Question #2 in [`rfd-summary.md`](rfd-summary.md)).
+4. **Declare the external-state / recovery-route budget (`ADR-0029`).** Before changing a SaaS customization or cross-system integration, record whether reproducing or rolling it back requires **`0`** external bits (Git only), **`1+`** explicit platform state (tenant toggle, permission set, webhook registration, env var, vendor release flag), or **`∞`** tribal knowledge (stop and capture before automating).
+5. **Pin business outcomes, not vendor internals.** Across SaaS upgrades, pin external contract labels and multi-step workflow sequences (create → retry → out-of-order webhook → rollback) — never vendor-internal DOM selectors, auto-generated record IDs, or fragile internal layouts. **Skip Lean 4** for SaaS UI/metadata administration.
 
 ---
 

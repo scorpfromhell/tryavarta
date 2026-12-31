@@ -1882,6 +1882,29 @@
         </div>
       </div>
 
+      <div class="callout" style="margin-top: 1rem;" data-testid="enterprise-right-sizing-matrix">
+        <strong>Choose the Lightest Slice for Your Project Reality (<code>ADR-0029</code>):</strong> Uniform Lean 4 proofs are overkill for everyday enterprise delivery. Keep formal provers strictly inside <strong>C1&ndash;C2 policy cores and the control plane</strong>. For Greenfield, Brownfield, SaaS customizations, and cross-system integrations, apply <strong>two Intent-First questions</strong> (<em>what state lives outside Git?</em> <code>0</code> / <code>1+</code> / <code>&infin;</code>; <em>which boundary labels are pinned externally vs. free to refactor?</em>) and <strong>four lightweight Verification Loop habits</strong>: external-state budget, pinned-boundary split, finite replayable failing witnesses (never conflating budget cutoffs with impossibility), and short multi-step sequence tests.
+        <div class="table-wrap" style="margin-top: 0.7rem;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Project Reality</th>
+                <th>Intent-First Focus</th>
+                <th>Verification Loop Focus</th>
+                <th>Lean 4 / Formal Proofs?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Greenfield</strong></td><td>Pin external boundary early</td><td>Clean-checkout determinism (<code>TZ=UTC</code>, <code>LC_ALL=C</code>) + replayable seeds</td><td>Optional (C1/C2 only)</td></tr>
+              <tr><td><strong>Brownfield</strong></td><td>External-state inventory; pin seams, free ugly internals</td><td>Golden replayable failing witnesses + critical multi-step flows</td><td>Optional (seam-by-seam)</td></tr>
+              <tr><td><strong>SaaS Customizations</strong></td><td>Mandatory <code>0</code>/<code>1+</code>/<code>&infin;</code> budget; never pin vendor-internal IDs/DOM</td><td>Sandbox multi-step workflow sequences across vendor upgrades</td><td><strong>Skip</strong></td></tr>
+              <tr><td><strong>Cross-System Integrations</strong></td><td>Pinned boundary split + out-of-band webhook/key/flag inventory</td><td>All four: budget, boundary checks, sanitized witness, order/retry/rollback sequences</td><td>Optional (C1/C2 edge)</td></tr>
+              <tr><td><strong>C1&ndash;C2 Policy Core / Control Plane</strong></td><td>EARS + MADR + <code>earliest_catch_point</code> + stop-the-line</td><td>AST audit, <code>isolation-rules.json</code>, mutation/fuzz, clean-HEAD recovery (<code>exp_p</code>)</td><td><strong>Yes</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- 3C. Two-Layer Context & Behavioral Spec Authority -->
       </details>
       <details class="reference-details" data-views="full">
@@ -2864,7 +2887,8 @@
           <tbody>
             <tr><td><strong>Greenfield Microservice</strong></td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>Optional</td><td>Optional</td><td>&#10003;</td></tr>
             <tr><td><strong>Brownfield Legacy Monolith</strong></td><td>&#10003; (seams)</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003; (parity)</td><td>&#10003;</td></tr>
-            <tr><td><strong>Enterprise SaaS / Low-Code</strong></td><td>&#10003; (metadata)</td><td>&#10003;</td><td>Gate 2A</td><td>&#10003;</td><td>Optional</td><td>&#10003;</td></tr>
+            <tr><td><strong>Enterprise SaaS / Low-Code</strong></td><td>&#10003; (metadata)</td><td>&#10003;</td><td>Gate 2A</td><td>&#10003;</td><td>Skip (sequences)</td><td>&#10003;</td></tr>
+            <tr><td><strong>Cross-System Integrations</strong></td><td>&#10003; (seams)</td><td>&#10003;</td><td>&#10003;</td><td>&#10003; (<code>0/1+/&infin;</code>)</td><td>Witness + sequences</td><td>&#10003;</td></tr>
             <tr><td><strong>Regulated Health / Finance</strong></td><td>&#10003;</td><td>&#10003; (<code>&perp;</code> escalate)</td><td>&#10003; (<code>P = &empty;</code>)</td><td>&#10003;</td><td>&#10003; (proofs)</td><td>&#10003;</td></tr>
             <tr><td><strong>Clean-Room Module Regen</strong></td><td>&#10003; (RTM)</td><td>Specs &rarr; Code</td><td><code>&lang;C<sub>o</sub>, in<sub>o</sub>, out<sub>o</sub>&rang;</code></td><td>&#10003;</td><td>AST + BFS</td><td>&#10003;</td></tr>
           </tbody>
