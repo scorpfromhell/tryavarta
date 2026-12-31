@@ -3,11 +3,11 @@
 > Template: **MADR 4.0 Minimal** ([adr.github.io/madr](https://adr.github.io/madr/)) + Tryāvarta World Graph metadata.
 > Accepted ADRs are **immutable**; supersede via a new ADR with `supersedes` / `superseded_by` in [`adrs/index.jsonl`](index.jsonl).
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-31
 - **Decision Makers:** scorpfromhell, GitHub Copilot
 - **Session:** `TRN-2026-12-31-003`
-- **Related UGTs:** `UGT-TRV-036`
+- **Related UGTs:** `UGT-TRV-017`, `UGT-TRV-036`
 - **Governed Artifacts:** `README.md`, `docs/radar.html`, `docs/enterprise_verification_engineering.html`, `.github/workflows/verify.yml`, `scripts/audit_lean_formal.py`, `scripts/lean_formal_inspector.lean`, `scripts/verify_repo.py`, `tests/exp_c_lean_differential.py`, `tests/test_lean_audit.py`, `tests/test_pages_e2e.py`, `specs/formal/TryavartaPolicy.lean`, `specs/lld/LLD-verifier-and-observatory.md`, `specs/srs/SRS-tryavarta.md`, `specs/srs/requirements.ears.jsonl`, `specs/tp/TP-tryavarta.md`, `specs/tp/test-cases.jsonl`, `specs/ui/ia.md`, `ugt/ledger.jsonl`, `world-graph/rtm.jsonl`, `world-graph/graph.json`, `metrics/agent-runs.jsonl`, `transcripts/index.jsonl`, `transcripts/sessions/TRN-2026-12-31-003.jsonl`
 
 ## Context and Problem Statement
@@ -41,4 +41,4 @@ Chosen option: **"Add an isolated strict Lean auditor, negative fixtures, CI gat
 ## Confirmation
 
 * **Verifying Oracle(s):** `python3 scripts/audit_lean_formal.py --strict`, `python3 tests/test_lean_audit.py`, `python3 tests/test_pages_e2e.py`, `REQ-055` / `TC-055`.
-* **CI Evidence:** Pending isolated CI verification; `UGT-TRV-036` remains open until its verification-of-effectiveness evidence is available.
+* **CI Evidence:** Merged as `de910890e6e4872856df5dfee9ac83b311eb72b86f782bf2a9babd8f725d295c`; main-branch Verify run [53017001741](https://github.com/scorpfromhell/tryavarta/actions/runs/53017001741) passed the Lean 4.37.1 proofs, strict audit, negative tests, E2E, and complete CI gates. `UGT-TRV-036` VoE is verified against this run.
