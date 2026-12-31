@@ -29,18 +29,22 @@ jobs:
           python -m pip install --upgrade "jsonschema>=4.23,<5" "playwright>=1.49,<2"
           python -m playwright install chromium --with-deps
 
-      - name: Install Lean 4 (v4.37.1) for formal policy verification
+      - name: Install Lean 4 (v4.37.1) with SHA-256 verification
         run: |
+          LEAN_VERSION="$(sed -E 's|^leanprover/lean4:v?||' lean-toolchain)"
           mkdir -p "$HOME/.local/lean"
-          curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst \
-            | tar --zstd -xf - -C "$HOME/.local/lean"
-          echo "$HOME/.local/lean/lean-4.37.1-linux/bin" >> "$GITHUB_PATH"
+          curl -fsSL --retry 3 -o /tmp/lean-linux.tar.zst \
+            "https://github.com/leanprover/lean4/releases/download/v${LEAN_VERSION}/lean-${LEAN_VERSION}-linux.tar.zst"
+          echo "dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1  /tmp/lean-linux.tar.zst" | sha256sum -c -
+          tar --zstd -xf /tmp/lean-linux.tar.zst -C "$HOME/.local/lean"
+          rm -f /tmp/lean-linux.tar.zst
+          echo "$HOME/.local/lean/lean-${LEAN_VERSION}-linux/bin" >> "$GITHUB_PATH"
 
       - name: Check Lean 4.37.1 formal policy proofs
-        run: lean specs/formal/TryavartaPolicy.lean
+        run: lean -DwarningAsError=true specs/formal/TryavartaPolicy.lean
 
       - name: Run strict Lean 4.37.1 formal audit
-        run: python3 scripts/audit_lean_formal.py --strict
+        run: python3 scripts/audit_lean_formal.py --strict --isolation-rules specs/formal/isolation-rules.json --require-print-axioms-parity
 
       - name: Test Lean formal audit negative controls
         run: python3 tests/test_lean_audit.py
@@ -71,6 +75,7 @@ jobs:
           python tests/exp_m_handoff_contract.py --strict
           python tests/exp_n_nesyops_contracts.py --strict
           python tests/exp_o_earliest_catch_point.py --strict
+          python tests/exp_p_harness_conjugacy.py --strict
           python tests/test_capture_transcript_spool.py
 
       - name: Enforce linked session transcript on PRs (UGT-TRV-011 PA)

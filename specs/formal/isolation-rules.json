@@ -1,0 +1,42 @@
+{
+  "description": "Proof-independence and isolation rules enforced by scripts/audit_lean_formal.py in CI (UGT-TRV-036 Cycle 2 / UGT-TRV-040).",
+  "rules": [
+    {
+      "declaration": "TryavartaPolicy.promoted_after_arbitrary_events",
+      "forbidden_dependencies": [
+        "TryavartaPolicy.incomplete_spec_admits_divergent_behaviors",
+        "TryavartaPolicy.overwritable_snapshot_trivializes_invariant",
+        "TryavartaPolicy.rectangular_check_cannot_reject_single_point",
+        "TryavartaPolicy.output_swap_breaks_initial_state_preservation"
+      ]
+    },
+    {
+      "declaration": "TryavartaPolicy.airlock_preserves_host_policy",
+      "forbidden_dependencies": [
+        "TryavartaPolicy.overwritable_snapshot_trivializes_invariant",
+        "TryavartaPolicy.incomplete_spec_admits_divergent_behaviors"
+      ]
+    },
+    {
+      "declaration": "TryavartaPolicy.gate_verdict_unique",
+      "forbidden_dependencies": [
+        "TryavartaPolicy.incomplete_spec_admits_divergent_behaviors",
+        "TryavartaPolicy.rectangular_check_cannot_reject_single_point"
+      ]
+    },
+    {
+      "declaration": "TryavartaPolicy.contradiction_not_agent_error",
+      "forbidden_dependencies": [
+        "TryavartaPolicy.incomplete_spec_admits_divergent_behaviors",
+        "TryavartaPolicy.output_swap_breaks_initial_state_preservation"
+      ]
+    },
+    {
+      "declaration": "TryavartaPolicy.green_lane_requires_exact_commit",
+      "forbidden_dependencies": [
+        "TryavartaPolicy.overwritable_snapshot_trivializes_invariant",
+        "TryavartaPolicy.rectangular_check_cannot_reject_single_point"
+      ]
+    }
+  ]
+}

@@ -302,6 +302,9 @@ class PlanResult:
     states_explored: int
     elapsed_ms: float
     final_facts: frozenset[str] | None = None
+    status: str = "solvable"
+    truncated: bool = False
+    honest_absence_flag: bool = False
 
 
 def plan_from_snapshot(
@@ -311,10 +314,19 @@ def plan_from_snapshot(
     *,
     max_states: int = 10_000,
 ) -> PlanResult:
-    """Run BFS over immutable hashable fact sets, returning a valid plan or unsolvability proof."""
+    """Run BFS over immutable hashable fact sets, distinguishing exhaustion from cutoff."""
     t0 = time.perf_counter()
     if goal_fn(initial_facts):
-        return PlanResult(True, (), 1, (time.perf_counter() - t0) * 1000.0, initial_facts)
+        return PlanResult(
+            True,
+            (),
+            1,
+            (time.perf_counter() - t0) * 1000.0,
+            initial_facts,
+            status="solvable",
+            truncated=False,
+            honest_absence_flag=False,
+        )
 
     queue: deque[tuple[frozenset[str], tuple[str, ...]]] = deque([(initial_facts, ())])
     visited: set[frozenset[str]] = {initial_facts}
@@ -329,11 +341,41 @@ def plan_from_snapshot(
                 continue
             nxt_path = (*path, act.name)
             if goal_fn(nxt):
-                return PlanResult(True, nxt_path, len(visited) + 1, (time.perf_counter() - t0) * 1000.0, nxt)
+                return PlanResult(
+                    True,
+                    nxt_path,
+                    len(visited) + 1,
+                    (time.perf_counter() - t0) * 1000.0,
+                    nxt,
+                    status="solvable",
+                    truncated=False,
+                    honest_absence_flag=False,
+                )
             visited.add(nxt)
             queue.append((nxt, nxt_path))
 
-    return PlanResult(False, (), len(visited), (time.perf_counter() - t0) * 1000.0, None)
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    if queue:
+        return PlanResult(
+            False,
+            (),
+            len(visited),
+            elapsed_ms,
+            None,
+            status="unknown_budget_exhausted",
+            truncated=True,
+            honest_absence_flag=True,
+        )
+    return PlanResult(
+        False,
+        (),
+        len(visited),
+        elapsed_ms,
+        None,
+        status="unsolvable_exhausted",
+        truncated=False,
+        honest_absence_flag=False,
+    )
 
 
 def wilson_interval(successes: int, total: int, z: float = 1.959963984540054) -> tuple[float, float]:

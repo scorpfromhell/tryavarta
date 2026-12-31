@@ -553,7 +553,7 @@ theorem green_lane_requires_exact_commit (ctx : GreenLaneContext)
     greenLaneEligible ctx = false := by
   unfold greenLaneEligible
   cases hbeq : (ctx.verifiedSha == ctx.targetSha) with
-  | false => simp [hbeq]
+  | false => simp
   | true => exact absurd (eq_of_beq hbeq) h
 
 theorem green_lane_blocks_protected_path (ctx : GreenLaneContext)
@@ -582,9 +582,9 @@ theorem green_lane_only_c4_low_risk (ctx : GreenLaneContext)
   unfold greenLaneEligible
   cases htier : ctx.tier with
   | c4LowRisk => exact absurd htier h
-  | c3Standard => simp [htier]
-  | c2Regulated => simp [htier]
-  | c1Critical => simp [htier]
+  | c3Standard => simp
+  | c2Regulated => simp
+  | c1Critical => simp
 
 
 /-
@@ -629,6 +629,98 @@ theorem agent_error_requires_sound_policy (hasAllow hasDeny proposed : Bool)
     (hasAllow = true /\ hasDeny = false) \/ (hasAllow = false /\ hasDeny = true) := by
   cases hasAllow <;> cases hasDeny <;> cases proposed <;> simp [evalPolicyClaim] at h ⊢
 
+/-
+  15. Airlock protected-state invariance vs. overwritable-snapshot impossibility (harness-conjugacy State.lean / ADR-0028)
+  NL Back-Translation (15): Keeping host policy outside the agent-writable snapshot preserves every host policy predicate across arbitrary inner-loop transitions, whereas full overwrite coverage over a combined state forces every preserved predicate to be constant.
+-/
+structure AirlockState (Inner Host : Type) where
+  inner : Inner
+  host : Host
+
+def stepAirlock {Inner Host : Type} (s : AirlockState Inner Host) (nextInner : Inner) :
+    AirlockState Inner Host :=
+  { s with inner := nextInner }
+
+def applyAirlockSteps {Inner Host : Type} (s : AirlockState Inner Host) (updates : List Inner) :
+    AirlockState Inner Host :=
+  updates.foldl stepAirlock s
+
+theorem airlock_preserves_host_policy {Inner Host : Type}
+    (P : Host -> Prop) (s : AirlockState Inner Host) (updates : List Inner)
+    (hp : P s.host) :
+    P (applyAirlockSteps s updates).host := by
+  induction updates generalizing s with
+  | nil => exact hp
+  | cons u rest ih =>
+    exact ih (stepAirlock s u) hp
+
+theorem overwritable_snapshot_trivializes_invariant {S : Type}
+    (step : S -> S -> Prop)
+    (overwrite : ∀ s t : S, step s t)
+    (P : S -> Prop)
+    (preserve : ∀ s t : S, step s t -> P s -> P t)
+    (s t : S) :
+    P s ↔ P t :=
+  ⟨preserve s t (overwrite s t), preserve t s (overwrite t s)⟩
+
+/-
+  16. Synchronous-product rectangular-check obstruction vs. coordinated joint gate (harness-conjugacy Product.lean / ADR-0028)
+  NL Back-Translation (16): Independent factorized checks (P a && Q b) cannot accept (a0, b1) and (a1, b0) while rejecting (a0, b0), whereas a coordinated joint gate can reject that single mismatched pair.
+-/
+theorem rectangular_check_cannot_reject_single_point {A B : Type}
+    (P : A -> Bool) (Q : B -> Bool) (a0 a1 : A) (b0 b1 : B)
+    (h01 : (P a0 && Q b1) = true)
+    (h10 : (P a1 && Q b0) = true) :
+    (P a0 && Q b0) = true := by
+  simp only [Bool.and_eq_true] at h01 h10 ⊢
+  exact ⟨h01.1, h10.2⟩
+
+def jointMatchGate (a b : Bool) : Bool :=
+  a || b
+
+theorem joint_gate_rejects_bad_pair :
+    jointMatchGate false true = true /\
+    jointMatchGate true false = true /\
+    jointMatchGate false false = false := by
+  decide
+
+/-
+  17. Flattening coordinate-swap counterexample (harness-conjugacy Flattening.lean / ADR-0028)
+  NL Back-Translation (17): Swapping flattened output encodings (y, false) and (y, true) breaks preservation of initial state false for a constant program returning (y, false).
+-/
+def swapOutputState (pair : Nat × Bool) : Nat × Bool :=
+  if pair.1 == 0 then (0, !pair.2) else pair
+
+theorem output_swap_breaks_initial_state_preservation :
+    swapOutputState (0, false) = (0, true) /\
+    (swapOutputState (0, false)).2 ≠ false := by
+  decide
+
+-- StatementCheck: quantifier-exposed signature pinning (ConjugacyCheck.lean pattern; ADR-0028)
+example (s : UgtState) (evs : List UgtEvent)
+    (hs : ValidUgtInvariant s)
+    (hp : (applyEvents s evs).status = .promoted) :
+    (applyEvents s evs).voe = .verified /\
+    (applyEvents s evs).hasEvidence = true /\
+    (applyEvents s evs).honestAbsence = false /\
+    (applyEvents s evs).hasAttestation = true :=
+  promoted_after_arbitrary_events s evs hs hp
+
+example {Inner Host : Type} (P : Host -> Prop) (s : AirlockState Inner Host)
+    (updates : List Inner) (hp : P s.host) :
+    P (applyAirlockSteps s updates).host :=
+  airlock_preserves_host_policy P s updates hp
+
+example {A B : Type} (P : A -> Bool) (Q : B -> Bool) (a0 a1 : A) (b0 b1 : B)
+    (h01 : (P a0 && Q b1) = true) (h10 : (P a1 && Q b0) = true) :
+    (P a0 && Q b0) = true :=
+  rectangular_check_cannot_reject_single_point P Q a0 a1 b0 b1 h01 h10
+
+example {S : Type} (step : S -> S -> Prop) (overwrite : ∀ s t : S, step s t)
+    (P : S -> Prop) (preserve : ∀ s t : S, step s t -> P s -> P t) (s t : S) :
+    P s ↔ P t :=
+  overwritable_snapshot_trivializes_invariant step overwrite P preserve s t
+
 -- Differential evaluation helper for Python Experiment C
 #eval [
   evalGate [.pass, .pass],
@@ -642,13 +734,21 @@ theorem agent_error_requires_sound_policy (hasAllow hasDeny proposed : Bool)
   reprStr (selectKadp [(1, 1), (2, 1)])
 ]
 
+#print axioms stepUgt_preserves_invariant
+#print axioms applyEvents_preserves_invariant
 #print axioms promoted_after_arbitrary_events
+#print axioms reopen_restores_honest_absence
 #print axioms non_defect_preserves_dre_counts
+#print axioms fail_never_compensated
+#print axioms cannotVerify_never_passes
+#print axioms evalGate_satisfies_spec
 #print axioms gate_verdict_unique
 #print axioms incomplete_spec_admits_divergent_behaviors
 #print axioms snapshot_delta_round_trip
 #print axioms snapshot_delta_disjoint
 #print axioms snapshot_delta_identity
+#print axioms minScoreAux_le_acc
+#print axioms minScoreAux_le_mem
 #print axioms kadp_empty_is_uncovered
 #print axioms kadp_selected_in_min_ops
 #print axioms kadp_selected_achieves_global_min
@@ -657,6 +757,7 @@ theorem agent_error_requires_sound_policy (hasAllow hasDeny proposed : Bool)
 #print axioms transduce_sound
 #print axioms transduce_low_conf_abstains
 #print axioms unsolvable_by_invariant
+#print axioms stepUgt_without_voe_stays_unpromoted
 #print axioms promotion_unsolvable_without_verified_voe
 #print axioms green_lane_requires_exact_commit
 #print axioms green_lane_blocks_protected_path
@@ -667,6 +768,11 @@ theorem agent_error_requires_sound_policy (hasAllow hasDeny proposed : Bool)
 #print axioms ring_hierarchy_no_3_cycle
 #print axioms contradiction_not_agent_error
 #print axioms agent_error_requires_sound_policy
+#print axioms airlock_preserves_host_policy
+#print axioms overwritable_snapshot_trivializes_invariant
+#print axioms rectangular_check_cannot_reject_single_point
+#print axioms joint_gate_rejects_bad_pair
+#print axioms output_swap_breaks_initial_state_preservation
 
 #eval [
   reprStr (evalPolicyClaim true true true),

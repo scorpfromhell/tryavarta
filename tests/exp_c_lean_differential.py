@@ -26,6 +26,15 @@ ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 DEFECT_SIGNALS = {"internal_defect", "security_vulnerability"}
 
 
+def _read_expected_lean_version() -> str:
+    toolchain = REPO_ROOT / "lean-toolchain"
+    if toolchain.is_file():
+        m = re.match(r"^leanprover/lean4:v?(\d+\.\d+\.\d+)\s*$", toolchain.read_text(encoding="utf-8").strip())
+        if m:
+            return m.group(1)
+    return "4.37.1"
+
+
 def _find_lean() -> str | None:
     env_bin = os.environ.get("LEAN_BIN")
     if env_bin and Path(env_bin).is_file():
@@ -33,9 +42,13 @@ def _find_lean() -> str | None:
     on_path = shutil.which("lean")
     if on_path:
         return on_path
-    local_bin = Path("/home/antigravity/.local/lean/lean-4.37.1-linux/bin/lean")
-    if local_bin.is_file():
-        return str(local_bin)
+    ver = _read_expected_lean_version()
+    for candidate in (
+        Path.home() / f".local/lean/lean-{ver}-linux/bin/lean",
+        Path(f"/home/antigravity/.local/lean/lean-{ver}-linux/bin/lean"),
+    ):
+        if candidate.is_file():
+            return str(candidate)
     return None
 
 
