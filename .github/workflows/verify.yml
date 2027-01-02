@@ -33,7 +33,7 @@ jobs:
         run: |
           LEAN_VERSION="$(sed -E 's|^leanprover/lean4:v?||' lean-toolchain)"
           mkdir -p "$HOME/.local/lean"
-          curl -fsSL --retry 3 -o /tmp/lean-linux.tar.zst \
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o /tmp/lean-linux.tar.zst \
             "https://github.com/leanprover/lean4/releases/download/v${LEAN_VERSION}/lean-${LEAN_VERSION}-linux.tar.zst"
           echo "dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1  /tmp/lean-linux.tar.zst" | sha256sum -c -
           tar --zstd -xf /tmp/lean-linux.tar.zst -C "$HOME/.local/lean"
@@ -79,6 +79,7 @@ jobs:
           python tests/exp_q_enterprise_adoption_guide.py --strict
           python tests/test_capture_transcript_spool.py
           python tests/test_reconcile_pr_checks.py
+          python tests/test_build_metrics_shallow.py
 
       - name: Enforce linked session transcript on PRs (UGT-TRV-011 PA)
         if: github.event_name == 'pull_request'

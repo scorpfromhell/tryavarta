@@ -1,0 +1,55 @@
+name: Attach SHA256SUMS to Tagged Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  attach-checksums:
+    name: Generate and Upload SHA256SUMS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tagged SHA-256 commit
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Generate SHA256SUMS for key RFD/RFC artifacts
+        run: |
+          sha256sum \
+            README.md \
+            agents.md \
+            SECURITY.md \
+            REVIEW.md \
+            docs/rfd-summary.md \
+            docs/radar.html \
+            docs/setup.html \
+            docs/assessment.html \
+            docs/intent_first_development.html \
+            docs/enterprise_verification_engineering.html \
+            docs/agent-implementation-guide.md \
+            world-graph/rtm.jsonl \
+            world-graph/graph.json \
+            > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Upload SHA256SUMS to GitHub Release (wait briefly if release created right after tag)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" SHA256SUMS --clobber
+              echo "OK uploaded SHA256SUMS to release $TAG"
+              exit 0
+            fi
+            echo "Waiting for release $TAG to exist (attempt $attempt/5)..."
+            sleep 15
+          done
+          echo "WARN release $TAG not found yet; create it manually and re-run this workflow to attach SHA256SUMS."
+          exit 0

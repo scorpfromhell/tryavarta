@@ -12,6 +12,7 @@ import ast
 import hashlib
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -596,6 +597,19 @@ def verify(require_jsonschema: bool = False, check_remote_tags: bool = False) ->
             "so metrics/world-graph history matches CI fetch-depth: 0 (UGT-TRV-006)",
             file=sys.stderr,
         )
+    if not os.environ.get("CI"):
+        hp_res = subprocess.run(
+            ["git", "config", "--get", "core.hooksPath"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+        )
+        if hp_res.returncode != 0 or hp_res.stdout.strip() != ".githooks":
+            print(
+                "WARN Local git core.hooksPath is not '.githooks'; run `git config core.hooksPath .githooks` "
+                "so local pre-commit/commit-msg/pre-push CAPA seatbelts run (UGT-TRV-018 C4)",
+                file=sys.stderr,
+            )
     ce_res = subprocess.run(
         [sys.executable, str(REPO_ROOT / "scripts/build_metrics.py"), "--check"],
         cwd=REPO_ROOT,
