@@ -120,6 +120,7 @@ flowchart LR
   * **`agent-trace` (`agent-strace`):** Zero-LLM local session provenance and `cognitive-debt` tracking (strictly left of the Airlock).
   * **Apache Maka (Incubating):** Optional OS-sandboxed Inner Loop runtime host (workstation traces never replace Middle Loop receipts).
   * **PDD Kit (`githubnext/pdd-kit`):** Multi-language formal verification & spec-quality kit (Lean 4, Verus, LemmaScript, Pulse C/C#, Gobra, TLA+) with SPOTs, mutation/differential gates, and `// TRUSTED:` accounting (`trust-gate.mjs`). **Validated C# Shadow-Mode Pilot ([`experiments/pdd-kit-csharp-pilot/`](experiments/pdd-kit-csharp-pilot/README.md), CI run [`51803074515`](https://github.com/scorpfromhell/tryavarta/actions/runs/51803074515)):** `19.8s` cold install (Sigstore-verified), `2m33s` cold CI, `FormatLegacyAuditLine` `EXEMPT` under `[assembly: TranslateAnnotatedOnly]`, zero `PalLang` in Release IL, and `mutate --kind spec` `27/30 → 28/30`. **Airlock rule:** cross-family LLM adversaries assist Inner Loop discovery; only deterministic CI checks belong in Gate 2B.
+  * **[`code-review-skill` (`eamodio/code-review-skill`, MIT)](https://github.com/eamodio/code-review-skill):** Multi-angle `/code-review` agent skill & Antigravity plugin with independent `CONFIRMED`/`PLAUSIBLE`/`REFUTED` verification, Angle B removed-behavior auditing, and tamper-resistant `REVIEW.md` loading pinned to the default branch's 40-char SHA (`git show <sha>:REVIEW.md`, hard security floor, add-check-only `@file` includes). **Airlock rule:** Inner Loop pre-PR hygiene & HITL packet prep only; never a Gate 2A/2B promotion oracle.
 
 ---
 
@@ -144,6 +145,7 @@ tryavarta/
 │       └── post-deploy-probe.yml                 # Post-deploy & nightly live Pages probe + prod UGT draft
 ├── agents.md                                     # Repo-local App World Graph & dogfooding contract
 ├── SECURITY.md                                   # Embargoed-finding stop rule (overrides Rule 3.7)
+├── REVIEW.md                                     # Default-branch-pinned pre-PR Inner Loop review rules
 ├── README.md                                     # Project overview & RFD entry point
 ├── CONTRIBUTING.md                               # Three-channel RFD intake & World Graph triage loop
 ├── LICENSE                                       # Apache-2.0 License
@@ -158,6 +160,7 @@ tryavarta/
 │   ├── og-preview.png                            # 1200x630 Open Graph social preview card
 │   ├── agent-implementation-guide.md             # Agent-consumable Markdown implementation blueprint
 │   ├── assessment.html                           # Zero-login 6-axis Verification Readiness self-assessment
+│   ├── setup.html                                # Sūtrapāta (सूत्रपातः) zero-dep setup wizard & AI-interview prompt
 │   ├── enterprise_verification_engineering.html  # Interactive RFD technical explainer
 │   ├── intent_first_development.html             # Intent-First Development RFD (verbatim, SDD, MDD, graph, UGT+CAPA, loops)
 │   └── dashboard.html                            # DuckDB-WASM Observatory & AG-UI/A2UI/WebMCP chat
@@ -181,7 +184,7 @@ tryavarta/
 │   └── sessions/
 │       └── TRN-2026-12-*.jsonl                   # Verbatim session transcripts
 ├── world-graph/
-│   ├── rtm.jsonl                                 # Requirement Traceability Matrix + BABOK v3 RLM (REQ-001..061)
+│   ├── rtm.jsonl                                 # Requirement Traceability Matrix + BABOK v3 RLM (REQ-001..062)
 │   └── graph.json                                # Deterministic App World Graph
 ├── examples/
 │   ├── sample_ugt.json                           # Illustrative UGT records (JSON array)
@@ -225,7 +228,7 @@ Even at the RFD stage, this repository practices a lightweight version of the ar
 | RFD Concept | How It Is Dogfooded Here |
 | :--- | :--- |
 | **Inner Loop App World Graph & Hooks** | [`agents.md`](agents.md), [`.agents/rules/tryavarta.md`](.agents/rules/tryavarta.md), and [`.github/copilot-instructions.md`](.github/copilot-instructions.md) define the repo contract. Lifecycle hooks in [`.agents/hooks.json`](.agents/hooks.json) (Antigravity) and [`.github/hooks/tryavarta-hooks.json`](.github/hooks/tryavarta-hooks.json) (GitHub Copilot) inject rules at session start, block `--no-verify` (including shell chaining, bundled `-n` flags, and `core.hooksPath` overrides per `UGT-TRV-023`), enforce detailed commit messages (requiring `UGT-TRV-*` on drift/CI-run fixes), block unstaged derived artifacts (`world-graph/graph.json`, `metrics/*.jsonl`), guard against sibling UGT duplicates, archive transcripts on stop, and run [`scripts/verify_repo.py`](scripts/verify_repo.py) (plus `.githooks/pre-push` post-commit parity per `UGT-TRV-019` Cycle 3, CI run [`52470573274`](https://github.com/scorpfromhell/tryavarta/actions/runs/52470573274)). Humans can opt in locally via `git config core.hooksPath .githooks`. |
-| **Connected App World Graph & BABOK v3 RLM** | [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) and [`world-graph/graph.json`](world-graph/graph.json) (compiled deterministically by [`scripts/build_world_graph.py`](scripts/build_world_graph.py)) connect every repository artifact, requirement (`REQ-001`–`REQ-061` with BABOK v3 lifecycle metadata), ADR, UGT gap, verbatim transcript, SHA-256 commit, and verifier check with bitemporal `valid_from*`/`valid_to*` timestamps, typed edge `attrs`, ground-atom snapshots (`--snapshot` / `--diff-rev`), and zero-drift checking ([ADR-0013](adrs/ADR-0013-bitemporal-world-graph-and-evolution-replay.md), [ADR-0021](adrs/ADR-0021-cognition-neurosymbolic-transduction-snapshots-and-traps.md)). |
+| **Connected App World Graph & BABOK v3 RLM** | [`world-graph/rtm.jsonl`](world-graph/rtm.jsonl) and [`world-graph/graph.json`](world-graph/graph.json) (compiled deterministically by [`scripts/build_world_graph.py`](scripts/build_world_graph.py)) connect every repository artifact, requirement (`REQ-001`–`REQ-062` with BABOK v3 lifecycle metadata), ADR, UGT gap, verbatim transcript, SHA-256 commit, and verifier check with bitemporal `valid_from*`/`valid_to*` timestamps, typed edge `attrs`, ground-atom snapshots (`--snapshot` / `--diff-rev`), and zero-drift checking ([ADR-0013](adrs/ADR-0013-bitemporal-world-graph-and-evolution-replay.md), [ADR-0021](adrs/ADR-0021-cognition-neurosymbolic-transduction-snapshots-and-traps.md)). |
 | **Multi-Agent WIP Handoff & Lease Ledger** | [`handoff/active.jsonl`](handoff/active.jsonl) (8th schema [`schemas/handoff-record.schema.json`](schemas/handoff-record.schema.json)) + stdlib [`scripts/handoff.py`](scripts/handoff.py) (`list`/`claim`/`release`/`verify`) track active/paused WIP with UTC-expiry leases, surfaced cwd-scoped in [`scripts/session_context.py`](scripts/session_context.py) while keeping `exp_k` `14/14` unchanged ([ADR-0022](adrs/ADR-0022-multi-agent-wip-handoff-and-lease-ledger.md) Accepted, `UGT-TRV-031` `promoted`, `REQ-042`, CI run [`52469357997`](https://github.com/scorpfromhell/tryavarta/actions/runs/52469357997)). |
 | **Formal Specs & Intent-First Gate** | [`specs/srs/`](specs/srs/SRS-tryavarta.md), [`specs/hld/`](specs/hld/HLD-tryavarta.md), [`specs/lld/`](specs/lld/LLD-verifier-and-observatory.md), [`specs/tp/`](specs/tp/TP-tryavarta.md), and [`specs/ui/`](specs/ui/design.md) enforce **EARS + INCOSE GtWR** linting, semantic non-vacuity anchors (`UGT-TRV-024`), and 1:1 `SRS ↔ RTM ↔ TP` traceability. **Intent-First Checkpointing** writes `REQ-*` (`proposed`) and `ADR-*` before code edits, backed by a deterministic **Spec-Sync Gate** (`[no-spec]` / `[chore]` escape hatch) in [`.github/workflows/verify.yml`](.github/workflows/verify.yml) and [`.githooks/pre-commit`](.githooks/pre-commit) ([ADR-0014](adrs/ADR-0014-intent-first-and-spec-sync-gate.md)). |
 | **Verbatim Chat Transcripts** | Every agent session is indexed in [`transcripts/index.jsonl`](transcripts/index.jsonl) pointing to verbatim JSONL under `transcripts/sessions/` with exact `transcript_sha256` verification, fail-closed secret scanning via [`scripts/capture_transcript.py`](scripts/capture_transcript.py), honest `in_session_summary` vs `in_session_verbatim` parity (`UGT-TRV-026`), and a **PR transcript-presence gate** in CI (`UGT-TRV-011`). |

@@ -461,7 +461,10 @@
           </div>
 
           <div class="btn-row">
-            <a id="discuss-link" class="btn btn-primary" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=general" target="_blank" rel="noopener noreferrer">
+            <a id="setup-link" class="btn btn-primary" href="./setup.html?from=assessment">
+              Launch Sūtrapāta Setup Wizard &rarr;
+            </a>
+            <a id="discuss-link" class="btn btn-secondary" href="https://github.com/scorpfromhell/tryavarta/discussions/new?category=general" target="_blank" rel="noopener noreferrer">
               Share &amp; Critique Score in GitHub Discussions &rarr;
             </a>
             <button id="copy-md-btn" type="button" class="btn btn-secondary">Copy Markdown Scorecard</button>
@@ -870,6 +873,10 @@
       const body = encodeURIComponent(buildMarkdown());
       document.getElementById("discuss-link").href =
         `https://github.com/scorpfromhell/tryavarta/discussions/new?category=general&title=${title}&body=${body}`;
+      const setupLink = document.getElementById("setup-link");
+      if (setupLink) {
+        setupLink.href = `./setup.html?from=assessment&weakest=${encodeURIComponent(weakest.id)}&score=${encodeURIComponent(String(total))}&tier=${encodeURIComponent(tier.label)}`;
+      }
 
       renderRadar();
     }
