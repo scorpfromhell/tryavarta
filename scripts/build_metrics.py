@@ -116,12 +116,31 @@ def build_change_events() -> list[dict[str, Any]]:
     return events
 
 
+def _is_shallow_repo(repo_root: Path = REPO_ROOT) -> bool:
+    res = subprocess.run(
+        ["git", "rev-parse", "--is-shallow-repository"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+    )
+    return res.returncode == 0 and res.stdout.strip().lower() == "true"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build or check metrics/change-events.jsonl")
     parser.add_argument("--write", action="store_true", help="Write metrics/change-events.jsonl")
+    parser.add_argument("--allow-shallow", action="store_true", help="Permit --write inside a shallow Git clone (not for CI/PR commits)")
     parser.add_argument("--check", action="store_true", help="Fail if metrics/change-events.jsonl has drift")
     parser.add_argument("--strict-exact", action="store_true", help="Require exact HEAD event count match (pre-commit PA for UGT-TRV-019)")
     args = parser.parse_args()
+
+    if args.write and not args.allow_shallow and _is_shallow_repo():
+        print(
+            "ERROR Refusing to overwrite metrics/change-events.jsonl from a shallow Git clone (UGT-TRV-006). "
+            "Run `git fetch --unshallow --tags origin` first, or pass --allow-shallow for isolated testing.",
+            file=sys.stderr,
+        )
+        return 1
 
     events = build_change_events()
     rendered = "\n".join(json.dumps(e, ensure_ascii=False) for e in events) + "\n"
