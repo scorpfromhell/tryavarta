@@ -207,6 +207,7 @@ def main(argv: list[str] | None = None) -> int:
                 "RECOVERY.md",
                 "WIDTH.md",
                 "non-constructive numberings",
+                "No Silver Bullet",
             ):
                 assert topic.lower() in radar_text.lower(), f"Radar missing required topic {topic!r}"
             for category in ("research", "standards", "tooling"):
@@ -384,6 +385,9 @@ def main(argv: list[str] | None = None) -> int:
             )
             assert "earliest_catch_point" in ifd_text, (
                 "Intent-First RFD missing earliest_catch_point reference (ADR-0026 / REQ-054)"
+            )
+            assert page.locator('[data-testid="brooks-no-silver-bullet"]').is_visible(), (
+                "Intent-First RFD missing Brooks (1987) iterative-specification card"
             )
 
             # Exercise pass/fail outcome rollout toggle

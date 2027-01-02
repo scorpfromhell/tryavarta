@@ -1066,6 +1066,13 @@
           <p style="margin-bottom: 0;">Intent-First Development answers this <strong>preventively</strong> by locking down <code>REQ-*</code>, <code>ADR-*</code>, and protected acceptance criteria before code edits—while keeping mutable tests separate from protected oracles (<em>&ldquo;Letting it change the acceptance criteria it must satisfy gives it two ways to resolve a failure. Only one involves fixing the software.&rdquo;</em>) and recording optional <code>capa.rca.earliest_catch_point</code> (<code>elicitation</code> &rarr; <code>production</code>) during retrospective CAPA.</p>
         </div>
 
+        <div class="card" style="margin-bottom: 1.25rem; border-left: 4px solid var(--indigo);" data-testid="brooks-no-silver-bullet">
+          <span class="card-meta meta-indigo">Foundational Lineage &bull; Brooks, <em>Computer</em> 20(4), Apr. 1987, pp. 10&ndash;19</span>
+          <h3>Why Intent-First Must Be Iterative (&ldquo;No Silver Bullet&rdquo;)</h3>
+          <p style="margin-bottom: 0.55rem;">Frederick P. Brooks, Jr. observed that it is <em>&ldquo;impossible for clients, even those working with software engineers, to specify completely, precisely, and correctly the exact requirements of a modern software product before having built and tried some versions of the product they are specifying.&rdquo;</em> Rapid prototyping with sponsors, stakeholders, and users therefore attacks the <strong>essence</strong> of software (<em>&ldquo;debugging of the specification&rdquo;</em>), not merely the <strong>accidents</strong> of coding.</p>
+          <p style="margin-bottom: 0;">AI coding agents slash the <em>accidental</em> cost of producing running versions&mdash;making the <strong>Inner Loop</strong> ideal for fast iterative discovery with users. The <strong>Middle Loop</strong> (independent <code>Parīkṣā</code> gates) stops prototype shortcuts from becoming production bugs, while the <strong>Outer Loop</strong> (UGT + CAPA) captures every cycle&rsquo;s learning so software is <em>&ldquo;grown, not built&rdquo;</em> inside a reliable frame.</p>
+        </div>
+
         <div class="card" style="margin-bottom: 1.25rem; border-left: 4px solid var(--teal);" data-testid="enterprise-right-sizing">
           <span class="card-meta meta-teal">Enterprise Right-Sizing &bull; Adopting Agent Decision Guide &bull; <code>ADR-0029</code></span>
           <h3>Two Pre-Build Questions Before Any Agent Writes Code (Skip Formal Overkill)</h3>
