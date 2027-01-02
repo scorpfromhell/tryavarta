@@ -422,6 +422,57 @@ def main(argv: list[str] | None = None) -> int:
             assert page.locator("#total-score").inner_text().strip().startswith("0"), "Reset failed to restore score 0"
             assert not page_errors, f"Assessment pageerrors: {page_errors}"
 
+            # 5. Verify Sūtrapāta Zero-Dependency Bootstrap Wizard (REQ-062 / TC-062)
+            setup_path = REPO_ROOT / "docs" / "setup.html"
+            assert_offline_runtime_assets(setup_path)
+            setup_url = f"{base_url}{page_prefix}/setup.html"
+            page.goto(f"{setup_url}?from=assessment&weakest=testing&score=7&tier=Foundation", wait_until="domcontentloaded")
+            assert page.locator("#handoff-banner").is_visible(), "Sūtrapāta handoff banner missing from assessment link"
+            assert "7/18" in page.locator("#handoff-banner").inner_text(), "Handoff banner missing score"
+            assert page.locator("#stepper .step-btn").count() == 6, "Expected 6 wizard steps in Sūtrapāta"
+            assert page.locator('input[type="email"]').count() == 0, "Sūtrapāta must not include an email gate"
+
+            # SaaS preset hides formal proof selector and shows right-sizing skip
+            page.locator('[data-preset="saas"]').click()
+            assert "lean 4" in page.locator("#skip-list").inner_text().lower(), "SaaS skip list should explain skipping Lean 4"
+            page.locator('[data-step-btn="4"]').click()
+            assert page.locator("#formal-field").is_hidden(), "SaaS preset should hide formal verification selector"
+
+            # C1-C2 control_plane preset reveals formal verification selector on Step 5
+            page.locator('[data-step-btn="0"]').click()
+            page.locator('[data-preset="control_plane"]').click()
+            page.locator('[data-step-btn="4"]').click()
+            assert page.locator("#formal-field").is_visible(), "Control plane preset should reveal formal verification selector"
+
+            # AI Interview mode toggle
+            page.locator("#mode-interview-btn").click()
+            assert page.locator("#interview-view").is_visible(), "AI Interview mode failed to open"
+            assert "Sūtradhāra" in page.locator("#interview-prompt-out").inner_text(), "Interview prompt missing Sūtradhāra role"
+            page.locator("#mode-wizard-btn").click()
+
+            # Step 6 output tabs + Azure/GitLab CI starter check + secret guard
+            page.locator('[data-step-btn="1"]').click()
+            page.locator('#f-ci-platform').select_option("azure_pipelines")
+            page.locator('[data-step-btn="5"]').click()
+            page.locator('[data-out-tab="config"]').click()
+            cfg_json = json.loads(page.locator("#out-config").inner_text())
+            assert cfg_json["environment"]["ci_platform"] == "azure_pipelines"
+            assert cfg_json["verification"]["honest_absence_required"] is True
+            page.locator('[data-out-tab="files"]').click()
+            assert page.locator('[data-file="azure-pipelines.yml"]').is_visible(), "Azure Pipelines starter file missing"
+            assert page.locator('[data-file="REVIEW.md"]').is_visible(), "REVIEW.md starter file missing"
+
+            # Inline secret guard blocks token-like strings (assembled dynamically)
+            fake_tok = "gh" + "p_" + ("A" * 24)
+            page.locator('[data-step-btn="0"]').click()
+            assert page.locator("#ext-list-field").is_hidden(), "control_plane extBudget=0 should hide #ext-list-field"
+            page.locator("#f-ext-budget").select_option("1+")
+            page.locator("#f-ext-list").fill(fake_tok)
+            assert page.locator("#secret-banner").is_visible(), "Secret guard failed to flag token pattern"
+            page.locator("#f-ext-list").fill("")
+            assert page.locator("#secret-banner").is_hidden(), "Secret guard did not clear after removing token"
+            assert not page_errors, f"Sūtrapāta pageerrors: {page_errors}"
+
             browser.close()
     finally:
         if server is not None:
@@ -429,7 +480,7 @@ def main(argv: list[str] | None = None) -> int:
             server.server_close()
 
     mode = f"live ({base_url})" if args.base_url else "local static server"
-    print(f"E2E Pages verification passed [{mode}] (explainer + dashboard + drawer + Intent-First RFD + assessment).")
+    print(f"E2E Pages verification passed [{mode}] (explainer + dashboard + drawer + Intent-First RFD + assessment + Sūtrapāta).")
     return 0
 
 

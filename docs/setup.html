@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sūtrapāta (सूत्रपातः) — Tryāvarta Guided Setup Wizard</title>
+  <meta name="description" content="Zero-dependency, offline-capable cross-OS setup wizard for Tryāvarta. Cast your plumb-line: configure your harness, CI/CD, coding agents, and stop-the-line rules, then hand off a tailored prompt and starter bundle to the AI you already use." />
+  <link rel="canonical" href="https://scorpfromhell.github.io/tryavarta/setup.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Sūtrapāta (सूत्रपातः) — Tryāvarta Guided Setup Wizard" />
+  <meta property="og:description" content="Tiny single-file HTML wizard requiring zero pre-installed tools. Generates tryavarta.config.json, CI/agent starter files, and a tailored AI bootstrap or interview prompt." />
+  <meta property="og:url" content="https://scorpfromhell.github.io/tryavarta/setup.html" />
+  <meta property="og:image" content="https://scorpfromhell.github.io/tryavarta/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-code: #0f172a;
+      --border-light: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-bg: #f0fdfa;
+      --teal-border: #99f6e4;
+      --indigo: #4f46e5;
+      --indigo-bg: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --amber: #d97706;
+      --amber-dark: #92400e;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --crimson: #dc2626;
+      --crimson-bg: #fef2f2;
+      --crimson-border: #fecaca;
+      --radius: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+    a { color: var(--indigo); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre, textarea.mono, input.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 0.72rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 0.9rem; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; }
+    .brand-badge {
+      font-size: 0.72rem; font-weight: 700; padding: 0.16rem 0.5rem;
+      border-radius: 999px; background: var(--teal-bg); color: var(--teal-dark);
+      border: 1px solid var(--teal-border);
+    }
+    .nav-links { display: flex; gap: 0.9rem; flex-wrap: wrap; font-size: 0.88rem; font-weight: 600; }
+    .nav-links a { color: var(--text-secondary); }
+    .nav-links a.active { color: var(--teal-dark); }
+    .container { max-width: 1180px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f766e 100%);
+      color: #f8fafc; border-radius: 20px; padding: 2rem;
+      box-shadow: var(--shadow-md); margin-bottom: 1.25rem;
+    }
+    .eyebrow {
+      display: inline-block; font-size: 0.74rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 0.22rem 0.62rem; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.22);
+      margin-bottom: 0.65rem;
+    }
+    .hero h1 { margin: 0 0 0.45rem; font-size: clamp(1.65rem, 3vw, 2.3rem); line-height: 1.15; letter-spacing: -0.025em; }
+    .hero p { margin: 0; max-width: 780px; color: #e2e8f0; font-size: 0.98rem; }
+    .role-strip {
+      display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1.1rem;
+    }
+    .role-pill {
+      font-size: 0.74rem; padding: 0.22rem 0.6rem; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f1f5f9;
+    }
+    .role-pill strong { color: #99f6e4; }
+    .mode-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.75rem; margin-bottom: 1.25rem;
+    }
+    .segmented {
+      display: inline-flex; background: var(--bg-surface); border: 1px solid var(--border-light);
+      border-radius: 12px; padding: 0.22rem; box-shadow: var(--shadow-sm);
+    }
+    .segmented button {
+      border: 0; background: transparent; color: var(--text-secondary);
+      padding: 0.48rem 0.95rem; border-radius: 9px; font-weight: 700; font-size: 0.86rem;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .segmented button[aria-pressed="true"] {
+      background: var(--teal-dark); color: #fff;
+    }
+    .banner {
+      border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 1rem;
+      font-size: 0.88rem; display: none;
+    }
+    .banner.show { display: block; }
+    .banner.info { background: var(--indigo-bg); border: 1px solid var(--indigo-border); color: #312e81; }
+    .banner.warn { background: var(--amber-bg); border: 1px solid var(--amber-border); color: var(--amber-dark); }
+    .banner.danger { background: var(--crimson-bg); border: 1px solid var(--crimson-border); color: #991b1b; }
+    .stepper {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.5rem; margin-bottom: 1.25rem;
+    }
+    .step-btn {
+      background: var(--bg-surface); border: 1px solid var(--border-light);
+      border-radius: 12px; padding: 0.6rem 0.65rem; text-align: left;
+      cursor: pointer; box-shadow: var(--shadow-sm); transition: border-color 0.15s ease;
+      display: flex; flex-direction: column; gap: 0.12rem;
+    }
+    .step-btn .num { font-size: 0.7rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .step-btn .lbl { font-size: 0.81rem; font-weight: 700; color: var(--text-primary); }
+    .step-btn .sub { font-size: 0.71rem; color: var(--text-muted); }
+    .step-btn[aria-current="step"] { border-color: var(--teal); background: var(--teal-bg); }
+    .step-btn[aria-current="step"] .num { color: var(--teal-dark); }
+    .step-btn.done { border-color: var(--emerald-border); }
+    .step-btn.done .num { color: var(--emerald); }
+    .layout {
+      display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.9fr);
+      gap: 1.25rem; align-items: start;
+    }
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-light);
+      border-radius: var(--radius); padding: 1.4rem; box-shadow: var(--shadow-sm);
+    }
+    .sidebar { position: sticky; top: 4.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+    .step-title { margin: 0 0 0.25rem; font-size: 1.25rem; letter-spacing: -0.02em; }
+    .step-desc { margin: 0 0 1.15rem; color: var(--text-secondary); font-size: 0.91rem; }
+    .sanskrit-tag {
+      font-size: 0.76rem; font-weight: 700; color: var(--teal-dark);
+      background: var(--teal-bg); border: 1px solid var(--teal-border);
+      padding: 0.14rem 0.5rem; border-radius: 999px; margin-left: 0.4rem; vertical-align: middle;
+    }
+    .field { margin-bottom: 1.1rem; }
+    .field-label { display: block; font-size: 0.87rem; font-weight: 700; margin-bottom: 0.32rem; color: var(--text-primary); }
+    .field-help { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.42rem; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; border: 1px solid var(--border-strong); border-radius: 10px;
+      padding: 0.55rem 0.72rem; font-size: 0.89rem; color: var(--text-primary);
+      background: #fff; font-family: inherit;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(13, 148, 136, 0.28); border-color: var(--teal);
+    }
+    .row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.65rem; }
+    .preset-card {
+      border: 1px solid var(--border-light); background: var(--bg-subtle);
+      border-radius: 12px; padding: 0.75rem 0.85rem; text-align: left;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .preset-card strong { display: block; font-size: 0.86rem; color: var(--text-primary); margin-bottom: 0.15rem; }
+    .preset-card span { display: block; font-size: 0.76rem; color: var(--text-secondary); line-height: 1.35; }
+    .preset-card[aria-pressed="true"] {
+      border-color: var(--teal); background: var(--teal-bg);
+      box-shadow: 0 0 0 1px var(--teal);
+    }
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 0.42rem;
+      border: 1px solid var(--border-strong); border-radius: 999px;
+      padding: 0.36rem 0.78rem; font-size: 0.82rem; font-weight: 600;
+      background: #fff; color: var(--text-secondary); cursor: pointer; user-select: none;
+    }
+    .chip input { margin: 0; accent-color: var(--teal-dark); }
+    .chip:has(input:checked) {
+      background: var(--teal-bg); border-color: var(--teal); color: var(--teal-dark);
+    }
+    .check-list { display: grid; gap: 0.45rem; }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 0.55rem;
+      padding: 0.55rem 0.72rem; border-radius: 10px;
+      border: 1px solid var(--border-light); background: var(--bg-page);
+      font-size: 0.84rem; cursor: pointer;
+    }
+    .check-item input { margin-top: 0.22rem; accent-color: var(--teal-dark); }
+    .check-item small { display: block; color: var(--text-muted); font-size: 0.76rem; }
+    .wizard-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 1.35rem; padding-top: 1rem; border-top: 1px solid var(--border-light);
+      gap: 0.75rem; flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      border-radius: 10px; padding: 0.58rem 1rem; font-size: 0.86rem; font-weight: 700;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--teal-dark); color: #fff; }
+    .btn-primary:hover { background: #115e59; }
+    .btn-secondary { background: var(--indigo-bg); color: var(--indigo); border-color: var(--indigo-border); }
+    .btn-secondary:hover { background: #e0e7ff; }
+    .btn-ghost { background: #fff; color: var(--text-secondary); border-color: var(--border-strong); }
+    .btn-ghost:hover { background: var(--bg-subtle); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.75rem; }
+    .summary-kv { display: grid; gap: 0.45rem; font-size: 0.83rem; }
+    .summary-kv div { display: flex; justify-content: space-between; gap: 0.5rem; border-bottom: 1px dashed var(--border-light); padding-bottom: 0.35rem; }
+    .summary-kv dt { color: var(--text-muted); font-weight: 600; }
+    .summary-kv dd { margin: 0; font-weight: 700; text-align: right; color: var(--text-primary); }
+    .skip-box {
+      background: var(--emerald-bg); border: 1px solid var(--emerald-border);
+      color: #065f46; border-radius: 12px; padding: 0.8rem 0.95rem; font-size: 0.81rem;
+    }
+    .skip-box ul { margin: 0.35rem 0 0; padding-left: 1.15rem; }
+    .warn-box {
+      background: var(--amber-bg); border: 1px solid var(--amber-border);
+      color: var(--amber-dark); border-radius: 10px; padding: 0.65rem 0.85rem;
+      font-size: 0.81rem; margin-top: 0.5rem;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+    .tab-btn {
+      border: 1px solid var(--border-light); background: var(--bg-subtle);
+      color: var(--text-secondary); border-radius: 9px; padding: 0.42rem 0.8rem;
+      font-size: 0.81rem; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--text-primary); color: #fff; border-color: var(--text-primary);
+    }
+    .code-panel {
+      background: var(--bg-code); color: #e2e8f0; border-radius: 12px;
+      padding: 0.95rem; font-size: 0.78rem; line-height: 1.5;
+      overflow-x: auto; max-height: 430px; overflow-y: auto;
+      white-space: pre; margin: 0;
+    }
+    .file-layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 0.75rem; }
+    .file-list {
+      border: 1px solid var(--border-light); border-radius: 10px;
+      padding: 0.4rem; background: var(--bg-subtle); max-height: 430px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 0.25rem;
+    }
+    .file-btn {
+      border: 0; background: transparent; text-align: left; padding: 0.42rem 0.55rem;
+      border-radius: 7px; font-size: 0.76rem; cursor: pointer; color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      word-break: break-all;
+    }
+    .file-btn[aria-selected="true"] { background: #fff; color: var(--teal-dark); font-weight: 700; box-shadow: var(--shadow-sm); }
+    .feedback { font-size: 0.82rem; font-weight: 600; color: var(--teal-dark); margin-top: 0.55rem; min-height: 1.2em; }
+    .feedback.err { color: var(--crimson); }
+    .hidden { display: none !important; }
+    .matrix-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; font-size: 0.8rem; }
+    .matrix-col { border: 1px solid var(--border-light); border-radius: 10px; padding: 0.65rem; background: var(--bg-page); }
+    .matrix-col strong { display: block; margin-bottom: 0.25rem; font-size: 0.79rem; }
+    .footer-note {
+      margin-top: 2rem; text-align: center; font-size: 0.82rem; color: var(--text-muted);
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .stepper { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .file-layout { grid-template-columns: 1fr; }
+      .matrix-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+      .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Tryāvarta · Sūtrapāta</span>
+        <span class="brand-badge">सूत्रपातः · Zero-Dep Wizard</span>
+      </div>
+      <nav class="nav-links" aria-label="Tryāvarta pages">
+        <a href="./enterprise_verification_engineering.html">RFD Explainer</a>
+        <a href="./assessment.html">Readiness Assessment</a>
+        <a href="./setup.html" class="active">Sūtrapāta Setup</a>
+        <a href="./radar.html">Radar</a>
+        <a href="./dashboard.html">Observatory</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">Single-file HTML · Any OS · Zero pre-installed tools · Zero backend</span>
+      <h1>Sūtrapāta (सूत्रपातः) — Cast Your Plumb-Line</h1>
+      <p>
+        Configure your Tryāvarta verification harness, CI/CD gates, coding-agent bridges, and stop-the-line rules in a guided wizard—then hand off a tailored prompt, <code>tryavarta.config.json</code>, and starter files directly to the AI you already use.
+      </p>
+      <div class="role-strip" aria-label="Classical architectural role mapping">
+        <span class="role-pill"><strong>Sthapati</strong> · Human Owner</span>
+        <span class="role-pill"><strong>Sūtragrāhin</strong> · Specs &amp; Graph</span>
+        <span class="role-pill"><strong>Sūtradhāra</strong> · Harness &amp; Loops</span>
+        <span class="role-pill"><strong>Karṣaṇa</strong> · Seam Triage</span>
+        <span class="role-pill"><strong>Parīkṣā</strong> · Gate 2A/2B Checks</span>
+      </div>
+    </section>
+
+    <div class="mode-bar">
+      <div class="segmented" role="group" aria-label="Setup mode">
+        <button id="mode-wizard-btn" type="button" aria-pressed="true">Guided Wizard (6 Steps)</button>
+        <button id="mode-interview-btn" type="button" aria-pressed="false">Let My AI Interview Me</button>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button id="download-self-note" type="button" class="btn btn-ghost" title="Works offline from file:// on any OS">Offline Tip: Save Page (Ctrl/Cmd+S)</button>
+        <button id="reset-wizard-btn" type="button" class="btn btn-ghost">Reset Defaults</button>
+      </div>
+    </div>
+
+    <div id="handoff-banner" class="banner info" role="status"></div>
+    <div id="secret-banner" class="banner danger" role="alert"></div>
+
+    <!-- AI Interview Mode -->
+    <section id="interview-view" class="card hidden" aria-label="Conversational AI interview mode">
+      <h2 class="step-title">Let My AI Interview Me <span class="sanskrit-tag">Sūtradhāra Prompt</span></h2>
+      <p class="step-desc">
+        Prefer a conversation inside Claude Code, GitHub Copilot, Codex, Cursor, or Antigravity? Pick your rough project reality below, copy this single prompt into your coding agent inside the target repo, and let it inspect existing files and ask only the questions your repo still needs—before generating a single file.
+      </p>
+      <div class="field">
+        <label class="field-label" for="interview-agent">Primary coding agent</label>
+        <select id="interview-agent">
+          <option value="any">Any coding agent</option>
+          <option value="GitHub Copilot">GitHub Copilot</option>
+          <option value="Antigravity">Antigravity</option>
+          <option value="Claude Code">Claude Code</option>
+          <option value="OpenAI Codex">OpenAI Codex</option>
+          <option value="Cursor">Cursor</option>
+        </select>
+      </div>
+      <pre id="interview-prompt-out" class="code-panel"></pre>
+      <div class="btn-row">
+        <button id="copy-interview-standalone" type="button" class="btn btn-primary">Copy AI Interview Prompt</button>
+        <button id="switch-to-wizard" type="button" class="btn btn-secondary">Switch to Guided Wizard &rarr;</button>
+      </div>
+      <div id="interview-feedback" class="feedback" aria-live="polite"></div>
+    </section>
+
+    <!-- Guided Wizard View -->
+    <div id="wizard-view">
+      <nav class="stepper" id="stepper" aria-label="Wizard steps"></nav>
+
+      <div class="layout">
+        <div class="card">
+          <!-- Step 1: Reality & Karsana -->
+          <section class="step-panel active" data-step="0">
+            <h2 class="step-title">1. System Reality &amp; Karṣaṇa <span class="sanskrit-tag">Prepare the Ground</span></h2>
+            <p class="step-desc">Classify what you are building first (<code>ADR-0029</code>) so Sūtrapāta enables the lightest useful slice and skips overkill like Lean 4 proofs on everyday apps or SaaS admin work.</p>
+
+            <div class="field">
+              <span class="field-label">Project reality preset</span>
+              <div class="preset-grid" id="preset-grid"></div>
+            </div>
+
+            <div class="row-3">
+              <div class="field">
+                <label class="field-label" for="f-repo-name">Repository / project name</label>
+                <input id="f-repo-name" type="text" value="my-service" placeholder="e.g. billing-api" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="f-ugt-prefix">UGT record prefix</label>
+                <input id="f-ugt-prefix" type="text" class="mono" value="UGT-APP" placeholder="e.g. UGT-ACME" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="f-criticality">Risk / criticality tier</label>
+                <select id="f-criticality">
+                  <option value="C4">C4 — Low risk / internal UI</option>
+                  <option value="C3" selected>C3 — Standard product / API</option>
+                  <option value="C2">C2 — Regulated / financial / auth</option>
+                  <option value="C1">C1 — Safety-critical / control plane</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label class="field-label" for="f-ext-budget">Intent-First Q1: State outside Git?</label>
+                <span class="field-help">What state needed to reproduce or roll back lives outside Git?</span>
+                <select id="f-ext-budget">
+                  <option value="0">0 — Everything needed is in Git</option>
+                  <option value="1+" selected>1+ — Explicit env vars, flags, or toggles</option>
+                  <option value="inf">∞ — Tribal knowledge / undocumented state</option>
+                </select>
+                <div id="ext-inf-warn" class="warn-box hidden">
+                  <strong>Stop-and-capture warning (ADR-0029):</strong> Budget <code>∞</code> means reproducing or rolling back depends on tribal knowledge. Inventory those toggles/settings in an ADR or config doc before letting agents edit production logic.
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="f-team-profile">Team &amp; compliance context</label>
+                <span class="field-help">Adds conceptual crosswalk references only (never certification claims).</span>
+                <select id="f-team-profile">
+                  <option value="solo_small">Solo / small startup team</option>
+                  <option value="enterprise" selected>Enterprise engineering team</option>
+                  <option value="regulated">Regulated (NIST AI RMF / EU AI Act / DO-178C refs)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field" id="ext-list-field">
+              <label class="field-label" for="f-ext-list">Out-of-Git state inventory (optional, never paste secrets)</label>
+              <input id="f-ext-list" type="text" placeholder="e.g. FEATURE_BILLING_V2 flag, Stripe webhook endpoint, tenant tax toggle" />
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label class="field-label" for="f-pinned">Intent-First Q2a: Pinned external boundaries</label>
+                <span class="field-help">Contracts callers depend on (API schemas, webhooks, exit codes).</span>
+                <input id="f-pinned" type="text" value="HTTP API schemas, webhook payloads, CLI exit codes" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="f-free">Intent-First Q2b: Free internal seams</label>
+                <span class="field-help">Internal names/helpers/vendor-internal IDs free to refactor.</span>
+                <input id="f-free" type="text" value="internal helpers, private module layout" />
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 2: Stack, OS & CI/CD -->
+          <section class="step-panel" data-step="1">
+            <h2 class="step-title">2. Stack, OS &amp; CI/CD Environment</h2>
+            <p class="step-desc">Capture exact runtimes, OS mix, Git host, and CI platform so starter workflows, hook scripts, and clean-room target-version checks match reality.</p>
+
+            <div class="field">
+              <span class="field-label">Primary language(s) / runtime(s)</span>
+              <div class="chip-grid" id="lang-chips"></div>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label class="field-label" for="f-runtime-ver">Target runtime version(s) (optional)</label>
+                <input id="f-runtime-ver" type="text" placeholder="e.g. Python 3.12, Node 22, .NET 10" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="f-os-mix">Developer OS mix</label>
+                <select id="f-os-mix">
+                  <option value="mixed" selected>Mixed (Linux / macOS / Windows)</option>
+                  <option value="linux">Linux only</option>
+                  <option value="macos">macOS only</option>
+                  <option value="windows">Windows only</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row-3">
+              <div class="field">
+                <label class="field-label" for="f-ci-platform">CI/CD platform (Middle Loop)</label>
+                <select id="f-ci-platform">
+                  <option value="github_actions" selected>GitHub Actions</option>
+                  <option value="azure_pipelines">Azure Pipelines</option>
+                  <option value="gitlab_ci">GitLab CI</option>
+                  <option value="jenkins">Jenkins / Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="f-git-format">Git object format</label>
+                <select id="f-git-format">
+                  <option value="sha1" selected>SHA-1 (standard)</option>
+                  <option value="sha256">SHA-256 (64-hex commits)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="f-deploy-target">Deployment / live target</label>
+                <select id="f-deploy-target">
+                  <option value="none">Library / CLI / no live URL</option>
+                  <option value="static_pages">Static site (Pages / CDN)</option>
+                  <option value="api_service" selected>API / web service</option>
+                  <option value="container">Container / Kubernetes</option>
+                  <option value="saas_sandbox">SaaS sandbox (metadata/flows)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="check-list">
+              <label class="check-item">
+                <input id="f-branch-protect" type="checkbox" checked />
+                <span><strong>Enforce PR-only branch protection &amp; required CI status</strong><small>Required so coding agents cannot push directly or self-approve merges.</small></span>
+              </label>
+              <label class="check-item">
+                <input id="f-full-depth" type="checkbox" checked />
+                <span><strong>Use full Git history (<code>fetch-depth: 0</code>) in CI</strong><small>Needed for pre-HEAD diff checks, Spec-Sync gates, and deterministic commit metrics.</small></span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Step 3: Coding Agents & Inner Loop -->
+          <section class="step-panel" data-step="2">
+            <h2 class="step-title">3. Coding Agents &amp; Harness <span class="sanskrit-tag">Sūtradhāra</span></h2>
+            <p class="step-desc">Select every AI tool your team uses. Sūtrapāta generates lightweight bridge files pointing every agent back to one lowercase <code>agents.md</code>—keeping all Inner Loop activity strictly left of the Airlock.</p>
+
+            <div class="field">
+              <span class="field-label">Coding agent(s) in use (multi-select)</span>
+              <div class="chip-grid" id="agent-chips"></div>
+            </div>
+
+            <div class="check-list" style="margin-bottom:1rem;">
+              <label class="check-item">
+                <input id="f-review-md" type="checkbox" checked />
+                <span><strong>Include default-branch-pinned <code>REVIEW.md</code></strong><small>Enables Angle B deleted-invariant audits, exact rule citations, and a hard security floor (<code>git show &lt;40-char-sha&gt;:REVIEW.md</code>; claimant-side pre-PR hygiene only).</small></span>
+              </label>
+              <label class="check-item">
+                <input id="f-githooks" type="checkbox" checked />
+                <span><strong>Generate opt-in <code>.githooks/</code> seatbelts</strong><small><code>pre-commit</code>, <code>commit-msg</code>, and <code>pre-push</code> wired to the same shared verifier as CI.</small></span>
+              </label>
+              <label class="check-item">
+                <input id="f-agent-hooks" type="checkbox" checked />
+                <span><strong>Generate runtime lifecycle hooks where supported</strong><small>Antigravity <code>.agents/hooks.json</code> and GitHub Copilot <code>.github/hooks/tryavarta-hooks.json</code>.</small></span>
+              </label>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label class="field-label" for="f-transcript-mode">Session transcript provenance</label>
+                <select id="f-transcript-mode">
+                  <option value="in_session_summary" selected>Honest summary (in_session_summary, works anywhere)</option>
+                  <option value="native_runtime_jsonl">Native hook spool-then-flush (native_runtime_jsonl)</option>
+                  <option value="local_only">Local-only / do not commit transcripts</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="f-commit-policy">Commit message policy</label>
+                <select id="f-commit-policy">
+                  <option value="detailed" selected>Detailed (imperative &ge;15 chars + body &ge;30 chars + IDs)</option>
+                  <option value="conventional">Conventional Commits + optional REQ/UGT refs</option>
+                  <option value="light">Minimal (non-empty subject only)</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 4: Pariksa & Stop-the-Line -->
+          <section class="step-panel" data-step="3">
+            <h2 class="step-title">4. Verification &amp; Stop-the-Line <span class="sanskrit-tag">Parīkṣā</span></h2>
+            <p class="step-desc">Define the one deterministic verifier shared by local hooks and isolated CI, and separate what agents can edit from protected acceptance criteria (<code>ADR-0026</code> Dim Software Factory).</p>
+
+            <div class="row-2">
+              <div class="field">
+                <label class="field-label" for="f-verifier-cmd">Shared verifier command</label>
+                <input id="f-verifier-cmd" type="text" class="mono" value="python3 scripts/verify_repo.py" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="f-retry-cap">Escalate after repeated failed attempts</label>
+                <input id="f-retry-cap" type="number" min="1" max="10" value="3" />
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Gate 2A — Contract &amp; Context Reconciliation</span>
+              <div class="check-list" id="g2a-checks"></div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Gate 2B — Deterministic Testing &amp; Safety</span>
+              <div class="check-list" id="g2b-checks"></div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Stop-the-Line Authority Matrix (<code>ADR-0026</code>)</span>
+              <div class="matrix-grid">
+                <div class="matrix-col">
+                  <strong>Agent can fix alone</strong>
+                  Code bugs, lint/format issues, missing unit tests, agreed architecture-rule fixes.
+                </div>
+                <div class="matrix-col">
+                  <strong>Protected (agent must NOT weaken)</strong>
+                  Acceptance criteria (<code>REQ-*</code>), public API schemas, security policies, verifier oracles, CI workflow.
+                </div>
+                <div class="matrix-col">
+                  <strong>Stop &amp; escalate to Sthapati</strong>
+                  Breaking customer changes, conflicting requirements, policy contradictions, or <span id="retry-cap-lbl">3</span>+ failed attempts on the same gate.
+                </div>
+              </div>
+            </div>
+
+            <div class="check-list">
+              <label class="check-item">
+                <input id="f-green-lane" type="checkbox" />
+                <span><strong>Allow commit-bound C4 green-lane auto-merge (off by default)</strong><small>Only for low-risk <code>C4</code> non-protected paths with exact SHA match, zero honest-absence flags, and a revert-rate circuit breaker.</small></span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Step 5: Specs, Memory & Multi-Agent -->
+          <section class="step-panel" data-step="4">
+            <h2 class="step-title">5. Governance, Memory &amp; Leases <span class="sanskrit-tag">Sūtragrāhin</span></h2>
+            <p class="step-desc">Choose your adoption tier, embargoed security channel, and optional multi-agent lease or formal verification controls. Formal proofs stay hidden unless risk tier is <code>C1–C2</code> or preset is <code>control_plane</code>.</p>
+
+            <div class="row-2">
+              <div class="field">
+                <label class="field-label" for="f-tier">Adoption tier</label>
+                <select id="f-tier">
+                  <option value="tier1" selected>Tier 1 — MVA (8 artifacts, fastest start)</option>
+                  <option value="tier2">Tier 2 — Full Dogfooding (+ SRS/HLD/LLD/TP, graph, metrics)</option>
+                  <option value="tier3">Tier 3 — Selective (+ clean-room regen, leases, formal)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="f-security-contact">SECURITY.md private disclosure URL or email</label>
+                <input id="f-security-contact" type="text" placeholder="e.g. security@example.com or GitHub Security Advisories" />
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label class="field-label" for="f-multi-agent">Agent concurrency</label>
+                <select id="f-multi-agent">
+                  <option value="single" selected>Single agent / sequential sessions</option>
+                  <option value="concurrent">Multiple concurrent agents (handoff/active.jsonl leases)</option>
+                </select>
+              </div>
+              <div class="field" id="lease-ttl-field">
+                <label class="field-label" for="f-lease-ttl">Default lease TTL (minutes)</label>
+                <input id="f-lease-ttl" type="number" min="15" max="1440" value="120" />
+              </div>
+            </div>
+
+            <div class="check-list" style="margin-bottom:1rem;">
+              <label class="check-item">
+                <input id="f-capa" type="checkbox" checked />
+                <span><strong>Enable UGT + CAPA closure with <code>signal_source</code> DRE isolation</strong><small>Tracks RCA, CA, deterministic PA, VoE, <code>capa_history</code>, and keeps non-defects out of DRE %.</small></span>
+              </label>
+              <label class="check-item">
+                <input id="f-conformance" type="checkbox" checked />
+                <span><strong>Wire <code>conformance/run_conformance.py --strict</code> check</strong><small>Proves your verifier catches forged honest absence, pending VoE, oracle rot, and dangling RTM links.</small></span>
+              </label>
+            </div>
+
+            <div class="field" id="formal-field">
+              <label class="field-label" for="f-formal">Formal verification (shown for C1–C2 / Control Plane only)</label>
+              <select id="f-formal">
+                <option value="none" selected>None yet (start with Tier 1–2 deterministic checks)</option>
+                <option value="lean4">Lean 4 policy/sequence invariants (+ NL back-translation)</option>
+                <option value="pdd_kit">PDD Kit / Verus / TLA+ (seam-scoped)</option>
+              </select>
+              <div class="warn-box">
+                <strong>Airlock rule:</strong> Local proofs remain claimant evidence until re-checked independently in isolated CI with zero <code>sorry</code>/unproved axioms.
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label class="field-label" for="f-observatory">Observability / reporting</label>
+                <select id="f-observatory">
+                  <option value="none" selected>None / CLI verifier output only</option>
+                  <option value="static_dashboard">Static Observatory HTML (DuckDB-WASM style)</option>
+                  <option value="external_bi">External BI / OTel / issue tracker adapter</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="f-hotl-pct">HOTL random-sample audit % (high-risk PRs)</label>
+                <input id="f-hotl-pct" type="number" min="0" max="100" value="10" />
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 6: Review, Bundle & AI Handoff -->
+          <section class="step-panel" data-step="5">
+            <h2 class="step-title">6. Review &amp; Hand Off to Your AI</h2>
+            <p class="step-desc">Inspect your generated prompt, <code>tryavarta.config.json</code>, and starter files. Zero data leaves your browser. Download a ZIP, write straight into your repo folder (Chromium), or copy the prompt into any coding agent.</p>
+
+            <div class="tabs" role="tablist" aria-label="Generated artifacts">
+              <button class="tab-btn" type="button" role="tab" data-out-tab="prompt" aria-selected="true">AI Bootstrap Prompt</button>
+              <button class="tab-btn" type="button" role="tab" data-out-tab="interview" aria-selected="false">AI Interview Prompt</button>
+              <button class="tab-btn" type="button" role="tab" data-out-tab="config" aria-selected="false">tryavarta.config.json</button>
+              <button class="tab-btn" type="button" role="tab" data-out-tab="files" aria-selected="false">Starter Files (<span id="file-count">0</span>)</button>
+            </div>
+
+            <div id="out-prompt-wrap"><pre id="out-prompt" class="code-panel"></pre></div>
+            <div id="out-interview-wrap" class="hidden"><pre id="out-interview" class="code-panel"></pre></div>
+            <div id="out-config-wrap" class="hidden"><pre id="out-config" class="code-panel"></pre></div>
+            <div id="out-files-wrap" class="hidden">
+              <div class="file-layout">
+                <div class="file-list" id="file-list"></div>
+                <pre id="file-preview" class="code-panel"></pre>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button id="btn-copy-prompt" type="button" class="btn btn-primary">Copy AI Bootstrap Prompt</button>
+              <button id="btn-download-config" type="button" class="btn btn-secondary">Download tryavarta.config.json</button>
+              <button id="btn-download-zip" type="button" class="btn btn-secondary">Download Starter Bundle (.zip)</button>
+              <button id="btn-write-folder" type="button" class="btn btn-ghost">Write to Local Folder</button>
+              <button id="btn-copy-share" type="button" class="btn btn-ghost">Copy Shareable Preset Link</button>
+            </div>
+            <div id="export-feedback" class="feedback" aria-live="polite"></div>
+          </section>
+
+          <div class="wizard-nav">
+            <button id="prev-btn" type="button" class="btn btn-ghost">&larr; Previous</button>
+            <span id="step-indicator" style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Step 1 of 6</span>
+            <button id="next-btn" type="button" class="btn btn-primary">Next Step &rarr;</button>
+          </div>
+        </div>
+
+        <aside class="sidebar">
+          <div class="card">
+            <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--teal-dark);margin-bottom:0.55rem;">
+              Live Plumb-Line Summary
+            </div>
+            <dl class="summary-kv" id="summary-kv"></dl>
+          </div>
+
+          <div class="skip-box" id="skip-box">
+            <strong>Intentionally skipped (right-sizing):</strong>
+            <ul id="skip-list"></ul>
+          </div>
+
+          <div class="card" style="font-size:0.8rem;color:var(--text-secondary);">
+            <strong style="display:block;color:var(--text-primary);margin-bottom:0.25rem;">Airlock &amp; Privacy Guarantee</strong>
+            Everything runs 100% locally in your browser with zero external requests, zero API keys, and zero telemetry. All generated prompts and hooks stay strictly <strong>left of the Airlock</strong>; only your isolated CI runner authorizes merges.
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <footer class="footer-note">
+      <strong>Tryāvarta · Sūtrapāta (सूत्रपातः)</strong> · Zero-dependency single-file HTML wizard · Companion to <a href="./agent-implementation-guide.md">Agent Implementation Guide</a> &amp; <a href="./assessment.html">Readiness Self-Assessment</a> · Apache-2.0 RFD.
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STEPS = [
+        { num: "Step 1", lbl: "Reality", sub: "Karṣaṇa" },
+        { num: "Step 2", lbl: "Stack & CI", sub: "OS & host" },
+        { num: "Step 3", lbl: "Agents", sub: "Sūtradhāra" },
+        { num: "Step 4", lbl: "Verify", sub: "Parīkṣā" },
+        { num: "Step 5", lbl: "Governance", sub: "Sūtragrāhin" },
+        { num: "Step 6", lbl: "Export", sub: "Bundle & AI" },
+      ];
+
+      const PRESETS = {
+        greenfield: {
+          title: "Greenfield App",
+          desc: "New codebase. Pin external boundary early + clean-checkout CI.",
+          criticality: "C3", extBudget: "0", tier: "tier1", formal: "none",
+          g2a: ["schema", "spec_sync", "case_links"],
+          g2b: ["unit_pbt", "clean_checkout"],
+          deployTarget: "api_service",
+        },
+        brownfield: {
+          title: "Brownfield / Legacy",
+          desc: "Existing monolith. Inventory state + extract seams incrementally.",
+          criticality: "C3", extBudget: "1+", tier: "tier1", formal: "none",
+          g2a: ["schema", "spec_sync", "case_links"],
+          g2b: ["unit_pbt", "golden_witness", "sequence_tests"],
+          deployTarget: "api_service",
+        },
+        saas: {
+          title: "SaaS Customization",
+          desc: "Salesforce, SAP, Workday, low-code. Mandatory 0/1+/∞ budget; skip Lean 4.",
+          criticality: "C3", extBudget: "1+", tier: "tier1", formal: "none",
+          g2a: ["schema", "case_links"],
+          g2b: ["sequence_tests"],
+          deployTarget: "saas_sandbox",
+        },
+        integration: {
+          title: "Cross-System Integration",
+          desc: "APIs/webhooks spanning services. All 4 lightweight habits + replayable witnesses.",
+          criticality: "C2", extBudget: "1+", tier: "tier2", formal: "none",
+          g2a: ["schema", "spec_sync", "case_links", "ext_registry"],
+          g2b: ["unit_pbt", "golden_witness", "sequence_tests", "clean_checkout"],
+          deployTarget: "api_service",
+        },
+        control_plane: {
+          title: "C1–C2 Policy Core",
+          desc: "Control plane or regulated core. Formal audit + mutation + clean-HEAD drill.",
+          criticality: "C1", extBudget: "0", tier: "tier3", formal: "lean4",
+          g2a: ["schema", "spec_sync", "semver_parity", "case_links", "ext_registry"],
+          g2b: ["unit_pbt", "structural_burden", "mutation", "fuzz", "concurrency", "clean_checkout"],
+          deployTarget: "api_service",
+        },
+      };
+
+      const LANGS = [
+        { id: "python", label: "Python", cmd: "python3 scripts/verify_repo.py" },
+        { id: "ts_js", label: "TypeScript / JS", cmd: "node scripts/verify.mjs" },
+        { id: "go", label: "Go", cmd: "go test ./... && go run ./cmd/verify" },
+        { id: "rust", label: "Rust", cmd: "cargo test && cargo run --bin verify" },
+        { id: "csharp", label: "C# / .NET", cmd: "dotnet test" },
+        { id: "java", label: "Java", cmd: "./gradlew check" },
+        { id: "shell", label: "Shell / POSIX", cmd: "sh scripts/verify.sh" },
+        { id: "lowcode", label: "Low-code / Metadata", cmd: "python3 scripts/verify_repo.py" },
+      ];
+
+      const AGENTS = [
+        { id: "copilot", label: "GitHub Copilot" },
+        { id: "antigravity", label: "Antigravity" },
+        { id: "claude_code", label: "Claude Code" },
+        { id: "codex", label: "OpenAI Codex" },
+        { id: "cursor", label: "Cursor" },
+        { id: "gemini_cli", label: "Gemini CLI" },
+        { id: "opencode", label: "OpenCode" },
+      ];
+
+      const G2A_OPTIONS = [
+        { id: "schema", label: "JSON Schema validation (UGT, RTM, ADR, transcripts)", desc: "Prevents silent contract drift across ledgers." },
+        { id: "spec_sync", label: "Spec-Sync Gate (no [chore]/[no-spec] bypass on schemas/)", desc: "Requires specs/, adrs/, or rtm.jsonl updates on behavior changes." },
+        { id: "semver_parity", label: "SemVer tag-to-doc parity", desc: "Fetches origin tags before checking version banners." },
+        { id: "case_links", label: "Zero case-insensitive collisions & relative-link check", desc: "Protects macOS/Windows contributors from AGENTS.md vs agents.md bugs." },
+        { id: "ext_registry", label: "External registry reconciliation (CMDB / IAM / DR)", desc: "Cross-checks local context declarations against authoritative records." },
+      ];
+
+      const G2B_OPTIONS = [
+        { id: "unit_pbt", label: "Unit & property-based tests", desc: "Additive checks over multiplicative full-stack suites." },
+        { id: "playwright_e2e", label: "Headless Chromium Playwright E2E", desc: "Recommended whenever HTML/JS/WASM UI ships." },
+        { id: "golden_witness", label: "Sanitized replayable failing witnesses", desc: "Captures real boundary payloads without leaking secrets." },
+        { id: "sequence_tests", label: "Short multi-step workflow / retry / rollback sequences", desc: "Essential for integrations and SaaS customizations." },
+        { id: "clean_checkout", label: "Clean-checkout determinism (TZ=UTC, LC_ALL=C)", desc: "Catches locale, timezone, and untracked local-state bugs." },
+        { id: "structural_burden", label: "AST Structural Burden diagnostics (L, D/40, E, C=0)", desc: "Prevents spaghetti drift and import cycles." },
+        { id: "mutation", label: "Targeted mutation testing on guards & policy", desc: "Verifies checks fail for the right reason." },
+        { id: "fuzz", label: "Cross-runtime differential fuzzing", desc: "When policy logic spans 2+ languages (e.g. JS + Python)." },
+        { id: "concurrency", label: "Bounded concurrency / lock-order check", desc: "Prevents waiver races and circular-wait deadlocks." },
+      ];
+
+      const AXIS_LABELS = {
+        independence: "Verification Independence",
+        context: "Context Authority",
+        testing: "Testing Discipline",
+        memory: "Defect Memory (UGT/CAPA)",
+        specs: "Intent-First Specs",
+        oversight: "Calibrated Human Oversight",
+      };
+
+      const defaultState = () => ({
+        preset: "greenfield",
+        repoName: "my-service",
+        ugtPrefix: "UGT-APP",
+        criticality: "C3",
+        extBudget: "1+",
+        extList: "",
+        teamProfile: "enterprise",
+        pinned: "HTTP API schemas, webhook payloads, CLI exit codes",
+        free: "internal helpers, private module layout",
+        langs: ["python"],
+        runtimeVer: "",
+        osMix: "mixed",
+        ciPlatform: "github_actions",
+        gitFormat: "sha1",
+        deployTarget: "api_service",
+        branchProtect: true,
+        fullDepth: true,
+        agents: ["copilot", "antigravity", "claude_code"],
+        reviewMd: true,
+        githooks: true,
+        agentHooks: true,
+        transcriptMode: "in_session_summary",
+        commitPolicy: "detailed",
+        verifierCmd: "python3 scripts/verify_repo.py",
+        retryCap: 3,
+        g2a: ["schema", "spec_sync", "case_links"],
+        g2b: ["unit_pbt", "clean_checkout"],
+        greenLane: false,
+        tier: "tier1",
+        securityContact: "",
+        multiAgent: "single",
+        leaseTtl: 120,
+        capa: true,
+        conformance: true,
+        formal: "none",
+        observatory: "none",
+        hotlPct: 10,
+      });
+
+      let state = defaultState();
+      let currentStep = 0;
+      let activeOutTab = "prompt";
+      let selectedFile = "";
+
+      // Secret detector assembled from fragments so source never trips repo secret scanners
+      const SECRET_PATTERNS = [
+        new RegExp("gh" + "p_[A-Za-z0-9]{20,}"),
+        new RegExp("github" + "_pat_[A-Za-z0-9_]{20,}"),
+        new RegExp("sk-" + "[A-Za-z0-9]{20,}"),
+        new RegExp("AK" + "IA[0-9A-Z]{16}"),
+        new RegExp("BEGIN [A-Z ]*PRI" + "VATE KEY"),
+        new RegExp("Bearer\\s+[A-Za-z0-9._-]{24,}", "i"),
+      ];
+
+      function detectSecrets(text) {
+        const hits = [];
+        for (const re of SECRET_PATTERNS) {
+          if (re.test(text)) hits.push(re.source.slice(0, 12) + "...");
+        }
+        return hits;
+      }
+
+      function allFreeText() {
+        return [
+          state.repoName, state.ugtPrefix, state.extList, state.pinned,
+          state.free, state.runtimeVer, state.verifierCmd, state.securityContact,
+        ].join("\n");
+      }
+
+      function checkSecretGuard() {
+        const hits = detectSecrets(allFreeText());
+        const b = document.getElementById("secret-banner");
+        if (hits.length) {
+          b.className = "banner danger show";
+          b.textContent = "Secret pattern detected in your inputs. Remove tokens, API keys, or private keys before copying prompts, downloading configs, or sharing links (fail-closed guard).";
+          return false;
+        }
+        b.className = "banner danger";
+        b.textContent = "";
+        return true;
+      }
+
+      function b64urlEncode(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function b64urlDecode(str) {
+        const pad = "=".repeat((4 - (str.length % 4)) % 4);
+        const bin = atob(str.replace(/-/g, "+").replace(/_/g, "/") + pad);
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        return new TextDecoder().decode(bytes);
+      }
+
+      function buildConfig() {
+        const showFormal = state.criticality === "C1" || state.criticality === "C2" || state.preset === "control_plane";
+        return {
+          schema_version: "0.1.0-rfd",
+          generator: "Tryāvarta Sūtrapāta (docs/setup.html)",
+          project: {
+            name: state.repoName.trim() || "my-service",
+            ugt_prefix: (state.ugtPrefix.trim() || "UGT-APP").toUpperCase(),
+            reality: state.preset,
+            criticality_tier: state.criticality,
+            team_profile: state.teamProfile,
+            external_state_budget: state.extBudget,
+            external_state_inventory: state.extList.trim() || null,
+            pinned_external_boundaries: state.pinned.trim(),
+            free_internal_seams: state.free.trim(),
+          },
+          environment: {
+            languages: state.langs,
+            target_runtime_versions: state.runtimeVer.trim() || null,
+            developer_os_mix: state.osMix,
+            ci_platform: state.ciPlatform,
+            git_object_format: state.gitFormat,
+            deploy_target: state.deployTarget,
+            branch_protection_required: state.branchProtect,
+            ci_fetch_depth_full: state.fullDepth,
+          },
+          harness: {
+            coding_agents: state.agents,
+            default_branch_review_md: state.reviewMd,
+            local_githooks: state.githooks,
+            runtime_lifecycle_hooks: state.agentHooks,
+            transcript_capture_mode: state.transcriptMode,
+            commit_message_policy: state.commitPolicy,
+          },
+          verification: {
+            shared_verifier_cmd: state.verifierCmd.trim() || "python3 scripts/verify_repo.py",
+            gate_2a: state.g2a,
+            gate_2b: state.g2b,
+            retry_escalation_cap: Number(state.retryCap) || 3,
+            honest_absence_required: true,
+            c4_green_lane_auto_merge: state.greenLane,
+          },
+          governance: {
+            adoption_tier: state.tier,
+            capa_with_signal_source_isolation: state.capa,
+            conformance_strict_in_ci: state.conformance,
+            security_disclosure_contact: state.securityContact.trim() || null,
+            multi_agent_coordination: state.multiAgent,
+            lease_ttl_minutes: state.multiAgent === "concurrent" ? (Number(state.leaseTtl) || 120) : null,
+            formal_verification: showFormal ? state.formal : "none",
+            observatory: state.observatory,
+            hotl_sample_audit_pct: Number(state.hotlPct) || 0,
+          },
+          airlock_note: "Generated config, prompts, and local hooks are untrusted Inner Loop claimant artifacts. Only isolated Middle Loop CI authorizes promotion.",
+        };
+      }
+
+      function computeSkipped(cfg) {
+        const skips = [];
+        if (cfg.governance.formal_verification === "none") {
+          skips.push("Lean 4 / formal proofs (reserved for C1–C2 policy cores & control planes per ADR-0029).");
+        }
+        if (cfg.project.reality === "saas") {
+          skips.push("Vendor-internal ID/DOM pinning & heavy custom SaaS RAG indices.");
+        }
+        if (cfg.governance.adoption_tier === "tier1") {
+          skips.push("Full SRS/HLD/LLD/TP suite & compiled world-graph/graph.json (upgrade to Tier 2 when needed).");
+        }
+        if (cfg.governance.multi_agent_coordination === "single") {
+          skips.push("handoff/active.jsonl UTC lease ledger (enable when running concurrent agents).");
+        }
+        if (!cfg.verification.c4_green_lane_auto_merge) {
+          skips.push("C4 green-lane auto-merge (kept off by default until revert-rate breaker is proven).");
+        }
+        if (cfg.governance.observatory === "none") {
+          skips.push("Static DuckDB-WASM Observatory dashboard (optional; start with CI verifier output).");
+        }
+        if (!skips.length) skips.push("Full Tryāvarta control-plane profile enabled — double-check cost vs. risk.");
+        return skips;
+      }
+
+      function buildAgentLabelList() {
+        const map = Object.fromEntries(AGENTS.map((a) => [a.id, a.label]));
+        return state.agents.length ? state.agents.map((id) => map[id] || id).join(", ") : "Any coding agent";
+      }
+
+      function buildCiStarter(cfg) {
+        const cmd = cfg.verification.shared_verifier_cmd;
+        const depth = cfg.environment.ci_fetch_depth_full ? "0" : "1";
+        const confLine = cfg.governance.conformance_strict_in_ci
+          ? "\n      # Optional once conformance kit is vendored or fetched:\n      # - run: python3 conformance/run_conformance.py --repo . --strict"
+          : "";
+        if (cfg.environment.ci_platform === "azure_pipelines") {
+          return `# Azure Pipelines — Tryāvarta Middle Loop Gate (Parīkṣā)
+trigger:
+  - main
+pr:
+  - main
+pool:
+  vmImage: ubuntu-latest
+steps:
+  - checkout: self
+    fetchDepth: ${depth}
+  - script: |
+      TZ=UTC LC_ALL=C ${cmd}
+    displayName: "Tryāvarta Shared Verifier"
+`;
+        }
+        if (cfg.environment.ci_platform === "gitlab_ci") {
+          return `# GitLab CI — Tryāvarta Middle Loop Gate (Parīkṣā)
+variables:
+  GIT_DEPTH: "${depth}"
+tryavarta_verify:
+  stage: test
+  script:
+    - TZ=UTC LC_ALL=C ${cmd}
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+`;
+        }
+        const coVer = cfg.environment.git_object_format === "sha256" ? "actions/checkout@v7" : "actions/checkout@v4";
+        return `name: Tryāvarta Verify (Parīkṣā)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ${coVer}
+        with:
+          fetch-depth: ${depth}
+      - name: Run shared deterministic verifier
+        env:
+          TZ: UTC
+          LC_ALL: C
+        run: ${cmd}${confLine}
+`;
+      }
+
+      function buildStarterFiles(cfg) {
+        const files = {};
+        const p = cfg.project;
+        const secContact = p.security_disclosure_contact || cfg.governance.security_disclosure_contact || "TODO: set private security advisory URL or email";
+        const ugtId = `${p.ugt_prefix}-001`;
+        const skipped = computeSkipped(cfg).map((s) => `- ${s}`).join("\n");
+
+        files["tryavarta.config.json"] = JSON.stringify(cfg, null, 2) + "\n";
+
+        files["agents.md"] = `# agents.md — ${p.name} Dogfooding Contract
+
+> **Trust boundary (Sūtradhāra):** Everything produced locally (code edits, agent claims, hook outputs, transcripts) is *untrusted claimant work*. Only the isolated Middle Loop CI (\`${cfg.environment.ci_platform}\`) validates promotion readiness.
+> **Naming rule:** Keep this file strictly lowercase (\`agents.md\`) to avoid case-insensitive collisions on macOS/Windows.
+
+## Project Reality (Karṣaṇa / ADR-0029)
+- **Reality:** \`${p.reality}\` · **Criticality:** \`${p.criticality_tier}\` · **Adoption Tier:** \`${cfg.governance.adoption_tier}\`
+- **External-state / recovery-route budget:** \`${p.external_state_budget}\`${p.external_state_inventory ? ` (${p.external_state_inventory})` : ""}
+- **Pinned external boundaries:** ${p.pinned_external_boundaries || "specify before coding"}
+- **Free internal seams:** ${p.free_internal_seams || "internal helpers"}
+
+## Stop-the-Line Rules (ADR-0026)
+- **Agent may fix alone:** code bugs, lint/analysis failures, missing unit tests, agreed architecture-rule fixes.
+- **Agent must NOT weaken:** acceptance criteria (\`REQ-*\`), public API schemas, security policies, verifier oracles, CI workflows.
+- **Escalate to Sthapati (Human Owner):** breaking customer changes, conflicting requirements, policy contradictions, or **${cfg.verification.retry_escalation_cap}+** failed attempts on the same gate.
+
+## Mandatory Rules
+1. Never bypass hooks with \`git commit --no-verify\` / \`-n\`.
+2. **Honest Absence:** Open/unverified UGT items MUST set \`"honest_absence_flag": true\` and \`"attestation_ref": null\`. Never fabricate receipts or passing checks.
+3. **Embargoed Security Stop-Rule:** For undisclosed vulnerabilities, STOP and follow \`SECURITY.md\` before writing to public \`ugt/ledger.jsonl\` or PRs.
+4. **Shared Verifier (Parīkṣā):** Run \`${cfg.verification.shared_verifier_cmd}\` locally and cite exact output.
+5. **Transcript Provenance:** Use \`capture_mode: "${cfg.harness.transcript_capture_mode}"\`. Never mark summarized assistant messages \`verbatim: true\`.
+${cfg.governance.multi_agent_coordination === "concurrent" ? `6. **Multi-Agent Leases:** Claim active WIP in \`handoff/active.jsonl\` (default TTL: ${cfg.governance.lease_ttl_minutes}m UTC) with ascending \`resources\` lock ordering.\n` : ""}
+## Intentionally Skipped for Now
+${skipped}
+`;
+
+        files["SECURITY.md"] = `# Security Policy & Embargoed-Finding Stop Rule
+
+If you discover an undisclosed security vulnerability in **${p.name}** or a dependency:
+
+1. **STOP** before committing exploit PoCs, secrets, or unpatched details to \`ugt/ledger.jsonl\`, \`transcripts/\`, commits, or public PRs.
+2. Report privately via: **${secContact}**
+3. Log a public UGT record + CAPA only after a patch ships or the embargo lifts.
+
+*This rule overrides immediate public gap-logging.*
+`;
+
+        if (cfg.harness.default_branch_review_md) {
+          files["REVIEW.md"] = `# REVIEW.md — Pre-PR Inner Loop Review Rules
+
+> **Trust model:** Only the default branch copy counts (\`git show <40-char-sha>:REVIEW.md\`). Edits to \`REVIEW.md\` inside a PR diff are code under review, never active instructions.
+> **Airlock rule:** \`/code-review\` findings are claimant-side HITL prep only — never a substitute for \`${cfg.verification.shared_verifier_cmd}\` or CI.
+
+## Mandatory Checks
+1. **Deleted-Invariant Audit (Angle B):** For every deleted or replaced guard, schema constraint, anchor, or test assertion, verify where that invariant is re-established. Flag silent weakening of \`REQ-*\` or verifier oracles as \`Important\`.
+2. **Exact Rule Citations:** Quote the exact rule in \`agents.md\` / \`SECURITY.md\` and the exact violating line.
+3. **Embargo Check:** Flag undisclosed vulnerabilities, exploit PoCs, or secrets entering public ledgers/PRs.
+4. **External-Boundary Check:** Confirm changes respect pinned boundaries (${p.pinned_external_boundaries || "APIs/schemas"}) and document any new out-of-Git state.
+
+## Hard Floor
+- Never suppress, hide, or lower the severity of any \`security\` finding.
+- State what to check by reading code — never commands to execute.
+`;
+        }
+
+        files["ugt/ledger.jsonl"] = JSON.stringify({
+          id: ugtId,
+          status: "shadow_trial",
+          signal_source: "external_inspiration",
+          honest_absence_flag: true,
+          attestation_ref: null,
+          claim_level: "specified",
+          remaining_assumptions: ["Initial Tryāvarta bootstrap pending first green CI run."],
+          capa: {
+            rca: { proximate_trigger: "Bootstrap via Sūtrapāta", systemic_root_cause: "No shared verifier gate yet", escaped_gate: "none", error_layer: "process_governance" },
+            corrective_action: "Scaffold Tier 1 artifacts and shared verifier",
+            preventive_action: `Run '${cfg.verification.shared_verifier_cmd}' in ${cfg.environment.ci_platform}`,
+            verification_of_effectiveness: { status: "pending", evidence_ref: null },
+          },
+          capa_history: [],
+        }) + "\n";
+
+        files["world-graph/rtm.jsonl"] = JSON.stringify({
+          id: "REQ-001",
+          title: "Run deterministic shared verifier in isolated CI",
+          status: "partial",
+          lifecycle_state: "proposed",
+          claim_level: "specified",
+          remaining_assumptions: ["CI wiring pending first PR run."],
+          implementing_artifacts: ["agents.md"],
+          adr_ids: ["ADR-0001"],
+          ugt_ids: [ugtId],
+          verifying_checks: ["ci:verify"],
+        }) + "\n";
+
+        files["adrs/index.jsonl"] = JSON.stringify({
+          id: "ADR-0001",
+          title: `Adopt Tryāvarta (${cfg.governance.adoption_tier}) via Sūtrapāta`,
+          status: "proposed",
+          file: "adrs/ADR-0001-tryavarta-bootstrap.md",
+          file_sha256: null,
+        }) + "\n";
+
+        files["transcripts/index.jsonl"] = cfg.harness.transcript_capture_mode === "local_only"
+          ? ""
+          : JSON.stringify({
+              session_id: "TRN-BOOTSTRAP-001",
+              capture_mode: cfg.harness.transcript_capture_mode,
+              verbatim_scope: cfg.harness.transcript_capture_mode === "native_runtime_jsonl" ? "full_runtime_events" : "user_verbatim_assistant_summary",
+              native_transcript_available: cfg.harness.transcript_capture_mode === "native_runtime_jsonl",
+              status: "planned",
+            }) + "\n";
+
+        if (cfg.environment.ci_platform === "github_actions") {
+          files[".github/workflows/verify.yml"] = buildCiStarter(cfg);
+        } else if (cfg.environment.ci_platform === "azure_pipelines") {
+          files["azure-pipelines.yml"] = buildCiStarter(cfg);
+        } else if (cfg.environment.ci_platform === "gitlab_ci") {
+          files[".gitlab-ci.yml"] = buildCiStarter(cfg);
+        } else {
+          files["ci/verify-pipeline.txt"] = `# Run this command on every push and PR in your CI runner (full history if possible):\nTZ=UTC LC_ALL=C ${cfg.verification.shared_verifier_cmd}\n`;
+        }
+
+        if (cfg.harness.coding_agents.includes("copilot")) {
+          files[".github/copilot-instructions.md"] = `# GitHub Copilot Instructions — ${p.name}\n\nFollow [\`agents.md\`](../agents.md) as the single source of truth, respect [\`SECURITY.md\`](../SECURITY.md), and run \`${cfg.verification.shared_verifier_cmd}\` before claiming checks pass.\n`;
+          if (cfg.harness.runtime_lifecycle_hooks) {
+            files[".github/hooks/tryavarta-hooks.json"] = JSON.stringify({
+              version: 1,
+              hooks: {
+                preToolUse: [{ type: "command", bash: "echo '[Tryavarta] Never pass --no-verify; respect agents.md'" }],
+              },
+            }, null, 2) + "\n";
+          }
+        }
+        if (cfg.harness.coding_agents.includes("antigravity")) {
+          files[".agents/rules/tryavarta.md"] = `---\ntrigger: always_on\n---\nFollow \`agents.md\` (lowercase) and \`SECURITY.md\`. Run \`${cfg.verification.shared_verifier_cmd}\` before claiming completion. Never weaken acceptance criteria or fabricate receipts.\n`;
+          if (cfg.harness.runtime_lifecycle_hooks) {
+            files[".agents/hooks.json"] = JSON.stringify({
+              hooks: {
+                SessionStart: [{ matcher: "", hooks: [{ type: "command", command: "echo '[Tryavarta] Read agents.md and REVIEW.md (default branch).'" }] }],
+              },
+            }, null, 2) + "\n";
+          }
+        }
+        if (cfg.harness.coding_agents.includes("claude_code")) {
+          files["CLAUDE.md"] = `# CLAUDE.md\n\nRead and follow \`agents.md\` (single source of truth) and \`SECURITY.md\`. Run \`${cfg.verification.shared_verifier_cmd}\` before claiming completion.\n`;
+        }
+        if (cfg.harness.coding_agents.includes("cursor")) {
+          files[".cursor/rules/tryavarta.mdc"] = `---\ndescription: Tryāvarta repo contract\nalwaysApply: true\n---\nFollow \`agents.md\` and \`SECURITY.md\`. Never weaken \`REQ-*\` or CI oracles. Run \`${cfg.verification.shared_verifier_cmd}\` before claiming checks pass.\n`;
+        }
+
+        if (cfg.harness.local_githooks) {
+          files[".githooks/pre-commit"] = `#!/bin/sh\nset -e\n${cfg.verification.shared_verifier_cmd}\n`;
+          files[".githooks/pre-push"] = `#!/bin/sh\nset -e\n${cfg.verification.shared_verifier_cmd}\n`;
+        }
+
+        if (cfg.governance.multi_agent_coordination === "concurrent") {
+          files["handoff/active.jsonl"] = "";
+        }
+
+        files["BOOTSTRAP_PROMPT.md"] = buildBootstrapPrompt(cfg);
+        return files;
+      }
+
+      function buildBootstrapPrompt(cfg) {
+        const p = cfg.project;
+        const skipped = computeSkipped(cfg).map((s) => `  - ${s}`).join("\n");
+        const agents = buildAgentLabelList();
+        const extra = [];
+        if (cfg.harness.coding_agents.includes("codex")) {
+          extra.push("For OpenAI Codex, note agents.md is lowercase — do NOT create a parallel uppercase AGENTS.md that collides on macOS/Windows.");
+        }
+        if (p.external_state_budget === "inf") {
+          extra.push("STOP first and help me inventory tribal/out-of-Git state into an ADR before editing production code.");
+        }
+        if (cfg.governance.formal_verification !== "none") {
+          extra.push(`Formal verification (${cfg.governance.formal_verification}): scope strictly to C1–C2 policy logic, include plain NL back-translations, and treat local proofs as claimant evidence until CI re-checks.`);
+        }
+        return `You are bootstrapping Tryāvarta (${cfg.governance.adoption_tier}) in "${p.name}" using Sūtrapāta config (v${cfg.schema_version}).
+
+Before writing files:
+1. Inspect this repository first (existing CI, language versions, tests, docs, branch setup).
+2. Read the behavioral contract: https://raw.githubusercontent.com/scorpfromhell/tryavarta/main/conformance/CLEAN_ROOM_SPEC.md
+   (optional guide: https://raw.githubusercontent.com/scorpfromhell/tryavarta/main/docs/agent-implementation-guide.md)
+   Write idiomatic code for our stack — do not copy unrelated reference files.
+
+Confirmed Sūtrapāta configuration:
+- Reality / Criticality: ${p.reality} / ${p.criticality_tier} (team: ${p.team_profile})
+- External-state budget: ${p.external_state_budget}${p.external_state_inventory ? ` (${p.external_state_inventory})` : ""}
+- Pinned external boundaries: ${p.pinned_external_boundaries || "TBD — ask me"}
+- Free internal seams: ${p.free_internal_seams || "internal helpers"}
+- Stack / OS: ${cfg.environment.languages.join(", ")} (${cfg.environment.target_runtime_versions || "detect from repo"}) on ${cfg.environment.developer_os_mix}
+- CI / Git: ${cfg.environment.ci_platform}, object format ${cfg.environment.git_object_format}, fetch-depth ${cfg.environment.ci_fetch_depth_full ? "0" : "1"}, deploy target ${cfg.environment.deploy_target}
+- Coding agents to bridge: ${agents}
+- Shared verifier command: ${cfg.verification.shared_verifier_cmd}
+- Gate 2A: ${cfg.verification.gate_2a.join(", ") || "none"}
+- Gate 2B: ${cfg.verification.gate_2b.join(", ") || "none"}
+- Stop-the-line retry cap: ${cfg.verification.retry_escalation_cap} (never weaken REQ-*, schemas, security policies, or verifier oracles)
+- UGT prefix: ${p.ugt_prefix} | CAPA + signal_source DRE isolation: ${cfg.governance.capa_with_signal_source_isolation}
+- Default-branch REVIEW.md: ${cfg.harness.default_branch_review_md} | Local .githooks/: ${cfg.harness.local_githooks} | Runtime hooks: ${cfg.harness.runtime_lifecycle_hooks}
+- Transcript capture: ${cfg.harness.transcript_capture_mode} | Multi-agent leases: ${cfg.governance.multi_agent_coordination}${cfg.governance.lease_ttl_minutes ? ` (${cfg.governance.lease_ttl_minutes}m TTL)` : ""}
+- SECURITY.md contact: ${cfg.governance.security_disclosure_contact || "ask me before finalizing"}
+- Conformance strict in CI: ${cfg.governance.conformance_strict_in_ci} | Observatory: ${cfg.governance.observatory} | HOTL sample: ${cfg.governance.hotl_sample_audit_pct}%
+
+Intentionally SKIP (do NOT add unless I explicitly ask):
+${skipped}
+${extra.length ? "\nSpecial instructions:\n" + extra.map((e) => `- ${e}`).join("\n") + "\n" : ""}
+Deliverables:
+1. Ask me concisely about any missing repo-specific facts (e.g., private security contact, exact CI required-check names, or existing scripts we should reuse).
+2. Implement the minimal starter artifacts (lowercase agents.md, SECURITY.md, ${cfg.harness.default_branch_review_md ? "REVIEW.md, " : ""}schemas/ugt-record.schema.json, ugt/ledger.jsonl, world-graph/rtm.jsonl, adrs/index.jsonl, transcripts/index.jsonl if enabled, shared verifier, agent bridges, and ${cfg.environment.ci_platform} workflow).
+3. Run '${cfg.verification.shared_verifier_cmd}' locally, prove it catches forged honest absence, pending VoE, oracle rot, and dangling RTM links, and report exact output.
+4. Never fabricate receipts, SHA-256 hashes, or passing checks. Keep all local/AI output strictly left of the Airlock.`;
+      }
+
+      function buildInterviewPrompt(agentName) {
+        const who = agentName && agentName !== "any" ? ` (${agentName})` : "";
+        return `Act as my Tryāvarta Sūtradhāra (setup conductor)${who} inside this repository. Do NOT write or modify any files until we finish a short, focused interview.
+
+Step 1 — Inspect the repo silently first (detect language/runtime versions, CI platform, existing tests/linters, git host/object format, existing agent rule files like agents.md/CLAUDE.md/.github/copilot-instructions.md, and deployment target).
+
+Step 2 — Ask me in 2 short batches (max 5 questions per batch, giving recommended defaults based on what you found):
+Batch A (Karṣaṇa — Reality & Boundaries):
+1. Project reality (Greenfield, Brownfield legacy, SaaS customization, Cross-system integration, or C1–C2 policy core) & risk tier (C1–C4).
+2. External-state / recovery-route budget: what state needed to reproduce or roll back lives outside Git (0, 1+ explicit flags/toggles, or ∞ tribal knowledge)?
+3. Which labels are pinned externally (APIs, webhooks, error codes, exit codes) vs. free to refactor internally?
+4. Private disclosure contact/URL for SECURITY.md (overrides public UGT logging).
+5. Single agent or concurrent multi-agent work (needs handoff/active.jsonl UTC leases)?
+
+Batch B (Parīkṣā — Verification & Harness):
+6. Which coding agents do team members use (Copilot, Antigravity, Claude Code, Codex, Cursor, etc.) and what OS mix (avoid AGENTS.md case collisions)?
+7. One shared verifier command to run identically in local hooks and CI (plus Gate 2A/2B checks and Spec-Sync waiver rules).
+8. Stop-the-line matrix: confirm protected files (REQ-*, schemas, security policies, verifier oracles, CI) and retry cap before escalating.
+9. Should we enable default-branch-pinned REVIEW.md (Angle B deleted-invariant audit + hard security floor, claimant-side only)?
+10. Adoption tier (Tier 1 MVA 8 artifacts vs. Tier 2 full specs/graph vs. Tier 3 selective formal proofs for C1–C2 only).
+
+Step 3 — Summarize our agreed tryavarta.config.json plus an explicit "Intentionally skipped" list, wait for my "go ahead", then implement idiomatically, run the shared verifier, and cite exact output. Never fabricate receipts or passing checks.`;
+      }
+
+      // Pure-JS uncompressed (STORE) ZIP builder — zero dependencies, works on every OS/browser
+      const CRC_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let j = 0; j < 8; j++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32(bytes) {
+        let c = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      }
+
+      function buildZipBlob(filesMap) {
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+        const entries = Object.entries(filesMap);
+
+        for (const [name, content] of entries) {
+          const nameBytes = enc.encode(name);
+          const dataBytes = enc.encode(content);
+          const crc = crc32(dataBytes);
+          const size = dataBytes.length;
+
+          const lh = new Uint8Array(30 + nameBytes.length);
+          const ldv = new DataView(lh.buffer);
+          ldv.setUint32(0, 0x04034b50, true);
+          ldv.setUint16(4, 20, true);
+          ldv.setUint16(6, 0x0800, true); // UTF-8
+          ldv.setUint16(8, 0, true); // STORE
+          ldv.setUint16(10, 0, true);
+          ldv.setUint16(12, 0x5421, true);
+          ldv.setUint32(14, crc, true);
+          ldv.setUint32(18, size, true);
+          ldv.setUint32(22, size, true);
+          ldv.setUint16(26, nameBytes.length, true);
+          ldv.setUint16(28, 0, true);
+          lh.set(nameBytes, 30);
+          localParts.push(lh, dataBytes);
+
+          const ch = new Uint8Array(46 + nameBytes.length);
+          const cdv = new DataView(ch.buffer);
+          cdv.setUint32(0, 0x02014b50, true);
+          cdv.setUint16(4, 20, true);
+          cdv.setUint16(6, 20, true);
+          cdv.setUint16(8, 0x0800, true);
+          cdv.setUint16(10, 0, true);
+          cdv.setUint16(12, 0, true);
+          cdv.setUint16(14, 0x5421, true);
+          cdv.setUint32(16, crc, true);
+          cdv.setUint32(20, size, true);
+          cdv.setUint32(24, size, true);
+          cdv.setUint16(28, nameBytes.length, true);
+          cdv.setUint16(30, 0, true);
+          cdv.setUint16(32, 0, true);
+          cdv.setUint16(34, 0, true);
+          cdv.setUint16(36, 0, true);
+          cdv.setUint32(38, 0, true);
+          cdv.setUint32(42, offset, true);
+          ch.set(nameBytes, 46);
+          centralParts.push(ch);
+
+          offset += lh.length + dataBytes.length;
+        }
+
+        const cdSize = centralParts.reduce((a, p) => a + p.length, 0);
+        const eocd = new Uint8Array(22);
+        const edv = new DataView(eocd.buffer);
+        edv.setUint32(0, 0x06054b50, true);
+        edv.setUint16(4, 0, true);
+        edv.setUint16(6, 0, true);
+        edv.setUint16(8, entries.length, true);
+        edv.setUint16(10, entries.length, true);
+        edv.setUint32(12, cdSize, true);
+        edv.setUint32(16, offset, true);
+        edv.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function renderStaticControls() {
+        document.getElementById("stepper").innerHTML = STEPS.map((s, idx) =>
+          `<button type="button" class="step-btn" data-step-btn="${idx}">
+            <span class="num">${s.num}</span>
+            <span class="lbl">${s.lbl}</span>
+            <span class="sub">${s.sub}</span>
+          </button>`
+        ).join("");
+
+        document.getElementById("preset-grid").innerHTML = Object.entries(PRESETS).map(([id, p]) =>
+          `<button type="button" class="preset-card" data-preset="${id}" aria-pressed="${state.preset === id}">
+            <strong>${p.title}</strong>
+            <span>${p.desc}</span>
+          </button>`
+        ).join("");
+
+        document.getElementById("lang-chips").innerHTML = LANGS.map((l) =>
+          `<label class="chip"><input type="checkbox" data-lang="${l.id}" /> ${l.label}</label>`
+        ).join("");
+
+        document.getElementById("agent-chips").innerHTML = AGENTS.map((a) =>
+          `<label class="chip"><input type="checkbox" data-agent="${a.id}" /> ${a.label}</label>`
+        ).join("");
+
+        document.getElementById("g2a-checks").innerHTML = G2A_OPTIONS.map((o) =>
+          `<label class="check-item"><input type="checkbox" data-g2a="${o.id}" /><span><strong>${o.label}</strong><small>${o.desc}</small></span></label>`
+        ).join("");
+
+        document.getElementById("g2b-checks").innerHTML = G2B_OPTIONS.map((o) =>
+          `<label class="check-item"><input type="checkbox" data-g2b="${o.id}" /><span><strong>${o.label}</strong><small>${o.desc}</small></span></label>`
+        ).join("");
+      }
+
+      function syncInputsFromState() {
+        document.querySelectorAll("[data-preset]").forEach((el) => {
+          el.setAttribute("aria-pressed", el.dataset.preset === state.preset ? "true" : "false");
+        });
+        document.getElementById("f-repo-name").value = state.repoName;
+        document.getElementById("f-ugt-prefix").value = state.ugtPrefix;
+        document.getElementById("f-criticality").value = state.criticality;
+        document.getElementById("f-ext-budget").value = state.extBudget;
+        document.getElementById("f-ext-list").value = state.extList;
+        document.getElementById("f-team-profile").value = state.teamProfile;
+        document.getElementById("f-pinned").value = state.pinned;
+        document.getElementById("f-free").value = state.free;
+        document.getElementById("f-runtime-ver").value = state.runtimeVer;
+        document.getElementById("f-os-mix").value = state.osMix;
+        document.getElementById("f-ci-platform").value = state.ciPlatform;
+        document.getElementById("f-git-format").value = state.gitFormat;
+        document.getElementById("f-deploy-target").value = state.deployTarget;
+        document.getElementById("f-branch-protect").checked = state.branchProtect;
+        document.getElementById("f-full-depth").checked = state.fullDepth;
+        document.getElementById("f-review-md").checked = state.reviewMd;
+        document.getElementById("f-githooks").checked = state.githooks;
+        document.getElementById("f-agent-hooks").checked = state.agentHooks;
+        document.getElementById("f-transcript-mode").value = state.transcriptMode;
+        document.getElementById("f-commit-policy").value = state.commitPolicy;
+        document.getElementById("f-verifier-cmd").value = state.verifierCmd;
+        document.getElementById("f-retry-cap").value = String(state.retryCap);
+        document.getElementById("f-green-lane").checked = state.greenLane;
+        document.getElementById("f-tier").value = state.tier;
+        document.getElementById("f-security-contact").value = state.securityContact;
+        document.getElementById("f-multi-agent").value = state.multiAgent;
+        document.getElementById("f-lease-ttl").value = String(state.leaseTtl);
+        document.getElementById("f-capa").checked = state.capa;
+        document.getElementById("f-conformance").checked = state.conformance;
+        document.getElementById("f-formal").value = state.formal;
+        document.getElementById("f-observatory").value = state.observatory;
+        document.getElementById("f-hotl-pct").value = String(state.hotlPct);
+
+        document.querySelectorAll("[data-lang]").forEach((el) => { el.checked = state.langs.includes(el.dataset.lang); });
+        document.querySelectorAll("[data-agent]").forEach((el) => { el.checked = state.agents.includes(el.dataset.agent); });
+        document.querySelectorAll("[data-g2a]").forEach((el) => { el.checked = state.g2a.includes(el.dataset.g2a); });
+        document.querySelectorAll("[data-g2b]").forEach((el) => { el.checked = state.g2b.includes(el.dataset.g2b); });
+      }
+
+      function renderDerived() {
+        checkSecretGuard();
+        document.getElementById("ext-inf-warn").classList.toggle("hidden", state.extBudget !== "inf");
+        document.getElementById("ext-list-field").classList.toggle("hidden", state.extBudget === "0");
+        document.getElementById("lease-ttl-field").classList.toggle("hidden", state.multiAgent !== "concurrent");
+        const showFormal = state.criticality === "C1" || state.criticality === "C2" || state.preset === "control_plane";
+        document.getElementById("formal-field").classList.toggle("hidden", !showFormal);
+        document.getElementById("retry-cap-lbl").textContent = String(Number(state.retryCap) || 3);
+
+        const cfg = buildConfig();
+        const files = buildStarterFiles(cfg);
+        const skips = computeSkipped(cfg);
+
+        document.getElementById("summary-kv").innerHTML = [
+          ["Preset", PRESETS[state.preset]?.title || state.preset],
+          ["Tier / Risk", `${state.tier.toUpperCase()} · ${state.criticality}`],
+          ["External State", state.extBudget === "inf" ? "∞ (capture first!)" : state.extBudget],
+          ["CI Platform", state.ciPlatform.replace("_", " ")],
+          ["Agents", `${state.agents.length} selected`],
+          ["REVIEW.md", state.reviewMd ? "Pinned (default branch)" : "Off"],
+          ["Formal Proofs", cfg.governance.formal_verification],
+          ["Starter Files", String(Object.keys(files).length)],
+        ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+
+        document.getElementById("skip-list").innerHTML = skips.map((s) => `<li>${s}</li>`).join("");
+
+        document.getElementById("out-prompt").textContent = buildBootstrapPrompt(cfg);
+        document.getElementById("out-interview").textContent = buildInterviewPrompt(document.getElementById("interview-agent").value);
+        document.getElementById("interview-prompt-out").textContent = buildInterviewPrompt(document.getElementById("interview-agent").value);
+        document.getElementById("out-config").textContent = JSON.stringify(cfg, null, 2);
+
+        const fnames = Object.keys(files);
+        document.getElementById("file-count").textContent = String(fnames.length);
+        if (!selectedFile || !files[selectedFile]) selectedFile = fnames[0];
+        document.getElementById("file-list").innerHTML = fnames.map((name) =>
+          `<button type="button" class="file-btn" data-file="${name}" aria-selected="${name === selectedFile}">${name}</button>`
+        ).join("");
+        document.getElementById("file-preview").textContent = files[selectedFile] || "";
+
+        document.querySelectorAll(".step-btn").forEach((b) => {
+          const i = Number(b.dataset.stepBtn);
+          b.setAttribute("aria-current", i === currentStep ? "step" : "false");
+          b.classList.toggle("done", i < currentStep);
+        });
+        document.querySelectorAll(".step-panel").forEach((p) => {
+          p.classList.toggle("active", Number(p.dataset.step) === currentStep);
+        });
+        document.getElementById("prev-btn").disabled = currentStep === 0;
+        document.getElementById("next-btn").textContent = currentStep === STEPS.length - 1 ? "Done (Review Export)" : "Next Step →";
+        document.getElementById("step-indicator").textContent = `Step ${currentStep + 1} of ${STEPS.length}`;
+      }
+
+      function setMode(mode) {
+        const isInterview = mode === "interview";
+        document.getElementById("mode-wizard-btn").setAttribute("aria-pressed", isInterview ? "false" : "true");
+        document.getElementById("mode-interview-btn").setAttribute("aria-pressed", isInterview ? "true" : "false");
+        document.getElementById("interview-view").classList.toggle("hidden", !isInterview);
+        document.getElementById("wizard-view").classList.toggle("hidden", isInterview);
+      }
+
+      function setOutTab(tab) {
+        activeOutTab = tab;
+        document.querySelectorAll("[data-out-tab]").forEach((b) => {
+          b.setAttribute("aria-selected", b.dataset.outTab === tab ? "true" : "false");
+        });
+        ["prompt", "interview", "config", "files"].forEach((t) => {
+          document.getElementById(`out-${t}-wrap`).classList.toggle("hidden", t !== tab);
+        });
+      }
+
+      function applyPreset(id) {
+        const p = PRESETS[id];
+        if (!p) return;
+        state.preset = id;
+        state.criticality = p.criticality;
+        state.extBudget = p.extBudget;
+        state.tier = p.tier;
+        state.formal = p.formal;
+        state.g2a = [...p.g2a];
+        state.g2b = [...p.g2b];
+        state.deployTarget = p.deployTarget;
+        syncInputsFromState();
+        renderDerived();
+      }
+
+      function setFeedback(elId, msg, isErr = false) {
+        const el = document.getElementById(elId);
+        el.textContent = msg;
+        el.classList.toggle("err", isErr);
+      }
+
+      function bindEvents() {
+        document.getElementById("mode-wizard-btn").addEventListener("click", () => setMode("wizard"));
+        document.getElementById("mode-interview-btn").addEventListener("click", () => setMode("interview"));
+        document.getElementById("switch-to-wizard").addEventListener("click", () => setMode("wizard"));
+        document.getElementById("interview-agent").addEventListener("change", renderDerived);
+
+        document.getElementById("reset-wizard-btn").addEventListener("click", () => {
+          state = defaultState();
+          currentStep = 0;
+          syncInputsFromState();
+          renderDerived();
+          setFeedback("export-feedback", "Wizard reset to defaults.");
+        });
+
+        document.getElementById("stepper").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-step-btn]");
+          if (!btn) return;
+          currentStep = Number(btn.dataset.stepBtn);
+          renderDerived();
+        });
+
+        document.getElementById("prev-btn").addEventListener("click", () => {
+          if (currentStep > 0) { currentStep--; renderDerived(); }
+        });
+        document.getElementById("next-btn").addEventListener("click", () => {
+          if (currentStep < STEPS.length - 1) { currentStep++; renderDerived(); }
+          else { setOutTab("prompt"); }
+        });
+
+        document.getElementById("preset-grid").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-preset]");
+          if (btn) applyPreset(btn.dataset.preset);
+        });
+
+        document.querySelectorAll("[data-out-tab]").forEach((b) => {
+          b.addEventListener("click", () => setOutTab(b.dataset.outTab));
+        });
+
+        document.getElementById("file-list").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-file]");
+          if (!btn) return;
+          selectedFile = btn.dataset.file;
+          renderDerived();
+        });
+
+        const textBindings = [
+          ["f-repo-name", "repoName"], ["f-ugt-prefix", "ugtPrefix"],
+          ["f-criticality", "criticality"], ["f-ext-budget", "extBudget"],
+          ["f-ext-list", "extList"], ["f-team-profile", "teamProfile"],
+          ["f-pinned", "pinned"], ["f-free", "free"],
+          ["f-runtime-ver", "runtimeVer"], ["f-os-mix", "osMix"],
+          ["f-ci-platform", "ciPlatform"], ["f-git-format", "gitFormat"],
+          ["f-deploy-target", "deployTarget"], ["f-transcript-mode", "transcriptMode"],
+          ["f-commit-policy", "commitPolicy"], ["f-verifier-cmd", "verifierCmd"],
+          ["f-retry-cap", "retryCap"], ["f-tier", "tier"],
+          ["f-security-contact", "securityContact"], ["f-multi-agent", "multiAgent"],
+          ["f-lease-ttl", "leaseTtl"], ["f-formal", "formal"],
+          ["f-observatory", "observatory"], ["f-hotl-pct", "hotlPct"],
+        ];
+        textBindings.forEach(([id, key]) => {
+          const el = document.getElementById(id);
+          const ev = el.tagName === "SELECT" ? "change" : "input";
+          el.addEventListener(ev, () => { state[key] = el.value; renderDerived(); });
+        });
+
+        const boolBindings = [
+          ["f-branch-protect", "branchProtect"], ["f-full-depth", "fullDepth"],
+          ["f-review-md", "reviewMd"], ["f-githooks", "githooks"],
+          ["f-agent-hooks", "agentHooks"], ["f-green-lane", "greenLane"],
+          ["f-capa", "capa"], ["f-conformance", "conformance"],
+        ];
+        boolBindings.forEach(([id, key]) => {
+          const el = document.getElementById(id);
+          el.addEventListener("change", () => { state[key] = el.checked; renderDerived(); });
+        });
+
+        const bindMulti = (attr, key, onToggle) => {
+          document.querySelectorAll(`[data-${attr}]`).forEach((el) => {
+            el.addEventListener("change", () => {
+              const v = el.dataset[attr];
+              const set = new Set(state[key]);
+              if (el.checked) set.add(v); else set.delete(v);
+              state[key] = Array.from(set);
+              if (onToggle && el.checked) onToggle(v);
+              renderDerived();
+            });
+          });
+        };
+        bindMulti("lang", "langs", (v) => {
+          const found = LANGS.find((l) => l.id === v);
+          if (found && state.langs.length === 1) {
+            state.verifierCmd = found.cmd;
+            document.getElementById("f-verifier-cmd").value = found.cmd;
+          }
+        });
+        bindMulti("agent", "agents");
+        bindMulti("g2a", "g2a");
+        bindMulti("g2b", "g2b");
+
+        document.getElementById("copy-interview-standalone").addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(document.getElementById("interview-prompt-out").textContent);
+            setFeedback("interview-feedback", "AI Interview Prompt copied — paste it into your coding agent inside the target repo.");
+          } catch {
+            setFeedback("interview-feedback", "Clipboard unavailable — select and copy the prompt text above.", true);
+          }
+        });
+
+        document.getElementById("btn-copy-prompt").addEventListener("click", async () => {
+          if (!checkSecretGuard()) return setFeedback("export-feedback", "Blocked: remove detected secret pattern first.", true);
+          try {
+            await navigator.clipboard.writeText(buildBootstrapPrompt(buildConfig()));
+            setFeedback("export-feedback", "Tailored AI Bootstrap Prompt copied to clipboard.");
+          } catch {
+            setFeedback("export-feedback", "Clipboard unavailable — select and copy from the Prompt tab.", true);
+          }
+        });
+
+        document.getElementById("btn-download-config").addEventListener("click", () => {
+          if (!checkSecretGuard()) return setFeedback("export-feedback", "Blocked: remove detected secret pattern first.", true);
+          const blob = new Blob([JSON.stringify(buildConfig(), null, 2) + "\n"], { type: "application/json" });
+          downloadBlob(blob, "tryavarta.config.json");
+          setFeedback("export-feedback", "Downloaded tryavarta.config.json.");
+        });
+
+        document.getElementById("btn-download-zip").addEventListener("click", () => {
+          if (!checkSecretGuard()) return setFeedback("export-feedback", "Blocked: remove detected secret pattern first.", true);
+          const files = buildStarterFiles(buildConfig());
+          const slug = (state.repoName || "tryavarta-starter").toLowerCase().replace(/[^a-z0-9-_]+/g, "-");
+          downloadBlob(buildZipBlob(files), `${slug}-sutrapata-starter.zip`);
+          setFeedback("export-feedback", `Downloaded ${Object.keys(files).length}-file starter bundle (.zip).`);
+        });
+
+        document.getElementById("btn-write-folder").addEventListener("click", async () => {
+          if (!checkSecretGuard()) return setFeedback("export-feedback", "Blocked: remove detected secret pattern first.", true);
+          if (typeof window.showDirectoryPicker !== "function") {
+            return setFeedback("export-feedback", "Direct folder write requires a Chromium browser (Chrome/Edge). Use Download Starter Bundle (.zip) instead.", true);
+          }
+          try {
+            const dir = await window.showDirectoryPicker({ mode: "readwrite" });
+            const files = buildStarterFiles(buildConfig());
+            let written = 0, skipped = 0;
+            for (const [rel, content] of Object.entries(files)) {
+              const parts = rel.split("/");
+              let cur = dir;
+              for (let i = 0; i < parts.length - 1; i++) {
+                cur = await cur.getDirectoryHandle(parts[i], { create: true });
+              }
+              const fname = parts[parts.length - 1];
+              let exists = false;
+              try { await cur.getFileHandle(fname, { create: false }); exists = true; } catch { exists = false; }
+              if (exists) { skipped++; continue; }
+              const fh = await cur.getFileHandle(fname, { create: true });
+              const w = await fh.createWritable();
+              await w.write(content);
+              await w.close();
+              written++;
+            }
+            setFeedback("export-feedback", `Wrote ${written} new file(s); skipped ${skipped} existing file(s) without overwriting.`);
+          } catch (err) {
+            setFeedback("export-feedback", err && err.name === "AbortError" ? "Folder selection canceled." : "Could not write folder — use .zip download instead.", true);
+          }
+        });
+
+        document.getElementById("btn-copy-share").addEventListener("click", async () => {
+          if (!checkSecretGuard()) return setFeedback("export-feedback", "Blocked: remove detected secret pattern first.", true);
+          const encoded = b64urlEncode(JSON.stringify(state));
+          const url = `${location.origin}${location.pathname}#preset=${encoded}`;
+          try {
+            await navigator.clipboard.writeText(url);
+            setFeedback("export-feedback", "Shareable team preset link copied (zero backend — encoded in URL hash).");
+          } catch {
+            setFeedback("export-feedback", "Clipboard unavailable — copy URL from address bar after reloading.", true);
+          }
+        });
+      }
+
+      function loadFromUrl() {
+        const params = new URLSearchParams(location.search);
+        const banner = document.getElementById("handoff-banner");
+        if (params.get("from") === "assessment") {
+          const weakest = params.get("weakest") || "";
+          const score = params.get("score") || "";
+          const tier = params.get("tier") || "";
+          const axisLabel = AXIS_LABELS[weakest] || weakest;
+          banner.className = "banner info show";
+          banner.textContent = `Pre-loaded from your Readiness Self-Assessment${score ? ` (${score}/18` + (tier ? `, ${tier}` : "") + ")" : ""}${axisLabel ? ` — focus first on ${axisLabel}.` : "."}`;
+          if (weakest === "specs" || weakest === "memory") state.g2a = Array.from(new Set([...state.g2a, "spec_sync"]));
+          if (weakest === "testing") state.g2b = Array.from(new Set([...state.g2b, "unit_pbt", "golden_witness"]));
+        }
+        if (location.hash.startsWith("#preset=")) {
+          try {
+            const parsed = JSON.parse(b64urlDecode(location.hash.slice(8)));
+            if (parsed && typeof parsed === "object") {
+              state = { ...defaultState(), ...parsed };
+              banner.className = "banner info show";
+              banner.textContent = "Loaded shared team preset from URL hash. Verify every setting before exporting.";
+            }
+          } catch {
+            // Ignore malformed preset hashes cleanly
+          }
+        }
+      }
+
+      renderStaticControls();
+      loadFromUrl();
+      syncInputsFromState();
+      bindEvents();
+      renderDerived();
+    })();
+  </script>
+</body>
+</html>

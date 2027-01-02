@@ -27,4 +27,4 @@ Every requirement in [`requirements.ears.jsonl`](requirements.ears.jsonl) MUST:
 
 ## 4. Requirements Summary
 
-See [`requirements.ears.jsonl`](requirements.ears.jsonl) for the canonical 61 requirements (`REQ-001` through `REQ-061`) and [`../tp/TP-tryavarta.md`](../tp/TP-tryavarta.md) for their verification oracles.
+See [`requirements.ears.jsonl`](requirements.ears.jsonl) for the canonical 62 requirements (`REQ-001` through `REQ-062`) and [`../tp/TP-tryavarta.md`](../tp/TP-tryavarta.md) for their verification oracles.

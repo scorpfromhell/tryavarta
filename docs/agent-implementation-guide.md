@@ -69,6 +69,7 @@ Before adding checks or theorem provers to a target repository, classify **what 
    - Never fabricate receipts (`honest_absence_flag: true` and `attestation_ref: null` whenever deterministic evidence is absent).
    - Keep filenames case-collision-safe across Linux, macOS, and Windows.
 2. Add Draft 2020-12 schemas (`schemas/*.schema.json`) for UGT, ADRs, RTM, Transcripts, World Graph, Metrics, and WIP Handoffs.
+3. *(Optional Inner Loop Pre-PR Hygiene)* Add a root `REVIEW.md` (following [`eamodio/code-review-skill`](https://github.com/eamodio/code-review-skill)) read strictly from the default branch's 40-char SHA (`git show <sha>:REVIEW.md`) so PR diffs cannot weaken review rules, enforce a hard security floor, and run a removed-behavior audit (Angle B) before human review—keeping `/code-review` strictly claimant-side and never a Gate 2A/2B substitute.
 
 ### Step 2: Add Formal Specs & Traceability (Intent-First)
 1. **Intent-First Checkpointing:** On any new feature or behavioral change, write the `REQ-*` (with `lifecycle_state: "proposed"`) and/or `ADR-XXXX` **before editing code/UI/schemas**, so any token-limit interruption still preserves intent on disk.
@@ -106,6 +107,6 @@ Before adding checks or theorem provers to a target repository, classify **what 
 ## 4. Reference Links in This Repository
 * **Clean-Room Adoption Spec & Agent Prompt:** [`../conformance/CLEAN_ROOM_SPEC.md`](../conformance/CLEAN_ROOM_SPEC.md) · Runner: [`../conformance/run_conformance.py`](../conformance/run_conformance.py)
 * Interactive RFD Explainer: [`enterprise_verification_engineering.html`](enterprise_verification_engineering.html) · Research & Tooling Radar: [`radar.html`](radar.html)
-* Verification Readiness Self-Assessment: [`assessment.html`](assessment.html) · External SaaS Context Boundary: [`saas-context-boundary.md`](saas-context-boundary.md)
+* Verification Readiness Self-Assessment: [`assessment.html`](assessment.html) · **Sūtrapāta Setup Wizard (सूत्रपातः):** [`setup.html`](setup.html) · External SaaS Context Boundary: [`saas-context-boundary.md`](saas-context-boundary.md)
 * Live Telemetry & Kellogg ROI Observatory: [`dashboard.html`](dashboard.html)
 * Dogfooding Contract: [`../agents.md`](../agents.md) · Disclosure Policy: [`../SECURITY.md`](../SECURITY.md) · Contribution Loop: [`../CONTRIBUTING.md`](../CONTRIBUTING.md)
